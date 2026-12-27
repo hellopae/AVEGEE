@@ -3352,7 +3352,7 @@ function playActionCutscene(k, ultimate = null, imageOverride = null, nameOverri
   if (cardVoice) playSkillVoice(cardVoice, getLang());
   else if (!ultimate && !imageOverride && YAMA_CARD_VOICE.includes(k)) playYamaVoice(k, getLang());
   const img = battleCutscenes.image(src) || (!g.battle ? document.createElement('img') : null);
-  if (img) { if (!img.src) img.src = revisedImageUrl(src); img.onerror = () => img.remove(); img.alt = 'ภาพคั่นท่าพิเศษ — แตะเพื่อข้าม'; cut.prepend(img); }
+  if (img) { if (!img.src) img.src = revisedImageUrl(src); img.onerror = () => img.remove(); img.alt = tx('ภาพคั่นท่าพิเศษ — แตะเพื่อข้าม'); cut.prepend(img); }
   else { cut.dataset.imageState = 'unavailable'; void battleCutscenes.warm([src]); }
   let done = false;
   const finish = () => { if (done) return; done = true; const mounted = cut.isConnected; cut.remove(); if (mounted && performance.now() >= castCueHoldUntil) camera.cue('idle'); };

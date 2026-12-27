@@ -89,11 +89,6 @@
 | src/preload.js:73 | ui · innerHTML | t(key, vars) |
 | src/preload.js:81 | ui · innerHTML | t(key, vars) |
 | src/sentence-colors.js:8 | ui · HTML | t(key, vars) |
-| src/team-hud.js:227 | ui · HTML | t(key, vars) |
-| src/team-hud.js:229 | ui · HTML | t(key, vars) |
-| src/team-hud.js:235 | ui · HTML | t(key, vars) |
-| src/team-hud.js:243 | ui · HTML | t(key, vars) |
-| src/team-hud.js:249 | ui · HTML | t(key, vars) |
 | src/ui.js:324 | ui · textContent | t(key, vars) |
 | src/ui.js:324 | ui · setAttribute | t(key, vars) |
 | src/ui.js:644 | ui · textContent | t(key, vars) |

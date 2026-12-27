@@ -1,0 +1,137 @@
+[
+  {
+    "id": "e63a8f9d3d0307913812",
+    "th": "ศัตรู",
+    "en": "Enemy"
+  },
+  {
+    "id": "adf15c46c5f38feb57ba",
+    "th": "ภาพคั่นท่าพิเศษ — แตะเพื่อข้าม",
+    "en": "Special move · Tap to skip"
+  },
+  {
+    "id": "2e9009157a5684e6acb5",
+    "th": "ใช้ไม่ได้ในคดีนี้",
+    "en": "Unavailable in this case"
+  },
+  {
+    "id": "b3ee73b6a17dfcf93c26",
+    "th": "เตรียมกระทะทองแดงก่อนสอบสวน",
+    "en": "Build the Copper Cauldron before questioning"
+  },
+  {
+    "id": "9e6c6a017046550e71c1",
+    "th": "เดินขึ้นไปที่จุดสร้างกระทะทองแดงด้านบน แล้วกดสร้าง เพื่อให้มีสถานที่ลงทัณฑ์รองรับคำตัดสินแรก",
+    "en": "Walk to the Copper Cauldron site at the top of the map and select Build. You need a station for your first verdict."
+  },
+  {
+    "id": "984d754d76e17f5d7eb0",
+    "th": " · ช่างกำลังก่อสร้าง รอจนเสร็จก่อนพิจารณาคดี",
+    "en": " · Construction is underway. Wait for it to finish before hearing the case."
+  },
+  {
+    "id": "e64426124e859d71560e",
+    "th": "เดินไปจุดสร้างกระทะทองแดง",
+    "en": "Walk to the Copper Cauldron site"
+  },
+  {
+    "id": "96d6cd97e899e6da2973",
+    "th": "❤️ บารมี",
+    "en": "❤️ HP"
+  },
+  {
+    "id": "0fe98b723326b76ce86f",
+    "th": "☠️ กรรม",
+    "en": "☠️ Karma"
+  },
+  {
+    "id": "a3cfa155d004a30a8a59",
+    "th": "สร้างตะรางรอวาระก่อน",
+    "en": "Build a holding cell first"
+  },
+  {
+    "id": "3c364eba73a36dfcfcc3",
+    "th": "หมดแล้ว — เลื่อนขั้นแล้วได้เติมให้ หรือเติมที่หอส่องกรรม ({event})",
+    "en": "Depleted · Rank up to refill or recharge at the Karma Tower ({event})"
+  },
+  {
+    "id": "8821227671cc93d1b168",
+    "th": "หมดแล้ว",
+    "en": "Depleted"
+  },
+  {
+    "id": "50477b8721dceb53e1ef",
+    "th": "ล็อก · {hint}ก่อน",
+    "en": "Locked · {hint} first"
+  },
+  {
+    "id": "179234868e6544cf3ef6",
+    "th": "ล็อก · ต้องเป็น{level}ก่อน",
+    "en": "Locked · Reach {level} first"
+  },
+  {
+    "id": "0d67ba4c9cb6d48be622",
+    "th": "พร้อมใช้ — ไม่ต้องใช้ item",
+    "en": "Ready · No item required"
+  },
+  {
+    "id": "3eff76192f877810680a",
+    "th": "รออีก {time}",
+    "en": "Wait {time}"
+  },
+  {
+    "id": "73dcf98e3cf81f7a0cc6",
+    "th": "{mp}ไม่พอ · ใช้ {cost}",
+    "en": "Not enough {mp} · Requires {cost}"
+  },
+  {
+    "id": "be858c690308d531ae34",
+    "th": "รออีก {cases} คดี",
+    "en": "Wait {cases} more cases"
+  },
+  {
+    "id": "c912f394d8cdb0eb688d",
+    "th": "ไม่ใช้ลงทัณฑ์",
+    "en": "No punishment"
+  },
+  {
+    "id": "b381c18f108d98b46595",
+    "th": "ไม่มีใครว่าง",
+    "en": "No one available"
+  },
+  {
+    "id": "223d5bb79f47699fc8e3",
+    "th": "ระดับ {level} {name}",
+    "en": "Level {level} · {name}"
+  },
+  {
+    "id": "195f606c0d5f1db91feb",
+    "th": "อัตโนมัติ",
+    "en": "Automatic"
+  },
+  {
+    "id": "56312300eaa1a754e3d5",
+    "th": "สำนวนว่างเปล่า",
+    "en": "Empty case file"
+  },
+  {
+    "id": "46b9db745209f42e29e9",
+    "th": "↩️ ลงทัณฑ์ {terms} วาระแล้วยังไม่สำนึก · ถูกส่งกลับเข้าคิวก่อนเกิดใหม่",
+    "en": "↩️ Still unrepentant after {terms} terms · Returned to the queue before rebirth"
+  },
+  {
+    "id": "1a82d098c2cd7dd9be83",
+    "th": "ยังไม่มีอะไร — เขายืนก้มหน้าอยู่เฉย ๆ",
+    "en": "The spirit stands silently with head bowed."
+  },
+  {
+    "id": "d04b768d785f374c2613",
+    "th": "วิธีออกหมายครั้งแรก",
+    "en": "How to issue your first warrant"
+  },
+  {
+    "id": "6b8e92038755acfb02f4",
+    "th": "เข้าใจแล้ว เริ่มสอบสวน",
+    "en": "Got it · Begin questioning"
+  }
+]

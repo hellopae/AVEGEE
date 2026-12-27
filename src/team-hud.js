@@ -8,7 +8,7 @@ import {PLERNG_WARRANT_FOOD} from './interrogation.js';
 import {MEDKIT,medkitCount,canUseMedkit,needsMedkit} from './medkit.js';   // B1 round 2: the medicine-box button
 import {bossGuideCombatant,bossGuideFollowing} from './boss-guides.js';
 import {foremanStarving} from './foreman.js';   // QUEST-DAM-B: a hungry Dam stops the foreman's work and waits for a rice ball (the same words a hungry worker shows)
-import { tx, txName } from './story-en.js';
+import { tx, txName, txf } from './story-en.js';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pct=v=>Math.max(0,Math.min(100,Math.round(Number.isFinite(v)?v:100)));
 export function teamStatus(g,a,worker=false){
@@ -44,12 +44,19 @@ export function travelCompanions(g){
  return members;
 }
 const travelStatus=a=>({hp:pct(a.morale),hunger:pct(a.hunger)});
+// Only translate the generated part of a worker name. Keep serials and custom names.
+function displayName(name){
+ const match=/^(อสูรผู้ช่วย|โอนิผู้ช่วย|อิมป์ผู้ช่วย|ไซเบอร์อสูร)( [0-9]+)$/.exec(name);
+ return match?tx(match[1])+match[2]:txName(name);
+}
+const modeLabel=(key,label)=>getLang()==='en'&&key==='auto'?'Auto':getLang()==='en'&&key==='gather'?'Gather & sell':tx(label);
+const displayDuty=duty=>duty?.startsWith('คุม ')?tx('คุม ')+tx(duty.slice(4)):tx(duty);
 export function teamHudHtml(g,art,{travel=false}={}){
  const rows=travel?[travelCompanions(g)]:teamHudRows(g);
  if(travel&&!rows[0].length)return '';
  const cols=Math.max(travel?1:5,...rows.map(r=>r.length));
  const member=({a,worker,name=a.name})=>{
-  const s=travel?travelStatus(a):teamStatus(g,a,worker), shown=txName(name), duty=s.duty&&tx(s.duty);
+  const s=travel?travelStatus(a):teamStatus(g,a,worker), shown=displayName(name), duty=s.duty&&displayDuty(s.duty);
   const label=esc(`${shown} · HP ${s.hp}/100 · ${hungerLabel()} ${s.hunger}/100${duty?' · '+duty:''}`);
   return `<button type="button" class="team-member${s.busy?' is-busy':''}${s.starved?' is-starved':''}" data-team-actor="${esc(a.id)}"${travel?' data-hud="team"':''} aria-label="${label}" title="${label}">${ring(s,portrait(a,worker,art))}<b>${esc(shown)}</b>${hungerBar(s)}${duty?`<small>${esc(duty)}</small>`:''}</button>`;
  };
@@ -176,7 +183,7 @@ export function teamManageHtml(g,art,selected='',active='combat',{stand=art,abil
  const inParty=a=>party.includes(memberKey(a));
  const slots=Array.from({length:max},(_,i)=>{
   const a=reapers.find(({a})=>a.k!=='guard'&&memberKey(a)===party[i])?.a;
-  return a?`<div class="personnel-slot" aria-label="${esc(txName(a.name))}">${icon(stand(a)||art(a))}</div>`
+  return a?`<div class="personnel-slot" aria-label="${esc(displayName(a.name))}">${icon(stand(a)||art(a))}</div>`
     :`<div class="personnel-slot is-empty" aria-label="${esc(t('frontier.empty'))}"></div>`;
  });
  const fit=guard&&!final?guardLineupFit(guard.homeZone||g.zone):null;
@@ -187,19 +194,19 @@ export function teamManageHtml(g,art,selected='',active='combat',{stand=art,abil
   const canRest=worker?tea&&!a.teaRest:tea&&!(frontier&&(picked||isGuard))&&!a.reader&&actorStanding(a)&&(s.hp<100||s.hunger<100);
   return `<article class="personnel-member${a.id===selected?' is-selected':''}" data-team-card="${esc(a.id)}">
    <div class="personnel-portrait${picked&&!worker&&!isGuard?' is-picked':''}${isGuard&&GUARD_LINEUP[a.homeZone||g.zone]?.flip?' is-turned':''}">
-   ${worker?workerPortrait(a):icon(art(a))}${worker?'':`<span class="personnel-duty-tag">${esc(tx(s.duty))}</span>`}</div>
-   <div class="personnel-member-copy"><h3>${esc(txName(a.name))}</h3>${bars(s)}
+   ${worker?workerPortrait(a):icon(art(a))}${worker?'':`<span class="personnel-duty-tag">${esc(displayDuty(s.duty))}</span>`}</div>
+   <div class="personnel-member-copy"><h3>${esc(displayName(a.name))}</h3>${bars(s)}
    <div class="personnel-readings">HP ${s.hp}/100<br>${tx('ความอิ่ม')} ${s.hunger}/100</div>
-   ${worker?`<label class="personnel-duty">${tx('หน้าที่')} <select data-team-mode="${esc(a.id)}">${Object.entries(WORKER_MODES).map(([key,label])=>`<option value="${key}" ${key===a.mode?'selected':''}>${esc(tx(label))}</option>`).join('')}</select></label><small>${esc(tx(s.duty))}</small>`
+   ${worker?`<label class="personnel-duty">${tx('หน้าที่')} <select data-team-mode="${esc(a.id)}" title="${esc(tx(WORKER_MODES[a.mode]))}">${Object.entries(WORKER_MODES).map(([key,label])=>`<option value="${key}" ${key===a.mode?'selected':''} title="${esc(tx(label))}">${esc(modeLabel(key,label))}</option>`).join('')}</select></label><small>${esc(displayDuty(s.duty))}</small>`
    :`<p class="personnel-ability">${CREW_POWER[a.k]?.icon?icon(CREW_POWER[a.k].icon):''}${esc(tx(ability(a)))}</p>`}
    <div class="personnel-care">
-    ${worker||!needsMedkit(a)?'':`<button data-team-medkit="${esc(a.id)}" aria-label="${tx('ใช้กล่องยา')} ${esc(txName(a.name))}" title="${medkitCount(g)>0?(getLang()==='en'?`Medkit (${medkitCount(g)} left) · Restore all HP`:`กล่องยา (เหลือ ${medkitCount(g)}) · เติมเลือดเต็ม`):tx('ไม่มีกล่องยาในกระเป๋า')}" ${canUseMedkit(g,a.id)?'':'disabled'}>${icon('img/item-health.webp')}</button>`}
-    ${isGuide?'':`<button data-team-feed="${esc(a.id)}" aria-label="${tx('ให้ข้าวปั้น')} ${esc(txName(a.name))}" title="${tx('ให้ข้าวปั้น')}" ${canFeedActor(g,a.id)?'':'disabled'}>${icon('img/item-food.webp')}</button>
-    <button data-team-rest="${esc(a.id)}" aria-label="${tx('พักศาลาน้ำชา')} ${esc(txName(a.name))}" title="${tx('พักศาลาน้ำชา')}" ${canRest?'':'disabled'}>${icon('img/st-tea.webp')}</button>
+    ${worker||!needsMedkit(a)?'':`<button data-team-medkit="${esc(a.id)}" aria-label="${tx('ใช้กล่องยา')} ${esc(displayName(a.name))}" title="${medkitCount(g)>0?(getLang()==='en'?`Medkit (${medkitCount(g)} left) · Restore all HP`:`กล่องยา (เหลือ ${medkitCount(g)}) · เติมเลือดเต็ม`):tx('ไม่มีกล่องยาในกระเป๋า')}" ${canUseMedkit(g,a.id)?'':'disabled'}>${icon('img/item-health.webp')}</button>`}
+    ${isGuide?'':`<button data-team-feed="${esc(a.id)}" aria-label="${tx('ให้ข้าวปั้น')} ${esc(displayName(a.name))}" title="${tx('ให้ข้าวปั้น')}" ${canFeedActor(g,a.id)?'':'disabled'}>${icon('img/item-food.webp')}</button>
+    <button data-team-rest="${esc(a.id)}" aria-label="${tx('พักศาลาน้ำชา')} ${esc(displayName(a.name))}" title="${tx('พักศาลาน้ำชา')}" ${canRest?'':'disabled'}>${icon('img/st-tea.webp')}</button>
     <button class="personnel-secondary" data-team-eat="${esc(a.id)}" ${canOrderCanteenMeal(g,a.id)?'':'disabled hidden'}>${tx('ไปกินที่โรงอาหาร')}</button>`}
    </div>
    ${worker?`<button class="personnel-secondary" data-team-dismiss="${esc(a.id)}">${tx('เลิกจ้าง')}</button>`:isGuide?`<b class="personnel-guard-status">${tx('ผู้นำทาง · เดินไปกับทีม')}</b>`:isGuard?`<b class="personnel-guard-status">${g.guardActive?.()?tx('พร้อมช่วยรบ'):tx('เฝ้าประตู')}</b>`:
-   fixed?'':`<button class="personnel-pill${picked?'':' gold'}" data-team-party="${esc(memberKey(a))}" aria-pressed="${picked}" ${!picked&&(party.length>=max||why)?'disabled':''} title="${esc(why)}">${picked?tx('ออกจากทีมต่อสู้'):tx('เข้าทีมต่อสู้')}</button>`}
+   fixed?'':`<button class="personnel-pill${picked?'':' gold'}" data-team-party="${esc(memberKey(a))}" aria-pressed="${picked}" ${!picked&&(party.length>=max||why)?'disabled':''} title="${esc(tx(why))}">${picked?tx('ออกจากทีมต่อสู้'):tx('เข้าทีมต่อสู้')}</button>`}
    </div></article>`;
  };
  const event=frontier?.event;
@@ -224,27 +231,27 @@ export function teamManageHtml(g,art,selected='',active='combat',{stand=art,abil
   return personnelDialogHtml('combat',label,null,combat,null,label);
  }
  const staff=`<div class="personnel-intro"><p>${tx('กำหนดหน้าที่ของคนงานในโซนนี้')}</p><p>${wages()}</p>${stock(g)}
- ${canteenBuilt(g)?`<small>อาหารพร้อมเสิร์ฟ ${canteenState(g).meals} ชุด</small>`:''}</div>
+ ${canteenBuilt(g)?`<small>${esc(txf('อาหารพร้อมเสิร์ฟ {count} ชุด',{count:canteenState(g).meals}))}</small>`:''}</div>
  <div class="personnel-grid worker-manage-grid">${workers.map(renderCard).join('')}
- ${Array.from({length:Math.max(0,WORKER_RULES.capacity-workers.length)},(_,i)=>`<div class="personnel-worker-empty" aria-label="ช่องคนงาน ${workers.length+i+1} ยังไม่ได้จ้าง">${lock()}</div>`).join('')}</div>${footer()}`;
+ ${Array.from({length:Math.max(0,WORKER_RULES.capacity-workers.length)},(_,i)=>`<div class="personnel-worker-empty" aria-label="${esc(txf('ช่องคนงาน {slot} ยังไม่ได้จ้าง',{slot:workers.length+i+1}))}">${lock()}</div>`).join('')}</div>${footer()}`;
  return personnelDialogHtml(active,`${tx('ทีมต่อสู้')} ${party.length}/${max}`,`${tx('ทีมคนงาน')} ${workers.length}/${WORKER_RULES.capacity}`,combat,staff,tx('จัดทีม'));
 }
 
 export function hireWorkerCardsHtml(g) {
  const workers=zoneWorkers(g),why=workerHireWhy(g),cost=workerHireCost(g);
  const cards=workers.map(a=>`<article class="personnel-recruit-card">
-  <div class="personnel-recruit-identity"><div class="personnel-portrait">${workerPortrait(a)}</div><h3>${esc(a.name)}</h3></div>
-  <div class="personnel-recruit-details"><p><b class="personnel-role-label">หน้าที่</b> <span class="personnel-role">${esc(WORKER_MODES[a.mode])}</span></p>
-  <p>ค่าจ้าง ${icon('img/ui/icon-coin.webp?v=dr1b1-icons')} ${WORKER_RULES.wage} / ${WORKER_RULES.wageEvery} วาระ</p>
-  <p>${icon('img/item-food.webp')} ${WORKER_RULES.food} ห่อ / วาระ</p></div>
-  <div class="personnel-recruit-action"><span class="personnel-pill">จ้างแล้ว</span></div></article>`);
+  <div class="personnel-recruit-identity"><div class="personnel-portrait">${workerPortrait(a)}</div><h3>${esc(displayName(a.name))}</h3></div>
+  <div class="personnel-recruit-details"><p><b class="personnel-role-label">${tx('หน้าที่')}</b> <span class="personnel-role">${esc(tx(WORKER_MODES[a.mode]))}</span></p>
+  <p>${tx('ค่าจ้าง')} ${icon('img/ui/icon-coin.webp?v=dr1b1-icons')} ${WORKER_RULES.wage} / ${WORKER_RULES.wageEvery} ${tx('วาระ')}</p>
+  <p>${icon('img/item-food.webp')} ${WORKER_RULES.food} ${tx('ห่อ / วาระ')}</p></div>
+  <div class="personnel-recruit-action"><span class="personnel-pill">${tx('จ้างแล้ว')}</span></div></article>`);
  for(let i=workers.length;i<WORKER_RULES.capacity;i++){
   const next=i===workers.length,reason=next?why:'จ้างผู้ช่วยช่องก่อนหน้าก่อน';
   cards.push(`<article class="personnel-recruit-card personnel-recruit-empty">
-   ${lock()}<h3>อสูรผู้ช่วย ${i+1}</h3>
+   ${lock()}<h3>${tx('อสูรผู้ช่วย')} ${i+1}</h3>
    <div class="personnel-recruit-action"><span class="personnel-price">${icon('img/ui/icon-coin.webp?v=dr1b1-icons')} ${cost+(i-workers.length)*WORKER_RULES.hireExtra}</span>
-   <button type="button" class="personnel-pill gold" ${next?'data-hire-worker':''} ${reason?'disabled':''} title="${esc(reason)}">จ้าง</button></div>
-   ${next&&why?`<small class="personnel-hire-reason">${esc(why)}</small>`:''}</article>`);
+   <button type="button" class="personnel-pill gold" ${next?'data-hire-worker':''} ${reason?'disabled':''} title="${esc(tx(reason))}">${tx('จ้าง')}</button></div>
+   ${next&&why?`<small class="personnel-hire-reason">${esc(tx(why))}</small>`:''}</article>`);
  }
- return `<div class="personnel-intro"><p>สมุดบันทึกของนิรา สำหรับจ้างคนงานมาช่วย</p></div><div class="personnel-grid">${cards.join('')}</div>${footer()}`;
+ return `<div class="personnel-intro"><p>${tx('สมุดบันทึกของนิรา สำหรับจ้างคนงานมาช่วย')}</p></div><div class="personnel-grid">${cards.join('')}</div>${footer()}`;
 }

@@ -1,0 +1,702 @@
+[
+  {
+    "id": "65dfde1f7b2a7e365650",
+    "th": "{i}เลี้ยงหมาจร เพื่อช่วยชีวิตมันจริงๆ{na}",
+    "en": "I took in stray dogs to save their lives, truly."
+  },
+  {
+    "id": "f96a69c8a15852c4d3cc",
+    "th": "{i}บวชให้แม่ครบพรรษา เพื่อทดแทนคุณท่านจริงๆ{na}",
+    "en": "I was ordained for my mother for a full rains retreat, to repay her, truly."
+  },
+  {
+    "id": "4164f4de855e9c65393c",
+    "th": "{i}บริจาคเลือด เพื่อให้คนอื่นได้มีชีวิตต่อจริงๆ{na}",
+    "en": "I gave blood so that others could go on living, truly."
+  },
+  {
+    "id": "da0301735e1dbd24ef1a",
+    "th": "{i}กระโดดลงไปช่วยเด็กคนนั้น เพราะไม่อยากให้เขาจมน้ำตายจริงๆ{na}",
+    "en": "I jumped in after that child because I could not bear to let them drown, truly."
+  },
+  {
+    "id": "4c4ca390694e08095111",
+    "th": "{i}ส่งหลานเรียนจนจบ เพราะอยากให้เขามีอนาคตจริงๆ{na}",
+    "en": "I put my niece or nephew through school because I wanted them to have a future, truly."
+  },
+  {
+    "id": "765b70215ef6365f2423",
+    "th": "{i}ปล่อยปลาทุกวันเกิด เพื่อให้ชีวิตมันได้รอดจริงๆ{na}",
+    "en": "I released fish every birthday so that their lives could be spared, truly."
+  },
+  {
+    "id": "ca62e5c04fef152de94e",
+    "th": "{i}ไปช่วยงานศพทุกงาน เพื่อให้ครอบครัวเขาไม่ต้องเผชิญลำพังจริงๆ{na}",
+    "en": "I helped at every funeral so that no family had to face it alone, truly."
+  },
+  {
+    "id": "6ca8ba350fb4dc9eeff9",
+    "th": "ที่นิราอ่านไปเมื่อกี้ {i}ยอมรับทั้งหมด{p} ไม่เถียงสักข้อ",
+    "en": "I admit everything Nira just read out. I won’t dispute a single point."
+  },
+  {
+    "id": "32160f8e05993a300661",
+    "th": "{i}รู้ว่า{i}มายืนตรงนี้เพราะอะไร{p}ท่าน",
+    "en": "I know why I’m standing here, my lord."
+  },
+  {
+    "id": "a7cd4a2bdf12d6751a84",
+    "th": "{i}ขอรับวาระตามที่ท่านเห็นสมควร{p}",
+    "en": "I will serve whatever term you see fit."
+  },
+  {
+    "id": "2fbc21e9520a53d77267",
+    "th": "ที่ผ่านมา{i}ก็รู้ตัวอยู่ว่าไม่ถูก แต่{i}หยุดไม่ได้{p}",
+    "en": "I knew it was wrong all along. I just couldn’t stop."
+  },
+  {
+    "id": "9a2ef466e38504351f0d",
+    "th": "ตอนยังอยู่ {i}ไม่เคยคิดเลยว่าจะมีที่แบบนี้จริง ๆ {p}",
+    "en": "When I was alive, I never imagined a place like this really existed."
+  },
+  {
+    "id": "7492bce37467b86bc4e5",
+    "th": "{i}ไม่ขอให้ท่านยกโทษให้{p} {i}แค่อยากให้จบเร็ว ๆ",
+    "en": "I’m not asking for forgiveness. I just want this over with."
+  },
+  {
+    "id": "abe0e4682db9cab3d25e",
+    "th": "ตัดสินมาเถอะ{p} {i}ยืนรอมานานแล้ว",
+    "en": "Go ahead and pass judgment. I’ve been waiting a long time."
+  },
+  {
+    "id": "de7acc4080098dda0212",
+    "th": "{i}เห็นคนข้างหน้าเดินเข้าไปแล้ว{p} {i}พอเดาได้ว่าข้างในเป็นยังไง",
+    "en": "I saw the person ahead of me go in. I can guess what it’s like in there."
+  },
+  {
+    "id": "c858c9dcc823bd796cba",
+    "th": "ที่บ้าน{i}ยังไม่รู้ว่า{i}มาอยู่ตรงนี้{p}",
+    "en": "My family still doesn’t know I’m here."
+  },
+  {
+    "id": "0f7565c9a14689c7c961",
+    "th": "ถ้าย้อนกลับไปได้ {i}ก็ไม่แน่ใจว่าจะทำต่างจากเดิมไหม{p}",
+    "en": "Even if I could go back, I’m not sure I’d do anything differently."
+  },
+  {
+    "id": "af77ee38bbebd8ad9ecb",
+    "th": "{i}เคยคิดว่าตัวเอง​เป็นคนดีพอใช้ได้{p} จนมาเห็นสำนวนของตัวเอง",
+    "en": "I thought I was a decent enough person. Then I saw my file."
+  },
+  {
+    "id": "3f0669426ffe181b2f47",
+    "th": "{i}ไม่ได้กลัวทัณฑ์{p} {i}กลัวว่าจะไม่มีใครจำ{i}ในทางที่ดีเลย",
+    "en": "I can face punishment. What scares me is that nobody will remember anything good about me."
+  },
+  {
+    "id": "6cec27feab043f67bf2c",
+    "th": "ท่านอ่านครบแล้วใช่ไหม{p} งั้น{i}ก็ไม่มีอะไรจะเพิ่ม",
+    "en": "You’ve read it all, haven’t you? Then I have nothing to add."
+  },
+  {
+    "id": "88dbfa894fbc0d6f0e74",
+    "th": "คนที่{i}ทำไว้ เขาคงยังจำ{i}ได้อยู่{p}",
+    "en": "The people I hurt probably still remember me."
+  },
+  {
+    "id": "d24a9e09509192c3bf7a",
+    "th": "{i}นับวันรอมาตลอด{p}ว่าจะมีวันนี้",
+    "en": "I’ve been counting the days until this one."
+  },
+  {
+    "id": "3861e26a9c73b39f2923",
+    "th": "ตอนเดินขึ้นสะพานมา {i}ยังคิดว่าจะได้แก้ตัว{p}",
+    "en": "As I walked up the bridge, I still thought I’d get a second chance."
+  },
+  {
+    "id": "06652049a1612563e554",
+    "th": "{i}ไม่รู้จะเริ่มเล่าตรงไหนแล้ว{p} ท่านอ่านเอาเถอะ",
+    "en": "I don’t know where to begin anymore. Please, just read the file."
+  },
+  {
+    "id": "3c0d8001ab53d87da8b4",
+    "th": "ที่{i}เสียใจไม่ใช่เรื่องที่ทำ{p} แต่เป็นเรื่องที่ไม่ได้ทำ",
+    "en": "What I regret most is what I left undone."
+  },
+  {
+    "id": "d1c08ab72daf4ccd41a0",
+    "th": "ถ้ามีใครสักคนถาม{i}ตอนนั้น มันคงไม่มาถึงตรงนี้{p}",
+    "en": "If someone had asked me back then, it might never have come to this."
+  },
+  {
+    "id": "f071eaadf7d93dd10c78",
+    "th": "{i}เตรียมคำพูดมาทั้งคืน{p} พอมายืนจริงก็ลืมหมด",
+    "en": "I spent all night rehearsing. Now that I’m here, I’ve forgotten every word."
+  },
+  {
+    "id": "916e1337e126a6af43b9",
+    "th": "ในนี้เงียบกว่าที่{i}คิดไว้เยอะเลย{p}",
+    "en": "It’s much quieter in here than I expected."
+  },
+  {
+    "id": "bae13fb1833c144373df",
+    "th": "{i}ขอถามอย่างเดียว{p} — คนที่บ้าน{i}จะรู้ไหมว่า{i}มาอยู่ที่นี่",
+    "en": "Just one question. Will my family find out I’m here?"
+  },
+  {
+    "id": "b97dd581422e17f30806",
+    "th": "เขาบอกว่าที่นี่ตัดสินตามกรรมจริง ๆ {p} {i}ก็หวังว่าจริง",
+    "en": "They say you really do judge us by our deeds here. I hope that’s true."
+  },
+  {
+    "id": "76038385fb61f5816371",
+    "th": "{i}ไม่ได้มาที่นี่เพราะโชคร้ายหรอก{na} {i}มาเพราะสิ่งที่{i}ทำเอง",
+    "en": "Bad luck didn’t bring me here. My own actions did."
+  },
+  {
+    "id": "bbecbb1e819e13f2a096",
+    "th": "ตอนอยู่ {i}ไม่เคยคิดว่าจะมีคนมาชั่งน้ำหนักกรรม{i}จริง ๆ {p}",
+    "en": "When I was alive, I never thought anyone would actually weigh my deeds."
+  },
+  {
+    "id": "5fdf7f59939930e64094",
+    "th": "{i}ไม่ได้ขอให้ท่านเข้าใจ{i}หรอก{p} {i}แค่ขอให้ฟังให้จบ",
+    "en": "I don’t expect you to understand. Please just hear me out."
+  },
+  {
+    "id": "62eea5a30fb9bcf2299e",
+    "th": "ถ้าท่านจะลงทัณฑ์หนัก {i}ก็ไม่มีสิทธิ์ต่อรองอะไร{p}",
+    "en": "If you give me a harsh sentence, I have no right to bargain."
+  },
+  {
+    "id": "6225b4fdc99c7c5efa8e",
+    "th": "{i}เคยได้ยินคนพูดว่าที่นี่มีจริง{p} ตอนนั้น{i}ยังไม่เชื่อเลย",
+    "en": "People told me this place was real. I didn’t believe them then."
+  },
+  {
+    "id": "c0f6c0512b8fc91bfc1c",
+    "th": "มายืนตรงนี้แล้ว{i}ถึงรู้ว่าทุกอย่างที่ทำไว้มันไม่หายไปไหนเลย{p}",
+    "en": "Standing here, I finally see that nothing I did ever went away."
+  },
+  {
+    "id": "2228c6677e1f302a692a",
+    "th": "{i}ไม่ได้กลัวคำตัดสินหรอก{na} {i}กลัวว่าจะไม่มีโอกาสอธิบายให้ครบ",
+    "en": "I can face the verdict. I’m afraid I won’t get to explain everything."
+  },
+  {
+    "id": "b97447bad417f85e44c3",
+    "th": "ที่ผ่านมา{i}ก็รู้ตัวดีว่าใครบ้างที่เจ็บเพราะ{i}{p}",
+    "en": "I’ve always known exactly who got hurt because of me."
+  },
+  {
+    "id": "002c45ccb6a3c2a8a635",
+    "th": "{i}ไม่รู้ว่าจะขอโทษใครก่อนดี{p} มันเยอะเกินกว่าจะนับได้",
+    "en": "I don’t know who to apologise to first. There are too many to count."
+  },
+  {
+    "id": "225b4dd81f4163962748",
+    "th": "ท่านใช้เวลานานแค่ไหนก็ได้{p} {i}ไม่รีบไปไหนอยู่แล้ว",
+    "en": "Take as long as you need. I’m in no hurry to go anywhere."
+  },
+  {
+    "id": "d7a2064a19ed2d94ecae",
+    "th": "{i}เคยคิดว่าตายแล้วจบ{p} ไม่คิดว่าจะยังต้องมารับผิดชอบอะไรต่ออีก",
+    "en": "I thought death was the end. I never imagined I’d still have to answer for anything."
+  },
+  {
+    "id": "1c20639b2752779c429d",
+    "th": "ถ้ามีใครถาม{i}ตอนนี้ว่าเสียใจไหม — {i}เสียใจจริง{p} แต่ก็สายไปแล้ว",
+    "en": "If you asked me now whether I’m sorry, I am. Truly. But it’s too late."
+  },
+  {
+    "id": "ea8b97a0fbcab8d8c1a5",
+    "th": "{i}จำหน้าทุกคนที่{i}เคยทำร้ายได้หมด{p} ไม่มีใครหลุดไปจากความจำ{i}เลย",
+    "en": "I remember every face. I haven’t forgotten a single person I hurt."
+  },
+  {
+    "id": "3d16eaa731c672db17ee",
+    "th": "ตอนเดินมาที่นี่ {i}ยังคิดหาคำแก้ตัวอยู่เลย{p} แต่พอถึงหน้าท่านก็คิดไม่ออกสักคำ",
+    "en": "I was still making up excuses on the way here. Now that I’m facing you, I can’t think of one."
+  },
+  {
+    "id": "a52f81b50e445d6906fd",
+    "th": "{i}ไม่ได้ต้องการให้ท่านสงสาร{i}หรอก{na} {i}แค่อยากให้เรื่องมันจบแบบยุติธรรม",
+    "en": "I don’t need your pity. I just want a fair outcome."
+  },
+  {
+    "id": "e82bc926c68699ba76c6",
+    "th": "สิ่งเดียวที่{i}แน่ใจตอนนี้คือ{i}ไม่มีทางย้อนกลับไปแก้ไขอะไรได้แล้ว{p}",
+    "en": "All I know for certain is that I can never go back and put things right."
+  },
+  {
+    "id": "b467bb139f999d392c71",
+    "th": "เงินที่{i}ได้มา {i}ใช้หมดตั้งนานแล้ว{p} ไม่เหลือให้คืนใคร",
+    "en": "I spent that money long ago. There’s nothing left to pay anyone back."
+  },
+  {
+    "id": "40e632b16d9818ec93cf",
+    "th": "{i}เริ่มจากก้อนเล็ก ๆ {p} แล้วมันหยุดไม่ได้จริง ๆ",
+    "en": "I started with small sums. After that, I just couldn’t stop."
+  },
+  {
+    "id": "3449e066fac5afe9fe31",
+    "th": "คนที่{i}โกง เขาไว้ใจ{i}ทั้งนั้น{p} {i}รู้ตัวข้อนี้ดี",
+    "en": "Every person I cheated trusted me. I know that all too well."
+  },
+  {
+    "id": "87226120d5dc4a50cb98",
+    "th": "ตอนนับเงินคืนนั้น {i}ยังหัวเราะออกเลย{p}",
+    "en": "I was laughing as I counted the money that night."
+  },
+  {
+    "id": "912ccdec4d886dacc0b1",
+    "th": "ขอโทษน่ะ{na} {i}ยังไม่เคยพูดคำนั้นเลยสักครั้ง เพราะตอนทำ{i}ก็คิดว่าตัวเองถูก",
+    "en": "“Sorry.” I never once said it. At the time I thought I was right."
+  },
+  {
+    "id": "f805399f60e383072270",
+    "th": "{i}รู้ตัวว่าผิดตั้งแต่ก้าวแรกแล้ว{p} แต่{i}ก็เดินต่อจนสุดทาง",
+    "en": "I knew it was wrong from the first step. I went all the way anyway."
+  },
+  {
+    "id": "066d8451f733906a2c94",
+    "th": "อยากให้เรียก{i}ว่าอะไรก็เรียกไปเถอะ{na} ความจริงมันเปลี่ยนไม่ได้อยู่ดี",
+    "en": "Call me what you like. It won’t change the truth."
+  },
+  {
+    "id": "16f4f78cbff307cc3561",
+    "th": "{i}วางแผนมันมาตั้งแต่ต้น{p} ไม่ใช่ทำไปเพราะพลั้งมือแบบที่คนอื่นคิด",
+    "en": "I planned it from the start. Everyone thought it was a slip, but it wasn’t."
+  },
+  {
+    "id": "921525292afdee0c6df6",
+    "th": "{i}รู้ว่าคนที่เสียเงินไปคือคนที่ไม่มีจะกิน{p} แต่{i}ก็ยังทำต่อ",
+    "en": "I knew the people losing their money could barely afford to eat. I kept going."
+  },
+  {
+    "id": "2c8020e83aa2ac3c1341",
+    "th": "{i}ไม่ได้สำนึกตอนนั้นหรอก{na} มาสำนึกก็ตอนยืนอยู่ตรงนี้แล้ว",
+    "en": "I felt no remorse then. That only came when I stood here."
+  },
+  {
+    "id": "f2238966599f58466c98",
+    "th": "{i}ไม่ได้รักใครสักคนเลย{p} {i}แค่ไม่อยากอยู่คนเดียว",
+    "en": "I didn’t love any of them. I just hated being alone."
+  },
+  {
+    "id": "b5ea973cf53fbd23d05c",
+    "th": "ทุกบ้านที่{i}เข้าไป มันพังเพราะ{i}ทั้งนั้น{p}",
+    "en": "Every family I got involved with fell apart because of me."
+  },
+  {
+    "id": "ee4158332c1d18d50368",
+    "th": "{i}ไม่เคยคิดถึงคนที่รออยู่ที่บ้านเลยสักครั้ง{p}",
+    "en": "I never once thought about the person waiting for me at home."
+  },
+  {
+    "id": "25ae173a13180f9464d7",
+    "th": "{i}สัญญากับเขาไว้ทุกคน แล้วก็ผิดกับทุกคน{p}",
+    "en": "I made promises to all of them and let every one of them down."
+  },
+  {
+    "id": "ddb04e5ee036581699ab",
+    "th": "{i}ไม่มีข้อแก้ตัวให้ตัวเองหรอก{p} {i}แค่เลือกทางที่ง่ายกว่า",
+    "en": "I have no excuse. I took the easy way out."
+  },
+  {
+    "id": "815886b1cd9f574c3d45",
+    "th": "{i}รู้ว่าเขายังรอ{i}อยู่ที่บ้าน{p} แต่{i}ก็ยังเลือกไปอีกทาง",
+    "en": "I knew someone was waiting for me at home. I still went the other way."
+  },
+  {
+    "id": "e82020d10115b85a8131",
+    "th": "ตอนเริ่มต้น {i}ไม่เคยคิดจะทำร้ายใครเลยสักนิด{p} แต่พอถลำลึกเข้าไป {i}ก็ถอนตัวไม่ทัน",
+    "en": "I never meant to hurt anyone at first. By the time I tried to pull away, I was in too deep."
+  },
+  {
+    "id": "09df09332cb799a78f6a",
+    "th": "ทุกคำสัญญาที่{i}ให้ไป {i}รู้ตัวดีว่าคงทำไม่ได้ตั้งแต่พูด{p}",
+    "en": "With every promise I made, I knew even as I spoke that I couldn’t keep it."
+  },
+  {
+    "id": "7509992bef3c275e5802",
+    "th": "{i}ไม่ได้อยากทำร้ายใคร{p} แต่{i}ก็ไม่เคยหยุดตัวเองไว้ก่อนเลยสักครั้ง",
+    "en": "I didn’t want to hurt anyone. Yet I never once stopped myself in time."
+  },
+  {
+    "id": "dc9b1baabba20db69e94",
+    "th": "ไม่ว่าจะฟังกี่รอบ เรื่องนี้ก็ไม่มีทางดูดีขึ้นเลย{p} {i}รู้ตัวดี",
+    "en": "I know how it sounds. Hearing it again won’t make it any better."
+  },
+  {
+    "id": "ae01eba8c43ec994f569",
+    "th": "ภาพวันนั้น{i}เห็นทุกคืน{p} จนตายก็ยังเห็น",
+    "en": "I saw that day every night, right up until I died."
+  },
+  {
+    "id": "ffe75be7162573c4dba5",
+    "th": "{i}ไม่ได้ตั้งใจให้ถึงตาย แต่{i}ก็ไม่ได้หยุดมือ{p}",
+    "en": "I didn’t mean to kill anyone, but I didn’t stop either."
+  },
+  {
+    "id": "3442790c3f9b3a406146",
+    "th": "ถ้ามีใครห้าม{i}ไว้สักคน มันคงไม่มาถึงตรงนี้{p}",
+    "en": "If anyone had held me back, it might never have come to this."
+  },
+  {
+    "id": "3fb99bb30b43070dc88e",
+    "th": "เสียงวันนั้น{i}ยังได้ยินอยู่เลย{p} ไม่เคยหายไปไหน",
+    "en": "I can still hear the sounds of that day. They never went away."
+  },
+  {
+    "id": "224d7f1f605fbcc4da5e",
+    "th": "ตอนลงมือ {i}ยังไม่รู้สึกอะไรเลยด้วยซ้ำ{p} ความรู้สึกผิดมันมาเอาทีหลังตอนสายไปแล้ว",
+    "en": "I felt nothing while I was doing it. The guilt came later, when it was too late."
+  },
+  {
+    "id": "225da03852e26c15a960",
+    "th": "{i}รู้ว่ามือ{i}ทำอะไรลงไป{p} {i}แค่หยุดตัวเองไม่ทันจริง ๆ",
+    "en": "I know what I did with these hands. I couldn’t stop myself in time."
+  },
+  {
+    "id": "4e9a787e4a1604591f1a",
+    "th": "ตอนนั้น{i}คิดแค่ว่าต้องจัดการให้จบ{p} ไม่ได้คิดถึงอะไรอย่างอื่นเลย",
+    "en": "All I could think about was getting it over with. Nothing else crossed my mind."
+  },
+  {
+    "id": "17ac61e983e2cb335fc2",
+    "th": "ท่านจะเรียก{i}ว่าโหดร้ายก็เรียกได้{p} {i}ไม่เถียง",
+    "en": "You can call me cruel. I won’t argue."
+  },
+  {
+    "id": "cd1d810b0c40fd3bfcea",
+    "th": "{i}ไม่ได้วางแผนมาก่อน{p} แต่พอมือ{i}ลงไปแล้ว{i}ก็ไม่ถอย",
+    "en": "I hadn’t planned it. Once I struck, though, I didn’t back down."
+  },
+  {
+    "id": "b106a929a5cb552a5fc9",
+    "th": "{i}ไม่ได้ขอให้ใครเห็นใจ{i}หรอก{na} {i}แค่เล่าตามที่มันเป็น",
+    "en": "I’m only telling you what happened. I don’t expect sympathy."
+  },
+  {
+    "id": "715239f0e059194b9d9b",
+    "th": "{i}พูดไปเพราะสนุกปาก{p} ไม่ได้คิดว่าจะมีคนเชื่อขนาดนั้น",
+    "en": "I said it for a laugh. I never thought people would take it so seriously."
+  },
+  {
+    "id": "ea4d59e151c054636a0b",
+    "th": "คำเดียวของ{i}ทำให้บ้านเขาแตก {i}รู้ทีหลัง{p}",
+    "en": "I found out later that one word from me had torn a family apart."
+  },
+  {
+    "id": "8d24486b7f468e7d34fb",
+    "th": "{i}ไม่เคยไปขอโทษเขาเลย{p} จนวันนี้ก็ยังไม่ได้ขอ",
+    "en": "I never went to apologise. To this day, I still haven’t."
+  },
+  {
+    "id": "ab0b3576f9f13591563f",
+    "th": "คำที่{i}พูดออกไป มันไปไกลกว่าที่{i}คิดมาก{p}",
+    "en": "My words travelled much further than I imagined."
+  },
+  {
+    "id": "1161f902f32d3933880d",
+    "th": "{i}พูดไปโดยไม่ได้เล็งเป้าใครเป็นพิเศษก็จริงอยู่{p} แต่คำพูดนั้นก็ไปโดนเขาเข้าเต็ม ๆ",
+    "en": "I wasn’t aiming at anyone in particular, but those words hit someone hard."
+  },
+  {
+    "id": "38847361b217a63b7858",
+    "th": "{i}รู้ว่าคำพูด{i}น้ำหนักแค่ไหน{p} แต่{i}ก็ยังปล่อยมันออกไปอยู่ดี",
+    "en": "I knew how much weight my words carried. I said them anyway."
+  },
+  {
+    "id": "db238dabbcea93a5550c",
+    "th": "{i}พูดเพราะอยากให้ตัวเองดูสำคัญขึ้นมาหน่อย{p} แค่นั้นเอง",
+    "en": "I said it to make myself feel a little more important. That’s all."
+  },
+  {
+    "id": "2f38c43ea9431207ae82",
+    "th": "ท่านจะว่า{i}ปากเสียก็ได้{p} {i}ไม่เถียงหรอก",
+    "en": "Go ahead and say I have a vicious tongue. I won’t argue."
+  },
+  {
+    "id": "b486cd7a1d858e084bbe",
+    "th": "{i}ไม่ได้คิดจะให้ใครถึงตาย{p} แต่คำพูด{i}ก็ไปถึงจุดนั้นจริง ๆ",
+    "en": "I never meant for anyone to die. That’s where my words led all the same."
+  },
+  {
+    "id": "da5aa82d7221450e5923",
+    "th": "{i}ไม่ได้อยากให้ใครเชื่อขนาดนั้นหรอก{na} แต่พอเขาเชื่อ {i}ก็ไม่เคยไปแก้ให้",
+    "en": "I didn’t want anyone taking it that seriously. Once they believed me, though, I never set them straight."
+  },
+  {
+    "id": "3033b0941e94a8163cc2",
+    "th": "{i}รู้ว่ามันพา{i}ลงเหว แต่{i}ก็เดินลงไปเอง{p}",
+    "en": "I knew I was heading for ruin. I walked right into it."
+  },
+  {
+    "id": "3bde4f54ecdeb7ecff61",
+    "th": "บ้านที่หายไป รถที่หายไป {i}นับได้หมด{p}",
+    "en": "I can count every house and every car I lost."
+  },
+  {
+    "id": "01a56541a606f75031dd",
+    "th": "ที่บ้านเตือน{i}ไม่รู้กี่ร้อยครั้ง{p} {i}ฟังไม่เคยเข้าหูเลย",
+    "en": "My family warned me hundreds of times. I never listened."
+  },
+  {
+    "id": "833358edb189544c3a87",
+    "th": "ทุกครั้งที่แพ้ {i}บอกตัวเองว่าตาหน้าเอาคืนได้{p}",
+    "en": "Every time I lost, I told myself I’d win it all back next round."
+  },
+  {
+    "id": "70e79e996c615222dd7b",
+    "th": "อ่อนแอหรือไม่อ่อนแอ {i}ก็ไม่รู้เหมือนกัน{na} รู้แต่ว่ามันคุมตัวเองไม่ได้จริง ๆ",
+    "en": "Was I weak? I don’t know. All I know is I couldn’t control myself."
+  },
+  {
+    "id": "97870eb4216754a7d4c3",
+    "th": "{i}รู้ว่ามันพา{i}ไปไหนบ้าง{p} แต่{i}ก็ยังเลือกกลับไปหามันอีกทุกครั้ง",
+    "en": "I knew exactly where it led. I kept going back every time."
+  },
+  {
+    "id": "de65400d4ea40fb70bae",
+    "th": "{i}เริ่มจากอยากลองแค่ครั้งเดียว{p} แล้วก็ไม่เคยหยุดได้อีกเลย",
+    "en": "I only wanted to try it once. After that, I could never stop."
+  },
+  {
+    "id": "5495fa86d1a73d0bd2c6",
+    "th": "{i}ไม่ได้อายที่ติดหรอก{na} {i}อายที่ทำให้คนรอบข้างต้องเดือดร้อนไปด้วย",
+    "en": "What shames me most about my addiction is the trouble I caused everyone around me."
+  },
+  {
+    "id": "2e6741959cb432482416",
+    "th": "{i}รู้ตัวว่าเงินหมดไปเพราะอะไร{p} แต่{i}ก็ยังเลือกกลับไปเล่นซ้ำ",
+    "en": "I knew where the money had gone. I still went back to play again."
+  },
+  {
+    "id": "b2de2ee9357aa7d12cbe",
+    "th": "{i}ไม่ได้โทษใครหรอก{na} {i}เลือกทางนี้เอง ไม่มีใครบังคับ",
+    "en": "I blame no one else. I chose this path. Nobody forced me."
+  },
+  {
+    "id": "2e441757c858521e2e8d",
+    "th": "{i}คิดว่ามันเรื่องเล็ก{p} เพราะ{i}ไม่ได้เป็นคนรับผลเอง",
+    "en": "It seemed like a small thing because someone else had to live with the consequences."
+  },
+  {
+    "id": "e8aae58f13fb90f525c5",
+    "th": "ตรงนั้นมันไกลบ้าน{i}{p} {i}เลยไม่เคยไปดูว่าเป็นยังไง",
+    "en": "It was far from my home. I never went to see what happened there."
+  },
+  {
+    "id": "34ffc55599456a490215",
+    "th": "{i}ทำเพราะมันง่ายที่สุด{p} ไม่ใช่เพราะจำเป็น",
+    "en": "I did it because it was easy. I had other choices."
+  },
+  {
+    "id": "81a80430731a98884af3",
+    "th": "ถ้าเป็นบ้าน{i}เอง {i}คงไม่ทำแบบนั้น{p}",
+    "en": "I wouldn’t have done that near my own home."
+  },
+  {
+    "id": "74a8d20827e0703c3d8d",
+    "th": "เรื่องความรู้สึกตอนนั้น {i}ขอพูดตรง ๆ{na} — {i}ไม่ได้คิดถึงใครเลยจริง ๆ",
+    "en": "If I’m honest about how I felt then, I never gave anyone else a thought."
+  },
+  {
+    "id": "cb0da7098074be564557",
+    "th": "{i}รู้ว่ามันกระทบคนอื่น{p} แต่{i}เลือกความสะดวกของตัวเองมากกว่า",
+    "en": "I knew it affected other people. My own convenience mattered more to me."
+  },
+  {
+    "id": "6a1bf1885304f56b55e8",
+    "th": "{i}ทำเพราะมันคุ้มที่สุดสำหรับ{i}{p} ไม่ได้คิดถึงคนอื่นเลย",
+    "en": "I did what paid off best for me. Nobody else crossed my mind."
+  },
+  {
+    "id": "b4c9b36cdbedbe2ca299",
+    "th": "{i}ไม่ได้เสียใจตอนทำหรอก{na} มาเสียใจตอนเห็นผลลัพธ์ทีหลัง",
+    "en": "I only felt sorry later, when I saw the damage."
+  },
+  {
+    "id": "28bb2255ba6e24ae5a34",
+    "th": "{i}ไม่ได้อยากให้ใครป่วยหรอก{p} แต่{i}ก็ไม่เคยหยุดทำเพื่อเช็คก่อนเลย",
+    "en": "I didn’t want anyone to get sick. I never stopped to check, though."
+  },
+  {
+    "id": "1dc8851c9732455671ef",
+    "th": "{i}ไม่ได้แกล้งใครหรอก{na} {i}แค่ไม่เคยคิดถึงคนอื่นเลยสักครั้ง",
+    "en": "I wasn’t trying to hurt anyone. I just never thought about anyone else."
+  },
+  {
+    "id": "d7ca23527fe2c28646a4",
+    "th": "วันสุดท้ายของท่าน {i}ไม่ได้อยู่{p} {i}ไม่มีข้อแก้ตัว",
+    "en": "I wasn’t there on their last day. I have no excuse."
+  },
+  {
+    "id": "16163d029f3396a71a00",
+    "th": "{i}คิดว่าเดี๋ยวค่อยกลับไปก็ได้{p} แล้วก็ไม่เคยกลับไป",
+    "en": "I kept thinking I could always go home later. I never did."
+  },
+  {
+    "id": "5e9ad067f7fb0c7401f3",
+    "th": "ท่านไม่เคยขออะไร{i}เลยสักอย่าง{p} {i}เลยไม่เคยให้อะไรท่าน",
+    "en": "They never asked me for a thing, so I never gave them anything."
+  },
+  {
+    "id": "8f83e5578394cfa1cf9b",
+    "th": "รูปท่านยังอยู่ในกระเป๋า{i}{p} แต่{i}ไม่เคยหยิบออกมาดู",
+    "en": "I still carried their photo in my pocket. I never took it out to look at it."
+  },
+  {
+    "id": "dc6c2f0518090f066d77",
+    "th": "ใจร้ายก็ใจร้ายแหละ{p} {i}ไม่มีอะไรจะแก้ต่างให้ตัวเองแล้ว",
+    "en": "Yes, I was heartless. I have nothing left to say in my defence."
+  },
+  {
+    "id": "873bf5c3f67277296a95",
+    "th": "{i}รู้ว่าท่านรอ{i}อยู่ทุกวัน{p} แต่{i}ก็ยังเลือกไม่กลับไปหา",
+    "en": "I knew they waited for me every day. I still chose to stay away."
+  },
+  {
+    "id": "7661bd061f648f64d49a",
+    "th": "{i}เลือกงาน{i}มากกว่าท่านมาตลอด{p} ถึงตอนนี้{i}ก็ยังไม่แน่ใจว่าถ้าย้อนไปจะเลือกต่าง",
+    "en": "I always put work first. Even now, I’m not sure I’d choose differently."
+  },
+  {
+    "id": "bd708ea1830bf1622a89",
+    "th": "ท่านอยู่ในหัว{i}ตลอดเวลาก็จริง{p} แต่{i}เลือกจะไม่นึกถึงบ่อย ๆ เพราะมันเจ็บเกินไป",
+    "en": "They were always on my mind. I tried to push the thought away because it hurt too much."
+  },
+  {
+    "id": "49f49d74a63e7acf2793",
+    "th": "{i}รู้ว่าเงินก้อนนั้นสำคัญกับท่านแค่ไหน{p} แต่{i}ก็ยังเอามาใช้อยู่ดี",
+    "en": "I knew how much they needed that money. I spent it anyway."
+  },
+  {
+    "id": "c9e44ffd1f9fd1732364",
+    "th": "{i}ไม่ได้ตั้งใจทำร้ายท่านหรอก{na} {i}แค่ไม่เคยคิดถึงท่านก่อนตัวเองเลยสักครั้ง",
+    "en": "I never meant to hurt them. I just never once put them first."
+  },
+  {
+    "id": "207900ec67bcdea7829a",
+    "th": "เขาพูดซ้ำอีกรอบด้วยน้ำเสียงเดิมเป๊ะ — บรรทัดนี้ไม่มีรอยให้จี้",
+    "en": "The spirit repeats the line in exactly the same tone. There’s nothing to press here."
+  },
+  {
+    "id": "0aee7479b904e2cba14a",
+    "th": "เขาตอบได้ทันทีโดยไม่ต้องคิด ตรงกับสำนวนทุกคำ",
+    "en": "The answer comes without hesitation and matches the file word for word."
+  },
+  {
+    "id": "7e4c9c7f7e684e0b184f",
+    "th": "เขาพนมมือแล้วพูดเหมือนเดิม ไม่มีอะไรเพิ่ม",
+    "en": "The spirit presses both palms together and repeats the answer, adding nothing."
+  },
+  {
+    "id": "7b99050a3cdeea424bc4",
+    "th": "เขายืนนิ่ง สีหน้าไม่เปลี่ยนแม้แต่น้อย",
+    "en": "The spirit stands still, expression unchanged."
+  },
+  {
+    "id": "74b290e945387331a621",
+    "th": "เขามองตรงมาที่ท่าน ไม่หลบตาไปไหนเลย",
+    "en": "The spirit meets your gaze without looking away."
+  },
+  {
+    "id": "1806b42fda14ad060d5a",
+    "th": "เขาพยักหน้าเบา ๆ เหมือนคาดไว้แล้วว่าจะถูกถามเรื่องนี้",
+    "en": "The spirit gives a slight nod, as if expecting this question."
+  },
+  {
+    "id": "05e0c42c1822c9e80a0d",
+    "th": "ไม่มีอะไรในตัวเขาสั่นไหวเลยสักนิด — บรรทัดนี้จี้ไปก็เท่านั้น",
+    "en": "The spirit doesn’t flinch. Pressing this point will get you nowhere."
+  },
+  {
+    "id": "ae651c27e8c8cd671a3f",
+    "th": "เขายักไหล่เล็กน้อย เหมือนไม่เข้าใจว่าทำไมถึงถูกจี้ตรงนี้",
+    "en": "The spirit shrugs, apparently puzzled that you picked this line."
+  },
+  {
+    "id": "70f38c138b4832ee8f0a",
+    "th": "เขายืนรอเฉย ๆ ให้นิราจดต่อ ไม่มีท่าทางกังวลใด ๆ",
+    "en": "The spirit waits calmly for Nira to finish writing."
+  },
+  {
+    "id": "a3af9dd59bf2e4abb9ad",
+    "th": "เขากอดอกแล้วพูดย้ำอีกครั้งด้วยความมั่นใจเท่าเดิม",
+    "en": "The spirit folds both arms and repeats the answer just as confidently."
+  },
+  {
+    "id": "182cca3945f7f6c58cf1",
+    "th": "แววตาเขานิ่งสนิท เหมือนเรื่องนี้ไม่มีอะไรให้ต้องปิดบัง",
+    "en": "The spirit’s gaze is steady. There seems to be nothing to hide here."
+  },
+  {
+    "id": "0ac1ba29bb7371b0061f",
+    "th": "เขาเงียบไปสามวินาที แล้วเสียงก็เปลี่ยนไปเลย",
+    "en": "Three seconds of silence pass. Then the spirit’s voice changes completely."
+  },
+  {
+    "id": "892b77b3e3fb17f4ea98",
+    "th": "มือเขาสั่นจนแฟ้มในมือนิราขยับ",
+    "en": "The spirit’s hands shake so much that even Nira’s file trembles."
+  },
+  {
+    "id": "8f20aea271ef92aa9fc5",
+    "th": "เขามองไปที่พื้นแล้วพูดเบาลงกว่าเดิมมาก",
+    "en": "The spirit looks down and speaks much more softly."
+  },
+  {
+    "id": "ebaad0cccda820d1631b",
+    "th": "เขากลืนน้ำลายเสียงดัง แล้วเริ่มพูดตะกุกตะกัก",
+    "en": "The spirit swallows loudly and begins to stammer."
+  },
+  {
+    "id": "bf021c79c83909164396",
+    "th": "สีหน้าเขาเปลี่ยนทันที เหมือนโดนจับได้คาหนังคาเขา",
+    "en": "The spirit’s face changes in an instant, as if caught in the act."
+  },
+  {
+    "id": "e43401180e1d9f80efd7",
+    "th": "เขาอ้าปากจะพูดต่อ แต่ไม่มีเสียงออกมาสักคำ",
+    "en": "The spirit opens their mouth to go on. No sound comes out."
+  },
+  {
+    "id": "dde5df053f5d66c910f1",
+    "th": "ไหล่เขาทรุดลงเล็กน้อย เหมือนแบกอะไรไม่ไหวอีกแล้ว",
+    "en": "The spirit’s shoulders slump a little, as if the weight has become too much."
+  },
+  {
+    "id": "ccc02bca7576044737f5",
+    "th": "เขาหันไปมองสำนวนในมือนิรา แล้วก้มหน้าไม่พูดอะไรอีก",
+    "en": "The spirit glances at the file in Nira’s hands, then bows their head and falls silent."
+  },
+  {
+    "id": "357189c10db2c0ce049c",
+    "th": "น้ำเสียงที่เคยแข็งกร้าวหายไปในพริบตา เหลือแต่เสียงแผ่วเบา",
+    "en": "The defiance vanishes in an instant. Only a whisper remains."
+  },
+  {
+    "id": "8e6c19caaf7a815ad74c",
+    "th": "เขากำมือแน่น แต่คำพูดกลับอ่อนลงจนแทบไม่ได้ยิน",
+    "en": "The spirit clenches both fists, but the words are barely audible."
+  },
+  {
+    "id": "da2d0daeb7c5f9314778",
+    "th": "มุมปากเขาสั่นเล็กน้อยก่อนจะยอมพูดความจริงออกมา",
+    "en": "The corner of the spirit’s mouth trembles before the truth finally comes out."
+  },
+  {
+    "id": "199180e3cdcba0013960",
+    "th": "เขาถอนหายใจยาว เหมือนที่แบกไว้นานในที่สุดก็ปล่อยลงได้",
+    "en": "The spirit lets out a long sigh, as if finally setting down a heavy burden."
+  },
+  {
+    "id": "0f17799ee492ea1d5a5a",
+    "th": "{i}ไม่มีอะไรจะแก้ตัวแล้ว{p}",
+    "en": "I have no excuses left."
+  }
+]

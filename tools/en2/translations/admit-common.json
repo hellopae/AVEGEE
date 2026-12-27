@@ -1,0 +1,102 @@
+[
+  {
+    "id": "351887e59b20c347ccf2",
+    "th": "เรื่อง{d} {i}ยอมรับ{p} ไม่เถียงสักคำ",
+    "en": "‘{d}.’ I admit it. I won’t dispute a word."
+  },
+  {
+    "id": "1bea84da05148a07e25b",
+    "th": "ที่นิราอ่านว่า{d} — จริงทุกตัวอักษร{p}",
+    "en": "Nira read out ‘{d}.’ Every word is true."
+  },
+  {
+    "id": "61bd0dee5e873b07206d",
+    "th": "{i}ทำจริง{p} เรื่อง{d} ตรงนั้น{i}ไม่แก้ตัว",
+    "en": "I did it. ‘{d}.’ I have no excuse for that."
+  },
+  {
+    "id": "c72199b98e1cfb1a6152",
+    "th": "ถ้าท่านถามว่า{d}จริงไหม — จริง{p}",
+    "en": "You want to know if ‘{d}’ is true? It is."
+  },
+  {
+    "id": "0ecc71ca413ce21cf325",
+    "th": "เรื่อง{d} {i}เคยคิดว่าไม่มีใครรู้ ปรากฏว่ามันตามมาถึงนี่",
+    "en": "‘{d}.’ I thought nobody knew. It followed me all the way here."
+  },
+  {
+    "id": "98dfb97df7b1a10b2984",
+    "th": "{i}นึกออกตั้งแต่เห็นสะพานแล้ว{p}ว่าเป็นเรื่อง{d}",
+    "en": "The moment I saw the bridge, I knew this was about ‘{d}.’"
+  },
+  {
+    "id": "2355403758ef736c950e",
+    "th": "{d} — ใช่{p} {i}เป็นคนทำเอง",
+    "en": "‘{d}.’ Yes, that was me."
+  },
+  {
+    "id": "c2aab1a7c384deca2755",
+    "th": "ท่านไม่ต้องอ่านซ้ำหรอก{p} {d} นั่นแหละตัว{i}จริง ๆ",
+    "en": "You needn’t read it again. ‘{d}.’ That’s exactly what I did."
+  },
+  {
+    "id": "ec8a5ae0211349110804",
+    "th": "{i}ไม่รู้จะปฏิเสธ{d}ยังไง ในเมื่อมัน{p}จริงทุกคำ",
+    "en": "How can I deny ‘{d}’ when every word is true?"
+  },
+  {
+    "id": "7c216b74f12567d3754a",
+    "th": "สำนวนที่ว่า{d} {i}อ่านตามที่นิราอ่านแล้วก็แค่พยักหน้า{p}",
+    "en": "I followed along as Nira read ‘{d}.’ All I could do was nod."
+  },
+  {
+    "id": "500c289230972993bb80",
+    "th": "{d} — {i}จำวันนั้นได้ทุกรายละเอียด{p}",
+    "en": "‘{d}.’ I remember every detail of that day."
+  },
+  {
+    "id": "1d38d93b3f2a26cbc39d",
+    "th": "ถ้าให้{i}เล่าเอง {i}ก็คงเล่าเหมือนที่{d}ทุกอย่าง{p}",
+    "en": "‘{d}.’ If I told it myself, the story would be exactly the same."
+  },
+  {
+    "id": "9215805889ac085bf422",
+    "th": "เรื่อง{d}นี่ {i}ไม่เคยคิดจะโกหกท่านหรอก{na}",
+    "en": "I never even thought of lying to you about ‘{d}.’"
+  },
+  {
+    "id": "427410331c60f7dafb6a",
+    "th": "{i}รู้ตัวตั้งแต่เห็นชื่อตัวเองบนสำนวนแล้ว{p} ว่าเรื่อง{d}ต้องโผล่มาแน่ ๆ",
+    "en": "As soon as I saw my name on the file, I knew ‘{d}’ would come up."
+  },
+  {
+    "id": "f8d4642e7da107a769ca",
+    "th": "จะให้{i}แก้ต่างเรื่อง{d} — {i}แก้ไม่ได้หรอก{p} มันจริง",
+    "en": "You want me to defend myself over ‘{d}’? I can’t. It’s true."
+  },
+  {
+    "id": "411b74bf134e5947c891",
+    "th": "{d} — {i}ไม่ได้ลืมสักรายละเอียดเดียว{p}",
+    "en": "‘{d}.’ I haven’t forgotten a single detail."
+  },
+  {
+    "id": "0f356612a360085f9831",
+    "th": "นิราอ่านคำว่า{d}ออกมา {i}ถึงกับสะดุ้งเพราะมันตรงเป๊ะ{p}",
+    "en": "I flinched when Nira read ‘{d}.’ It was so accurate."
+  },
+  {
+    "id": "5b18a8fa71adf29cbe10",
+    "th": "{i}เตรียมใจมาแล้วว่าท่านจะถามเรื่อง{d} — ใช่{p}",
+    "en": "I knew you’d ask about ‘{d}.’ Yes, I did it."
+  },
+  {
+    "id": "936cbb0b57e6ba1c5ea9",
+    "th": "เรื่อง{d} {i}ไม่มีเวอร์ชันอื่นให้เล่าหรอก{p} มีแค่เวอร์ชันนี้",
+    "en": "‘{d}.’ I have only one version of that story. This is it."
+  },
+  {
+    "id": "dd5686d60b75549986e4",
+    "th": "ท่านจะจดว่า{d}เป็นความจริงก็ได้เลย{p} {i}ยืนยันด้วยตัวเอง",
+    "en": "You can put ‘{d}’ down as true. I’ll confirm it myself."
+  }
+]

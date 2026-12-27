@@ -15201,7 +15201,8 @@
       "i",
       "p"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "‘{d}.’ I admit it. I won’t dispute a word."
   },
   {
     "id": "1bea84da05148a07e25b",
@@ -15219,7 +15220,8 @@
       "d",
       "p"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Nira read out ‘{d}.’ Every word is true."
   },
   {
     "id": "61bd0dee5e873b07206d",
@@ -15238,7 +15240,8 @@
       "p",
       "d"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I did it. ‘{d}.’ I have no excuse for that."
   },
   {
     "id": "c72199b98e1cfb1a6152",
@@ -15256,7 +15259,8 @@
       "d",
       "p"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "You want to know if ‘{d}’ is true? It is."
   },
   {
     "id": "0ecc71ca413ce21cf325",
@@ -15274,7 +15278,8 @@
       "d",
       "i"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "‘{d}.’ I thought nobody knew. It followed me all the way here."
   },
   {
     "id": "98dfb97df7b1a10b2984",
@@ -15293,7 +15298,8 @@
       "p",
       "d"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "The moment I saw the bridge, I knew this was about ‘{d}.’"
   },
   {
     "id": "2355403758ef736c950e",
@@ -15312,7 +15318,8 @@
       "p",
       "i"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "‘{d}.’ Yes, that was me."
   },
   {
     "id": "c2aab1a7c384deca2755",
@@ -15331,7 +15338,8 @@
       "d",
       "i"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "You needn’t read it again. ‘{d}.’ That’s exactly what I did."
   },
   {
     "id": "ec8a5ae0211349110804",
@@ -15350,7 +15358,8 @@
       "d",
       "p"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "How can I deny ‘{d}’ when every word is true?"
   },
   {
     "id": "7c216b74f12567d3754a",
@@ -15369,7 +15378,8 @@
       "i",
       "p"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I followed along as Nira read ‘{d}.’ All I could do was nod."
   },
   {
     "id": "500c289230972993bb80",
@@ -15388,7 +15398,8 @@
       "i",
       "p"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "‘{d}.’ I remember every detail of that day."
   },
   {
     "id": "1d38d93b3f2a26cbc39d",
@@ -15407,7 +15418,8 @@
       "d",
       "p"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "‘{d}.’ If I told it myself, the story would be exactly the same."
   },
   {
     "id": "9215805889ac085bf422",
@@ -15426,7 +15438,8 @@
       "i",
       "na"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I never even thought of lying to you about ‘{d}.’"
   },
   {
     "id": "427410331c60f7dafb6a",
@@ -15445,7 +15458,8 @@
       "p",
       "d"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "As soon as I saw my name on the file, I knew ‘{d}’ would come up."
   },
   {
     "id": "f8d4642e7da107a769ca",
@@ -15464,7 +15478,8 @@
       "d",
       "p"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "You want me to defend myself over ‘{d}’? I can’t. It’s true."
   },
   {
     "id": "411b74bf134e5947c891",
@@ -15483,7 +15498,8 @@
       "i",
       "p"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "‘{d}.’ I haven’t forgotten a single detail."
   },
   {
     "id": "0f356612a360085f9831",
@@ -15502,7 +15518,8 @@
       "i",
       "p"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I flinched when Nira read ‘{d}.’ It was so accurate."
   },
   {
     "id": "5b18a8fa71adf29cbe10",
@@ -15521,7 +15538,8 @@
       "d",
       "p"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I knew you’d ask about ‘{d}.’ Yes, I did it."
   },
   {
     "id": "936cbb0b57e6ba1c5ea9",
@@ -15540,7 +15558,8 @@
       "i",
       "p"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "‘{d}.’ I have only one version of that story. This is it."
   },
   {
     "id": "dd5686d60b75549986e4",
@@ -15559,7 +15578,8 @@
       "p",
       "i"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "You can put ‘{d}’ down as true. I’ll confirm it myself."
   },
   {
     "id": "65dfde1f7b2a7e365650",
@@ -15577,7 +15597,7 @@
       "i",
       "na"
     ],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "I took in stray dogs to save their lives, truly."
   },
   {
@@ -15596,7 +15616,7 @@
       "i",
       "na"
     ],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "I was ordained for my mother for a full rains retreat, to repay her, truly."
   },
   {
@@ -15615,7 +15635,7 @@
       "i",
       "na"
     ],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "I gave blood so that others could go on living, truly."
   },
   {
@@ -15634,7 +15654,7 @@
       "i",
       "na"
     ],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "I jumped in after that child because I could not bear to let them drown, truly."
   },
   {
@@ -15653,7 +15673,7 @@
       "i",
       "na"
     ],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "I put my niece or nephew through school because I wanted them to have a future, truly."
   },
   {
@@ -15672,7 +15692,7 @@
       "i",
       "na"
     ],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "I released fish every birthday so that their lives could be spared, truly."
   },
   {
@@ -15691,7 +15711,7 @@
       "i",
       "na"
     ],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "I helped at every funeral so that no family had to face it alone, truly."
   },
   {
@@ -15710,7 +15730,8 @@
       "i",
       "p"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I spent that money long ago. There’s nothing left to pay anyone back."
   },
   {
     "id": "40e632b16d9818ec93cf",
@@ -15728,7 +15749,8 @@
       "i",
       "p"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I started with small sums. After that, I just couldn’t stop."
   },
   {
     "id": "3449e066fac5afe9fe31",
@@ -15746,7 +15768,8 @@
       "i",
       "p"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Every person I cheated trusted me. I know that all too well."
   },
   {
     "id": "87226120d5dc4a50cb98",
@@ -15764,7 +15787,8 @@
       "i",
       "p"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I was laughing as I counted the money that night."
   },
   {
     "id": "912ccdec4d886dacc0b1",
@@ -15782,7 +15806,8 @@
       "na",
       "i"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "“Sorry.” I never once said it. At the time I thought I was right."
   },
   {
     "id": "f805399f60e383072270",
@@ -15800,7 +15825,8 @@
       "i",
       "p"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I knew it was wrong from the first step. I went all the way anyway."
   },
   {
     "id": "066d8451f733906a2c94",
@@ -15818,7 +15844,8 @@
       "i",
       "na"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Call me what you like. It won’t change the truth."
   },
   {
     "id": "16f4f78cbff307cc3561",
@@ -15836,7 +15863,8 @@
       "i",
       "p"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I planned it from the start. Everyone thought it was a slip, but it wasn’t."
   },
   {
     "id": "921525292afdee0c6df6",
@@ -15854,7 +15882,8 @@
       "i",
       "p"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I knew the people losing their money could barely afford to eat. I kept going."
   },
   {
     "id": "2c8020e83aa2ac3c1341",
@@ -15872,7 +15901,8 @@
       "i",
       "na"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I felt no remorse then. That only came when I stood here."
   },
   {
     "id": "f2238966599f58466c98",
@@ -15890,7 +15920,8 @@
       "i",
       "p"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I didn’t love any of them. I just hated being alone."
   },
   {
     "id": "b5ea973cf53fbd23d05c",
@@ -15908,7 +15939,8 @@
       "i",
       "p"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Every family I got involved with fell apart because of me."
   },
   {
     "id": "ee4158332c1d18d50368",
@@ -15926,7 +15958,8 @@
       "i",
       "p"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I never once thought about the person waiting for me at home."
   },
   {
     "id": "25ae173a13180f9464d7",
@@ -15944,7 +15977,8 @@
       "i",
       "p"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I made promises to all of them and let every one of them down."
   },
   {
     "id": "ddb04e5ee036581699ab",
@@ -15962,7 +15996,8 @@
       "i",
       "p"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I have no excuse. I took the easy way out."
   },
   {
     "id": "815886b1cd9f574c3d45",
@@ -15980,7 +16015,8 @@
       "i",
       "p"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I knew someone was waiting for me at home. I still went the other way."
   },
   {
     "id": "e82020d10115b85a8131",
@@ -15998,7 +16034,8 @@
       "i",
       "p"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I never meant to hurt anyone at first. By the time I tried to pull away, I was in too deep."
   },
   {
     "id": "09df09332cb799a78f6a",
@@ -16016,7 +16053,8 @@
       "i",
       "p"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "With every promise I made, I knew even as I spoke that I couldn’t keep it."
   },
   {
     "id": "7509992bef3c275e5802",
@@ -16034,7 +16072,8 @@
       "i",
       "p"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I didn’t want to hurt anyone. Yet I never once stopped myself in time."
   },
   {
     "id": "dc9b1baabba20db69e94",
@@ -16052,7 +16091,8 @@
       "p",
       "i"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I know how it sounds. Hearing it again won’t make it any better."
   },
   {
     "id": "ae01eba8c43ec994f569",
@@ -16070,7 +16110,8 @@
       "i",
       "p"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I saw that day every night, right up until I died."
   },
   {
     "id": "ffe75be7162573c4dba5",
@@ -16088,7 +16129,8 @@
       "i",
       "p"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I didn’t mean to kill anyone, but I didn’t stop either."
   },
   {
     "id": "3442790c3f9b3a406146",
@@ -16106,7 +16148,8 @@
       "i",
       "p"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "If anyone had held me back, it might never have come to this."
   },
   {
     "id": "3fb99bb30b43070dc88e",
@@ -16124,7 +16167,8 @@
       "i",
       "p"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I can still hear the sounds of that day. They never went away."
   },
   {
     "id": "224d7f1f605fbcc4da5e",
@@ -16142,7 +16186,8 @@
       "i",
       "p"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I felt nothing while I was doing it. The guilt came later, when it was too late."
   },
   {
     "id": "225da03852e26c15a960",
@@ -16160,7 +16205,8 @@
       "i",
       "p"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I know what I did with these hands. I couldn’t stop myself in time."
   },
   {
     "id": "4e9a787e4a1604591f1a",
@@ -16178,7 +16224,8 @@
       "i",
       "p"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "All I could think about was getting it over with. Nothing else crossed my mind."
   },
   {
     "id": "17ac61e983e2cb335fc2",
@@ -16196,7 +16243,8 @@
       "i",
       "p"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "You can call me cruel. I won’t argue."
   },
   {
     "id": "cd1d810b0c40fd3bfcea",
@@ -16214,7 +16262,8 @@
       "i",
       "p"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I hadn’t planned it. Once I struck, though, I didn’t back down."
   },
   {
     "id": "b106a929a5cb552a5fc9",
@@ -16232,7 +16281,8 @@
       "i",
       "na"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I’m only telling you what happened. I don’t expect sympathy."
   },
   {
     "id": "715239f0e059194b9d9b",
@@ -16250,7 +16300,8 @@
       "i",
       "p"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I said it for a laugh. I never thought people would take it so seriously."
   },
   {
     "id": "ea4d59e151c054636a0b",
@@ -16268,7 +16319,8 @@
       "i",
       "p"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I found out later that one word from me had torn a family apart."
   },
   {
     "id": "8d24486b7f468e7d34fb",
@@ -16286,7 +16338,8 @@
       "i",
       "p"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I never went to apologise. To this day, I still haven’t."
   },
   {
     "id": "ab0b3576f9f13591563f",
@@ -16304,7 +16357,8 @@
       "i",
       "p"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "My words travelled much further than I imagined."
   },
   {
     "id": "1161f902f32d3933880d",
@@ -16322,7 +16376,8 @@
       "i",
       "p"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I wasn’t aiming at anyone in particular, but those words hit someone hard."
   },
   {
     "id": "38847361b217a63b7858",
@@ -16340,7 +16395,8 @@
       "i",
       "p"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I knew how much weight my words carried. I said them anyway."
   },
   {
     "id": "db238dabbcea93a5550c",
@@ -16358,7 +16414,8 @@
       "i",
       "p"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I said it to make myself feel a little more important. That’s all."
   },
   {
     "id": "2f38c43ea9431207ae82",
@@ -16376,7 +16433,8 @@
       "i",
       "p"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Go ahead and say I have a vicious tongue. I won’t argue."
   },
   {
     "id": "b486cd7a1d858e084bbe",
@@ -16394,7 +16452,8 @@
       "i",
       "p"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I never meant for anyone to die. That’s where my words led all the same."
   },
   {
     "id": "da5aa82d7221450e5923",
@@ -16412,7 +16471,8 @@
       "i",
       "na"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I didn’t want anyone taking it that seriously. Once they believed me, though, I never set them straight."
   },
   {
     "id": "3033b0941e94a8163cc2",
@@ -16430,7 +16490,8 @@
       "i",
       "p"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I knew I was heading for ruin. I walked right into it."
   },
   {
     "id": "3bde4f54ecdeb7ecff61",
@@ -16448,7 +16509,8 @@
       "i",
       "p"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I can count every house and every car I lost."
   },
   {
     "id": "01a56541a606f75031dd",
@@ -16466,7 +16528,8 @@
       "i",
       "p"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "My family warned me hundreds of times. I never listened."
   },
   {
     "id": "833358edb189544c3a87",
@@ -16484,7 +16547,8 @@
       "i",
       "p"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Every time I lost, I told myself I’d win it all back next round."
   },
   {
     "id": "70e79e996c615222dd7b",
@@ -16502,7 +16566,8 @@
       "i",
       "na"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Was I weak? I don’t know. All I know is I couldn’t control myself."
   },
   {
     "id": "97870eb4216754a7d4c3",
@@ -16520,7 +16585,8 @@
       "i",
       "p"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I knew exactly where it led. I kept going back every time."
   },
   {
     "id": "de65400d4ea40fb70bae",
@@ -16538,7 +16604,8 @@
       "i",
       "p"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I only wanted to try it once. After that, I could never stop."
   },
   {
     "id": "5495fa86d1a73d0bd2c6",
@@ -16556,7 +16623,8 @@
       "i",
       "na"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "What shames me most about my addiction is the trouble I caused everyone around me."
   },
   {
     "id": "2e6741959cb432482416",
@@ -16574,7 +16642,8 @@
       "i",
       "p"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I knew where the money had gone. I still went back to play again."
   },
   {
     "id": "b2de2ee9357aa7d12cbe",
@@ -16592,7 +16661,8 @@
       "i",
       "na"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I blame no one else. I chose this path. Nobody forced me."
   },
   {
     "id": "2e441757c858521e2e8d",
@@ -16610,7 +16680,8 @@
       "i",
       "p"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "It seemed like a small thing because someone else had to live with the consequences."
   },
   {
     "id": "e8aae58f13fb90f525c5",
@@ -16628,7 +16699,8 @@
       "i",
       "p"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "It was far from my home. I never went to see what happened there."
   },
   {
     "id": "34ffc55599456a490215",
@@ -16646,7 +16718,8 @@
       "i",
       "p"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I did it because it was easy. I had other choices."
   },
   {
     "id": "81a80430731a98884af3",
@@ -16664,7 +16737,8 @@
       "i",
       "p"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I wouldn’t have done that near my own home."
   },
   {
     "id": "74a8d20827e0703c3d8d",
@@ -16682,7 +16756,8 @@
       "i",
       "na"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "If I’m honest about how I felt then, I never gave anyone else a thought."
   },
   {
     "id": "cb0da7098074be564557",
@@ -16700,7 +16775,8 @@
       "i",
       "p"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I knew it affected other people. My own convenience mattered more to me."
   },
   {
     "id": "6a1bf1885304f56b55e8",
@@ -16718,7 +16794,8 @@
       "i",
       "p"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I did what paid off best for me. Nobody else crossed my mind."
   },
   {
     "id": "b4c9b36cdbedbe2ca299",
@@ -16736,7 +16813,8 @@
       "i",
       "na"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I only felt sorry later, when I saw the damage."
   },
   {
     "id": "28bb2255ba6e24ae5a34",
@@ -16754,7 +16832,8 @@
       "i",
       "p"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I didn’t want anyone to get sick. I never stopped to check, though."
   },
   {
     "id": "1dc8851c9732455671ef",
@@ -16772,7 +16851,8 @@
       "i",
       "na"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I wasn’t trying to hurt anyone. I just never thought about anyone else."
   },
   {
     "id": "d7ca23527fe2c28646a4",
@@ -16790,7 +16870,8 @@
       "i",
       "p"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I wasn’t there on their last day. I have no excuse."
   },
   {
     "id": "16163d029f3396a71a00",
@@ -16808,7 +16889,8 @@
       "i",
       "p"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I kept thinking I could always go home later. I never did."
   },
   {
     "id": "5e9ad067f7fb0c7401f3",
@@ -16826,7 +16908,8 @@
       "i",
       "p"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "They never asked me for a thing, so I never gave them anything."
   },
   {
     "id": "8f83e5578394cfa1cf9b",
@@ -16844,7 +16927,8 @@
       "i",
       "p"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I still carried their photo in my pocket. I never took it out to look at it."
   },
   {
     "id": "dc6c2f0518090f066d77",
@@ -16862,7 +16946,8 @@
       "p",
       "i"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Yes, I was heartless. I have nothing left to say in my defence."
   },
   {
     "id": "873bf5c3f67277296a95",
@@ -16880,7 +16965,8 @@
       "i",
       "p"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I knew they waited for me every day. I still chose to stay away."
   },
   {
     "id": "7661bd061f648f64d49a",
@@ -16898,7 +16984,8 @@
       "i",
       "p"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I always put work first. Even now, I’m not sure I’d choose differently."
   },
   {
     "id": "bd708ea1830bf1622a89",
@@ -16916,7 +17003,8 @@
       "i",
       "p"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "They were always on my mind. I tried to push the thought away because it hurt too much."
   },
   {
     "id": "49f49d74a63e7acf2793",
@@ -16934,7 +17022,8 @@
       "i",
       "p"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I knew how much they needed that money. I spent it anyway."
   },
   {
     "id": "c9e44ffd1f9fd1732364",
@@ -16952,7 +17041,8 @@
       "i",
       "na"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I never meant to hurt them. I just never once put them first."
   },
   {
     "id": "6ca8ba350fb4dc9eeff9",
@@ -16970,7 +17060,8 @@
       "i",
       "p"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I admit everything Nira just read out. I won’t dispute a single point."
   },
   {
     "id": "32160f8e05993a300661",
@@ -16988,7 +17079,8 @@
       "i",
       "p"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I know why I’m standing here, my lord."
   },
   {
     "id": "a7cd4a2bdf12d6751a84",
@@ -17006,7 +17098,8 @@
       "i",
       "p"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I will serve whatever term you see fit."
   },
   {
     "id": "0f17799ee492ea1d5a5a",
@@ -17024,7 +17117,8 @@
       "i",
       "p"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I have no excuses left."
   },
   {
     "id": "2fbc21e9520a53d77267",
@@ -17042,7 +17136,8 @@
       "i",
       "p"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I knew it was wrong all along. I just couldn’t stop."
   },
   {
     "id": "9a2ef466e38504351f0d",
@@ -17060,7 +17155,8 @@
       "i",
       "p"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "When I was alive, I never imagined a place like this really existed."
   },
   {
     "id": "7492bce37467b86bc4e5",
@@ -17078,7 +17174,8 @@
       "i",
       "p"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I’m not asking for forgiveness. I just want this over with."
   },
   {
     "id": "abe0e4682db9cab3d25e",
@@ -17096,7 +17193,8 @@
       "p",
       "i"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Go ahead and pass judgment. I’ve been waiting a long time."
   },
   {
     "id": "de7acc4080098dda0212",
@@ -17114,7 +17212,8 @@
       "i",
       "p"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I saw the person ahead of me go in. I can guess what it’s like in there."
   },
   {
     "id": "c858c9dcc823bd796cba",
@@ -17132,7 +17231,8 @@
       "i",
       "p"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "My family still doesn’t know I’m here."
   },
   {
     "id": "0f7565c9a14689c7c961",
@@ -17150,7 +17250,8 @@
       "i",
       "p"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Even if I could go back, I’m not sure I’d do anything differently."
   },
   {
     "id": "af77ee38bbebd8ad9ecb",
@@ -17168,7 +17269,8 @@
       "i",
       "p"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I thought I was a decent enough person. Then I saw my file."
   },
   {
     "id": "3f0669426ffe181b2f47",
@@ -17186,7 +17288,8 @@
       "i",
       "p"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I can face punishment. What scares me is that nobody will remember anything good about me."
   },
   {
     "id": "6cec27feab043f67bf2c",
@@ -17204,7 +17307,8 @@
       "p",
       "i"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "You’ve read it all, haven’t you? Then I have nothing to add."
   },
   {
     "id": "88dbfa894fbc0d6f0e74",
@@ -17222,7 +17326,8 @@
       "i",
       "p"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "The people I hurt probably still remember me."
   },
   {
     "id": "d24a9e09509192c3bf7a",
@@ -17240,7 +17345,8 @@
       "i",
       "p"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I’ve been counting the days until this one."
   },
   {
     "id": "3861e26a9c73b39f2923",
@@ -17258,7 +17364,8 @@
       "i",
       "p"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "As I walked up the bridge, I still thought I’d get a second chance."
   },
   {
     "id": "06652049a1612563e554",
@@ -17276,7 +17383,8 @@
       "i",
       "p"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I don’t know where to begin anymore. Please, just read the file."
   },
   {
     "id": "3c0d8001ab53d87da8b4",
@@ -17294,7 +17402,8 @@
       "i",
       "p"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "What I regret most is what I left undone."
   },
   {
     "id": "d1c08ab72daf4ccd41a0",
@@ -17312,7 +17421,8 @@
       "i",
       "p"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "If someone had asked me back then, it might never have come to this."
   },
   {
     "id": "f071eaadf7d93dd10c78",
@@ -17330,7 +17440,8 @@
       "i",
       "p"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I spent all night rehearsing. Now that I’m here, I’ve forgotten every word."
   },
   {
     "id": "916e1337e126a6af43b9",
@@ -17348,7 +17459,8 @@
       "i",
       "p"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "It’s much quieter in here than I expected."
   },
   {
     "id": "bae13fb1833c144373df",
@@ -17366,7 +17478,8 @@
       "i",
       "p"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Just one question. Will my family find out I’m here?"
   },
   {
     "id": "b97dd581422e17f30806",
@@ -17384,7 +17497,8 @@
       "p",
       "i"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "They say you really do judge us by our deeds here. I hope that’s true."
   },
   {
     "id": "76038385fb61f5816371",
@@ -17402,7 +17516,8 @@
       "i",
       "na"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Bad luck didn’t bring me here. My own actions did."
   },
   {
     "id": "bbecbb1e819e13f2a096",
@@ -17420,7 +17535,8 @@
       "i",
       "p"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "When I was alive, I never thought anyone would actually weigh my deeds."
   },
   {
     "id": "5fdf7f59939930e64094",
@@ -17438,7 +17554,8 @@
       "i",
       "p"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I don’t expect you to understand. Please just hear me out."
   },
   {
     "id": "62eea5a30fb9bcf2299e",
@@ -17456,7 +17573,8 @@
       "i",
       "p"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "If you give me a harsh sentence, I have no right to bargain."
   },
   {
     "id": "6225b4fdc99c7c5efa8e",
@@ -17474,7 +17592,8 @@
       "i",
       "p"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "People told me this place was real. I didn’t believe them then."
   },
   {
     "id": "c0f6c0512b8fc91bfc1c",
@@ -17492,7 +17611,8 @@
       "i",
       "p"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Standing here, I finally see that nothing I did ever went away."
   },
   {
     "id": "2228c6677e1f302a692a",
@@ -17510,7 +17630,8 @@
       "i",
       "na"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I can face the verdict. I’m afraid I won’t get to explain everything."
   },
   {
     "id": "b97447bad417f85e44c3",
@@ -17528,7 +17649,8 @@
       "i",
       "p"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I’ve always known exactly who got hurt because of me."
   },
   {
     "id": "002c45ccb6a3c2a8a635",
@@ -17546,7 +17668,8 @@
       "i",
       "p"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I don’t know who to apologise to first. There are too many to count."
   },
   {
     "id": "225b4dd81f4163962748",
@@ -17564,7 +17687,8 @@
       "p",
       "i"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Take as long as you need. I’m in no hurry to go anywhere."
   },
   {
     "id": "d7a2064a19ed2d94ecae",
@@ -17582,7 +17706,8 @@
       "i",
       "p"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I thought death was the end. I never imagined I’d still have to answer for anything."
   },
   {
     "id": "1c20639b2752779c429d",
@@ -17600,7 +17725,8 @@
       "i",
       "p"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "If you asked me now whether I’m sorry, I am. Truly. But it’s too late."
   },
   {
     "id": "ea8b97a0fbcab8d8c1a5",
@@ -17618,7 +17744,8 @@
       "i",
       "p"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I remember every face. I haven’t forgotten a single person I hurt."
   },
   {
     "id": "3d16eaa731c672db17ee",
@@ -17636,7 +17763,8 @@
       "i",
       "p"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I was still making up excuses on the way here. Now that I’m facing you, I can’t think of one."
   },
   {
     "id": "a52f81b50e445d6906fd",
@@ -17654,7 +17782,8 @@
       "i",
       "na"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I don’t need your pity. I just want a fair outcome."
   },
   {
     "id": "e82bc926c68699ba76c6",
@@ -17672,7 +17801,8 @@
       "i",
       "p"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "All I know for certain is that I can never go back and put things right."
   },
   {
     "id": "0ac1ba29bb7371b0061f",
@@ -17687,7 +17817,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Three seconds of silence pass. Then the spirit’s voice changes completely."
   },
   {
     "id": "892b77b3e3fb17f4ea98",
@@ -17702,7 +17833,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "The spirit’s hands shake so much that even Nira’s file trembles."
   },
   {
     "id": "8f20aea271ef92aa9fc5",
@@ -17717,7 +17849,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "The spirit looks down and speaks much more softly."
   },
   {
     "id": "ebaad0cccda820d1631b",
@@ -17732,7 +17865,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "The spirit swallows loudly and begins to stammer."
   },
   {
     "id": "bf021c79c83909164396",
@@ -17747,7 +17881,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "The spirit’s face changes in an instant, as if caught in the act."
   },
   {
     "id": "e43401180e1d9f80efd7",
@@ -17762,7 +17897,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "The spirit opens their mouth to go on. No sound comes out."
   },
   {
     "id": "dde5df053f5d66c910f1",
@@ -17777,7 +17913,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "The spirit’s shoulders slump a little, as if the weight has become too much."
   },
   {
     "id": "ccc02bca7576044737f5",
@@ -17792,7 +17929,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "The spirit glances at the file in Nira’s hands, then bows their head and falls silent."
   },
   {
     "id": "357189c10db2c0ce049c",
@@ -17807,7 +17945,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "The defiance vanishes in an instant. Only a whisper remains."
   },
   {
     "id": "8e6c19caaf7a815ad74c",
@@ -17822,7 +17961,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "The spirit clenches both fists, but the words are barely audible."
   },
   {
     "id": "da2d0daeb7c5f9314778",
@@ -17837,7 +17977,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "The corner of the spirit’s mouth trembles before the truth finally comes out."
   },
   {
     "id": "199180e3cdcba0013960",
@@ -17852,7 +17993,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "The spirit lets out a long sigh, as if finally setting down a heavy burden."
   },
   {
     "id": "207900ec67bcdea7829a",
@@ -17867,7 +18009,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "The spirit repeats the line in exactly the same tone. There’s nothing to press here."
   },
   {
     "id": "0aee7479b904e2cba14a",
@@ -17882,7 +18025,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "The answer comes without hesitation and matches the file word for word."
   },
   {
     "id": "7e4c9c7f7e684e0b184f",
@@ -17897,7 +18041,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "The spirit presses both palms together and repeats the answer, adding nothing."
   },
   {
     "id": "7b99050a3cdeea424bc4",
@@ -17912,7 +18057,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "The spirit stands still, expression unchanged."
   },
   {
     "id": "74b290e945387331a621",
@@ -17927,7 +18073,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "The spirit meets your gaze without looking away."
   },
   {
     "id": "1806b42fda14ad060d5a",
@@ -17942,7 +18089,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "The spirit gives a slight nod, as if expecting this question."
   },
   {
     "id": "ad07afdc5f37426e6390",
@@ -17973,7 +18121,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "The spirit doesn’t flinch. Pressing this point will get you nowhere."
   },
   {
     "id": "ae651c27e8c8cd671a3f",
@@ -17988,7 +18137,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "The spirit shrugs, apparently puzzled that you picked this line."
   },
   {
     "id": "70f38c138b4832ee8f0a",
@@ -18003,7 +18153,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "The spirit waits calmly for Nira to finish writing."
   },
   {
     "id": "a3af9dd59bf2e4abb9ad",
@@ -18018,7 +18169,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "The spirit folds both arms and repeats the answer just as confidently."
   },
   {
     "id": "182cca3945f7f6c58cf1",
@@ -18033,7 +18185,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "The spirit’s gaze is steady. There seems to be nothing to hide here."
   },
   {
     "id": "700f54d0299ef65709aa",
@@ -22245,7 +22398,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Wait for the battle to end."
   },
   {
     "id": "dc3c59f8c0e2d51ada35",
@@ -22924,7 +23078,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Wait for the battle to end."
   },
   {
     "id": "9ce98083b4c9d492f170",
@@ -23086,7 +23241,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Escorting a spirit"
   },
   {
     "id": "929a39fb53c0dd4186ce",
@@ -25326,7 +25482,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Enemy"
   },
   {
     "id": "81ffa0704841fdd16541",
@@ -41278,7 +41435,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Escorting a spirit"
   },
   {
     "id": "80ccc72920a8b3cc6523",
@@ -41295,7 +41453,8 @@
     "variables": [
       "station"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Repairing {station}"
   },
   {
     "id": "aa0079a1e03236f18b3e",
@@ -41312,7 +41471,8 @@
     "variables": [
       "station"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Building {station}"
   },
   {
     "id": "918580bea71d4d864c54",
@@ -41327,7 +41487,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Building"
   },
   {
     "id": "5d181669b9bacf51bbf3",
@@ -41344,7 +41505,8 @@
     "variables": [
       "station"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "On duty at {station}"
   },
   {
     "id": "e08aa317a0c66f8e1b84",
@@ -41359,7 +41521,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Station"
   },
   {
     "id": "22a37e71a23c4ab58094",
@@ -41374,7 +41537,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Available for duty"
   },
   {
     "id": "7b99c54a9640de98beb2",
@@ -41389,7 +41553,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Cannot take this warrant"
   },
   {
     "id": "f2f1982cc5e9afebd6dd",
@@ -41406,7 +41571,8 @@
     "variables": [
       "name"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "{name} must supervise this station"
   },
   {
     "id": "473a656f453f65c0a354",
@@ -41421,7 +41587,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Cannot take this warrant"
   },
   {
     "id": "bcda38c2fb28c72fa428",
@@ -41468,7 +41635,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Green"
   },
   {
     "id": "e8878b2c613c200feb8b",
@@ -41485,7 +41653,8 @@
     "variables": [
       "color"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "{color} spirit"
   },
   {
     "id": "b2980f9007a9347caac2",
@@ -41516,7 +41685,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Keeper abilities and costs"
   },
   {
     "id": "d695a28754d073b1bfd6",
@@ -41536,7 +41706,8 @@
       "wisdom",
       "mercy"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Strength {force} · Order {order} · Wisdom {wisdom} · Mercy {mercy}"
   },
   {
     "id": "39f0a0f50645d2e0fbec",
@@ -41551,7 +41722,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Benefit"
   },
   {
     "id": "221fd57741ea0f883ebd",
@@ -41566,7 +41738,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Standard supervision"
   },
   {
     "id": "fd99edca2f5f51b3fbe8",
@@ -41581,7 +41754,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Cost"
   },
   {
     "id": "715c0d3b1e58d62f0eb1",
@@ -41596,7 +41770,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "None"
   },
   {
     "id": "079dc9736e9f59340e2d",
@@ -41611,7 +41786,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Cannot take this warrant yet"
   },
   {
     "id": "2bbb5b7fe0cbcdbd4b85",
@@ -41626,7 +41802,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Good match for this trait"
   },
   {
     "id": "b3b25715d6df26e05a14",
@@ -41643,7 +41820,8 @@
     "variables": [
       "cost"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Cost · {cost}"
   },
   {
     "id": "83451667e5428452d0cc",
@@ -41658,7 +41836,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Choose a keeper"
   },
   {
     "id": "1f55f9248bf17093f246",
@@ -41673,7 +41852,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Choose a keeper"
   },
   {
     "id": "650f0075fa613028a72a",
@@ -41688,7 +41868,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "See the handbook for benefits and costs"
   },
   {
     "id": "ba6b3587e7f4936b113d",
@@ -41703,7 +41884,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "No reapers on staff yet"
   },
   {
     "id": "cdceab6422f4bc97cdc9",
@@ -41722,7 +41904,8 @@
       "busy",
       "free"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Zone helpers · {total} total · {busy} busy · {free} available"
   },
   {
     "id": "5b2743adb8ef8458e36e",
@@ -41830,7 +42013,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Team reports"
   },
   {
     "id": "2f74400e05516a68d1e0",
@@ -41847,7 +42031,8 @@
     "variables": [
       "count"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": " · {count} new"
   },
   {
     "id": "85f4f6b7c84b263d213a",
@@ -41862,7 +42047,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "These reports show completed work. Reading them won’t repeat a verdict or punishment."
   },
   {
     "id": "9961592180bdd14f0f04",
@@ -41877,7 +42063,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "No extra team bonus"
   },
   {
     "id": "9c7f4be08b8e95944c70",
@@ -41892,7 +42079,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Mark as read"
   },
   {
     "id": "d95edf489c409827a529",
@@ -41955,7 +42143,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Taan · Keeps order"
   },
   {
     "id": "71ef954d519f294fdf57",
@@ -41970,7 +42159,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "City order rises by 2 when the right station completes the sentence."
   },
   {
     "id": "5b986f73229edd743e99",
@@ -41985,7 +42175,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Taan must stay until the sentence ends, so he cannot build or repair anything during that time."
   },
   {
     "id": "0fb19ba8f634f3ea5eca",
@@ -42000,7 +42191,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Boon · Reduces karma"
   },
   {
     "id": "94805ebfdcdfd93061db",
@@ -42015,7 +42207,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Yama loses 1 karma when the right station completes the sentence."
   },
   {
     "id": "ea7ae8bb3960109a3911",
@@ -42030,7 +42223,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "The sentence takes 20% longer. Boon cannot help anyone recover during that time."
   },
   {
     "id": "32f588036ac5a7613dda",
@@ -42045,7 +42239,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Plerng · Handles resistance"
   },
   {
     "id": "5f8afc950d8165208186",
@@ -42060,7 +42255,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Resistance causes no delay. A fair sentence deters the spirit, though they may still feel no remorse."
   },
   {
     "id": "f6148ede535f8d38b1a2",
@@ -42075,7 +42271,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Each warrant costs two extra rice balls. There is no random increase in punishment or karma."
   },
   {
     "id": "a04d426c199bc26a45a4",
@@ -42090,7 +42287,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Dam · Supervises groups"
   },
   {
     "id": "c65eefa384dc18524c7d",
@@ -42105,7 +42303,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Dam works 25% faster once a helper reaches the station and at least two spirits are there."
   },
   {
     "id": "382fc2b47d6296ab8084",
@@ -42120,7 +42319,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "The worker must be present and cannot gather materials or make repairs while helping."
   },
   {
     "id": "8a104c7abab483f74d1d",
@@ -42135,7 +42335,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Kan · Reveals the truth"
   },
   {
     "id": "0718d34c9eca917365a2",
@@ -42150,7 +42351,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Kan reveals one fact before you issue a warrant, including possible grounds for leniency. Completing a sentence at the right station earns one clue. You can store up to three."
   },
   {
     "id": "2852ffbfce9efb4fb052",
@@ -42165,7 +42367,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Asking for a clue costs 4 MP and 4 morale, with a 30-second cooldown. A stored clue covers the MP cost. Morale and cooldown still apply."
   },
   {
     "id": "ed2b3c77ca846c13d9f0",
@@ -42180,7 +42383,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Keeper · Standard duty"
   },
   {
     "id": "b966fdd741ad3c00429b",
@@ -42195,7 +42399,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Supervises the sentence as usual."
   },
   {
     "id": "f1f30a8d5eaa4f123b35",
@@ -42210,7 +42415,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Standard morale and supply costs apply."
   },
   {
     "id": "9a87b133428cfd938e37",
@@ -42292,7 +42498,8 @@
       "name",
       "fact"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "🔮 {name} uncovered a fact — {fact}"
   },
   {
     "id": "5d02aecbe135016ad790",
@@ -42310,7 +42517,8 @@
       "name",
       "merit"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "🔮 {name} checked a claim — “{merit}” was made up."
   },
   {
     "id": "07bdfdc1f9b1ecf52b3b",
@@ -42325,7 +42533,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Case facts"
   },
   {
     "id": "e2e1d4191c35ad915f4d",
@@ -42340,7 +42549,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Claimed good deed"
   },
   {
     "id": "4de41700f1af8e85a5ef",
@@ -47739,7 +47949,8 @@
     "variables": [
       "coin"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "+{coin} karma coins"
   },
   {
     "id": "658bef9fe64476a61604",
@@ -47756,7 +47967,8 @@
     "variables": [
       "skill"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "New finishing move · {skill}"
   },
   {
     "id": "a45a60cc85e538ec3ecf",
@@ -47775,7 +47987,8 @@
       "fight",
       "parts"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Tier {tier}{fight} · Bonus · {parts} · You also earn the rewards for your chosen path."
   },
   {
     "id": "1d388de4895c6b93d2b1",
@@ -47790,7 +48003,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": " · Battle required to complete this quest"
   },
   {
     "id": "9c6d411e800d7a3b4502",
@@ -47807,7 +48021,8 @@
     "variables": [
       "coin"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "{coin} karma coins"
   },
   {
     "id": "b1dc6197718d17b01565",
@@ -47824,7 +48039,8 @@
     "variables": [
       "skill"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "New finishing move · {skill}"
   },
   {
     "id": "8790193f8d17e673477c",
@@ -47841,7 +48057,8 @@
     "variables": [
       "title"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Quest · {title}"
   },
   {
     "id": "9b61f69647bcb053de64",
@@ -47858,7 +48075,8 @@
     "variables": [
       "count"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Quests ({count})"
   },
   {
     "id": "ed09db5c183389670bae",
@@ -47873,7 +48091,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Active quests"
   },
   {
     "id": "84472f31a56ef4a110af",
@@ -47888,7 +48107,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Continue after the main event ends"
   },
   {
     "id": "52235e4f982da6c66ec4",
@@ -47903,7 +48123,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "View all quests"
   },
   {
     "id": "e73e765772d3b45c0651",
@@ -47920,7 +48141,8 @@
     "variables": [
       "receipt"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Received · {receipt}"
   },
   {
     "id": "c56cca7d767d84b6044a",
@@ -47935,7 +48157,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Tracking"
   },
   {
     "id": "3a7f42d9c1541f547300",
@@ -47950,7 +48173,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Track"
   },
   {
     "id": "ab0329d94f8dd12e4caa",
@@ -47965,7 +48189,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Read journal"
   },
   {
     "id": "3fccfde1e47782706708",
@@ -47980,7 +48205,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "View details"
   },
   {
     "id": "8f8c103fda42918a44b7",
@@ -47995,7 +48221,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "Story notes"
   },
   {
@@ -48011,7 +48237,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "Quests"
   },
   {
@@ -48027,7 +48253,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "Talk to a quest giver to get started. Accepted quests stay in this save slot."
   },
   {
@@ -49161,7 +49387,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Green"
   },
   {
     "id": "7d4e1d94657dcee633e7",
@@ -49247,21 +49474,6 @@
     "id": "eacf56fd1012e31f320b",
     "th": "สีของวิญญาณ กับการเลือกผู้คุม",
     "file": "src/sentencing-guide.js",
-    "line": 5,
-    "kind": "ui",
-    "speaker": null,
-    "context": {
-      "before": null,
-      "after": null
-    },
-    "template": false,
-    "variables": [],
-    "status": "missing"
-  },
-  {
-    "id": "c25892b448f5d4fd9099",
-    "th": "ชื่อของวิญญาณมีไอคอนและสีนำหน้า บอกว่าเขาวางตัวแบบไหนตอนอยู่ในศาล สีถูกกำหนดครั้งเดียวตอนเข้าศาลและไม่เปลี่ยนหลังสอบสวน เลือกผู้คุมจากสีได้ตั้งแต่ต้น",
-    "file": "src/sentencing-guide.js",
     "line": 6,
     "kind": "ui",
     "speaker": null,
@@ -49271,11 +49483,12 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Spirit colours and keeper selection"
   },
   {
-    "id": "e48a12d0c05d9bcd05b4",
-    "th": "🔮 สีม่วง · ปิดบังความจริง",
+    "id": "c25892b448f5d4fd9099",
+    "th": "ชื่อของวิญญาณมีไอคอนและสีนำหน้า บอกว่าเขาวางตัวแบบไหนตอนอยู่ในศาล สีถูกกำหนดครั้งเดียวตอนเข้าศาลและไม่เปลี่ยนหลังสอบสวน เลือกผู้คุมจากสีได้ตั้งแต่ต้น",
     "file": "src/sentencing-guide.js",
     "line": 7,
     "kind": "ui",
@@ -49286,13 +49499,30 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "The icon and colour beside a spirit’s name show how they behave in court. Both stay the same throughout questioning, so you can choose a keeper as soon as the spirit arrives."
+  },
+  {
+    "id": "e48a12d0c05d9bcd05b4",
+    "th": "🔮 สีม่วง · ปิดบังความจริง",
+    "file": "src/sentencing-guide.js",
+    "line": 8,
+    "kind": "ui",
+    "speaker": null,
+    "context": {
+      "before": null,
+      "after": null
+    },
+    "template": false,
+    "variables": [],
+    "status": "has_en",
+    "en": "🔮 Purple · Hiding the truth"
   },
   {
     "id": "dfa5de4cd4f9dd4082d6",
     "th": "สัญญาณ",
     "file": "src/sentencing-guide.js",
-    "line": 8,
+    "line": 9,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -49301,13 +49531,14 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Signs"
   },
   {
     "id": "7869f20285e77bb2472e",
     "th": "พูดไม่หมด มีบุญที่แต่งขึ้น มีความลับของตัวเอง หรือซ่อนกรรมหนักไว้ในสำนวน",
     "file": "src/sentencing-guide.js",
-    "line": 8,
+    "line": 9,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -49316,13 +49547,14 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "The spirit leaves things out, invents good deeds, keeps a secret or conceals a serious offence."
   },
   {
     "id": "b6fc1deb14a952fa6d62",
     "th": "ผู้คุมที่เหมาะ",
     "file": "src/sentencing-guide.js",
-    "line": 9,
+    "line": 10,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -49331,13 +49563,14 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Recommended keeper"
   },
   {
     "id": "817a83f0e40dfcf81fc2",
     "th": "กานต์",
     "file": "src/sentencing-guide.js",
-    "line": 9,
+    "line": 10,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -49346,42 +49579,12 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "Kan"
   },
   {
     "id": "d27bc2cf51e08b961816",
     "th": "เพราะ",
-    "file": "src/sentencing-guide.js",
-    "line": 10,
-    "kind": "ui",
-    "speaker": null,
-    "context": {
-      "before": null,
-      "after": null
-    },
-    "template": false,
-    "variables": [],
-    "status": "missing"
-  },
-  {
-    "id": "5704c09127dfd716a17c",
-    "th": "กานต์เปิดข้อเท็จจริงที่ซ่อนอยู่ให้ 1 ประเด็นก่อนออกหมาย รวมถึงเหตุบรรเทาโทษ",
-    "file": "src/sentencing-guide.js",
-    "line": 10,
-    "kind": "ui",
-    "speaker": null,
-    "context": {
-      "before": null,
-      "after": null
-    },
-    "template": false,
-    "variables": [],
-    "status": "missing"
-  },
-  {
-    "id": "40c1d93d381ef1262c11",
-    "th": "🔥 สีแดง · ดื้อและต่อต้าน",
     "file": "src/sentencing-guide.js",
     "line": 11,
     "kind": "ui",
@@ -49392,13 +49595,46 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Why"
+  },
+  {
+    "id": "5704c09127dfd716a17c",
+    "th": "กานต์เปิดข้อเท็จจริงที่ซ่อนอยู่ให้ 1 ประเด็นก่อนออกหมาย รวมถึงเหตุบรรเทาโทษ",
+    "file": "src/sentencing-guide.js",
+    "line": 11,
+    "kind": "ui",
+    "speaker": null,
+    "context": {
+      "before": null,
+      "after": null
+    },
+    "template": false,
+    "variables": [],
+    "status": "has_en",
+    "en": "Kan reveals one hidden fact before you issue the warrant. This can include a reason for leniency."
+  },
+  {
+    "id": "40c1d93d381ef1262c11",
+    "th": "🔥 สีแดง · ดื้อและต่อต้าน",
+    "file": "src/sentencing-guide.js",
+    "line": 12,
+    "kind": "ui",
+    "speaker": null,
+    "context": {
+      "before": null,
+      "after": null
+    },
+    "template": false,
+    "variables": [],
+    "status": "has_en",
+    "en": "🔥 Red · Defiant"
   },
   {
     "id": "98d1db5b932e7ef72158",
     "th": "สัญญาณ",
     "file": "src/sentencing-guide.js",
-    "line": 12,
+    "line": 13,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -49407,13 +49643,14 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Signs"
   },
   {
     "id": "b1ec4a8463695ef3879a",
     "th": "ขัดขืนไม่ยอมเดินเอง หรือปฏิเสธเสียงแข็งในข้อหาที่หนักที่สุด",
     "file": "src/sentencing-guide.js",
-    "line": 12,
+    "line": 13,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -49422,13 +49659,14 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "The spirit refuses to walk or firmly denies the most serious charge."
   },
   {
     "id": "09333f3e0fb8fad9b3a5",
     "th": "ผู้คุมที่เหมาะ",
     "file": "src/sentencing-guide.js",
-    "line": 13,
+    "line": 14,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -49437,13 +49675,14 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Recommended keeper"
   },
   {
     "id": "1f647b7a3a840a2b2f1e",
     "th": "เพลิง",
     "file": "src/sentencing-guide.js",
-    "line": 13,
+    "line": 14,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -49452,42 +49691,12 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "Plerng"
   },
   {
     "id": "65163d0ddd2bc0690361",
     "th": "เพราะ",
-    "file": "src/sentencing-guide.js",
-    "line": 14,
-    "kind": "ui",
-    "speaker": null,
-    "context": {
-      "before": null,
-      "after": null
-    },
-    "template": false,
-    "variables": [],
-    "status": "missing"
-  },
-  {
-    "id": "65cf055c977ef1b19fde",
-    "th": "เพลิงคุมวิญญาณต่อต้านได้โดยไม่เสียเวลาจากการขัดขืน แลกกับเสบียงเพิ่ม 2 ห่อต่อหมาย",
-    "file": "src/sentencing-guide.js",
-    "line": 14,
-    "kind": "ui",
-    "speaker": null,
-    "context": {
-      "before": null,
-      "after": null
-    },
-    "template": false,
-    "variables": [],
-    "status": "missing"
-  },
-  {
-    "id": "3fed522403a5928ef67f",
-    "th": "🍃 สีเขียว · ยอมรับและพร้อมแก้ไข",
     "file": "src/sentencing-guide.js",
     "line": 15,
     "kind": "ui",
@@ -49498,13 +49707,46 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Why"
+  },
+  {
+    "id": "65cf055c977ef1b19fde",
+    "th": "เพลิงคุมวิญญาณต่อต้านได้โดยไม่เสียเวลาจากการขัดขืน แลกกับเสบียงเพิ่ม 2 ห่อต่อหมาย",
+    "file": "src/sentencing-guide.js",
+    "line": 15,
+    "kind": "ui",
+    "speaker": null,
+    "context": {
+      "before": null,
+      "after": null
+    },
+    "template": false,
+    "variables": [],
+    "status": "has_en",
+    "en": "Plerng prevents resistance from delaying the sentence. Each warrant costs two extra rice balls."
+  },
+  {
+    "id": "3fed522403a5928ef67f",
+    "th": "🍃 สีเขียว · ยอมรับและพร้อมแก้ไข",
+    "file": "src/sentencing-guide.js",
+    "line": 16,
+    "kind": "ui",
+    "speaker": null,
+    "context": {
+      "before": null,
+      "after": null
+    },
+    "template": false,
+    "variables": [],
+    "status": "has_en",
+    "en": "🍃 Green · Ready to make amends"
   },
   {
     "id": "0b4d34fc2edae22ebf22",
     "th": "สัญญาณ",
     "file": "src/sentencing-guide.js",
-    "line": 16,
+    "line": 17,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -49513,13 +49755,14 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Signs"
   },
   {
     "id": "6b51755779d874b70c05",
     "th": "ตอบตรง ยอมรับสิ่งที่ทำ ไม่ขัดขืน",
     "file": "src/sentencing-guide.js",
-    "line": 16,
+    "line": 17,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -49528,13 +49771,14 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "The spirit answers directly, admits what happened and cooperates."
   },
   {
     "id": "26417501d752a3cabf9f",
     "th": "ผู้คุมที่เหมาะ",
     "file": "src/sentencing-guide.js",
-    "line": 17,
+    "line": 18,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -49543,13 +49787,14 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Recommended keeper"
   },
   {
     "id": "cfb3edac147f7ac55aef",
     "th": "บุญ",
     "file": "src/sentencing-guide.js",
-    "line": 17,
+    "line": 18,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -49558,42 +49803,12 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "Boon"
   },
   {
     "id": "37321aa98e071398316a",
     "th": "เพราะ",
-    "file": "src/sentencing-guide.js",
-    "line": 18,
-    "kind": "ui",
-    "speaker": null,
-    "context": {
-      "before": null,
-      "after": null
-    },
-    "template": false,
-    "variables": [],
-    "status": "missing"
-  },
-  {
-    "id": "b1b1c7c7b15944751299",
-    "th": "วิญญาณร่วมมือดี เหมาะกับผู้คุมที่ช่วยลดกรรมของยามา ถ้าตัดสินถูกและงานลงทัณฑ์จบ กรรมของยามา −1 แลกกับใช้เวลาลงทัณฑ์เพิ่ม 20%",
-    "file": "src/sentencing-guide.js",
-    "line": 18,
-    "kind": "ui",
-    "speaker": null,
-    "context": {
-      "before": null,
-      "after": null
-    },
-    "template": false,
-    "variables": [],
-    "status": "missing"
-  },
-  {
-    "id": "acc875f2b808391f2a97",
-    "th": "ผู้คุมที่ไม่ผูกกับสี",
     "file": "src/sentencing-guide.js",
     "line": 19,
     "kind": "ui",
@@ -49604,11 +49819,28 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Why"
   },
   {
-    "id": "38ce72745bf8e36253c9",
-    "th": "ทัณฑ์",
+    "id": "b1b1c7c7b15944751299",
+    "th": "วิญญาณร่วมมือดี เหมาะกับผู้คุมที่ช่วยลดกรรมของยามา ถ้าตัดสินถูกและงานลงทัณฑ์จบ กรรมของยามา −1 แลกกับใช้เวลาลงทัณฑ์เพิ่ม 20%",
+    "file": "src/sentencing-guide.js",
+    "line": 19,
+    "kind": "ui",
+    "speaker": null,
+    "context": {
+      "before": null,
+      "after": null
+    },
+    "template": false,
+    "variables": [],
+    "status": "has_en",
+    "en": "A cooperative spirit is a good match for Boon. If you choose the right station and Boon completes the sentence, Yama loses 1 karma. The sentence takes 20% longer."
+  },
+  {
+    "id": "acc875f2b808391f2a97",
+    "th": "ผู้คุมที่ไม่ผูกกับสี",
     "file": "src/sentencing-guide.js",
     "line": 20,
     "kind": "ui",
@@ -49619,14 +49851,30 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
+    "en": "Keepers for any colour"
+  },
+  {
+    "id": "38ce72745bf8e36253c9",
+    "th": "ทัณฑ์",
+    "file": "src/sentencing-guide.js",
+    "line": 21,
+    "kind": "ui",
+    "speaker": null,
+    "context": {
+      "before": null,
+      "after": null
+    },
+    "template": false,
+    "variables": [],
+    "status": "has_en",
     "en": "Taan"
   },
   {
     "id": "fed9042821792ff5b437",
     "th": "เลือกเมื่ออยากได้ระเบียบเมือง +2 และไม่ต้องใช้คนไปสร้างหรือซ่อมอาคารระหว่างนั้น",
     "file": "src/sentencing-guide.js",
-    "line": 20,
+    "line": 21,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -49635,42 +49883,12 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Choose Taan for +2 city order if you can spare him from construction and repairs."
   },
   {
     "id": "93c5bd9a88db2b3292ed",
     "th": "ดำ",
-    "file": "src/sentencing-guide.js",
-    "line": 21,
-    "kind": "ui",
-    "speaker": null,
-    "context": {
-      "before": null,
-      "after": null
-    },
-    "template": false,
-    "variables": [],
-    "status": "en_not_shown",
-    "en": "Dam"
-  },
-  {
-    "id": "7c404ad5b1674bc2b6f7",
-    "th": "เลือกเมื่อมีคนงานช่วยถึงสถานีเดียวกันจริงและมีวิญญาณอย่างน้อย 2 ดวงในสถานีเดียวกัน คนงานช่วยดูแลงานสถานีโดยไม่ลดเวลาทัณฑ์ที่เลือก",
-    "file": "src/sentencing-guide.js",
-    "line": 21,
-    "kind": "ui",
-    "speaker": null,
-    "context": {
-      "before": null,
-      "after": null
-    },
-    "template": false,
-    "variables": [],
-    "status": "missing"
-  },
-  {
-    "id": "57d3648c5e500210365e",
-    "th": "จำไว้",
     "file": "src/sentencing-guide.js",
     "line": 22,
     "kind": "ui",
@@ -49681,56 +49899,44 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Dam"
+  },
+  {
+    "id": "7c404ad5b1674bc2b6f7",
+    "th": "เลือกเมื่อมีคนงานช่วยถึงสถานีเดียวกันจริงและมีวิญญาณอย่างน้อย 2 ดวงในสถานีเดียวกัน คนงานช่วยดูแลงานสถานีโดยไม่ลดเวลาทัณฑ์ที่เลือก",
+    "file": "src/sentencing-guide.js",
+    "line": 22,
+    "kind": "ui",
+    "speaker": null,
+    "context": {
+      "before": null,
+      "after": null
+    },
+    "template": false,
+    "variables": [],
+    "status": "has_en",
+    "en": "Choose Dam when a helper has reached the station and at least two spirits are there. The worker helps run the station for the full sentence."
+  },
+  {
+    "id": "57d3648c5e500210365e",
+    "th": "จำไว้",
+    "file": "src/sentencing-guide.js",
+    "line": 23,
+    "kind": "ui",
+    "speaker": null,
+    "context": {
+      "before": null,
+      "after": null
+    },
+    "template": false,
+    "variables": [],
+    "status": "has_en",
+    "en": "Remember"
   },
   {
     "id": "577d6a0a0bd272a8280d",
     "th": "สีบอก",
-    "file": "src/sentencing-guide.js",
-    "line": 23,
-    "kind": "ui",
-    "speaker": null,
-    "context": {
-      "before": null,
-      "after": null
-    },
-    "template": false,
-    "variables": [],
-    "status": "missing"
-  },
-  {
-    "id": "5fe186e6c2cf1f69e861",
-    "th": "พฤติกรรม",
-    "file": "src/sentencing-guide.js",
-    "line": 23,
-    "kind": "ui",
-    "speaker": null,
-    "context": {
-      "before": null,
-      "after": null
-    },
-    "template": false,
-    "variables": [],
-    "status": "missing"
-  },
-  {
-    "id": "28b8c8ac8d7875e79fab",
-    "th": "ไม่ได้บอกว่าผิดมากหรือน้อย วิญญาณสีเขียวอาจมีกรรมหนักมาก วิญญาณสีม่วงอาจเบากว่าที่คิด ยังต้องไต่สวนและเลือกสถานที่ให้ตรงกรรมเสมอ",
-    "file": "src/sentencing-guide.js",
-    "line": 23,
-    "kind": "ui",
-    "speaker": null,
-    "context": {
-      "before": null,
-      "after": null
-    },
-    "template": false,
-    "variables": [],
-    "status": "missing"
-  },
-  {
-    "id": "2b8cdf6f477dc6aa1da2",
-    "th": "ถ้ามีทั้งเรื่องซ่อนและขัดขืนไม่ยอมเดิน ชื่อจะเป็นสีแดงก่อน แต่ถ้าซ่อนแล้วแค่ปฏิเสธเสียงแข็ง จะเป็นสีม่วง สีนี้กำหนดตอนเข้าศาล เปิดความจริงจนครบแล้วก็ไม่เปลี่ยน และไม่ใช่สีตัวเลขในสำนวน ดูหน้า \"อ่านค่าสีในสำนวน\" แยกต่างหาก",
     "file": "src/sentencing-guide.js",
     "line": 24,
     "kind": "ui",
@@ -49741,13 +49947,14 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Colour shows "
   },
   {
-    "id": "d2aa9813bc888af0bcad",
-    "th": "ผลของทีมดูแลคดี",
+    "id": "5fe186e6c2cf1f69e861",
+    "th": "พฤติกรรม",
     "file": "src/sentencing-guide.js",
-    "line": 26,
+    "line": 24,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -49756,11 +49963,44 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "behaviour"
   },
   {
-    "id": "819bda71efaa0a630963",
-    "th": "สถานที่และข้อเท็จจริงเป็นตัวตัดสินความยุติธรรม ผู้คุมช่วยให้งานดำเนินต่างกัน โบนัสของทัณฑ์ บุญ และกานต์นับเมื่อตัดสินถูก คือสถานที่ตรงกรรม โบนัสนับเฉพาะงานลงทัณฑ์ ไม่นับการส่งตัวขึ้นประตูสวรรค์ และผู้คุมต้องเป็นคนเดิมจนจบงาน",
+    "id": "28b8c8ac8d7875e79fab",
+    "th": "ไม่ได้บอกว่าผิดมากหรือน้อย วิญญาณสีเขียวอาจมีกรรมหนักมาก วิญญาณสีม่วงอาจเบากว่าที่คิด ยังต้องไต่สวนและเลือกสถานที่ให้ตรงกรรมเสมอ",
+    "file": "src/sentencing-guide.js",
+    "line": 24,
+    "kind": "ui",
+    "speaker": null,
+    "context": {
+      "before": null,
+      "after": null
+    },
+    "template": false,
+    "variables": [],
+    "status": "has_en",
+    "en": "and tells you nothing about the severity of the offence. A green spirit may have committed a grave offence. A purple spirit’s offence may be minor. Always investigate and choose a station that fits the deeds."
+  },
+  {
+    "id": "2b8cdf6f477dc6aa1da2",
+    "th": "ถ้ามีทั้งเรื่องซ่อนและขัดขืนไม่ยอมเดิน ชื่อจะเป็นสีแดงก่อน แต่ถ้าซ่อนแล้วแค่ปฏิเสธเสียงแข็ง จะเป็นสีม่วง สีนี้กำหนดตอนเข้าศาล เปิดความจริงจนครบแล้วก็ไม่เปลี่ยน และไม่ใช่สีตัวเลขในสำนวน ดูหน้า \"อ่านค่าสีในสำนวน\" แยกต่างหาก",
+    "file": "src/sentencing-guide.js",
+    "line": 25,
+    "kind": "ui",
+    "speaker": null,
+    "context": {
+      "before": null,
+      "after": null
+    },
+    "template": false,
+    "variables": [],
+    "status": "has_en",
+    "en": "A spirit who hides facts and refuses to walk appears red. If they hide facts and only deny a charge, they appear purple. The colour stays the same even after you uncover everything. For the numbers in the case file, see “Reading the colours in a case file”."
+  },
+  {
+    "id": "d2aa9813bc888af0bcad",
+    "th": "ผลของทีมดูแลคดี",
     "file": "src/sentencing-guide.js",
     "line": 27,
     "kind": "ui",
@@ -49771,11 +50011,12 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "How keepers affect a case"
   },
   {
-    "id": "aff59f387d4bb8f5449c",
-    "th": "ทัณฑ์ · คุมงานเป็นระเบียบ",
+    "id": "819bda71efaa0a630963",
+    "th": "สถานที่และข้อเท็จจริงเป็นตัวตัดสินความยุติธรรม ผู้คุมช่วยให้งานดำเนินต่างกัน โบนัสของทัณฑ์ บุญ และกานต์นับเมื่อตัดสินถูก คือสถานที่ตรงกรรม โบนัสนับเฉพาะงานลงทัณฑ์ ไม่นับการส่งตัวขึ้นประตูสวรรค์ และผู้คุมต้องเป็นคนเดิมจนจบงาน",
     "file": "src/sentencing-guide.js",
     "line": 28,
     "kind": "ui",
@@ -49786,13 +50027,30 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Justice depends on the facts and the station you choose. The keeper affects how the work gets done. Taan, Boon and Kan earn their bonuses only if the station fits the offence and the same keeper sees the sentence through. Escorts to Heaven’s Gate earn no bonus."
+  },
+  {
+    "id": "aff59f387d4bb8f5449c",
+    "th": "ทัณฑ์ · คุมงานเป็นระเบียบ",
+    "file": "src/sentencing-guide.js",
+    "line": 29,
+    "kind": "ui",
+    "speaker": null,
+    "context": {
+      "before": null,
+      "after": null
+    },
+    "template": false,
+    "variables": [],
+    "status": "has_en",
+    "en": "Taan · Keeps order"
   },
   {
     "id": "c7758b084e1f9dbe672e",
     "th": "ผลดี",
     "file": "src/sentencing-guide.js",
-    "line": 29,
+    "line": 30,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -49801,13 +50059,14 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Benefit"
   },
   {
     "id": "e16a503fd46418fadb93",
     "th": "ถ้าตัดสินถูกและงานลงทัณฑ์จบ ระเบียบเมือง +2",
     "file": "src/sentencing-guide.js",
-    "line": 29,
+    "line": 30,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -49816,41 +50075,12 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "City order rises by 2 when the right station completes the sentence."
   },
   {
     "id": "d3fd387f55aa2b1261b5",
     "th": "ต้นทุน",
-    "file": "src/sentencing-guide.js",
-    "line": 30,
-    "kind": "ui",
-    "speaker": null,
-    "context": {
-      "before": null,
-      "after": null
-    },
-    "template": false,
-    "variables": [],
-    "status": "missing"
-  },
-  {
-    "id": "3a92043457d11adcbc0d",
-    "th": "ต้องคุมจนจบ จึงไม่ว่างไปสร้างหรือซ่อมอาคาร",
-    "file": "src/sentencing-guide.js",
-    "line": 30,
-    "kind": "ui",
-    "speaker": null,
-    "context": {
-      "before": null,
-      "after": null
-    },
-    "template": false,
-    "variables": [],
-    "status": "missing"
-  },
-  {
-    "id": "d1e20c560c6c2ba0f82f",
-    "th": "บุญ · ช่วยลดกรรม",
     "file": "src/sentencing-guide.js",
     "line": 31,
     "kind": "ui",
@@ -49861,13 +50091,46 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Cost"
+  },
+  {
+    "id": "3a92043457d11adcbc0d",
+    "th": "ต้องคุมจนจบ จึงไม่ว่างไปสร้างหรือซ่อมอาคาร",
+    "file": "src/sentencing-guide.js",
+    "line": 31,
+    "kind": "ui",
+    "speaker": null,
+    "context": {
+      "before": null,
+      "after": null
+    },
+    "template": false,
+    "variables": [],
+    "status": "has_en",
+    "en": "Taan must stay until the sentence ends, so he cannot build or repair anything during that time."
+  },
+  {
+    "id": "d1e20c560c6c2ba0f82f",
+    "th": "บุญ · ช่วยลดกรรม",
+    "file": "src/sentencing-guide.js",
+    "line": 32,
+    "kind": "ui",
+    "speaker": null,
+    "context": {
+      "before": null,
+      "after": null
+    },
+    "template": false,
+    "variables": [],
+    "status": "has_en",
+    "en": "Boon · Reduces karma"
   },
   {
     "id": "b5b9155476598721a742",
     "th": "ผลดี",
     "file": "src/sentencing-guide.js",
-    "line": 32,
+    "line": 33,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -49876,13 +50139,14 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Benefit"
   },
   {
     "id": "d01e4f3072be67e1ddfa",
     "th": "ถ้าตัดสินถูกและงานลงทัณฑ์จบ กรรมของยามา −1",
     "file": "src/sentencing-guide.js",
-    "line": 32,
+    "line": 33,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -49891,13 +50155,14 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Yama loses 1 karma when the right station completes the sentence."
   },
   {
     "id": "fe9e9329c53de15de2cc",
     "th": "ต้นทุน",
     "file": "src/sentencing-guide.js",
-    "line": 33,
+    "line": 34,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -49906,13 +50171,14 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Cost"
   },
   {
     "id": "fac0a622894bad4e0f1e",
     "th": "คุมจนจบตามเวลาที่เลือกและไม่ว่างช่วยพักฟื้น",
     "file": "src/sentencing-guide.js",
-    "line": 33,
+    "line": 34,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -49921,41 +50187,12 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Boon stays for the full sentence and cannot help anyone recover during that time."
   },
   {
     "id": "c5bebd372517d4681253",
     "th": "เหมาะกับ",
-    "file": "src/sentencing-guide.js",
-    "line": 34,
-    "kind": "ui",
-    "speaker": null,
-    "context": {
-      "before": null,
-      "after": null
-    },
-    "template": false,
-    "variables": [],
-    "status": "missing"
-  },
-  {
-    "id": "85b07ae2d3a5b4a1b398",
-    "th": "🍃 สีเขียว",
-    "file": "src/sentencing-guide.js",
-    "line": 34,
-    "kind": "ui",
-    "speaker": null,
-    "context": {
-      "before": null,
-      "after": null
-    },
-    "template": false,
-    "variables": [],
-    "status": "missing"
-  },
-  {
-    "id": "2cf5a5f4c1d6caebb26e",
-    "th": "เพลิง · ปราบความดื้อ",
     "file": "src/sentencing-guide.js",
     "line": 35,
     "kind": "ui",
@@ -49966,13 +50203,46 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Best match"
+  },
+  {
+    "id": "85b07ae2d3a5b4a1b398",
+    "th": "🍃 สีเขียว",
+    "file": "src/sentencing-guide.js",
+    "line": 35,
+    "kind": "ui",
+    "speaker": null,
+    "context": {
+      "before": null,
+      "after": null
+    },
+    "template": false,
+    "variables": [],
+    "status": "has_en",
+    "en": "🍃 Green"
+  },
+  {
+    "id": "2cf5a5f4c1d6caebb26e",
+    "th": "เพลิง · ปราบความดื้อ",
+    "file": "src/sentencing-guide.js",
+    "line": 36,
+    "kind": "ui",
+    "speaker": null,
+    "context": {
+      "before": null,
+      "after": null
+    },
+    "template": false,
+    "variables": [],
+    "status": "has_en",
+    "en": "Plerng · Handles resistance"
   },
   {
     "id": "c48b5b8dc631a2e263bb",
     "th": "ผลดี",
     "file": "src/sentencing-guide.js",
-    "line": 36,
+    "line": 37,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -49981,13 +50251,14 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Benefit"
   },
   {
     "id": "748de2fadb25a30f4d0c",
     "th": "คุมวิญญาณต่อต้านโดยไม่เสียเวลาจากการขัดขืน ถ้าตัดสินถูกเขาจะเข็ด แต่ไม่รับรองว่าสำนึก",
     "file": "src/sentencing-guide.js",
-    "line": 36,
+    "line": 37,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -49996,13 +50267,14 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Resistance causes no delay. A fair sentence deters the spirit, though they may still feel no remorse."
   },
   {
     "id": "11078cf291d20d2a6479",
     "th": "ต้นทุน",
     "file": "src/sentencing-guide.js",
-    "line": 37,
+    "line": 38,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -50011,13 +50283,14 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Cost"
   },
   {
     "id": "4f223e142558597d6c85",
     "th": "ใช้เสบียงเพิ่ม 2 ห่อต่อหมาย ไม่มีการสุ่มบวกโทษหรือกรรม",
     "file": "src/sentencing-guide.js",
-    "line": 37,
+    "line": 38,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -50026,41 +50299,12 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Each warrant costs two extra rice balls. There is no random increase in punishment or karma."
   },
   {
     "id": "163c41355aa63ceacdab",
     "th": "เหมาะกับ",
-    "file": "src/sentencing-guide.js",
-    "line": 38,
-    "kind": "ui",
-    "speaker": null,
-    "context": {
-      "before": null,
-      "after": null
-    },
-    "template": false,
-    "variables": [],
-    "status": "missing"
-  },
-  {
-    "id": "e4bb086d67118cf3518f",
-    "th": "🔥 สีแดง",
-    "file": "src/sentencing-guide.js",
-    "line": 38,
-    "kind": "ui",
-    "speaker": null,
-    "context": {
-      "before": null,
-      "after": null
-    },
-    "template": false,
-    "variables": [],
-    "status": "missing"
-  },
-  {
-    "id": "1a75e69493a2f3bdd37f",
-    "th": "ดำ · คุมงานหมู่",
     "file": "src/sentencing-guide.js",
     "line": 39,
     "kind": "ui",
@@ -50071,13 +50315,46 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Best match"
+  },
+  {
+    "id": "e4bb086d67118cf3518f",
+    "th": "🔥 สีแดง",
+    "file": "src/sentencing-guide.js",
+    "line": 39,
+    "kind": "ui",
+    "speaker": null,
+    "context": {
+      "before": null,
+      "after": null
+    },
+    "template": false,
+    "variables": [],
+    "status": "has_en",
+    "en": "🔥 Red"
+  },
+  {
+    "id": "1a75e69493a2f3bdd37f",
+    "th": "ดำ · คุมงานหมู่",
+    "file": "src/sentencing-guide.js",
+    "line": 40,
+    "kind": "ui",
+    "speaker": null,
+    "context": {
+      "before": null,
+      "after": null
+    },
+    "template": false,
+    "variables": [],
+    "status": "has_en",
+    "en": "Dam · Supervises groups"
   },
   {
     "id": "6d696228f6e89f7ffd01",
     "th": "ผลดี",
     "file": "src/sentencing-guide.js",
-    "line": 40,
+    "line": 41,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -50086,13 +50363,14 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Benefit"
   },
   {
     "id": "c86c3adbb6a5de657147",
     "th": "เมื่อมีคนงานช่วยถึงสถานีเดียวกันจริงและมีวิญญาณอย่างน้อย 2 ดวงในสถานีเดียวกัน คนงานช่วยดูแลงานสถานีโดยไม่ลดเวลาทัณฑ์ที่เลือก",
     "file": "src/sentencing-guide.js",
-    "line": 40,
+    "line": 41,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -50101,41 +50379,12 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "When a worker reaches a station with at least two spirits, the worker helps run it. The sentence lasts as long as you chose."
   },
   {
     "id": "95efd616350f96f823dd",
     "th": "ต้นทุน",
-    "file": "src/sentencing-guide.js",
-    "line": 41,
-    "kind": "ui",
-    "speaker": null,
-    "context": {
-      "before": null,
-      "after": null
-    },
-    "template": false,
-    "variables": [],
-    "status": "missing"
-  },
-  {
-    "id": "67f75712495433299679",
-    "th": "ต้องมีคนงานมาช่วยจริง คนงานคนนั้นจะไม่ว่างเก็บวัสดุหรือซ่อมอาคาร",
-    "file": "src/sentencing-guide.js",
-    "line": 41,
-    "kind": "ui",
-    "speaker": null,
-    "context": {
-      "before": null,
-      "after": null
-    },
-    "template": false,
-    "variables": [],
-    "status": "missing"
-  },
-  {
-    "id": "c075a20806fd5bbf16b4",
-    "th": "กานต์ · เปิดความจริง",
     "file": "src/sentencing-guide.js",
     "line": 42,
     "kind": "ui",
@@ -50146,13 +50395,46 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Cost"
+  },
+  {
+    "id": "67f75712495433299679",
+    "th": "ต้องมีคนงานมาช่วยจริง คนงานคนนั้นจะไม่ว่างเก็บวัสดุหรือซ่อมอาคาร",
+    "file": "src/sentencing-guide.js",
+    "line": 42,
+    "kind": "ui",
+    "speaker": null,
+    "context": {
+      "before": null,
+      "after": null
+    },
+    "template": false,
+    "variables": [],
+    "status": "has_en",
+    "en": "The worker must be present and cannot gather materials or make repairs while helping."
+  },
+  {
+    "id": "c075a20806fd5bbf16b4",
+    "th": "กานต์ · เปิดความจริง",
+    "file": "src/sentencing-guide.js",
+    "line": 43,
+    "kind": "ui",
+    "speaker": null,
+    "context": {
+      "before": null,
+      "after": null
+    },
+    "template": false,
+    "variables": [],
+    "status": "has_en",
+    "en": "Kan · Reveals the truth"
   },
   {
     "id": "39c8457774b51001d792",
     "th": "ผลดี",
     "file": "src/sentencing-guide.js",
-    "line": 43,
+    "line": 44,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -50161,13 +50443,14 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Benefit"
   },
   {
     "id": "5c7878c14b2d71cc2929",
     "th": "ก่อนออกหมาย ช่วยเปิดข้อเท็จจริง 1 ประเด็น รวมเหตุบรรเทาโทษ ถ้าคุมทัณฑ์ถูกต้องจนจบ จะเตรียมเบาะแสไว้ได้ 1 ครั้ง สะสมสูงสุด 3 ครั้ง",
     "file": "src/sentencing-guide.js",
-    "line": 43,
+    "line": 44,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -50176,13 +50459,14 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Kan reveals one fact before you issue a warrant, including possible grounds for leniency. Completing a sentence at the right station earns one clue. You can store up to three."
   },
   {
     "id": "87a685a29d251aa5e48b",
     "th": "ต้นทุน",
     "file": "src/sentencing-guide.js",
-    "line": 44,
+    "line": 45,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -50191,13 +50475,14 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Cost"
   },
   {
     "id": "c0cb3bed609029e983dc",
     "th": "ขอเบาะแสใช้พลังเวท 4 และกำลังใจ 4 แล้วพักพลัง 30 วินาที ใช้เบาะแสที่เตรียมไว้แทนพลังเวทได้ แต่ยังเสียกำลังใจและต้องพักพลัง",
     "file": "src/sentencing-guide.js",
-    "line": 44,
+    "line": 45,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -50206,41 +50491,12 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Asking for a clue costs 4 MP and 4 morale, with a 30-second cooldown. A stored clue covers the MP cost. Morale and cooldown still apply."
   },
   {
     "id": "b716f3062611072fe10b",
     "th": "เหมาะกับ",
-    "file": "src/sentencing-guide.js",
-    "line": 45,
-    "kind": "ui",
-    "speaker": null,
-    "context": {
-      "before": null,
-      "after": null
-    },
-    "template": false,
-    "variables": [],
-    "status": "missing"
-  },
-  {
-    "id": "c940e5b852f71789f429",
-    "th": "🔮 สีม่วง",
-    "file": "src/sentencing-guide.js",
-    "line": 45,
-    "kind": "ui",
-    "speaker": null,
-    "context": {
-      "before": null,
-      "after": null
-    },
-    "template": false,
-    "variables": [],
-    "status": "missing"
-  },
-  {
-    "id": "bc6f291fa6a3ff0aef54",
-    "th": "ผู้คุมทั่วไป",
     "file": "src/sentencing-guide.js",
     "line": 46,
     "kind": "ui",
@@ -50251,11 +50507,28 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Best match"
   },
   {
-    "id": "f5bee9a085cded53fa06",
-    "th": "คุมงานได้ตามปกติ ใช้กำลังใจและเสบียงตามปกติ ไม่มีโบนัสพิเศษ",
+    "id": "c940e5b852f71789f429",
+    "th": "🔮 สีม่วง",
+    "file": "src/sentencing-guide.js",
+    "line": 46,
+    "kind": "ui",
+    "speaker": null,
+    "context": {
+      "before": null,
+      "after": null
+    },
+    "template": false,
+    "variables": [],
+    "status": "has_en",
+    "en": "🔮 Purple"
+  },
+  {
+    "id": "bc6f291fa6a3ff0aef54",
+    "th": "ผู้คุมทั่วไป",
     "file": "src/sentencing-guide.js",
     "line": 47,
     "kind": "ui",
@@ -50266,11 +50539,12 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Other keepers"
   },
   {
-    "id": "e9ceaab31e14702ef3ff",
-    "th": "คนงานหนึ่งคนทำได้ทีละงาน เมื่อย้ายมาช่วยสถานีจะหยุดงานเดิม",
+    "id": "f5bee9a085cded53fa06",
+    "th": "คุมงานได้ตามปกติ ใช้กำลังใจและเสบียงตามปกติ ไม่มีโบนัสพิเศษ",
     "file": "src/sentencing-guide.js",
     "line": 48,
     "kind": "ui",
@@ -50281,13 +50555,30 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Standard morale and supply costs apply. There is no special bonus."
+  },
+  {
+    "id": "e9ceaab31e14702ef3ff",
+    "th": "คนงานหนึ่งคนทำได้ทีละงาน เมื่อย้ายมาช่วยสถานีจะหยุดงานเดิม",
+    "file": "src/sentencing-guide.js",
+    "line": 49,
+    "kind": "ui",
+    "speaker": null,
+    "context": {
+      "before": null,
+      "after": null
+    },
+    "template": false,
+    "variables": [],
+    "status": "has_en",
+    "en": "A worker can do one job at a time. Assigning them to a station stops their previous task."
   },
   {
     "id": "34882d17372c3efaff34",
     "th": "ดูสีที่ชื่อวิญญาณ",
     "file": "src/sentencing-guide.js",
-    "line": 52,
+    "line": 53,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -50303,7 +50594,7 @@
     "id": "b4c5b3f085d3e532e4d5",
     "th": "สีและไอคอนหน้าชื่อวิญญาณบอกพฤติกรรมของเขา ไม่เปลี่ยนแม้สอบสวนแล้ว (คนละเรื่องกับสีตัวเลขในสำนวน)",
     "file": "src/sentencing-guide.js",
-    "line": 53,
+    "line": 54,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -50319,7 +50610,7 @@
     "id": "de3491b626b1ea171a72",
     "th": "ถัดไป",
     "file": "src/sentencing-guide.js",
-    "line": 54,
+    "line": 55,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -50335,7 +50626,7 @@
     "id": "75543aa035e9c555fbfc",
     "th": "เลือกผู้คุมให้ตรงสี",
     "file": "src/sentencing-guide.js",
-    "line": 55,
+    "line": 56,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -50351,7 +50642,7 @@
     "id": "528c67be1eb00f415b55",
     "th": "🔮 ม่วง → กานต์ · 🔥 แดง → เพลิง · 🍃 เขียว → บุญ ผู้คุมที่ตรงสีจะมีป้าย \"เหมาะกับลักษณะนี้\"",
     "file": "src/sentencing-guide.js",
-    "line": 56,
+    "line": 57,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -50367,7 +50658,7 @@
     "id": "bb0aa56824d9e337f260",
     "th": "ถัดไป",
     "file": "src/sentencing-guide.js",
-    "line": 57,
+    "line": 58,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -50383,7 +50674,7 @@
     "id": "b2c18e8570c7c290491a",
     "th": "สีไม่ใช่ความผิด",
     "file": "src/sentencing-guide.js",
-    "line": 58,
+    "line": 59,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -50399,7 +50690,7 @@
     "id": "9e6c978d4b7370d4f07d",
     "th": "สีบอกพฤติกรรม ไม่ได้บอกว่ากรรมหนักหรือเบา ดูรายละเอียดผู้คุมทุกคนได้ในหนังสือคู่มือด้านบน",
     "file": "src/sentencing-guide.js",
-    "line": 59,
+    "line": 60,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -50415,7 +50706,7 @@
     "id": "0690932b6e649e58941e",
     "th": "เข้าใจแล้ว",
     "file": "src/sentencing-guide.js",
-    "line": 60,
+    "line": 61,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -50431,7 +50722,7 @@
     "id": "8d851fc1153c9d16196f",
     "th": "1. เลือกสถานที่ให้ตรงกรรม",
     "file": "src/sentencing-guide.js",
-    "line": 64,
+    "line": 65,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -50440,13 +50731,14 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "1. Match the station to the offence"
   },
   {
     "id": "7cf7d3a5e15f9238bf3e",
     "th": "ไต่สวนให้เห็นข้อเท็จจริงก่อน ดูกรรมที่หนักที่สุด แล้วส่งไปสถานที่ที่รับกรรมชนิดนั้น ถ้ามีหลายชนิด ให้ดูว่าสถานที่ครอบคลุมได้มากแค่ไหน สถานที่ต้องสร้างเสร็จและมีที่ว่าง ส่วนสถานที่ใหม่จะสร้างได้เมื่อยมบาทถึงขั้นที่ปลดล็อก ดูได้ในรายการก่อสร้าง",
     "file": "src/sentencing-guide.js",
-    "line": 64,
+    "line": 65,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -50455,13 +50747,14 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Question the spirit first. Identify the most serious offence and choose a station that handles it. For multiple offences, check how many the station covers. It must be complete and have room. The construction menu shows the rank Yama needs to unlock each station."
   },
   {
     "id": "cd8411a727267aeb1c14",
     "th": "ความตรงของสถานที่ = น้ำหนักกรรมบวกที่สถานที่รับได้ ÷ น้ำหนักกรรมบวกทั้งหมด × 100 เช่น ฉ้อโกง 4 และทำร้าย 2: สถานที่รับฉ้อโกงได้อย่างเดียวจะตรงประมาณ 67%",
     "file": "src/sentencing-guide.js",
-    "line": 64,
+    "line": 65,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -50470,13 +50763,14 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Station match = weight of offences covered ÷ total positive offence weight × 100. For example, if fraud weighs 4 and assault weighs 2, a station that handles only fraud scores about 67%."
   },
   {
     "id": "a286c228fe8c3be914e6",
     "th": "ต้องส่งไปสถานที่ที่รับ",
     "file": "src/sentencing-guide.js",
-    "line": 64,
+    "line": 65,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -50485,13 +50779,14 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "The station must cover the "
   },
   {
     "id": "3c18c0fd8cc222b7ffac",
     "th": "กรรมหนักที่สุด",
     "file": "src/sentencing-guide.js",
-    "line": 64,
+    "line": 65,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -50500,13 +50795,14 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "most serious offence"
   },
   {
     "id": "665cb313066eedbac720",
     "th": "ด้วย (นับเรื่องที่ยังไม่เปิดด้วย) ไม่อย่างนั้นคะแนนรวมจะไม่เกิน 77 การเพิ่มความแรงไม่ช่วยแก้สถานที่ผิด",
     "file": "src/sentencing-guide.js",
-    "line": 64,
+    "line": 65,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -50515,13 +50811,14 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": ", even if you haven’t uncovered it yet. Otherwise your score cannot exceed 77. A harsher sentence cannot make up for a poor station match."
   },
   {
     "id": "9fc5ed60cd43064c7640",
     "th": "ผู้บริสุทธิ์ส่งประตูสวรรค์ ไม่ต้องลงทัณฑ์หรือเลือกความแรง ถ้าส่งไปลงทัณฑ์ กรรมของท่านเพิ่ม 14 ถ้าส่งผู้มีกรรมขึ้นประตูสวรรค์ กรรมของท่านเพิ่ม 8 หอทะเบียนกรรมไม่ใช่สถานที่ออกหมายลงทัณฑ์",
     "file": "src/sentencing-guide.js",
-    "line": 64,
+    "line": 65,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -50530,13 +50827,14 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Send innocent spirits to Heaven’s Gate. They need no punishment or severity level. Punishing an innocent spirit adds 14 karma to Yama. Sending a guilty spirit to Heaven adds 8. You cannot issue a punishment warrant for the Karma Registry."
   },
   {
     "id": "d588f5ed637eb655736b",
     "th": "2. เลือกระยะเวลาและสีลงทัณฑ์",
     "file": "src/sentencing-guide.js",
-    "line": 65,
+    "line": 66,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -50545,13 +50843,14 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "2. Choose the duration and colour"
   },
   {
     "id": "cc917d9154cf45d1af4e",
     "th": "ความแรงกำหนดระยะเวลาลงทัณฑ์และสีตัววิญญาณระหว่างรับโทษ ไม่ใช้ให้คะแนนว่าโทษเหมาะสมหรือไม่",
     "file": "src/sentencing-guide.js",
-    "line": 65,
+    "line": 66,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -50560,13 +50859,14 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Severity sets the duration and the spirit’s colour during punishment. It has no effect on your verdict score."
   },
   {
     "id": "73a89c031967ecffac3a",
     "th": "ว่ากล่าว 10 วินาที · สีฟ้า",
     "file": "src/sentencing-guide.js",
-    "line": 65,
+    "line": 66,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -50575,13 +50875,14 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Reprimand · 10 seconds · Blue"
   },
   {
     "id": "f3798127ea62f198a7bb",
     "th": "เบา 30 วินาที · สีเขียว",
     "file": "src/sentencing-guide.js",
-    "line": 65,
+    "line": 66,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -50590,13 +50891,14 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Light · 30 seconds · Green"
   },
   {
     "id": "8ae4d1b1680caab7fb68",
     "th": "ปานกลาง 1 นาที · สีเหลือง",
     "file": "src/sentencing-guide.js",
-    "line": 65,
+    "line": 66,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -50605,13 +50907,14 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Medium · 1 minute · Yellow"
   },
   {
     "id": "f5376eec63dcfbc16afc",
     "th": "หนัก 2 นาที · สีส้ม",
     "file": "src/sentencing-guide.js",
-    "line": 65,
+    "line": 66,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -50620,13 +50923,14 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Heavy · 2 minutes · Orange"
   },
   {
     "id": "fc6e572e25b1a2648c6e",
     "th": "มหันต์ 4 นาที · สีแดง",
     "file": "src/sentencing-guide.js",
-    "line": 65,
+    "line": 66,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -50635,13 +50939,14 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Extreme · 4 minutes · Red"
   },
   {
     "id": "54805396a210f27bc9c4",
     "th": "เวลานับเมื่อวิญญาณถึงสถานที่และผู้คุมพร้อมทำงาน หยุดเมื่อพักเกมหรือผู้คุมไม่พร้อม เลือกสถานที่ให้ตรงกรรมและสอบสวนข้อเท็จจริงก่อนออกหมาย",
     "file": "src/sentencing-guide.js",
-    "line": 65,
+    "line": 66,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -50650,13 +50955,14 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "The timer starts when the spirit arrives and the keeper is ready. It stops while the game is paused or the keeper is unavailable. Check the facts and station match before issuing a warrant."
   },
   {
     "id": "0faa7826996b8f7fa6c0",
     "th": "3. เลือกผู้คุมคนไหน",
     "file": "src/sentencing-guide.js",
-    "line": 66,
+    "line": 67,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -50665,13 +50971,14 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "3. Choose a keeper"
   },
   {
     "id": "35673c6073368633766b",
     "th": "ผู้คุมไม่เปลี่ยนคะแนนคำตัดสิน ระดับทัณฑ์ไม่เพิ่มหรือลดคะแนนเช่นกัน เวลาลงทัณฑ์ใช้ตามระดับที่เลือก ผู้คุมต้องพร้อมทำงานจึงจะนับเวลา",
     "file": "src/sentencing-guide.js",
-    "line": 66,
+    "line": 67,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -50680,13 +50987,14 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Neither the keeper nor the severity level changes your verdict score. The level sets the duration. Time counts down only while the keeper is ready."
   },
   {
     "id": "93cdf2e475a722c834b0",
     "th": "เลือกคนว่างที่พร้อมทำงาน ถ้าสถานที่มีผู้คุมและวิญญาณอยู่แล้ว จะเป็นผู้คุมเดิมเสมอ จัดอาหารและกำลังใจให้พร้อม นิราอ่านสำนวน จึงเลือกไปลงทัณฑ์ไม่ได้",
     "file": "src/sentencing-guide.js",
-    "line": 66,
+    "line": 67,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -50695,13 +51003,14 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Choose an available keeper. If the station already has a keeper and spirits, that keeper stays on duty. Check supplies and morale. Nira reads the case files and cannot supervise punishment."
   },
   {
     "id": "152825018be2d179c6b9",
     "th": "4. เช็กก่อนออกหมาย",
     "file": "src/sentencing-guide.js",
-    "line": 69,
+    "line": 70,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -50710,13 +51019,14 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "4. Check before issuing a warrant"
   },
   {
     "id": "f1a1634393a638b7b948",
     "th": "คะแนนพิจารณาความตรงของสถานที่และข้อเท็จจริง ความแรงกำหนดเวลาและสีของวิญญาณเท่านั้น ไม่คิดคะแนนว่าเบาหรือหนักเกิน ถ้าสถานที่ไม่รับกรรมหนักที่สุด คะแนนไม่เกิน 77",
     "file": "src/sentencing-guide.js",
-    "line": 69,
+    "line": 70,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -50725,13 +51035,14 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Your score depends on the station match and the facts. Severity sets only the duration and colour. If the station cannot handle the most serious offence, your score is capped at 77."
   },
   {
     "id": "841f61e8403796aa524f",
     "th": "ดาวตามคะแนน: 25 ขึ้นไป = 1 ดาว · 42 = 2 · 58 = 3 · 75 = 4 · 90 = 5 คะแนน 78 ขึ้นไปเป็นสีเขียว ต่ำกว่า 50 เป็นสีแดง แดงติดกัน 3 ครั้งพญายมลงมาเอง",
     "file": "src/sentencing-guide.js",
-    "line": 69,
+    "line": 70,
     "kind": "ui",
     "speaker": "ดาวตามคะแนน",
     "context": {
@@ -50740,13 +51051,14 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Star thresholds are 25 for one star, 42 for two, 58 for three, 75 for four and 90 for five. Scores of 78 or more appear green. Scores below 50 appear red. Three reds in a row bring the Lord of Hell to court in person."
   },
   {
     "id": "4ae14af903c023e26cc5",
     "th": "อ่านให้ครบ → ส่งให้ตรง → เลือกคนพร้อม → เลือกเวลา ถ้ายังไม่แน่ใจให้พักคดีหรือขังรอในตะรางที่ว่าง",
     "file": "src/sentencing-guide.js",
-    "line": 69,
+    "line": 70,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -50755,13 +51067,14 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Read the file → match the station → choose an available keeper → set the duration. If unsure, defer the case or hold the spirit in an empty cell."
   },
   {
     "id": "e12164d0cf0983c6487a",
     "th": "นาฬิกาย้อนเวลา — ไอเท็มประจำตัว",
     "file": "src/sentencing-guide.js",
-    "line": 72,
+    "line": 73,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -50770,13 +51083,14 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Rewind Clock · Permanent item"
   },
   {
     "id": "d6dfe430d031d8ad3add",
     "th": "นาฬิกาย้อนเวลา",
     "file": "src/sentencing-guide.js",
-    "line": 72,
+    "line": 73,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -50785,14 +51099,14 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "Rewind Clock"
   },
   {
     "id": "4f7b364d423026b40ed2",
     "th": "รับหลังช่วยผู้ถูกคุมขังในโซน 4 เลือกจากเมนูไอเท็มในสนามรบ ไม่ใช้พลังเวทและไม่หายจากกระเป๋า ใช้ได้ ",
     "file": "src/sentencing-guide.js",
-    "line": 72,
+    "line": 73,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -50801,13 +51115,14 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Rescue the prisoners in Zone 4 to earn the clock. Select it from Items in battle. It costs no MP and stays in your bag. Use it "
   },
   {
     "id": "cc6239b3ed48de3d1721",
     "th": "1 ครั้งต่อชุดการต่อสู้",
     "file": "src/sentencing-guide.js",
-    "line": 72,
+    "line": 73,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -50816,13 +51131,14 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "once per battle sequence"
   },
   {
     "id": "9cadfccd221faef7e5db",
     "th": "เพื่อรีเซ็ตคูลดาวน์",
     "file": "src/sentencing-guide.js",
-    "line": 72,
+    "line": 73,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -50831,13 +51147,14 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "to reset cooldowns."
   },
   {
     "id": "c2ef14b12620c3ace815",
     "th": "เปลี่ยนระลอกยังไม่รีเซ็ต: ปีศาจหลายระลอกกับบอสชายแดนใช้ร่วมกันหนึ่งครั้ง กลับแผนที่แล้วเริ่มศึกใหม่จึงใช้ได้อีก",
     "file": "src/sentencing-guide.js",
-    "line": 72,
+    "line": 73,
     "kind": "ui",
     "speaker": "เปลี่ยนระลอกยังไม่รีเซ็ต",
     "context": {
@@ -50846,13 +51163,14 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "All waves and the border boss share one use. Return to the map and start a new battle to use it again."
   },
   {
     "id": "fcf0cc7d9625f9f024be",
     "th": "ศึกสุดท้ายโซน 4 แบ่งสิทธิ์เป็นสามชุด: ลูกน้องทุกระลอกหนึ่งครั้ง → หัวหน้าทั้งสี่หนึ่งครั้ง → บอสใหญ่หนึ่งครั้ง การเลือกคู่ต่อสู้ถัดไปในชุดเดิมหรือโหลดเซฟไม่เพิ่มสิทธิ์",
     "file": "src/sentencing-guide.js",
-    "line": 72,
+    "line": 73,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -50861,13 +51179,14 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "The Zone 4 finale gives you one use for all minion waves, one for the four commanders and one for the final boss. Changing opponents within a group or reloading a save grants no extra uses."
   },
   {
     "id": "1cedf1ce0da8a100a782",
     "th": "ก่อนออกหมายครั้งแรก",
     "file": "src/sentencing-guide.js",
-    "line": 73,
+    "line": 74,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -50876,13 +51195,14 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Before your first warrant"
   },
   {
     "id": "3955dbab6be1e97c3206",
     "th": "1. ไต่สวนให้รู้กรรมและบุญจริง",
     "file": "src/sentencing-guide.js",
-    "line": 73,
+    "line": 74,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -50891,13 +51211,14 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "1. Question the spirit to uncover their offences and good deeds."
   },
   {
     "id": "0b45709d95c2a22eb8bb",
     "th": "2. เลือกสถานที่ที่รับกรรมหนักสุดและสร้างเสร็จแล้ว",
     "file": "src/sentencing-guide.js",
-    "line": 73,
+    "line": 74,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -50906,13 +51227,14 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "2. Choose a completed station that handles the most serious offence."
   },
   {
     "id": "8a6ebb173dd144e4f40e",
     "th": "3. เลือกผู้คุมที่ว่างและพร้อมทำงาน",
     "file": "src/sentencing-guide.js",
-    "line": 73,
+    "line": 74,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -50921,13 +51243,14 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "3. Choose a keeper who is free and ready."
   },
   {
     "id": "c9794c1a9849eb3eb293",
     "th": "4. เลือกระดับความแรงของทัณฑ์ ตามสีของแต่ละระดับ",
     "file": "src/sentencing-guide.js",
-    "line": 73,
+    "line": 74,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -50936,13 +51259,14 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "4. Choose a severity level using the colours below."
   },
   {
     "id": "02eb290a699420494df7",
     "th": "ว่ากล่าว สีฟ้า · เบา สีเขียว · ปานกลาง สีเหลือง · หนัก สีส้ม · มหันต์ สีแดง",
     "file": "src/sentencing-guide.js",
-    "line": 73,
+    "line": 74,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -50951,13 +51275,14 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Reprimand · Blue / Light · Green / Medium · Yellow / Heavy · Orange / Extreme · Red"
   },
   {
     "id": "4b89b28b8400592e933e",
     "th": "ระดับความแรงไม่ใช้ให้คะแนนความเหมาะสมของโทษ อ่านรายละเอียดเพิ่มเติมได้ที่ ",
     "file": "src/sentencing-guide.js",
-    "line": 73,
+    "line": 74,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -50966,13 +51291,14 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Severity does not affect your verdict score. For details, open the "
   },
   {
     "id": "c89294007f7b6c785223",
     "th": "หนังสือคู่มือด้านบน",
     "file": "src/sentencing-guide.js",
-    "line": 73,
+    "line": 74,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -50981,7 +51307,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "handbook at the top of the screen."
   },
   {
     "id": "a14518b8f334dca85c1a",
@@ -55394,7 +55721,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Collecting food"
   },
   {
     "id": "28c6226c624d30294ba6",
@@ -55409,7 +55737,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Serving food"
   },
   {
     "id": "61cc716bed781566bca5",
@@ -55424,7 +55753,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Taking goods to market"
   },
   {
     "id": "6cb96144a6c32ffecc57",
@@ -55439,7 +55769,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Gathering sword fragments"
   },
   {
     "id": "41763fca78e3143a11d2",
@@ -55454,7 +55785,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Gathering silk cotton branches"
   },
   {
     "id": "0c0ee45159c2a391c5d4",
@@ -55469,7 +55801,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Helping build"
   },
   {
     "id": "daf2546f16cee5346dc8",
@@ -55484,7 +55817,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Helping with repairs"
   },
   {
     "id": "30cc9b7365fcf2cec845",
@@ -55499,7 +55833,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Awaiting orders"
   },
   {
     "id": "1199c773249b789134e5",
@@ -55610,7 +55945,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Supervising "
   },
   {
     "id": "e03346ac2f322e3f792c",
@@ -55625,7 +55961,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Station"
   },
   {
     "id": "ebcb64e3b6cde2c916b5",
@@ -55640,7 +55977,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Canteen cook"
   },
   {
     "id": "681694213a25ef354e18",
@@ -55703,7 +56041,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Idle · Waiting for supplies"
   },
   {
     "id": "02e47161022afc9da260",
@@ -55770,10 +56109,26 @@
     "en": "Yomathat"
   },
   {
+    "id": "a0ba14bbe9224d7012ba",
+    "th": "คุม ",
+    "file": "src/team-hud.js",
+    "line": 53,
+    "kind": "ui",
+    "speaker": null,
+    "context": {
+      "before": null,
+      "after": null
+    },
+    "template": false,
+    "variables": [],
+    "status": "has_en",
+    "en": "Supervising "
+  },
+  {
     "id": "cd368c2ea7a5607fb542",
     "th": "จัดทีม",
     "file": "src/team-hud.js",
-    "line": 56,
+    "line": 63,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -55789,7 +56144,7 @@
     "id": "766f975df8c2b3bb8802",
     "th": "เสบียงกลาง ${Math.round(g.food)} ห่อ",
     "file": "src/team-hud.js",
-    "line": 57,
+    "line": 64,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -55806,7 +56161,7 @@
     "id": "652ba85cc9060f4c64fb",
     "th": "จัดทีม",
     "file": "src/team-hud.js",
-    "line": 57,
+    "line": 64,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -55822,7 +56177,7 @@
     "id": "05a468ac634fe28b4b99",
     "th": "ทีมเดินทาง",
     "file": "src/team-hud.js",
-    "line": 58,
+    "line": 65,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -55838,7 +56193,7 @@
     "id": "7d034167c0f13b67210a",
     "th": "ทีมประจำโซน",
     "file": "src/team-hud.js",
-    "line": 58,
+    "line": 65,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -55854,7 +56209,7 @@
     "id": "7bec82982b9f83892efd",
     "th": "เสร็จแล้ว",
     "file": "src/team-hud.js",
-    "line": 108,
+    "line": 115,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -55870,7 +56225,7 @@
     "id": "3677e20d15ec9fa0da6d",
     "th": "ค่าจ้าง ${WORKER_RULES.wage} เบี้ยกรรม / ${WORKER_RULES.wageEvery} วาระทำงาน · เสบียง ${WORKER_RULES.food} ห่อ / วาระ",
     "file": "src/team-hud.js",
-    "line": 113,
+    "line": 120,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -55890,7 +56245,7 @@
     "id": "6b7e550683028122926e",
     "th": "เสบียงกลาง ${Math.floor(g.food)} ห่อ",
     "file": "src/team-hud.js",
-    "line": 114,
+    "line": 121,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -55907,7 +56262,7 @@
     "id": "b517924e3c24565d3378",
     "th": "จัดทีมเดินทาง",
     "file": "src/team-hud.js",
-    "line": 117,
+    "line": 124,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -55923,7 +56278,7 @@
     "id": "550a48b54e2be1163dbc",
     "th": "เสร็จแล้ว",
     "file": "src/team-hud.js",
-    "line": 133,
+    "line": 140,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -55939,7 +56294,7 @@
     "id": "0686ddb36c2485f9929b",
     "th": "ความอิ่ม",
     "file": "src/team-hud.js",
-    "line": 192,
+    "line": 199,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -55955,7 +56310,7 @@
     "id": "dca200588d0abcd6ee5d",
     "th": "หน้าที่",
     "file": "src/team-hud.js",
-    "line": 193,
+    "line": 200,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -55971,7 +56326,7 @@
     "id": "80cf0382e7b47e94716e",
     "th": "ใช้กล่องยา",
     "file": "src/team-hud.js",
-    "line": 196,
+    "line": 203,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -55987,7 +56342,7 @@
     "id": "f80a76e91c427ba468c0",
     "th": "กล่องยา (เหลือ ${medkitCount(g)}) · เติมเลือดเต็ม",
     "file": "src/team-hud.js",
-    "line": 196,
+    "line": 203,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -56005,7 +56360,7 @@
     "id": "dbda4000f8d8d0186b36",
     "th": "ไม่มีกล่องยาในกระเป๋า",
     "file": "src/team-hud.js",
-    "line": 196,
+    "line": 203,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -56021,7 +56376,7 @@
     "id": "4c6da926bd86c0df44f8",
     "th": "ให้ข้าวปั้น",
     "file": "src/team-hud.js",
-    "line": 197,
+    "line": 204,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -56037,7 +56392,7 @@
     "id": "412e45682abcfb0f82a9",
     "th": "ให้ข้าวปั้น",
     "file": "src/team-hud.js",
-    "line": 197,
+    "line": 204,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -56053,7 +56408,7 @@
     "id": "5e25603eb470e220ac77",
     "th": "พักศาลาน้ำชา",
     "file": "src/team-hud.js",
-    "line": 198,
+    "line": 205,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -56069,7 +56424,7 @@
     "id": "de2d76636dcd275c0a69",
     "th": "พักศาลาน้ำชา",
     "file": "src/team-hud.js",
-    "line": 198,
+    "line": 205,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -56085,7 +56440,7 @@
     "id": "15f5b19526d27eb7cc7c",
     "th": "ไปกินที่โรงอาหาร",
     "file": "src/team-hud.js",
-    "line": 199,
+    "line": 206,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -56101,7 +56456,7 @@
     "id": "ed94b49361ede762423d",
     "th": "เลิกจ้าง",
     "file": "src/team-hud.js",
-    "line": 201,
+    "line": 208,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -56117,7 +56472,7 @@
     "id": "2f11a495b0bee44c994b",
     "th": "ผู้นำทาง · เดินไปกับทีม",
     "file": "src/team-hud.js",
-    "line": 201,
+    "line": 208,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -56133,7 +56488,7 @@
     "id": "c5d9d296a100981883e6",
     "th": "พร้อมช่วยรบ",
     "file": "src/team-hud.js",
-    "line": 201,
+    "line": 208,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -56149,7 +56504,7 @@
     "id": "2d975d544c6be6e56e13",
     "th": "เฝ้าประตู",
     "file": "src/team-hud.js",
-    "line": 201,
+    "line": 208,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -56165,7 +56520,7 @@
     "id": "ecb96f66066f48a9c337",
     "th": "ออกจากทีมต่อสู้",
     "file": "src/team-hud.js",
-    "line": 202,
+    "line": 209,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -56181,7 +56536,7 @@
     "id": "882e27d86ae0cf6b03a4",
     "th": "เข้าทีมต่อสู้",
     "file": "src/team-hud.js",
-    "line": 202,
+    "line": 209,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -56197,7 +56552,7 @@
     "id": "4d6366e3095fa93a3ec3",
     "th": "จัดทีมต่อสู้ เพื่อเตรียมรับมือศัตรูที่กำลังมาถึง",
     "file": "src/team-hud.js",
-    "line": 218,
+    "line": 225,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -56213,7 +56568,7 @@
     "id": "c4934f42438469d976d7",
     "th": "กำหนดหน้าที่ของคนงานในโซนนี้",
     "file": "src/team-hud.js",
-    "line": 226,
+    "line": 233,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -56226,10 +56581,10 @@
     "en": "Assign duties to workers in this zone."
   },
   {
-    "id": "8bfce2b195269f75c3bf",
-    "th": "<small>อาหารพร้อมเสิร์ฟ ${canteenState(g).meals} ชุด</small>",
+    "id": "63b6a29bbef97dbe6f97",
+    "th": "อาหารพร้อมเสิร์ฟ {count} ชุด",
     "file": "src/team-hud.js",
-    "line": 227,
+    "line": 234,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -56238,15 +56593,16 @@
     },
     "template": true,
     "variables": [
-      "canteenState(g).meals"
+      "count"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Meals ready · {count}"
   },
   {
-    "id": "abbc69d0bed009e0e472",
-    "th": "<div class=\"personnel-worker-empty\" aria-label=\"ช่องคนงาน ${workers.length+i+1} ยังไม่ได้จ้าง\">${lock()}</div>",
+    "id": "24492b6b7cdc15a96979",
+    "th": "ช่องคนงาน {slot} ยังไม่ได้จ้าง",
     "file": "src/team-hud.js",
-    "line": 229,
+    "line": 236,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -56255,16 +56611,16 @@
     },
     "template": true,
     "variables": [
-      "workers.length+i+1",
-      "lock()"
+      "slot"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Worker slot {slot} is vacant"
   },
   {
     "id": "a536a94254f2ad1e993b",
     "th": "ทีมต่อสู้",
     "file": "src/team-hud.js",
-    "line": 230,
+    "line": 237,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -56280,7 +56636,7 @@
     "id": "58cd7a8fd16cf37784ad",
     "th": "ทีมคนงาน",
     "file": "src/team-hud.js",
-    "line": 230,
+    "line": 237,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -56296,7 +56652,7 @@
     "id": "0132be67ad26452d2400",
     "th": "จัดทีม",
     "file": "src/team-hud.js",
-    "line": 230,
+    "line": 237,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -56309,34 +56665,10 @@
     "en": "Manage team"
   },
   {
-    "id": "7fec4b18896ed4e4c711",
-    "th": "<article class=\"personnel-recruit-card\">\n  <div class=\"personnel-recruit-identity\"><div class=\"personnel-portrait\">${workerPortrait(a)}</div><h3>${esc(a.name)}</h3></div>\n  <div class=\"personnel-recruit-details\"><p><b class=\"personnel-role-label\">หน้าที่</b> <span class=\"personnel-role\">${esc(WORKER_MODES[a.mode])}</span></p>\n  <p>ค่าจ้าง ${icon('img/ui/icon-coin.webp?v=dr1b1-icons')} ${WORKER_RULES.wage} / ${WORKER_RULES.wageEvery} วาระ</p>\n  <p>${icon('img/item-food.webp')} ${WORKER_RULES.food} ห่อ / วาระ</p></div>\n  <div class=\"personnel-recruit-action\"><span class=\"personnel-pill\">จ้างแล้ว</span></div></article>",
+    "id": "3a72edb47444cc502fe5",
+    "th": "หน้าที่",
     "file": "src/team-hud.js",
-    "line": 235,
-    "kind": "ui",
-    "speaker": null,
-    "context": {
-      "before": null,
-      "after": null
-    },
-    "template": true,
-    "variables": [
-      "workerPortrait(a)",
-      "esc(a.name)",
-      "esc(WORKER_MODES[a.mode])",
-      "icon('img/ui/icon-coin.webp?v=dr1b1-icons')",
-      "WORKER_RULES.wage",
-      "WORKER_RULES.wageEvery",
-      "icon('img/item-food.webp')",
-      "WORKER_RULES.food"
-    ],
-    "status": "missing"
-  },
-  {
-    "id": "b764694bbbaadd1f723b",
-    "th": "จ้างผู้ช่วยช่องก่อนหน้าก่อน",
-    "file": "src/team-hud.js",
-    "line": 242,
+    "line": 244,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -56345,35 +56677,76 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Duty"
   },
   {
-    "id": "a486384adc15e439e29c",
-    "th": "<article class=\"personnel-recruit-card personnel-recruit-empty\">\n   ${lock()}<h3>อสูรผู้ช่วย ${i+1}</h3>\n   <div class=\"personnel-recruit-action\"><span class=\"personnel-price\">${icon('img/ui/icon-coin.webp?v=dr1b1-icons')} ${cost+(i-workers.length)*WORKER_RULES.hireExtra}</span>\n   <button type=\"button\" class=\"personnel-pill gold\" ${next?'data-hire-worker':''} ${reason?'disabled':''} title=\"${esc(reason)}\">จ้าง</button></div>\n   ${next&&why?`<small class=\"personnel-hire-reason\">${esc(why)}</small>`:''}</article>",
+    "id": "9fd1b264e62f70041410",
+    "th": "ค่าจ้าง",
     "file": "src/team-hud.js",
-    "line": 243,
+    "line": 245,
     "kind": "ui",
     "speaker": null,
     "context": {
       "before": null,
       "after": null
     },
-    "template": true,
-    "variables": [
-      "lock()",
-      "i+1",
-      "icon('img/ui/icon-coin.webp?v=dr1b1-icons')",
-      "cost+(i-workers.length)*WORKER_RULES.hireExtra",
-      "next?'data-hire-worker':''",
-      "reason?'disabled':''",
-      "esc(reason)",
-      "next&&why?`<small class=\"personnel-hire-reason\">${esc(why)}</small>`:''"
-    ],
-    "status": "missing"
+    "template": false,
+    "variables": [],
+    "status": "has_en",
+    "en": "Wages"
   },
   {
-    "id": "da94cb0247b6879c364c",
-    "th": "<div class=\"personnel-intro\"><p>สมุดบันทึกของนิรา สำหรับจ้างคนงานมาช่วย</p></div><div class=\"personnel-grid\">${cards.join('')}</div>${footer()}",
+    "id": "92a3ca0b16b893fbdd1b",
+    "th": "วาระ",
+    "file": "src/team-hud.js",
+    "line": 245,
+    "kind": "ui",
+    "speaker": null,
+    "context": {
+      "before": null,
+      "after": null
+    },
+    "template": false,
+    "variables": [],
+    "status": "has_en",
+    "en": "terms"
+  },
+  {
+    "id": "098b9d82df56434aa0d9",
+    "th": "ห่อ / วาระ",
+    "file": "src/team-hud.js",
+    "line": 246,
+    "kind": "ui",
+    "speaker": null,
+    "context": {
+      "before": null,
+      "after": null
+    },
+    "template": false,
+    "variables": [],
+    "status": "has_en",
+    "en": "food packs per term"
+  },
+  {
+    "id": "2fed754cd898a6881610",
+    "th": "จ้างแล้ว",
+    "file": "src/team-hud.js",
+    "line": 247,
+    "kind": "ui",
+    "speaker": null,
+    "context": {
+      "before": null,
+      "after": null
+    },
+    "template": false,
+    "variables": [],
+    "status": "has_en",
+    "en": "Hired"
+  },
+  {
+    "id": "b764694bbbaadd1f723b",
+    "th": "จ้างผู้ช่วยช่องก่อนหน้าก่อน",
     "file": "src/team-hud.js",
     "line": 249,
     "kind": "ui",
@@ -56382,12 +56755,58 @@
       "before": null,
       "after": null
     },
-    "template": true,
-    "variables": [
-      "cards.join('')",
-      "footer()"
-    ],
-    "status": "missing"
+    "template": false,
+    "variables": [],
+    "status": "en_not_shown",
+    "en": "Fill the previous slot first."
+  },
+  {
+    "id": "394ec977fb7414f50f45",
+    "th": "อสูรผู้ช่วย",
+    "file": "src/team-hud.js",
+    "line": 251,
+    "kind": "ui",
+    "speaker": null,
+    "context": {
+      "before": null,
+      "after": null
+    },
+    "template": false,
+    "variables": [],
+    "status": "has_en",
+    "en": "Demon helper"
+  },
+  {
+    "id": "55eacb9dd9d6c5cf7c14",
+    "th": "จ้าง",
+    "file": "src/team-hud.js",
+    "line": 253,
+    "kind": "ui",
+    "speaker": null,
+    "context": {
+      "before": null,
+      "after": null
+    },
+    "template": false,
+    "variables": [],
+    "status": "has_en",
+    "en": "Hire"
+  },
+  {
+    "id": "245cea08939ff643eeb4",
+    "th": "สมุดบันทึกของนิรา สำหรับจ้างคนงานมาช่วย",
+    "file": "src/team-hud.js",
+    "line": 256,
+    "kind": "ui",
+    "speaker": null,
+    "context": {
+      "before": null,
+      "after": null
+    },
+    "template": false,
+    "variables": [],
+    "status": "has_en",
+    "en": "Hire workers from Nira’s register."
   },
   {
     "id": "ad5632752c8e5b44aa3d",
@@ -57511,7 +57930,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "No punishment"
   },
   {
     "id": "e76e2449289364f4d957",
@@ -57725,7 +58145,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Empty case file"
   },
   {
     "id": "67bd3f1727a179982cd6",
@@ -57803,7 +58224,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Claimed good deed"
   },
   {
     "id": "f0f4966cee88f2d127fa",
@@ -59109,7 +59531,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Empty case file"
   },
   {
     "id": "944575f8bcf594659baf",
@@ -61175,7 +61598,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Enemy"
   },
   {
     "id": "b9ca93a1f1097c515172",
@@ -61206,7 +61630,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Special move · Tap to skip"
   },
   {
     "id": "2e9009157a5684e6acb5",
@@ -61221,7 +61646,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Unavailable in this case"
   },
   {
     "id": "b3ee73b6a17dfcf93c26",
@@ -61236,7 +61662,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Build the Copper Cauldron before questioning"
   },
   {
     "id": "9e6c6a017046550e71c1",
@@ -61251,7 +61678,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Walk to the Copper Cauldron site at the top of the map and select Build. You need a station for your first verdict."
   },
   {
     "id": "984d754d76e17f5d7eb0",
@@ -61266,7 +61694,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": " · Construction is underway. Wait for it to finish before hearing the case."
   },
   {
     "id": "e64426124e859d71560e",
@@ -61281,7 +61710,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Walk to the Copper Cauldron site"
   },
   {
     "id": "61153d0fb3f2aecfa6f3",
@@ -61347,7 +61777,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "❤️ HP"
   },
   {
     "id": "d64e6ef0318277820c09",
@@ -61378,7 +61809,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "☠️ Karma"
   },
   {
     "id": "281596c630dea716e516",
@@ -61409,7 +61841,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Build a holding cell first"
   },
   {
     "id": "3c364eba73a36dfcfcc3",
@@ -61426,7 +61859,8 @@
     "variables": [
       "event"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Depleted · Rank up to refill or recharge at the Karma Tower ({event})"
   },
   {
     "id": "8821227671cc93d1b168",
@@ -61441,7 +61875,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Depleted"
   },
   {
     "id": "50477b8721dceb53e1ef",
@@ -61458,7 +61893,8 @@
     "variables": [
       "hint"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Locked · {hint} first"
   },
   {
     "id": "179234868e6544cf3ef6",
@@ -61475,7 +61911,8 @@
     "variables": [
       "level"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Locked · Reach {level} first"
   },
   {
     "id": "0d67ba4c9cb6d48be622",
@@ -61490,7 +61927,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Ready · No item required"
   },
   {
     "id": "3eff76192f877810680a",
@@ -61507,7 +61945,8 @@
     "variables": [
       "time"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Wait {time}"
   },
   {
     "id": "73dcf98e3cf81f7a0cc6",
@@ -61525,7 +61964,8 @@
       "mp",
       "cost"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Not enough {mp} · Requires {cost}"
   },
   {
     "id": "be858c690308d531ae34",
@@ -61542,7 +61982,8 @@
     "variables": [
       "cases"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Wait {cases} more cases"
   },
   {
     "id": "c912f394d8cdb0eb688d",
@@ -61557,7 +61998,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "No punishment"
   },
   {
     "id": "d27b10fa462dd6bb7dc3",
@@ -61572,7 +62014,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Cannot take this warrant yet"
   },
   {
     "id": "c82337d0f77e014bf86e",
@@ -61603,7 +62046,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "No one available"
   },
   {
     "id": "223d5bb79f47699fc8e3",
@@ -61621,7 +62065,8 @@
       "level",
       "name"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Level {level} · {name}"
   },
   {
     "id": "195f606c0d5f1db91feb",
@@ -61636,7 +62081,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Automatic"
   },
   {
     "id": "f61b4054665e2dc0e6c2",
@@ -61817,7 +62263,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Empty case file"
   },
   {
     "id": "46b9db745209f42e29e9",
@@ -61834,7 +62281,8 @@
     "variables": [
       "terms"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "↩️ Still unrepentant after {terms} terms · Returned to the queue before rebirth"
   },
   {
     "id": "1a82d098c2cd7dd9be83",
@@ -61849,7 +62297,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "The spirit stands silently with head bowed."
   },
   {
     "id": "d04b768d785f374c2613",
@@ -61864,7 +62313,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "How to issue your first warrant"
   },
   {
     "id": "6b8e92038755acfb02f4",
@@ -61879,7 +62329,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Got it · Begin questioning"
   },
   {
     "id": "00bc4d287a57a26c180c",
@@ -66408,7 +66859,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "No punishment"
   },
   {
     "id": "e5a39399680109ede71a",
@@ -67922,7 +68374,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Transport, construction and repairs"
   },
   {
     "id": "02b67a5774bb707f6d10",
@@ -67937,7 +68390,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Gather materials to sell"
   },
   {
     "id": "f8bb076928ea013ea594",
@@ -67969,7 +68423,7 @@
     "template": false,
     "variables": [],
     "status": "en_not_shown",
-    "en": "server"
+    "en": "Server"
   },
   {
     "id": "0b9a854f89fcb1fd1434",
@@ -68000,7 +68454,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Demon helper"
   },
   {
     "id": "fc45c1b797ef3d170c4b",
@@ -68015,7 +68470,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Oni helper"
   },
   {
     "id": "00a74867d689c40c0b87",
@@ -68030,7 +68486,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Imp helper"
   },
   {
     "id": "4c10de312b207bd6c1d1",
@@ -68045,7 +68502,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Cyber demon"
   },
   {
     "id": "8dfb407dac1e919285e7",
@@ -68060,7 +68518,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Defeat the invading demons at the frontier to hire workers."
   },
   {
     "id": "0ac35965832014c80335",
@@ -68075,7 +68534,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Wait for the battle to end."
   },
   {
     "id": "b7e3e5e8b165210e6ad5",
@@ -68090,7 +68550,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Nira is unavailable for recruitment."
   },
   {
     "id": "5b7a2d7ef0d45bd1a024",
@@ -68105,7 +68566,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "All six helper slots in this zone are full."
   },
   {
     "id": "83700b2f4048414e7817",
@@ -68120,7 +68582,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Not enough karma coins."
   },
   {
     "id": "817603dd645e3d779053",
@@ -68135,7 +68598,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Out of supplies · Wait for a rice ball or rest at the tea pavilion"
   },
   {
     "id": "24706e025d660eeb512a",
@@ -68150,7 +68614,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Waiting for wages"
   },
   {
     "id": "2a0b01331d045a4543c6",
@@ -68165,7 +68630,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Waiting for supplies"
   },
   {
     "id": "edd166a30f3b1c94c961",

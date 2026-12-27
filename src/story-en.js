@@ -2,6 +2,7 @@
 // Display only. Call tx() / txName() where a string is DRAWN (DOM or canvas), never on game data or saves.
 // In Thai both return their argument untouched, so the Thai game is the same character for character.
 import { getLang, lookupEnglish } from './i18n.js';
+import {ADMIT_TPL, PRON, voice} from './data.js';
 import {clueFact,clueMerit} from './interrogation.js';
 import * as z3d from './z3d-raw.js';
 import * as z4c from './z4c-raw.js';
@@ -626,6 +627,23 @@ const PATTERNS = [
   [/^(✓ |✗ |↳ |💢 |🔒 |★ |⚖️ )(.+)$/s, ([, mark, inner]) => en(inner, x => mark + x)],
 ];
 
+// Court statements already contain the deed by the time they reach the screen.
+// Recover it only from a complete, known admission in the speaker's voice.
+let admissionFrames;
+function admissionEnglish(line) {
+  if (!/[ก-๛]/.test(line)) return null;
+  admissionFrames ??= [...new Set(ADMIT_TPL.flatMap(t=>Object.keys(PRON).map(k=>voice(t,k))))]
+    .map(template=>[template,...template.split('{d}')]);
+  for(const [template,before,after] of admissionFrames) {
+    if(!line.startsWith(before)||!line.endsWith(after)||line.length<=before.length+after.length)continue;
+    const deed=line.slice(before.length,line.length-after.length);
+    const meaning=lookupEnglish(deed)??look(deed);
+    const translation=lookupEnglish(template);
+    if(meaning && translation)return translation.replace('{d}',()=>meaning.replace(/\.$/,''));
+  }
+  return null;
+}
+
 /** English of a whole string, or null. */
 function english(s, context) {
   const direct = lookupEnglish(s, context) ?? look(s);
@@ -641,7 +659,7 @@ function english(s, context) {
     const out = build(hit);
     if (out !== null) return out;
   }
-  return null;
+  return admissionEnglish(s);
 }
 function en(s, build) {
   const x = english(s);

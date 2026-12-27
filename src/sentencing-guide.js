@@ -1,6 +1,7 @@
 import {tx,txName} from './story-en.js';
 // Shared by the upper handbook and the first interrogation lesson.
-import { sentenceColorGuide } from './sentence-colors.js';
+import { getLang } from './i18n.js';
+import { sentenceColorGuide, SENTENCE_COLORS, ZERO_SENTENCE_COLOR } from './sentence-colors.js';
 /** P2 — texts by Rae (Output/Rae/2026-10-22-avegee-p2-copy.md). The three "สัญญาณ" lines follow the real lock rule in interrogation.js. */
 const renderSoulTraitGuide = text => `<h3>${text('สีของวิญญาณ กับการเลือกผู้คุม')}</h3>
 <p data-handbook-duplicate>${text('ชื่อของวิญญาณมีไอคอนและสีนำหน้า บอกว่าเขาวางตัวแบบไหนตอนอยู่ในศาล สีถูกกำหนดครั้งเดียวตอนเข้าศาลและไม่เปลี่ยนหลังสอบสวน เลือกผู้คุมจากสีได้ตั้งแต่ต้น')}</p>
@@ -86,6 +87,12 @@ export const sentencingChapters = renderSentencingChapters.map(render =>
   typeof render === 'function' ? render(original) : render);
 
 export function guideHtml(chapter) {
+  if (chapter === sentenceColorGuide && getLang()==='en') {
+    const names=['Grey','White','Green','Yellow','Orange','Red'];
+    const cards=[ZERO_SENTENCE_COLOR,...SENTENCE_COLORS].map(({color},i)=>
+      `<b style="color:${color};border-color:${color}">${names[i]} = ${i}</b>`).join('');
+    return `<h3>Reading the colours in a case file</h3><p>Text colour gives the value of each offence, good deed or mitigating factor. <span class="sentence-color-cards">${cards}</span><br>Start with the most serious offence. Subtract all verified good deeds and mitigating factors, then choose severity 1–5. Ignore invented good deeds. Each colour always has the same value.</p><p>Example · Red offence 5 − green good deed 2 − white mitigating factor 1 = severity 2.<br>The badge shows the type of offence. The text shows its value. Check the handbook to compare colours.<br>The spirit’s name colour describes behaviour. See “Spirit colours and keeper selection”.</p>`;
+  }
   if (chapter === clockGuide) return renderClockGuide(translated);
   if (chapter === firstTrialLesson) return renderFirstTrialLesson(translated);
   const render = renderSentencingChapters[sentencingChapters.indexOf(chapter)];

@@ -1,0 +1,767 @@
+[
+  {
+    "id": "eacf56fd1012e31f320b",
+    "th": "สีของวิญญาณ กับการเลือกผู้คุม",
+    "en": "Spirit colours and keeper selection"
+  },
+  {
+    "id": "c25892b448f5d4fd9099",
+    "th": "ชื่อของวิญญาณมีไอคอนและสีนำหน้า บอกว่าเขาวางตัวแบบไหนตอนอยู่ในศาล สีถูกกำหนดครั้งเดียวตอนเข้าศาลและไม่เปลี่ยนหลังสอบสวน เลือกผู้คุมจากสีได้ตั้งแต่ต้น",
+    "en": "The icon and colour beside a spirit’s name show how they behave in court. Both stay the same throughout questioning, so you can choose a keeper as soon as the spirit arrives."
+  },
+  {
+    "id": "e48a12d0c05d9bcd05b4",
+    "th": "🔮 สีม่วง · ปิดบังความจริง",
+    "en": "🔮 Purple · Hiding the truth"
+  },
+  {
+    "id": "dfa5de4cd4f9dd4082d6",
+    "th": "สัญญาณ",
+    "en": "Signs"
+  },
+  {
+    "id": "7869f20285e77bb2472e",
+    "th": "พูดไม่หมด มีบุญที่แต่งขึ้น มีความลับของตัวเอง หรือซ่อนกรรมหนักไว้ในสำนวน",
+    "en": "The spirit leaves things out, invents good deeds, keeps a secret or conceals a serious offence."
+  },
+  {
+    "id": "b6fc1deb14a952fa6d62",
+    "th": "ผู้คุมที่เหมาะ",
+    "en": "Recommended keeper"
+  },
+  {
+    "id": "d27bc2cf51e08b961816",
+    "th": "เพราะ",
+    "en": "Why"
+  },
+  {
+    "id": "5704c09127dfd716a17c",
+    "th": "กานต์เปิดข้อเท็จจริงที่ซ่อนอยู่ให้ 1 ประเด็นก่อนออกหมาย รวมถึงเหตุบรรเทาโทษ",
+    "en": "Kan reveals one hidden fact before you issue the warrant. This can include a reason for leniency."
+  },
+  {
+    "id": "40c1d93d381ef1262c11",
+    "th": "🔥 สีแดง · ดื้อและต่อต้าน",
+    "en": "🔥 Red · Defiant"
+  },
+  {
+    "id": "b1ec4a8463695ef3879a",
+    "th": "ขัดขืนไม่ยอมเดินเอง หรือปฏิเสธเสียงแข็งในข้อหาที่หนักที่สุด",
+    "en": "The spirit refuses to walk or firmly denies the most serious charge."
+  },
+  {
+    "id": "65cf055c977ef1b19fde",
+    "th": "เพลิงคุมวิญญาณต่อต้านได้โดยไม่เสียเวลาจากการขัดขืน แลกกับเสบียงเพิ่ม 2 ห่อต่อหมาย",
+    "en": "Plerng prevents resistance from delaying the sentence. Each warrant costs two extra rice balls."
+  },
+  {
+    "id": "3fed522403a5928ef67f",
+    "th": "🍃 สีเขียว · ยอมรับและพร้อมแก้ไข",
+    "en": "🍃 Green · Ready to make amends"
+  },
+  {
+    "id": "6b51755779d874b70c05",
+    "th": "ตอบตรง ยอมรับสิ่งที่ทำ ไม่ขัดขืน",
+    "en": "The spirit answers directly, admits what happened and cooperates."
+  },
+  {
+    "id": "b1b1c7c7b15944751299",
+    "th": "วิญญาณร่วมมือดี เหมาะกับผู้คุมที่ช่วยลดกรรมของยามา ถ้าตัดสินถูกและงานลงทัณฑ์จบ กรรมของยามา −1 แลกกับใช้เวลาลงทัณฑ์เพิ่ม 20%",
+    "en": "A cooperative spirit is a good match for Boon. If you choose the right station and Boon completes the sentence, Yama loses 1 karma. The sentence takes 20% longer."
+  },
+  {
+    "id": "acc875f2b808391f2a97",
+    "th": "ผู้คุมที่ไม่ผูกกับสี",
+    "en": "Keepers for any colour"
+  },
+  {
+    "id": "fed9042821792ff5b437",
+    "th": "เลือกเมื่ออยากได้ระเบียบเมือง +2 และไม่ต้องใช้คนไปสร้างหรือซ่อมอาคารระหว่างนั้น",
+    "en": "Choose Taan for +2 city order if you can spare him from construction and repairs."
+  },
+  {
+    "id": "7c404ad5b1674bc2b6f7",
+    "th": "เลือกเมื่อมีคนงานช่วยถึงสถานีเดียวกันจริงและมีวิญญาณอย่างน้อย 2 ดวงในสถานีเดียวกัน คนงานช่วยดูแลงานสถานีโดยไม่ลดเวลาทัณฑ์ที่เลือก",
+    "en": "Choose Dam when a helper has reached the station and at least two spirits are there. The worker helps run the station for the full sentence."
+  },
+  {
+    "id": "57d3648c5e500210365e",
+    "th": "จำไว้",
+    "en": "Remember"
+  },
+  {
+    "id": "577d6a0a0bd272a8280d",
+    "th": "สีบอก",
+    "en": "Colour shows "
+  },
+  {
+    "id": "5fe186e6c2cf1f69e861",
+    "th": "พฤติกรรม",
+    "en": "behaviour"
+  },
+  {
+    "id": "28b8c8ac8d7875e79fab",
+    "th": "ไม่ได้บอกว่าผิดมากหรือน้อย วิญญาณสีเขียวอาจมีกรรมหนักมาก วิญญาณสีม่วงอาจเบากว่าที่คิด ยังต้องไต่สวนและเลือกสถานที่ให้ตรงกรรมเสมอ",
+    "en": "and tells you nothing about the severity of the offence. A green spirit may have committed a grave offence. A purple spirit’s offence may be minor. Always investigate and choose a station that fits the deeds."
+  },
+  {
+    "id": "2b8cdf6f477dc6aa1da2",
+    "th": "ถ้ามีทั้งเรื่องซ่อนและขัดขืนไม่ยอมเดิน ชื่อจะเป็นสีแดงก่อน แต่ถ้าซ่อนแล้วแค่ปฏิเสธเสียงแข็ง จะเป็นสีม่วง สีนี้กำหนดตอนเข้าศาล เปิดความจริงจนครบแล้วก็ไม่เปลี่ยน และไม่ใช่สีตัวเลขในสำนวน ดูหน้า \"อ่านค่าสีในสำนวน\" แยกต่างหาก",
+    "en": "A spirit who hides facts and refuses to walk appears red. If they hide facts and only deny a charge, they appear purple. The colour stays the same even after you uncover everything. For the numbers in the case file, see “Reading the colours in a case file”."
+  },
+  {
+    "id": "d2aa9813bc888af0bcad",
+    "th": "ผลของทีมดูแลคดี",
+    "en": "How keepers affect a case"
+  },
+  {
+    "id": "819bda71efaa0a630963",
+    "th": "สถานที่และข้อเท็จจริงเป็นตัวตัดสินความยุติธรรม ผู้คุมช่วยให้งานดำเนินต่างกัน โบนัสของทัณฑ์ บุญ และกานต์นับเมื่อตัดสินถูก คือสถานที่ตรงกรรม โบนัสนับเฉพาะงานลงทัณฑ์ ไม่นับการส่งตัวขึ้นประตูสวรรค์ และผู้คุมต้องเป็นคนเดิมจนจบงาน",
+    "en": "Justice depends on the facts and the station you choose. The keeper affects how the work gets done. Taan, Boon and Kan earn their bonuses only if the station fits the offence and the same keeper sees the sentence through. Escorts to Heaven’s Gate earn no bonus."
+  },
+  {
+    "id": "aff59f387d4bb8f5449c",
+    "th": "ทัณฑ์ · คุมงานเป็นระเบียบ",
+    "en": "Taan · Keeps order"
+  },
+  {
+    "id": "c7758b084e1f9dbe672e",
+    "th": "ผลดี",
+    "en": "Benefit"
+  },
+  {
+    "id": "e16a503fd46418fadb93",
+    "th": "ถ้าตัดสินถูกและงานลงทัณฑ์จบ ระเบียบเมือง +2",
+    "en": "City order rises by 2 when the right station completes the sentence."
+  },
+  {
+    "id": "d3fd387f55aa2b1261b5",
+    "th": "ต้นทุน",
+    "en": "Cost"
+  },
+  {
+    "id": "3a92043457d11adcbc0d",
+    "th": "ต้องคุมจนจบ จึงไม่ว่างไปสร้างหรือซ่อมอาคาร",
+    "en": "Taan must stay until the sentence ends, so he cannot build or repair anything during that time."
+  },
+  {
+    "id": "d1e20c560c6c2ba0f82f",
+    "th": "บุญ · ช่วยลดกรรม",
+    "en": "Boon · Reduces karma"
+  },
+  {
+    "id": "d01e4f3072be67e1ddfa",
+    "th": "ถ้าตัดสินถูกและงานลงทัณฑ์จบ กรรมของยามา −1",
+    "en": "Yama loses 1 karma when the right station completes the sentence."
+  },
+  {
+    "id": "fac0a622894bad4e0f1e",
+    "th": "คุมจนจบตามเวลาที่เลือกและไม่ว่างช่วยพักฟื้น",
+    "en": "Boon stays for the full sentence and cannot help anyone recover during that time."
+  },
+  {
+    "id": "c5bebd372517d4681253",
+    "th": "เหมาะกับ",
+    "en": "Best match"
+  },
+  {
+    "id": "85b07ae2d3a5b4a1b398",
+    "th": "🍃 สีเขียว",
+    "en": "🍃 Green"
+  },
+  {
+    "id": "2cf5a5f4c1d6caebb26e",
+    "th": "เพลิง · ปราบความดื้อ",
+    "en": "Plerng · Handles resistance"
+  },
+  {
+    "id": "748de2fadb25a30f4d0c",
+    "th": "คุมวิญญาณต่อต้านโดยไม่เสียเวลาจากการขัดขืน ถ้าตัดสินถูกเขาจะเข็ด แต่ไม่รับรองว่าสำนึก",
+    "en": "Resistance causes no delay. A fair sentence deters the spirit, though they may still feel no remorse."
+  },
+  {
+    "id": "4f223e142558597d6c85",
+    "th": "ใช้เสบียงเพิ่ม 2 ห่อต่อหมาย ไม่มีการสุ่มบวกโทษหรือกรรม",
+    "en": "Each warrant costs two extra rice balls. There is no random increase in punishment or karma."
+  },
+  {
+    "id": "e4bb086d67118cf3518f",
+    "th": "🔥 สีแดง",
+    "en": "🔥 Red"
+  },
+  {
+    "id": "1a75e69493a2f3bdd37f",
+    "th": "ดำ · คุมงานหมู่",
+    "en": "Dam · Supervises groups"
+  },
+  {
+    "id": "c86c3adbb6a5de657147",
+    "th": "เมื่อมีคนงานช่วยถึงสถานีเดียวกันจริงและมีวิญญาณอย่างน้อย 2 ดวงในสถานีเดียวกัน คนงานช่วยดูแลงานสถานีโดยไม่ลดเวลาทัณฑ์ที่เลือก",
+    "en": "When a worker reaches a station with at least two spirits, the worker helps run it. The sentence lasts as long as you chose."
+  },
+  {
+    "id": "67f75712495433299679",
+    "th": "ต้องมีคนงานมาช่วยจริง คนงานคนนั้นจะไม่ว่างเก็บวัสดุหรือซ่อมอาคาร",
+    "en": "The worker must be present and cannot gather materials or make repairs while helping."
+  },
+  {
+    "id": "c075a20806fd5bbf16b4",
+    "th": "กานต์ · เปิดความจริง",
+    "en": "Kan · Reveals the truth"
+  },
+  {
+    "id": "5c7878c14b2d71cc2929",
+    "th": "ก่อนออกหมาย ช่วยเปิดข้อเท็จจริง 1 ประเด็น รวมเหตุบรรเทาโทษ ถ้าคุมทัณฑ์ถูกต้องจนจบ จะเตรียมเบาะแสไว้ได้ 1 ครั้ง สะสมสูงสุด 3 ครั้ง",
+    "en": "Kan reveals one fact before you issue a warrant, including possible grounds for leniency. Completing a sentence at the right station earns one clue. You can store up to three."
+  },
+  {
+    "id": "c0cb3bed609029e983dc",
+    "th": "ขอเบาะแสใช้พลังเวท 4 และกำลังใจ 4 แล้วพักพลัง 30 วินาที ใช้เบาะแสที่เตรียมไว้แทนพลังเวทได้ แต่ยังเสียกำลังใจและต้องพักพลัง",
+    "en": "Asking for a clue costs 4 MP and 4 morale, with a 30-second cooldown. A stored clue covers the MP cost. Morale and cooldown still apply."
+  },
+  {
+    "id": "c940e5b852f71789f429",
+    "th": "🔮 สีม่วง",
+    "en": "🔮 Purple"
+  },
+  {
+    "id": "bc6f291fa6a3ff0aef54",
+    "th": "ผู้คุมทั่วไป",
+    "en": "Other keepers"
+  },
+  {
+    "id": "f5bee9a085cded53fa06",
+    "th": "คุมงานได้ตามปกติ ใช้กำลังใจและเสบียงตามปกติ ไม่มีโบนัสพิเศษ",
+    "en": "Standard morale and supply costs apply. There is no special bonus."
+  },
+  {
+    "id": "e9ceaab31e14702ef3ff",
+    "th": "คนงานหนึ่งคนทำได้ทีละงาน เมื่อย้ายมาช่วยสถานีจะหยุดงานเดิม",
+    "en": "A worker can do one job at a time. Assigning them to a station stops their previous task."
+  },
+  {
+    "id": "8d851fc1153c9d16196f",
+    "th": "1. เลือกสถานที่ให้ตรงกรรม",
+    "en": "1. Match the station to the offence"
+  },
+  {
+    "id": "7cf7d3a5e15f9238bf3e",
+    "th": "ไต่สวนให้เห็นข้อเท็จจริงก่อน ดูกรรมที่หนักที่สุด แล้วส่งไปสถานที่ที่รับกรรมชนิดนั้น ถ้ามีหลายชนิด ให้ดูว่าสถานที่ครอบคลุมได้มากแค่ไหน สถานที่ต้องสร้างเสร็จและมีที่ว่าง ส่วนสถานที่ใหม่จะสร้างได้เมื่อยมบาทถึงขั้นที่ปลดล็อก ดูได้ในรายการก่อสร้าง",
+    "en": "Question the spirit first. Identify the most serious offence and choose a station that handles it. For multiple offences, check how many the station covers. It must be complete and have room. The construction menu shows the rank Yama needs to unlock each station."
+  },
+  {
+    "id": "cd8411a727267aeb1c14",
+    "th": "ความตรงของสถานที่ = น้ำหนักกรรมบวกที่สถานที่รับได้ ÷ น้ำหนักกรรมบวกทั้งหมด × 100 เช่น ฉ้อโกง 4 และทำร้าย 2: สถานที่รับฉ้อโกงได้อย่างเดียวจะตรงประมาณ 67%",
+    "en": "Station match = weight of offences covered ÷ total positive offence weight × 100. For example, if fraud weighs 4 and assault weighs 2, a station that handles only fraud scores about 67%."
+  },
+  {
+    "id": "a286c228fe8c3be914e6",
+    "th": "ต้องส่งไปสถานที่ที่รับ",
+    "en": "The station must cover the "
+  },
+  {
+    "id": "3c18c0fd8cc222b7ffac",
+    "th": "กรรมหนักที่สุด",
+    "en": "most serious offence"
+  },
+  {
+    "id": "665cb313066eedbac720",
+    "th": "ด้วย (นับเรื่องที่ยังไม่เปิดด้วย) ไม่อย่างนั้นคะแนนรวมจะไม่เกิน 77 การเพิ่มความแรงไม่ช่วยแก้สถานที่ผิด",
+    "en": ", even if you haven’t uncovered it yet. Otherwise your score cannot exceed 77. A harsher sentence cannot make up for a poor station match."
+  },
+  {
+    "id": "9fc5ed60cd43064c7640",
+    "th": "ผู้บริสุทธิ์ส่งประตูสวรรค์ ไม่ต้องลงทัณฑ์หรือเลือกความแรง ถ้าส่งไปลงทัณฑ์ กรรมของท่านเพิ่ม 14 ถ้าส่งผู้มีกรรมขึ้นประตูสวรรค์ กรรมของท่านเพิ่ม 8 หอทะเบียนกรรมไม่ใช่สถานที่ออกหมายลงทัณฑ์",
+    "en": "Send innocent spirits to Heaven’s Gate. They need no punishment or severity level. Punishing an innocent spirit adds 14 karma to Yama. Sending a guilty spirit to Heaven adds 8. You cannot issue a punishment warrant for the Karma Registry."
+  },
+  {
+    "id": "d588f5ed637eb655736b",
+    "th": "2. เลือกระยะเวลาและสีลงทัณฑ์",
+    "en": "2. Choose the duration and colour"
+  },
+  {
+    "id": "cc917d9154cf45d1af4e",
+    "th": "ความแรงกำหนดระยะเวลาลงทัณฑ์และสีตัววิญญาณระหว่างรับโทษ ไม่ใช้ให้คะแนนว่าโทษเหมาะสมหรือไม่",
+    "en": "Severity sets the duration and the spirit’s colour during punishment. It has no effect on your verdict score."
+  },
+  {
+    "id": "73a89c031967ecffac3a",
+    "th": "ว่ากล่าว 10 วินาที · สีฟ้า",
+    "en": "Reprimand · 10 seconds · Blue"
+  },
+  {
+    "id": "f3798127ea62f198a7bb",
+    "th": "เบา 30 วินาที · สีเขียว",
+    "en": "Light · 30 seconds · Green"
+  },
+  {
+    "id": "8ae4d1b1680caab7fb68",
+    "th": "ปานกลาง 1 นาที · สีเหลือง",
+    "en": "Medium · 1 minute · Yellow"
+  },
+  {
+    "id": "f5376eec63dcfbc16afc",
+    "th": "หนัก 2 นาที · สีส้ม",
+    "en": "Heavy · 2 minutes · Orange"
+  },
+  {
+    "id": "fc6e572e25b1a2648c6e",
+    "th": "มหันต์ 4 นาที · สีแดง",
+    "en": "Extreme · 4 minutes · Red"
+  },
+  {
+    "id": "54805396a210f27bc9c4",
+    "th": "เวลานับเมื่อวิญญาณถึงสถานที่และผู้คุมพร้อมทำงาน หยุดเมื่อพักเกมหรือผู้คุมไม่พร้อม เลือกสถานที่ให้ตรงกรรมและสอบสวนข้อเท็จจริงก่อนออกหมาย",
+    "en": "The timer starts when the spirit arrives and the keeper is ready. It stops while the game is paused or the keeper is unavailable. Check the facts and station match before issuing a warrant."
+  },
+  {
+    "id": "0faa7826996b8f7fa6c0",
+    "th": "3. เลือกผู้คุมคนไหน",
+    "en": "3. Choose a keeper"
+  },
+  {
+    "id": "35673c6073368633766b",
+    "th": "ผู้คุมไม่เปลี่ยนคะแนนคำตัดสิน ระดับทัณฑ์ไม่เพิ่มหรือลดคะแนนเช่นกัน เวลาลงทัณฑ์ใช้ตามระดับที่เลือก ผู้คุมต้องพร้อมทำงานจึงจะนับเวลา",
+    "en": "Neither the keeper nor the severity level changes your verdict score. The level sets the duration. Time counts down only while the keeper is ready."
+  },
+  {
+    "id": "93cdf2e475a722c834b0",
+    "th": "เลือกคนว่างที่พร้อมทำงาน ถ้าสถานที่มีผู้คุมและวิญญาณอยู่แล้ว จะเป็นผู้คุมเดิมเสมอ จัดอาหารและกำลังใจให้พร้อม นิราอ่านสำนวน จึงเลือกไปลงทัณฑ์ไม่ได้",
+    "en": "Choose an available keeper. If the station already has a keeper and spirits, that keeper stays on duty. Check supplies and morale. Nira reads the case files and cannot supervise punishment."
+  },
+  {
+    "id": "152825018be2d179c6b9",
+    "th": "4. เช็กก่อนออกหมาย",
+    "en": "4. Check before issuing a warrant"
+  },
+  {
+    "id": "f1a1634393a638b7b948",
+    "th": "คะแนนพิจารณาความตรงของสถานที่และข้อเท็จจริง ความแรงกำหนดเวลาและสีของวิญญาณเท่านั้น ไม่คิดคะแนนว่าเบาหรือหนักเกิน ถ้าสถานที่ไม่รับกรรมหนักที่สุด คะแนนไม่เกิน 77",
+    "en": "Your score depends on the station match and the facts. Severity sets only the duration and colour. If the station cannot handle the most serious offence, your score is capped at 77."
+  },
+  {
+    "id": "841f61e8403796aa524f",
+    "th": "ดาวตามคะแนน: 25 ขึ้นไป = 1 ดาว · 42 = 2 · 58 = 3 · 75 = 4 · 90 = 5 คะแนน 78 ขึ้นไปเป็นสีเขียว ต่ำกว่า 50 เป็นสีแดง แดงติดกัน 3 ครั้งพญายมลงมาเอง",
+    "en": "Star thresholds are 25 for one star, 42 for two, 58 for three, 75 for four and 90 for five. Scores of 78 or more appear green. Scores below 50 appear red. Three reds in a row bring the Lord of Hell to court in person."
+  },
+  {
+    "id": "4ae14af903c023e26cc5",
+    "th": "อ่านให้ครบ → ส่งให้ตรง → เลือกคนพร้อม → เลือกเวลา ถ้ายังไม่แน่ใจให้พักคดีหรือขังรอในตะรางที่ว่าง",
+    "en": "Read the file → match the station → choose an available keeper → set the duration. If unsure, defer the case or hold the spirit in an empty cell."
+  },
+  {
+    "id": "e12164d0cf0983c6487a",
+    "th": "นาฬิกาย้อนเวลา — ไอเท็มประจำตัว",
+    "en": "Rewind Clock · Permanent item"
+  },
+  {
+    "id": "4f7b364d423026b40ed2",
+    "th": "รับหลังช่วยผู้ถูกคุมขังในโซน 4 เลือกจากเมนูไอเท็มในสนามรบ ไม่ใช้พลังเวทและไม่หายจากกระเป๋า ใช้ได้ ",
+    "en": "Rescue the prisoners in Zone 4 to earn the clock. Select it from Items in battle. It costs no MP and stays in your bag. Use it "
+  },
+  {
+    "id": "cc6239b3ed48de3d1721",
+    "th": "1 ครั้งต่อชุดการต่อสู้",
+    "en": "once per battle sequence"
+  },
+  {
+    "id": "9cadfccd221faef7e5db",
+    "th": "เพื่อรีเซ็ตคูลดาวน์",
+    "en": "to reset cooldowns."
+  },
+  {
+    "id": "c2ef14b12620c3ace815",
+    "th": "เปลี่ยนระลอกยังไม่รีเซ็ต: ปีศาจหลายระลอกกับบอสชายแดนใช้ร่วมกันหนึ่งครั้ง กลับแผนที่แล้วเริ่มศึกใหม่จึงใช้ได้อีก",
+    "en": "All waves and the border boss share one use. Return to the map and start a new battle to use it again."
+  },
+  {
+    "id": "fcf0cc7d9625f9f024be",
+    "th": "ศึกสุดท้ายโซน 4 แบ่งสิทธิ์เป็นสามชุด: ลูกน้องทุกระลอกหนึ่งครั้ง → หัวหน้าทั้งสี่หนึ่งครั้ง → บอสใหญ่หนึ่งครั้ง การเลือกคู่ต่อสู้ถัดไปในชุดเดิมหรือโหลดเซฟไม่เพิ่มสิทธิ์",
+    "en": "The Zone 4 finale gives you one use for all minion waves, one for the four commanders and one for the final boss. Changing opponents within a group or reloading a save grants no extra uses."
+  },
+  {
+    "id": "1cedf1ce0da8a100a782",
+    "th": "ก่อนออกหมายครั้งแรก",
+    "en": "Before your first warrant"
+  },
+  {
+    "id": "3955dbab6be1e97c3206",
+    "th": "1. ไต่สวนให้รู้กรรมและบุญจริง",
+    "en": "1. Question the spirit to uncover their offences and good deeds."
+  },
+  {
+    "id": "0b45709d95c2a22eb8bb",
+    "th": "2. เลือกสถานที่ที่รับกรรมหนักสุดและสร้างเสร็จแล้ว",
+    "en": "2. Choose a completed station that handles the most serious offence."
+  },
+  {
+    "id": "8a6ebb173dd144e4f40e",
+    "th": "3. เลือกผู้คุมที่ว่างและพร้อมทำงาน",
+    "en": "3. Choose a keeper who is free and ready."
+  },
+  {
+    "id": "c9794c1a9849eb3eb293",
+    "th": "4. เลือกระดับความแรงของทัณฑ์ ตามสีของแต่ละระดับ",
+    "en": "4. Choose a severity level using the colours below."
+  },
+  {
+    "id": "02eb290a699420494df7",
+    "th": "ว่ากล่าว สีฟ้า · เบา สีเขียว · ปานกลาง สีเหลือง · หนัก สีส้ม · มหันต์ สีแดง",
+    "en": "Reprimand · Blue / Light · Green / Medium · Yellow / Heavy · Orange / Extreme · Red"
+  },
+  {
+    "id": "4b89b28b8400592e933e",
+    "th": "ระดับความแรงไม่ใช้ให้คะแนนความเหมาะสมของโทษ อ่านรายละเอียดเพิ่มเติมได้ที่ ",
+    "en": "Severity does not affect your verdict score. For details, open the "
+  },
+  {
+    "id": "c89294007f7b6c785223",
+    "th": "หนังสือคู่มือด้านบน",
+    "en": "handbook at the top of the screen."
+  },
+  {
+    "id": "71ef954d519f294fdf57",
+    "th": "หากตัดสินถูกและงานลงทัณฑ์จบ ระเบียบเมือง +2",
+    "en": "City order rises by 2 when the right station completes the sentence."
+  },
+  {
+    "id": "94805ebfdcdfd93061db",
+    "th": "หากตัดสินถูกและงานลงทัณฑ์จบ กรรมของยามา −1",
+    "en": "Yama loses 1 karma when the right station completes the sentence."
+  },
+  {
+    "id": "ea7ae8bb3960109a3911",
+    "th": "ใช้เวลาลงทัณฑ์เพิ่ม 20% และไม่ว่างช่วยพักฟื้น",
+    "en": "The sentence takes 20% longer. Boon cannot help anyone recover during that time."
+  },
+  {
+    "id": "5f8afc950d8165208186",
+    "th": "คุมวิญญาณต่อต้านโดยไม่เสียเวลาจากการขัดขืน หากตัดสินถูกจะเข็ด แต่ไม่รับรองว่าสำนึก",
+    "en": "Resistance causes no delay. A fair sentence deters the spirit, though they may still feel no remorse."
+  },
+  {
+    "id": "c65eefa384dc18524c7d",
+    "th": "เมื่อมีคนงานช่วยถึงสถานีจริงและมีวิญญาณอย่างน้อย 2 ดวง งานคุมของดำเร็วขึ้นอีก 25%",
+    "en": "Dam works 25% faster once a helper reaches the station and at least two spirits are there."
+  },
+  {
+    "id": "0718d34c9eca917365a2",
+    "th": "ก่อนออกหมาย ช่วยเปิดข้อเท็จจริง 1 ประเด็น รวมเหตุบรรเทาโทษ หากคุมทัณฑ์ถูกต้องจนจบ เตรียมเบาะแสได้ 1 ครั้ง สะสมสูงสุด 3 ครั้ง",
+    "en": "Kan reveals one fact before you issue a warrant, including possible grounds for leniency. Completing a sentence at the right station earns one clue. You can store up to three."
+  },
+  {
+    "id": "2852ffbfce9efb4fb052",
+    "th": "การขอเบาะแสใช้พลังเวท 4 และกำลังใจ 4 พักพลัง 30 วินาที ใช้เบาะแสที่เตรียมไว้แทนพลังเวทได้ แต่ยังเสียกำลังใจและพักพลัง",
+    "en": "Asking for a clue costs 4 MP and 4 morale, with a 30-second cooldown. A stored clue covers the MP cost. Morale and cooldown still apply."
+  },
+  {
+    "id": "ed2b3c77ca846c13d9f0",
+    "th": "ผู้คุม · คุมงานตามปกติ",
+    "en": "Keeper · Standard duty"
+  },
+  {
+    "id": "b966fdd741ad3c00429b",
+    "th": "คุมงานได้ตามปกติ",
+    "en": "Supervises the sentence as usual."
+  },
+  {
+    "id": "f1f30a8d5eaa4f123b35",
+    "th": "ใช้กำลังใจและเสบียงตามปกติ",
+    "en": "Standard morale and supply costs apply."
+  },
+  {
+    "id": "a795d0d6fe2da48175b7",
+    "th": "🔮 {name}เปิดข้อเท็จจริงหนึ่งประเด็น — {fact}",
+    "en": "🔮 {name} uncovered a fact — {fact}"
+  },
+  {
+    "id": "5d02aecbe135016ad790",
+    "th": "🔮 {name}ตรวจคำอ้างหนึ่งประเด็น — “{merit}” เป็นเรื่องแต่งขึ้น",
+    "en": "🔮 {name} checked a claim — “{merit}” was made up."
+  },
+  {
+    "id": "07bdfdc1f9b1ecf52b3b",
+    "th": "ข้อเท็จจริงในสำนวน",
+    "en": "Case facts"
+  },
+  {
+    "id": "e2e1d4191c35ad915f4d",
+    "th": "บุญที่อ้าง",
+    "en": "Claimed good deed"
+  },
+  {
+    "id": "76a044fa1409b540693f",
+    "th": "กำลังนำส่งวิญญาณ",
+    "en": "Escorting a spirit"
+  },
+  {
+    "id": "80ccc72920a8b3cc6523",
+    "th": "กำลังซ่อม {station}",
+    "en": "Repairing {station}"
+  },
+  {
+    "id": "aa0079a1e03236f18b3e",
+    "th": "กำลังสร้าง {station}",
+    "en": "Building {station}"
+  },
+  {
+    "id": "918580bea71d4d864c54",
+    "th": "อาคาร",
+    "en": "Building"
+  },
+  {
+    "id": "5d181669b9bacf51bbf3",
+    "th": "ประจำ {station}",
+    "en": "On duty at {station}"
+  },
+  {
+    "id": "e08aa317a0c66f8e1b84",
+    "th": "สถานี",
+    "en": "Station"
+  },
+  {
+    "id": "22a37e71a23c4ab58094",
+    "th": "ว่าง · รอรับเวร",
+    "en": "Available for duty"
+  },
+  {
+    "id": "7b99c54a9640de98beb2",
+    "th": "รับหมายนี้ไม่ได้",
+    "en": "Cannot take this warrant"
+  },
+  {
+    "id": "f2f1982cc5e9afebd6dd",
+    "th": "สถานีนี้ต้องให้{name}คุม",
+    "en": "{name} must supervise this station"
+  },
+  {
+    "id": "81db2f5b6f49572dcde2",
+    "th": "เขียว",
+    "en": "Green"
+  },
+  {
+    "id": "e8878b2c613c200feb8b",
+    "th": "วิญญาณสี{color}",
+    "en": "{color} spirit"
+  },
+  {
+    "id": "df0eecb17388ba3fed79",
+    "th": "พลังและต้นทุนผู้คุม",
+    "en": "Keeper abilities and costs"
+  },
+  {
+    "id": "d695a28754d073b1bfd6",
+    "th": "แรง {force} · ระเบียบ {order} · ปัญญา {wisdom} · เมตตา {mercy}",
+    "en": "Strength {force} · Order {order} · Wisdom {wisdom} · Mercy {mercy}"
+  },
+  {
+    "id": "39f0a0f50645d2e0fbec",
+    "th": "ผลดี:",
+    "en": "Benefit"
+  },
+  {
+    "id": "221fd57741ea0f883ebd",
+    "th": "คุมงานตามปกติ",
+    "en": "Standard supervision"
+  },
+  {
+    "id": "fd99edca2f5f51b3fbe8",
+    "th": "ต้นทุน:",
+    "en": "Cost"
+  },
+  {
+    "id": "715c0d3b1e58d62f0eb1",
+    "th": "ไม่มี",
+    "en": "None"
+  },
+  {
+    "id": "079dc9736e9f59340e2d",
+    "th": "ยังรับหมายนี้ไม่ได้",
+    "en": "Cannot take this warrant yet"
+  },
+  {
+    "id": "2bbb5b7fe0cbcdbd4b85",
+    "th": "เหมาะกับลักษณะนี้",
+    "en": "Good match for this trait"
+  },
+  {
+    "id": "b3b25715d6df26e05a14",
+    "th": "ภาระ: {cost}",
+    "en": "Cost · {cost}"
+  },
+  {
+    "id": "83451667e5428452d0cc",
+    "th": "เลือกผู้คุม",
+    "en": "Choose a keeper"
+  },
+  {
+    "id": "650f0075fa613028a72a",
+    "th": "ดูผลดีและต้นทุนในคู่มือ",
+    "en": "See the handbook for benefits and costs"
+  },
+  {
+    "id": "ba6b3587e7f4936b113d",
+    "th": "ยังไม่มียมทูตในสังกัด",
+    "en": "No reapers on staff yet"
+  },
+  {
+    "id": "cdceab6422f4bc97cdc9",
+    "th": "อสูรผู้ช่วยในโซน {total} คน · มีงานแล้ว {busy} คน · ว่าง {free} คน",
+    "en": "Zone helpers · {total} total · {busy} busy · {free} available"
+  },
+  {
+    "id": "81df9f229f1b36794c57",
+    "th": "รายงานผลงานทีม",
+    "en": "Team reports"
+  },
+  {
+    "id": "2f74400e05516a68d1e0",
+    "th": " · ใหม่ {count}",
+    "en": " · {count} new"
+  },
+  {
+    "id": "85f4f6b7c84b263d213a",
+    "th": "ผลหลังงานเสร็จ ไม่ตัดสินคดีหรือลงโทษซ้ำ",
+    "en": "These reports show completed work. Reading them won’t repeat a verdict or punishment."
+  },
+  {
+    "id": "9961592180bdd14f0f04",
+    "th": "ไม่มีโบนัสเพิ่มเติมจากทีม",
+    "en": "No extra team bonus"
+  },
+  {
+    "id": "9c7f4be08b8e95944c70",
+    "th": "อ่านแล้ว",
+    "en": "Mark as read"
+  },
+  {
+    "id": "e1292669f5527d971c48",
+    "th": "รับอาหาร",
+    "en": "Collecting food"
+  },
+  {
+    "id": "28c6226c624d30294ba6",
+    "th": "แจกอาหาร",
+    "en": "Serving food"
+  },
+  {
+    "id": "61cc716bed781566bca5",
+    "th": "นำของไปขาย",
+    "en": "Taking goods to market"
+  },
+  {
+    "id": "6cb96144a6c32ffecc57",
+    "th": "เก็บเศษดาบ",
+    "en": "Gathering sword fragments"
+  },
+  {
+    "id": "41763fca78e3143a11d2",
+    "th": "เก็บกิ่งงิ้ว",
+    "en": "Gathering silk cotton branches"
+  },
+  {
+    "id": "0c0ee45159c2a391c5d4",
+    "th": "ช่วยสร้างอาคาร",
+    "en": "Helping build"
+  },
+  {
+    "id": "daf2546f16cee5346dc8",
+    "th": "ช่วยซ่อมอาคาร",
+    "en": "Helping with repairs"
+  },
+  {
+    "id": "30cc9b7365fcf2cec845",
+    "th": "รอรับงาน",
+    "en": "Awaiting orders"
+  },
+  {
+    "id": "29d645695257dd93ea7d",
+    "th": "คุม ",
+    "en": "Supervising "
+  },
+  {
+    "id": "ebcb64e3b6cde2c916b5",
+    "th": "พ่อครัวโรงอาหาร",
+    "en": "Canteen cook"
+  },
+  {
+    "id": "3e7e46e3657182585a00",
+    "th": "ว่าง · รอเสบียง",
+    "en": "Idle · Waiting for supplies"
+  },
+  {
+    "id": "0630bb46ec27af36832f",
+    "th": "เบี้ยกรรม +{coin}",
+    "en": "+{coin} karma coins"
+  },
+  {
+    "id": "658bef9fe64476a61604",
+    "th": "ท่าไม้ตายใหม่ {skill}",
+    "en": "New finishing move · {skill}"
+  },
+  {
+    "id": "a45a60cc85e538ec3ecf",
+    "th": "ระดับ{tier}{fight} · โบนัส {parts} · ยังได้ของตามทางที่เลือกอีก",
+    "en": "Tier {tier}{fight} · Bonus · {parts} · You also earn the rewards for your chosen path."
+  },
+  {
+    "id": "1d388de4895c6b93d2b1",
+    "th": " · ต้องสู้ก่อนปิดภารกิจ",
+    "en": " · Battle required to complete this quest"
+  },
+  {
+    "id": "9c6d411e800d7a3b4502",
+    "th": "เบี้ยกรรม {coin}",
+    "en": "{coin} karma coins"
+  },
+  {
+    "id": "8790193f8d17e673477c",
+    "th": "ภารกิจ · {title}",
+    "en": "Quest · {title}"
+  },
+  {
+    "id": "9b61f69647bcb053de64",
+    "th": "ภารกิจ ({count})",
+    "en": "Quests ({count})"
+  },
+  {
+    "id": "ed09db5c183389670bae",
+    "th": "ภารกิจที่กำลังทำ",
+    "en": "Active quests"
+  },
+  {
+    "id": "84472f31a56ef4a110af",
+    "th": "ดำเนินต่อได้หลังเหตุการณ์หลักจบ",
+    "en": "Continue after the main event ends"
+  },
+  {
+    "id": "52235e4f982da6c66ec4",
+    "th": "ดูภารกิจทั้งหมด",
+    "en": "View all quests"
+  },
+  {
+    "id": "e73e765772d3b45c0651",
+    "th": "ได้รับแล้ว: {receipt}",
+    "en": "Received · {receipt}"
+  },
+  {
+    "id": "c56cca7d767d84b6044a",
+    "th": "กำลังติดตาม",
+    "en": "Tracking"
+  },
+  {
+    "id": "3a7f42d9c1541f547300",
+    "th": "ติดตาม",
+    "en": "Track"
+  },
+  {
+    "id": "ab0329d94f8dd12e4caa",
+    "th": "อ่านบันทึก",
+    "en": "Read journal"
+  },
+  {
+    "id": "3fccfde1e47782706708",
+    "th": "ดูรายละเอียด",
+    "en": "View details"
+  }
+]

@@ -74,7 +74,8 @@ test('EN2 handles mapped cases, adjacent dialogue, nested templates and untransl
   assert.equal(first.context.after, 'ว่างก็ดี ข้าจะได้ขัดกระบองเสียที');
   const tab = groups.common.find(r => r.th.startsWith('คิววิญญาณ${g.queue.length'));
   assert.ok(tab.variables.some(v => v.includes('${g.queue.length}')));
-  assert.ok(groups.common.some(r => r.file === 'src/data.js' && r.th.includes('เลี้ยงหมาจร เพื่อ') && r.status === 'en_not_shown'));
+  assert.ok(groups.common.some(r => r.file === 'src/data.js' && r.th.includes('เลี้ยงหมาจร เพื่อ') && r.status === 'has_en' && r.en.includes('stray dogs')));
+  assert.ok(groups.common.some(r => r.file === 'src/data.js' && r.status === 'en_not_shown' && r.en));
   assert.ok(groups.z1.some(r => r.th === 'ดาบเพลิงของพี่ใหญ่' && r.status === 'has_en'));
   assert.ok(!rows.some(r => r.file === 'src/talk.js' && r.th === 'รอค่าจ้าง'));
   assert.ok(!rows.some(r => r.file === 'src/ui.js' && r.th === 'ตรงนั้นเดินไปไม่ถึง'));

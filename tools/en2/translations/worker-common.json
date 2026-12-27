@@ -1,0 +1,122 @@
+[
+  {
+    "id": "63b6a29bbef97dbe6f97",
+    "th": "อาหารพร้อมเสิร์ฟ {count} ชุด",
+    "en": "Meals ready · {count}"
+  },
+  {
+    "id": "24492b6b7cdc15a96979",
+    "th": "ช่องคนงาน {slot} ยังไม่ได้จ้าง",
+    "en": "Worker slot {slot} is vacant"
+  },
+  {
+    "id": "9fd1b264e62f70041410",
+    "th": "ค่าจ้าง",
+    "en": "Wages"
+  },
+  {
+    "id": "92a3ca0b16b893fbdd1b",
+    "th": "วาระ",
+    "en": "terms"
+  },
+  {
+    "id": "098b9d82df56434aa0d9",
+    "th": "ห่อ / วาระ",
+    "en": "food packs per term"
+  },
+  {
+    "id": "2fed754cd898a6881610",
+    "th": "จ้างแล้ว",
+    "en": "Hired"
+  },
+  {
+    "id": "b764694bbbaadd1f723b",
+    "th": "จ้างผู้ช่วยช่องก่อนหน้าก่อน",
+    "en": "Fill the previous slot first."
+  },
+  {
+    "id": "1620c39cb018a4e99ae8",
+    "th": "อสูรผู้ช่วย",
+    "en": "Demon helper"
+  },
+  {
+    "id": "55eacb9dd9d6c5cf7c14",
+    "th": "จ้าง",
+    "en": "Hire"
+  },
+  {
+    "id": "245cea08939ff643eeb4",
+    "th": "สมุดบันทึกของนิรา สำหรับจ้างคนงานมาช่วย",
+    "en": "Hire workers from Nira’s register."
+  },
+  {
+    "id": "5602b7477710795649ef",
+    "th": "ช่วยขนส่งและสร้าง/ซ่อม",
+    "en": "Transport, construction and repairs"
+  },
+  {
+    "id": "02b67a5774bb707f6d10",
+    "th": "เก็บวัสดุขาย",
+    "en": "Gather materials to sell"
+  },
+  {
+    "id": "c5cd67772348f0305850",
+    "th": "คนเสิร์ฟ",
+    "en": "Server"
+  },
+  {
+    "id": "fc45c1b797ef3d170c4b",
+    "th": "โอนิผู้ช่วย",
+    "en": "Oni helper"
+  },
+  {
+    "id": "00a74867d689c40c0b87",
+    "th": "อิมป์ผู้ช่วย",
+    "en": "Imp helper"
+  },
+  {
+    "id": "4c10de312b207bd6c1d1",
+    "th": "ไซเบอร์อสูร",
+    "en": "Cyber demon"
+  },
+  {
+    "id": "8dfb407dac1e919285e7",
+    "th": "ชนะปีศาจที่บุกจากชายแดนก่อน จึงจ้างคนงานได้",
+    "en": "Defeat the invading demons at the frontier to hire workers."
+  },
+  {
+    "id": "0ac35965832014c80335",
+    "th": "รอให้จบการต่อสู้ก่อน",
+    "en": "Wait for the battle to end."
+  },
+  {
+    "id": "b7e3e5e8b165210e6ad5",
+    "th": "นิรายังไม่พร้อมรับสมัคร",
+    "en": "Nira is unavailable for recruitment."
+  },
+  {
+    "id": "5b7a2d7ef0d45bd1a024",
+    "th": "ผู้ช่วยในโซนนี้ครบ 6 คนแล้ว",
+    "en": "All six helper slots in this zone are full."
+  },
+  {
+    "id": "83700b2f4048414e7817",
+    "th": "เบี้ยกรรมไม่พอ",
+    "en": "Not enough karma coins."
+  },
+  {
+    "id": "817603dd645e3d779053",
+    "th": "เสบียงหมด · รอข้าวปั้นหรือพักที่ศาลาน้ำชา",
+    "en": "Out of supplies · Wait for a rice ball or rest at the tea pavilion"
+  },
+  {
+    "id": "24706e025d660eeb512a",
+    "th": "รอค่าจ้าง",
+    "en": "Waiting for wages"
+  },
+  {
+    "id": "2a0b01331d045a4543c6",
+    "th": "รอเสบียง",
+    "en": "Waiting for supplies"
+  }
+]
