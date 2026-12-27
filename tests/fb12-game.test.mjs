@@ -57,7 +57,7 @@ test('TK1: on the dais Yama and Nira stand back, on real floor, and nobody in fr
   }
 });
 
-test('TK2: the dais group is drawn at 80% and the camera still frames it at full size', async () => {
+test('TK2: the dais group uses an 80% baseline and the camera still frames it at full size', async () => {
   const { DAIS_FIGURE_SCALE } = await import('../src/talk-stage.js');
   assert.equal(DAIS_FIGURE_SCALE, .8);
   const town = read('src/talk-stage-town.js');
@@ -110,9 +110,9 @@ test('CT1: the Plerng ultimate shows one picture (the release), for as long as t
   assert.doesNotMatch(read('src/ui.js'), /copperInferno' \? 900/);
 });
 
-test('YA3: Yama is 88% beside the soul, on the desk and in the talk scene, feet where they were', async () => {
+test('YA3 / FB13 TK1: keep the desk at 88%, enlarge only the court talk pose', async () => {
   const { COURT_YAMA } = await import('../src/talk-stage-view.js');
-  assert.equal(COURT_YAMA, .88);
+  assert.equal(COURT_YAMA, .88 * 1.2);
   assert.match(read('src/talk-stage-view.js'), /move\(you, 'yama', \.8 \* COURT_YAMA\)/);
   assert.match(read('src/interrogation-ui.css'), /\.trial-comment8 \.fig\.you>img:not\(\.fx\)\{scale:\.88;transform-origin:50% 100%\}/);
 });

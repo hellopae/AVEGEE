@@ -1,6 +1,6 @@
 // talk-stage-town.js — FB9-T4: the talk scene on the town map. Display only: nobody's real position, job, queue or save is touched; scene.js simply
 // does not draw the ordinary body of somebody who is standing in the scene, and draws this one instead.
-import { talkStage, figureFor, stagePlaces, whoLooksWhere, DAIS_HERO, DAIS_NIRA, DAIS_FIGURE_SCALE } from './talk-stage.js';
+import { talkStage, figureFor, stagePlaces, whoLooksWhere, DAIS_HERO, DAIS_NIRA, DAIS_FIGURE_SCALE, TALK_YAMA_SCALE } from './talk-stage.js';
 import { drawFigure, cloudPose, CLOUD, figureUrl } from './talk-stage-view.js';
 import { artUrl, drawHeroWalk, drawStandee } from './art.js';
 import { drawAnimatedSprite } from './combat-sprites.js?v=night-v1';
@@ -69,11 +69,12 @@ export function drawStagePeople(on, { g, ctx, t, at, depth, shade, spot_, overla
   const heroLooks = !front && looks.get('yama') === 'L' ? -1 : 1;
   const lit = (c, draw) => { c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha *= .2; draw(); c.restore(); };
   const yamaTalks = stage.speaker === 'yama';
-  spot_(hero.x, hero.y, HERO_H);
-  at(depth(hero.x, hero.y), () => shade(hero.x, hero.y, HERO_H, c => {
+  const heroHeight = stage.place === 'dais' ? HERO_H * TALK_YAMA_SCALE : HERO_H;
+  spot_(hero.x, hero.y, heroHeight);
+  at(depth(hero.x, hero.y), () => shade(hero.x, hero.y, heroHeight, c => {
     const draw = shadow => {
-      if (!drawHeroWalk(c, hero.x, hero.y, HERO_H, 0, heroLooks, front ? 'down' : heroLooks < 0 ? 'left' : 'right', false, reduced ? undefined : t, shadow))
-        drawStandee(c, 'hero-yama', hero.x, hero.y, HERO_H, time, '👑', heroLooks, false, null, shadow);
+      if (!drawHeroWalk(c, hero.x, hero.y, heroHeight, 0, heroLooks, front ? 'down' : heroLooks < 0 ? 'left' : 'right', false, reduced ? undefined : t, shadow))
+        drawStandee(c, 'hero-yama', hero.x, hero.y, heroHeight, time, '👑', heroLooks, false, null, shadow);
     };
     draw(true);
     if (yamaTalks) lit(c, () => draw(false));

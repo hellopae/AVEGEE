@@ -218,6 +218,7 @@ const PAIR_SLOTS = Object.freeze({ soul:[57, 3], mate:[25, 17], big:[31, 18] });
 /** FB12-TK2 (owner 25 Dec, t16): everybody standing on the judgement dais in a talk is drawn this much smaller - all alike, so their sizes among
  *  themselves stay. The camera still frames the full-size group (talk-stage-town.js), so it does not zoom them big again. */
 export const DAIS_FIGURE_SCALE = .8;
+export const TALK_YAMA_SCALE = 1.2;
 /** FB12-TK1 (owner 25 Dec, t16): on the dais Yama steps straight back to the foot of the throne and Nira back and in, so the one speaking and
  *  the soul in front of them are not covered. Map units from where each used to stand; a shallow dais takes as much of the step as its floor has. */
 export const DAIS_BACK = Object.freeze({ yama:[0, -50], nira:[-24, -43] });

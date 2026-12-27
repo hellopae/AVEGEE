@@ -5,7 +5,7 @@ import { artUrl } from './art.js';
 import { revisedImageUrl } from './asset-preload.js?v=yama-live-20261015';
 import { LossWeakMap } from './gpu-budget.js';
 import { floorLine } from './battle-floor.js';
-import { whoLooksWhere } from './talk-stage.js';
+import { whoLooksWhere, TALK_YAMA_SCALE } from './talk-stage.js';
 
 export const figureUrl = fig => fig.crew ? artUrl(`crew-${fig.crew}`, 'png', fig.zone) : fig.url;
 
@@ -160,8 +160,8 @@ export function shownRect(img) {
  * left, the soul in front of them below. The rest is for scenes with more people.
  */
 export const COURT_SPOTS = Object.freeze({ yama:[0, .391], nira:[1.28, .429], spirit:[.65, .696], others:[[-1.61, .498], [2.35, .5], [-2.7, .44], [3.4, .44], [-1.2, .66]] });
-/** FB12-YA3 (owner 25 Dec): Yama is a little smaller beside the soul in the hearing. The desk does it in interrogation-ui.css with the same number. */
-export const COURT_YAMA = .88;
+/** FB13 TK1: scale the talk pose from the desk baseline. move() reanchors the visible soles. */
+export const COURT_YAMA = .88 * TALK_YAMA_SCALE;
 const COURT_FLOOR = .37, COURT_LOW = .70, COURT_UNIT = .105;
 /** -> { unit, spot(id) -> { x, y, unit } } in picture pixels. line = where this picture's floor begins (px), low = the lowest line feet may stand on (px). */
 export function courtPlaces({ width, height, line = height * COURT_FLOOR, low = height * COURT_LOW }) {
