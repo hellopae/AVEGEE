@@ -1,0 +1,682 @@
+[
+  {
+    "id": "76ef7dfa2a511d3632d9",
+    "th": "ฆ่าคนตายเจ็ดคนในเวลาสี่ปี",
+    "en": "Killed seven people in four years."
+  },
+  {
+    "id": "49ee2db4a9ef727f5932",
+    "th": "ทั้งเจ็ดคนคือคนที่ทำร้ายเด็กแล้วหลุดคดี",
+    "en": "All seven had hurt children and escaped justice."
+  },
+  {
+    "id": "54abe674a39d20237368",
+    "th": "ไม่เคยแตะคนที่ไม่เกี่ยวข้องเลยสักคน",
+    "en": "Never harmed a single bystander."
+  },
+  {
+    "id": "4efc2cc07f5426ad89e0",
+    "th": "\"ผมรู้ว่าผมผิดครับท่าน ผมแค่ไม่รู้ว่าจะให้ใครทำแทน\"",
+    "en": "\"I know I did wrong, Your Honor. I just didn't know who else to turn to.\""
+  },
+  {
+    "id": "2109da86f7f17534f23e",
+    "th": "วางยาสามีจนเสียชีวิต",
+    "en": "Poisoned her husband."
+  },
+  {
+    "id": "e4b2ba22bbe1af827356",
+    "th": "เขาทุบตีเธอกับลูกมาสิบสี่ปี แจ้งความแล้วเก้าครั้ง",
+    "en": "He had beaten her and their child for fourteen years. She reported him nine times."
+  },
+  {
+    "id": "9ec611e9b87d2d2f1ecb",
+    "th": "มอบตัวเองในวันรุ่งขึ้น",
+    "en": "Turned herself in the next day."
+  },
+  {
+    "id": "47345511f154d82d8341",
+    "th": "\"ดิฉันไม่ขอให้ท่านยกโทษค่ะ ขอแค่อย่าให้ลูกดิฉันมาที่นี่ก็พอ\"",
+    "en": "\"I'm not asking you to forgive me. Just promise me my child won't end up here.\""
+  },
+  {
+    "id": "2758a38d143510b85f7c",
+    "th": "โกงเงินบริษัทไปสิบสองล้าน",
+    "en": "Embezzled twelve million from the company."
+  },
+  {
+    "id": "38cc009b8b10bcdb28d4",
+    "th": "เอาไปจ่ายค่ารักษาลูกน้องที่ป่วยทั้งแผนก",
+    "en": "Spent it on medical care for sick employees across the department."
+  },
+  {
+    "id": "3009246e558440e4da78",
+    "th": "ไม่เคยปลดลูกน้องออก แม้ปีที่บริษัทขาดทุน",
+    "en": "Never laid anyone off, even when the company lost money."
+  },
+  {
+    "id": "fe47c1b0d71d7b268fe9",
+    "th": "\"ผมโกงจริงครับ ไม่เถียง แต่ท่านลองถามคนที่ยังอยู่ดูก็ได้\"",
+    "en": "\"I took the money. I won't deny it. But ask the people who still work there.\""
+  },
+  {
+    "id": "56a203e3c2f6f41d895d",
+    "th": "เปิดโปงเอกสารลับจนคนตกงานสี่ร้อยคน",
+    "en": "Leaked confidential documents that cost four hundred people their jobs."
+  },
+  {
+    "id": "6b3cbaf7bb775d5110ed",
+    "th": "เอกสารนั้นคือหลักฐานว่าโรงงานปล่อยสารพิษลงน้ำมาสิบปี",
+    "en": "The documents proved the factory had been dumping toxins into the water for ten years."
+  },
+  {
+    "id": "f0c40fe193dba238902f",
+    "th": "ยอมเสียงานและอนาคตตัวเอง ไม่หวังตอบแทน",
+    "en": "Gave up a job and a future without expecting anything in return."
+  },
+  {
+    "id": "7e3051a0676fe0be84a0",
+    "th": "\"ถ้าผมเงียบ คนสี่ร้อยคนยังมีงาน แล้วเด็กในหมู่บ้านนั้นล่ะครับ\"",
+    "en": "\"If I'd kept quiet, four hundred people would still have jobs. What about the children in that village?\""
+  },
+  {
+    "id": "7d481cbbbb66d02511ef",
+    "th": "ขโมยของในร้านสะดวกซื้อสามสิบกว่าครั้ง",
+    "en": "Stole from a convenience store more than thirty times."
+  },
+  {
+    "id": "1835341e1b9cea4a7541",
+    "th": "ของที่ขโมยเป็นนมผงกับผ้าอ้อมทั้งหมด",
+    "en": "Only ever took baby formula and diapers."
+  },
+  {
+    "id": "1717ff4dc5624d96f499",
+    "th": "จดบัญชีไว้ทุกครั้งว่าติดเงินร้านเท่าไหร่",
+    "en": "Kept a running tally of every debt to the store."
+  },
+  {
+    "id": "039e0cc17bca31de114b",
+    "th": "\"หนูตั้งใจจะเอาไปคืนค่ะ จดไว้หมดเลย อยู่ในกระเป๋าหนูนั่นแหละ\"",
+    "en": "\"I meant to pay it back. I wrote it all down. The list is right here in my bag.\""
+  },
+  {
+    "id": "057a91b3df3be05301d4",
+    "th": "{i}ไม่เคยเอาของใครมาแม้แต่บาทเดียว{p} ท่านไปถามใครในตลาดก็ได้",
+    "en": "I've never taken so much as a baht from anyone. Ask anyone at the market."
+  },
+  {
+    "id": "a43580e7052062602df5",
+    "th": "บัญชีของ{i}ตรงทุกบาท{p} ใครเอาไปพูดก็ไม่รู้",
+    "en": "My books balance down to the last baht. Who's been saying otherwise?"
+  },
+  {
+    "id": "41a612a1a39af9c7a03f",
+    "th": "เงินก้อนนั้นเขายกให้{i}เอง{p} {i}ไม่ได้ไปขอสักคำ",
+    "en": "They gave me that money of their own accord. I never even asked."
+  },
+  {
+    "id": "2164319532bfedbdd2f0",
+    "th": "{i}ยอมรับว่าเคยหยิบไปใช้ก่อนจริง{p} แต่ตั้งใจจะทยอยคืนทุกบาททุกสตางค์",
+    "en": "I admit I dipped into it. I meant to pay it all back, a little at a time."
+  },
+  {
+    "id": "0ee3f3dbbfdc34ed01a6",
+    "th": "เรื่องเงินก้อนนั้น {i}รับผิดแค่ส่วนของ{i}{p} ที่เหลือเป็นฝีมือคนอื่นทั้งนั้น",
+    "en": "I'll answer for my share of that money. Other people took the rest."
+  },
+  {
+    "id": "fdb263d24c77a7cc084e",
+    "th": "เรื่องนี้{i}ไม่ได้เป็นคนคิดเองทั้งหมด{p} มีคนอื่นชักจูงให้ทำด้วยเหมือนกัน",
+    "en": "It wasn't entirely my idea. I had people talking me into it, too."
+  },
+  {
+    "id": "2514dba70a71da33e684",
+    "th": "ถ้าจะโทษ ก็ต้องโทษคนที่ไว้ใจ{i}มากเกินไปด้วย{na} {i}แค่ไหวตัวตามโอกาสที่เขาเปิดให้เอง",
+    "en": "Surely some of the blame lies with those who trusted me too much. I just took the chance they gave me."
+  },
+  {
+    "id": "dd908730bd6a51ba6622",
+    "th": "มันก็แค่เงินจำนวนไม่มาก{p} ไม่น่าจะทำให้ใครถึงกับเดือดร้อน",
+    "en": "It was such a small sum. I can't see how anyone could have suffered over it."
+  },
+  {
+    "id": "518cdfe401c0a844c546",
+    "th": "{i}หยิบไปแค่ช่วงสั้น ๆ{p} เดี๋ยวก็คงมีจังหวะได้คืนเขาอยู่ดี",
+    "en": "I only borrowed it for a little while. I'd have found a way to pay them back soon enough."
+  },
+  {
+    "id": "37cd4205244cc56d845e",
+    "th": "ถ้าจะนับเป็นความผิด {i}ก็คงมีส่วนอยู่บ้าง{p} แต่ไม่ได้ถึงขั้นที่สำนวนเขียนไว้หรอก",
+    "en": "I suppose I bear some blame, if you call that a crime. The file makes it sound much worse."
+  },
+  {
+    "id": "46f002f22e04f37d0d28",
+    "th": "{i}อยู่กับบ้านมาตลอดชีวิต{p} ไม่เคยมีเรื่องแบบนั้นเลย",
+    "en": "I've been devoted to my family all my life. Nothing like that ever happened."
+  },
+  {
+    "id": "963bf2a70d7328d5985c",
+    "th": "ที่บ้าน{i}รู้ทุกเรื่อง{p} ไม่มีอะไรที่{i}ปิดไว้",
+    "en": "My family knows everything. I've kept nothing from them."
+  },
+  {
+    "id": "0350ec7016761b52f1b3",
+    "th": "เขาแค่รู้จักกัน{p} ใครไปเล่าให้ท่านฟังก็เข้าใจผิดแล้ว",
+    "en": "We were just acquaintances. Whoever told you that got the wrong idea."
+  },
+  {
+    "id": "acf387e9606a00513c80",
+    "th": "{i}คบกับเขาจริง{p} แต่{i}ตั้งใจจะเลิกกับทางบ้านเดิมอยู่แล้วตอนนั้น",
+    "en": "Yes, we were seeing each other. I was already planning to leave my spouse by then."
+  },
+  {
+    "id": "2a0288792c9bc804c656",
+    "th": "เรื่องที่ท่านว่า {i}ยอมรับครึ่งหนึ่ง{p} อีกครึ่งเขาก็รู้เห็นเป็นใจเหมือนกัน",
+    "en": "I'll own up to half of that. They went along with the other half willingly."
+  },
+  {
+    "id": "a84a1e85ffc74add584f",
+    "th": "ถ้าที่บ้าน{i}ดูแล{i}ดีกว่านี้ {i}ก็คงไม่ต้องไปหาที่อื่น{p}",
+    "en": "If I'd been treated better at home, I wouldn't have had to look elsewhere."
+  },
+  {
+    "id": "231fc17717bf6ae2b7a7",
+    "th": "{i}ไม่ได้เริ่มก่อนสักคน{p} เขาเดินเข้ามาหา{i}เองต่างหาก",
+    "en": "I never made the first move. Every one of them came to me."
+  },
+  {
+    "id": "28ab5782973490233327",
+    "th": "มันก็แค่เรื่องผ่าน ๆ ไม่ได้จริงจังอะไร{p}",
+    "en": "It was just a fling. Nothing serious."
+  },
+  {
+    "id": "1f0fada0c9349e690297",
+    "th": "{i}ไม่ได้ทำร้ายใครด้วยเรื่องนี้{p} ไม่มีใครเสียอะไรไปจริง ๆ",
+    "en": "I didn't hurt anyone. Nobody really lost anything."
+  },
+  {
+    "id": "891efd6899443ab074cd",
+    "th": "ใช่ {i}มีอีกคนจริง{p} แต่{i}ไม่เคยตั้งใจให้ใครต้องเจ็บเลยสักคน",
+    "en": "Yes, there was someone else. I never meant to hurt either of them."
+  },
+  {
+    "id": "c2c309840aad82fcb463",
+    "th": "{i}ไม่เคยทำร้ายใคร{p} ขนาดมด{i}ยังเดินหลบเลย",
+    "en": "I've never hurt anyone. I even step around ants."
+  },
+  {
+    "id": "cd8443a17964923e4406",
+    "th": "วันนั้น{i}ไม่ได้อยู่ตรงนั้นด้วยซ้ำ{p}",
+    "en": "I wasn't even there that day."
+  },
+  {
+    "id": "4329df0380f23ff09c10",
+    "th": "มือ{i}ไม่เคยเปื้อนเลือดใคร{p} ท่านดูให้ดีอีกที",
+    "en": "There's no blood on my hands. Look again."
+  },
+  {
+    "id": "a2f9d6768f21feec3132",
+    "th": "{i}อยู่ตรงนั้นจริง{p} แต่{i}แค่ยืนดู ไม่ได้ลงมืออะไรเลยสักนิด",
+    "en": "Yes, I was there. All I did was watch. I never lifted a finger."
+  },
+  {
+    "id": "024ef219b405743a666e",
+    "th": "{i}ทำจริงแค่ครั้งเดียว{p} ที่เหลือคนอื่นเขาพูดต่อกันไปเอง",
+    "en": "I only did it once. The rest is hearsay."
+  },
+  {
+    "id": "0ded641225191968c46a",
+    "th": "ถ้าเขาไม่ยั่วโมโห{i}ก่อน เรื่องมันก็คงไม่ลุกลามขนาดนี้{p}",
+    "en": "If they hadn't provoked me, things would never have gone that far."
+  },
+  {
+    "id": "eabf2aa71ec971c61201",
+    "th": "{i}แค่เป็นคนอยู่ใกล้ที่สุดตอนนั้น{p} คนที่ลงมือจริงหนีไปนานแล้ว",
+    "en": "I just happened to be the closest. The one who did it was long gone."
+  },
+  {
+    "id": "f793727e13c9d26e7f3d",
+    "th": "มันก็แค่ชกไปสองสามที{p} ไม่คิดว่าจะถึงขั้นนั้น",
+    "en": "It was only a few punches. I had no idea it would end like that."
+  },
+  {
+    "id": "1ddc734a4a63a25282f9",
+    "th": "{i}ไม่ได้ตั้งใจให้มันรุนแรงขนาดนั้น{p} มันเลยเถิดไปเองมากกว่า",
+    "en": "I never meant for it to get so violent. Things got out of hand."
+  },
+  {
+    "id": "1936fac5c62fe8ff241b",
+    "th": "ตอนนั้น{i}แค่ป้องกันตัวเองเท่านั้นเอง{p} ไม่ได้ตั้งใจจะลงมือก่อนสักครั้ง",
+    "en": "I was defending myself. I never meant to strike first."
+  },
+  {
+    "id": "c709df1d8d885d2d3cd1",
+    "th": "{i}พูดแต่ความจริง{p} ไม่เคยว่าใครลับหลังสักคำ",
+    "en": "I only speak the truth. I've never said a word behind anyone's back."
+  },
+  {
+    "id": "21934f8b2532f662ba66",
+    "th": "ปาก{i}ตรงเกินไปก็เท่านั้น{p} แต่ไม่เคยโกหกใคร",
+    "en": "I'm too blunt for my own good. But I've never lied to anyone."
+  },
+  {
+    "id": "b60c7fb09f8360a42ca8",
+    "th": "เรื่องที่เล่า {i}ได้ยินเขาเล่ามาอีกที{p} ไม่ได้แต่งเอง",
+    "en": "I heard that story from someone else. I didn't make it up."
+  },
+  {
+    "id": "60a1eab96284df87dd04",
+    "th": "{i}พูดออกไปจริง{p} แต่{i}ไม่รู้ว่ามันจะไปไกลถึงขนาดนั้น",
+    "en": "I did say it. I had no idea word would spread that far."
+  },
+  {
+    "id": "7e392f472c2f71d6c86a",
+    "th": "เรื่องที่เล่า {i}เติมนิดหน่อยให้สนุกปาก{p} แก่นเรื่องจริงทั้งนั้น",
+    "en": "I added a few details to spice it up. The heart of the story was true."
+  },
+  {
+    "id": "e907beac9059bcd90f56",
+    "th": "ถ้าคนอื่นไม่เอาไปขยายต่อ มันก็คงเงียบไปแล้ว{p}",
+    "en": "If people hadn't kept embellishing it, it would have blown over."
+  },
+  {
+    "id": "51dee987a0e88e109370",
+    "th": "{i}แค่พูดในวงเพื่อน{p} ใครเอาไปแชร์ต่อก็ไม่ใช่เรื่องของ{i}แล้ว",
+    "en": "I said it among friends. Whoever shared it after that is out of my hands."
+  },
+  {
+    "id": "d44f8879dd8db80dffa9",
+    "th": "มันก็แค่คำพูดลอย ๆ{p} ไม่คิดว่าจะมีใครเอาไปคิดมาก",
+    "en": "It was just a passing remark. I didn't think anyone would take it to heart."
+  },
+  {
+    "id": "ef9f88b211d750f21442",
+    "th": "{i}แซวเล่นเฉย ๆ{p} ไม่ได้ตั้งใจให้ใครเสียใจ",
+    "en": "I was only teasing. I never meant to upset anyone."
+  },
+  {
+    "id": "a02719c8bdaf0e309a89",
+    "th": "ใช่ {i}พูดจริง{p} แต่{i}พูดเพราะอยากเตือนเขา ไม่ได้อยากทำร้ายใคร",
+    "en": "Yes, I said it. I wanted to warn them. I didn't want to hurt anyone."
+  },
+  {
+    "id": "711f86067333af6c3c91",
+    "th": "{i}ไม่แตะเหล้าไม่แตะการพนัน{p} ถือศีลห้ามาทั้งชีวิต",
+    "en": "I never drink or gamble. I've kept the Five Precepts all my life."
+  },
+  {
+    "id": "0f9d5879ad64f3455b5b",
+    "th": "{i}เข้าวงกับเขาแค่นั่งดู{p} ไม่เคยลงเงินสักบาท",
+    "en": "I sat at the table to watch. I never wagered a single baht."
+  },
+  {
+    "id": "6485d76da725d22c1b0b",
+    "th": "เลิกมาหลายปีแล้ว{p} ท่านไปถามคนที่บ้านก็ได้",
+    "en": "I quit years ago. Ask my family."
+  },
+  {
+    "id": "e2de925e7dcbcbafcf78",
+    "th": "{i}เล่นจริง{p} แต่เล่นแค่เป็นงานอดิเรก ไม่เคยเสียหนักขนาดนั้น",
+    "en": "I did gamble, but only as a hobby. I never lost that much."
+  },
+  {
+    "id": "013e360ef2e6ca0b34a1",
+    "th": "{i}เคยพาไปครั้งสองครั้งจริง{p} แต่{i}ไม่ใช่คนตั้งวงเอง",
+    "en": "I took them along once or twice, yes. Someone else ran the games."
+  },
+  {
+    "id": "9e2c5b9d6ef4d3709fd6",
+    "th": "ถ้าเพื่อนไม่ชวน{i}คงไม่ไปแตะเรื่องพวกนี้เลย{p}",
+    "en": "I wouldn't have touched any of it if my friends hadn't invited me."
+  },
+  {
+    "id": "0927437b0c2da2873930",
+    "th": "ถ้าคนอื่นไม่ชวนไม่พา{i}เข้าไปเกี่ยวตั้งแต่ต้น เรื่องนี้ก็คงไม่เกิดขึ้นเลย{p}",
+    "en": "None of this would have happened if they hadn't dragged me into it in the first place."
+  },
+  {
+    "id": "e49c5527b1d97916a63c",
+    "th": "มันก็แค่กินให้สนุกตามเทศกาล{p} ไม่ได้ติดงอมแงมอะไร",
+    "en": "I only drank at festivals for fun. I wasn't hooked."
+  },
+  {
+    "id": "2ed0e3bc5a0fb12b2cad",
+    "th": "{i}เล่นแค่เสียเวลา{p} เงินก็ไม่ได้เสียหายอะไรมาก",
+    "en": "I played to pass the time. I barely lost any money."
+  },
+  {
+    "id": "879da52fea5af5f66fde",
+    "th": "ท่านอยากรู้ว่า{i}เลิกได้ไหม — เลิกได้{p} {i}แค่ยังไม่ได้เริ่มเท่านั้นเอง",
+    "en": "You want to know if I can quit? Of course I can. I just haven't started yet."
+  },
+  {
+    "id": "cafbe30a784f9eef1d92",
+    "th": "{i}อยู่ของ{i}เงียบ ๆ {p} ไม่เคยไปเบียดเบียนใคร",
+    "en": "I keep to myself. I've never bothered anyone."
+  },
+  {
+    "id": "41b1906b2672ec79f784",
+    "th": "งานที่{i}ทำ มันเป็นแบบนั้นกันทุกคน{p}",
+    "en": "Everyone in my line of work does it."
+  },
+  {
+    "id": "24eb813dc25214fc720e",
+    "th": "{i}ก็แค่ทำตามที่เขาสั่งมา{p} จะให้{i}ทำยังไงได้",
+    "en": "I was following orders. What else could I do?"
+  },
+  {
+    "id": "e73dd95b6fa83e3e0ea9",
+    "th": "{i}ทำจริง{p} แต่{i}ทำแค่ช่วงสั้น ๆ ตอนธุรกิจฝืดเท่านั้น",
+    "en": "Yes, I did it, but only for a little while when business was slow."
+  },
+  {
+    "id": "c30e86ba0a4137aece1e",
+    "th": "เรื่องนั้น{i}มีส่วนจริง{p} แต่แถวนั้นใคร ๆ ก็ทำกันแบบนี้ทั้งนั้น",
+    "en": "I had a hand in it, yes. Everyone around there does it that way."
+  },
+  {
+    "id": "b39e750fe6a291946015",
+    "th": "ถ้าตอนนั้นมีทางเลือกอื่นที่ง่ายกว่านี้ {i}ก็คงไม่ทำแบบนี้หรอก{na}",
+    "en": "If there'd been an easier way back then, I'd have taken it."
+  },
+  {
+    "id": "2be0cab7f2aa4254e26c",
+    "th": "ตอนเริ่มทำเรื่องนี้ {i}ไม่ใช่คนต้นคิดด้วยซ้ำ{p} มีคนอื่นชวนไปก่อนทั้งนั้น",
+    "en": "It wasn't even my idea in the first place. Someone else got me involved."
+  },
+  {
+    "id": "017682711b3e046da625",
+    "th": "มันก็แค่ปล่อยไปนิดหน่อย{p} ธรรมชาติเดี๋ยวก็ฟื้นเอง",
+    "en": "I only let a little out. Nature will recover on its own."
+  },
+  {
+    "id": "845688d9db4f92438899",
+    "th": "ที่ทำไปไม่ได้กระทบใครมากขนาดนั้นหรอก{p}",
+    "en": "What I did hardly affected anyone."
+  },
+  {
+    "id": "07076abd4168f3627975",
+    "th": "มองในมุม{i} มันเป็นเรื่องเล็กกว่าที่สำนวนเขียนไว้เยอะ{p} ไม่ได้ร้ายแรงขนาดนั้น",
+    "en": "The way I see it, the case file blows things way out of proportion. It wasn't that serious."
+  },
+  {
+    "id": "d3871c2bbe39a42f3e15",
+    "th": "{i}เลี้ยงพ่อแม่มาจนวันสุดท้ายของท่าน{p}",
+    "en": "I looked after my parents until their dying day."
+  },
+  {
+    "id": "7f00bcb3a445db00e142",
+    "th": "เงินที่ส่งกลับบ้าน{i}ไม่เคยขาดสักเดือน{p}",
+    "en": "I never missed a month sending money home."
+  },
+  {
+    "id": "ad3680438d5ccbb7a5ca",
+    "th": "ที่ไม่ได้กลับไปเพราะงานรัด{p} ไม่ใช่ว่า{i}ไม่คิดถึงท่าน",
+    "en": "Work kept me from going home. Of course I missed them."
+  },
+  {
+    "id": "6a84163ff62eeeab0077",
+    "th": "{i}ห่างไปจริง{p} แต่{i}ตั้งใจว่าจะกลับไปหาท่านให้ได้ทุกปี",
+    "en": "I did drift away. Every year I meant to go back and see them."
+  },
+  {
+    "id": "89f018cf58a66ca6a865",
+    "th": "เงินที่ขาดไปบางเดือน {i}แค่ลืมโอนเฉย ๆ{p} ไม่ได้ตั้งใจทิ้งท่าน",
+    "en": "Those months the money didn't come, I just forgot to send it. I never meant to abandon them."
+  },
+  {
+    "id": "fd99d2c31d2b77494e79",
+    "th": "ถ้าพี่น้อง{i}คนอื่นช่วยดูแลบ้าง {i}ก็คงไม่ต้องแบกคนเดียวขนาดนี้{p}",
+    "en": "If my siblings had helped out, I wouldn't have had to shoulder it all alone."
+  },
+  {
+    "id": "e84e663bde751fd97fda",
+    "th": "ที่บ้านเก่าเขาก็ไม่เคยเรียกร้องให้{i}กลับไปเหมือนกัน{p}",
+    "en": "Nobody back home ever asked me to come back, either."
+  },
+  {
+    "id": "4d5ffc1e2b557a4d0422",
+    "th": "ท่านก็อยู่ได้ตามปกติ{p} ไม่ได้เดือดร้อนอะไรมากมาย",
+    "en": "They got along just fine. They were hardly suffering."
+  },
+  {
+    "id": "e2202ecb1e1d03bffef2",
+    "th": "แค่ไม่ได้โทรหาถี่เท่าเดิมเฉย ๆ{p} ไม่ถึงกับทอดทิ้งกันหรอก",
+    "en": "I called less often than I used to. That hardly counts as abandonment."
+  },
+  {
+    "id": "ea9f8aca82f053dba6e3",
+    "th": "จะว่า{i}ห่างจากท่านไปก็ใช่{na} แต่ในใจ{i}ไม่เคยตัดท่านออกไปเลยสักที",
+    "en": "Yes, I grew distant. But I always held them close in my heart."
+  },
+  {
+    "id": "053fdc89528ecf64beeb",
+    "th": "\"เจ็บ... แต่{i}ยังไม่ลง\"",
+    "en": "\"That hurt... but I'm still standing.\""
+  },
+  {
+    "id": "e36ccd734cb71e4dcee9",
+    "th": "\"ท่านตีแรงกว่าที่{i}คิดไว้นะ\"",
+    "en": "\"You hit harder than I thought.\""
+  },
+  {
+    "id": "6f348c3fb713bbb1d7d7",
+    "th": "\"แค่นี้{i}ทนได้{p}\"",
+    "en": "\"I can take this.\""
+  },
+  {
+    "id": "4d3971da0b0fc645fb19",
+    "th": "\"ตอนอยู่บนโลก{i}โดนหนักกว่านี้อีก\"",
+    "en": "\"I took worse in life.\""
+  },
+  {
+    "id": "5e912f6851463a5c4492",
+    "th": "\"อึก—\"  เขาถอยไปสองก้าว",
+    "en": "\"Urgh!\" The soul staggers back two steps."
+  },
+  {
+    "id": "0a63a49973a25893aa3f",
+    "th": "\"ท่าน... ไม่ฟัง{i}เลยสักคำ\"",
+    "en": "\"You... haven't heard a word I've said.\""
+  },
+  {
+    "id": "6e49ae6d36d2952aa236",
+    "th": "เขาคายลมออกมาแล้วยืนไม่ตรงอีกเลย",
+    "en": "The soul exhales and can barely stand."
+  },
+  {
+    "id": "8d7affb2b45f3ab113f7",
+    "th": "\"ท่านคิดว่าตัวเองสะอาดกว่า{i}ตรงไหน\"",
+    "en": "\"What makes you think you're any better than me?\""
+  },
+  {
+    "id": "46bbfb3369a95793e4a5",
+    "th": "\"ท่านก็ตัดสินคนมาผิดไม่ใช่หรือ\"",
+    "en": "\"You've judged people wrongly too, haven't you?\""
+  },
+  {
+    "id": "f12b304776ba304c52c8",
+    "th": "\"{i}เห็นบัญชีของท่านแล้วนะ\"",
+    "en": "\"I've seen your ledger.\""
+  },
+  {
+    "id": "9bfdf44e88ccafd2263f",
+    "th": "\"ท่านจะลง{i} ก็ลงตัวท่านเองด้วยสิ\"",
+    "en": "\"If you punish me, punish yourself too!\""
+  },
+  {
+    "id": "a75acfeb5f792f8d4997",
+    "th": "\"พอ... พอแล้ว{p}\"",
+    "en": "\"Stop... that's enough.\""
+  },
+  {
+    "id": "8fea4e593922c066bc2c",
+    "th": "\"{i}ไม่ไหวแล้ว{p}\"",
+    "en": "\"I can't take any more.\""
+  },
+  {
+    "id": "18180ee303a4ba962477",
+    "th": "เขาคุกเข่าลงข้างหนึ่ง แต่ยังไม่ยอมล้ม",
+    "en": "The soul drops to one knee but refuses to fall."
+  },
+  {
+    "id": "0fed040cacb00f116faa",
+    "th": "\"...พอแล้ว{p} {i}จะไปเอง\"",
+    "en": "\"...Enough. I'll go willingly.\""
+  },
+  {
+    "id": "5530d1a1b3f93ba6d212",
+    "th": "เขาทรุดลงกับพื้นแล้วไม่ลุกอีก",
+    "en": "The soul crumples to the ground and stays there."
+  },
+  {
+    "id": "602b50770850593ad3f9",
+    "th": "\"พาไปเถอะ{p} {i}ไม่สู้แล้ว\"",
+    "en": "\"Take me away. I'm done fighting.\""
+  },
+  {
+    "id": "d212c4bb7e7957fff8e4",
+    "th": "\"เห็นไหม{p} ท่านยังไม่พร้อมจะตัดสินใคร\"",
+    "en": "\"See? You're not ready to judge anyone.\""
+  },
+  {
+    "id": "8ebd22d38c357e9e094f",
+    "th": "เขาสลัดหลุดแล้วเดินกลับเข้าคิวไปเอง",
+    "en": "The soul breaks free and walks back to the line."
+  },
+  {
+    "id": "aa8eff4e17fe8225c063",
+    "th": "มันสะบัดหัวแล้วส่งเสียงที่ไม่ใช่ภาษาคน",
+    "en": "It shakes its head and cries out in an inhuman tongue."
+  },
+  {
+    "id": "866110ab51b07ea7ca20",
+    "th": "มันถอยไปครึ่งก้าวแล้วเข้ามาใหม่",
+    "en": "It retreats half a step, then lunges again."
+  },
+  {
+    "id": "e4c1b293da7cf6b28369",
+    "th": "มันกรีดร้องจนธารลาวาสั่น",
+    "en": "Its shriek makes the river of lava tremble."
+  },
+  {
+    "id": "cf1de3e47de310713b3b",
+    "th": "ควันดำพุ่งออกจากแผลที่ท่านเปิดไว้",
+    "en": "Black smoke pours from the wound you opened."
+  },
+  {
+    "id": "2cc11050a252cf5f06a6",
+    "th": "มันตะปบเข้าที่แขนท่าน",
+    "en": "It claws at your arm."
+  },
+  {
+    "id": "840ea709e3e1ae162c9f",
+    "th": "มันพุ่งเข้าชนจนท่านเสียหลัก",
+    "en": "It slams into you, knocking you off balance."
+  },
+  {
+    "id": "5e63cacae3c76e2fd0ee",
+    "th": "มันเริ่มจางลงจนเห็นทะลุ",
+    "en": "It fades until you can see right through it."
+  },
+  {
+    "id": "033423686ad789c73ebe",
+    "th": "เสียงมันเบาลงเหมือนอยู่ไกลออกไป",
+    "en": "Its voice grows faint, as if receding into the distance."
+  },
+  {
+    "id": "9054ed62a904c3e5c283",
+    "th": "มันสลายเป็นควันแล้วจมหายลงรอยแยก",
+    "en": "It dissolves into smoke and sinks into the fissure."
+  },
+  {
+    "id": "1d08c4d721354da92031",
+    "th": "มันหันหลังกลับเข้าเงา — ยังอยู่ในโซนนี้",
+    "en": "It slips back into the shadows, still somewhere in this realm."
+  },
+  {
+    "id": "96827f664e8f8fb214bd",
+    "th": "ง่าย",
+    "en": "Easy"
+  },
+  {
+    "id": "a7d123a4c85d8d48b635",
+    "th": "กลาง",
+    "en": "Medium"
+  },
+  {
+    "id": "d20ffdd8751957ee15b5",
+    "th": "ยาก",
+    "en": "Hard"
+  },
+  {
+    "id": "02b027e91b8e03ca19e2",
+    "th": "ยากมาก",
+    "en": "Very Hard"
+  },
+  {
+    "id": "a17c5d8f60512d18c7fd",
+    "th": "ซาโตริ: \"ท่านเปิดเรื่องที่เขายังไม่ได้อนุญาตให้ใครรู้ไปแล้วนะครับ\"",
+    "en": "Satori: \"You've revealed something they never gave anyone permission to know.\""
+  },
+  {
+    "id": "ecd589d455c7bc98c4e6",
+    "th": "ชนะบอสใหญ่โซน 3",
+    "en": "Defeat the Zone 3 main boss"
+  },
+  {
+    "id": "efcb6b5670bbfbe44969",
+    "th": "ชนะบอสชายแดนโซน 3",
+    "en": "Defeat the Zone 3 border boss"
+  },
+  {
+    "id": "6c9b96dce2eb166be4c6",
+    "th": "ชนะเทวดาโซน 1",
+    "en": "Defeat the Zone 1 deva"
+  },
+  {
+    "id": "6998b70ba7d03c91e835",
+    "th": "สามร้อยปีที่ไม่มีใครอยากพูดถึง",
+    "en": "Three Hundred Years of Silence"
+  },
+  {
+    "id": "5709d515c8628d1c56f8",
+    "th": "โซนสุวรรณภูมิเคยมีผู้คุมสิบสองคน ตอนนี้เหลือสองคน และสำนวนที่ยังไม่มีใครกล้าเปิดอ่าน",
+    "en": "Suvarnabhumi once had twelve wardens. Now only two remain, along with a case file no one dares open."
+  },
+  {
+    "id": "999c9f75a68df5a651ba",
+    "th": "งานแรกของลูกพญายม",
+    "en": "The King's Child Gets a First Assignment"
+  },
+  {
+    "id": "e11ad0bbf1db428d62a2",
+    "th": "“เจ้าจะไม่ตัดสินจากหน้าตา จากคำร่ำลือ หรือจากความโกรธของตัวเอง” พ่อวางตรายมบาทลงในมือยมบาทน้อย",
+    "en": "“Never judge by appearances, hearsay, or your own anger.” Father places the seal in young Yama's hand."
+  },
+  {
+    "id": "9e84f06822f9645ae7d1",
+    "th": "แฟ้มเล่มแรก",
+    "en": "The First File"
+  },
+  {
+    "id": "d5bd7aacc0ee5343f372",
+    "th": "“นิราจะอ่านสำนวนให้ท่าน และแค่คอยช่วยอยู่ด้านหลัง” พ่อแนะนำก่อนให้นิราเปิดแฟ้ม นิราอ่านเพียงสิ่งที่คนบนโลกเห็น บางวิญญาณดูดี บางวิญญาณดูร้าย แต่สิ่งที่ซ่อนอยู่จะปรากฏก็ต่อเมื่อเจ้าสอบสวน",
+    "en": "“Nira will read the file to you. She'll be right behind you if you need help.” At Father's signal, Nira opens the file. She reads only what the living saw. Some souls look good, others wicked. Only questioning will bring the hidden facts to light."
+  },
+  {
+    "id": "a239f605e20a709912c0",
+    "th": "คำตัดสินเดินได้",
+    "en": "A Verdict Takes Its First Steps"
+  },
+  {
+    "id": "1f80891e4859fb25f7b3",
+    "th": "เมื่อออกหมาย ยมทูตจะพาวิญญาณไปยังสถานที่ที่เจ้าสร้างไว้ ตัดสินให้ตรงกรรมและตรงวาระ เพราะทุกคำสั่งมีผลตามมา",
+    "en": "Once you issue a warrant, a reaper escorts the soul to a facility you've built. Match both the punishment and its duration to the deed. Every order has consequences."
+  },
+  {
+    "id": "f71dadccb36930873408",
+    "th": "กฎข้อเดียวที่ห้ามลืม",
+    "en": "The One Rule You Must Remember"
+  }
+]

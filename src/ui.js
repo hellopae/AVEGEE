@@ -10879,23 +10879,24 @@ addEventListener('pagehide',()=>{if(started)g.save();});
 /** ฉากเปิด — พญายมมาบ่น มอบหมายงาน แนะนำคนสองคนที่เหลือ แล้วยัดเบี้ยกรรมให้ก้อนหนึ่ง
  *  โผล่เฉพาะเกมใหม่ ไม่ใช่ทุกครั้งที่เปิดหน้าเว็บ (เดิมเด้งทุกครั้งแม้โหลดเซฟเก่า) */
 function openIntro(fromTitle = false) {
+  const en = getLang() === 'en';
   const pages = [
     { title:'สามร้อยปีที่ไม่มีใครอยากพูดถึง', art:'scene', line:'โซนสุวรรณภูมิเคยมีผู้คุมสิบสองคน ตอนนี้เหลือสองคน และสำนวนที่ยังไม่มีใครกล้าเปิดอ่าน' },
     { title:'งานแรกของลูกพญายม', art:'hero-boss', line:'“เจ้าจะไม่ตัดสินจากหน้าตา จากคำร่ำลือ หรือจากความโกรธของตัวเอง” พ่อวางตรายมบาทลงในมือยมบาทน้อย' },
     { title:'แฟ้มเล่มแรก', art:'crew-nira', line:'“นิราจะอ่านสำนวนให้ท่าน และแค่คอยช่วยอยู่ด้านหลัง” พ่อแนะนำก่อนให้นิราเปิดแฟ้ม นิราอ่านเพียงสิ่งที่คนบนโลกเห็น บางวิญญาณดูดี บางวิญญาณดูร้าย แต่สิ่งที่ซ่อนอยู่จะปรากฏก็ต่อเมื่อเจ้าสอบสวน' },
     { title:'คำตัดสินเดินได้', art:'hero-yama', line:'เมื่อออกหมาย ยมทูตจะพาวิญญาณไปยังสถานที่ที่เจ้าสร้างไว้ ตัดสินให้ตรงกรรมและตรงวาระ เพราะทุกคำสั่งมีผลตามมา' },
-    { title:'กฎข้อเดียวที่ห้ามลืม', art:'hero-boss', line:`“ทัณฑ์ที่เกินกรรมไม่ได้หายไปไหน มันกลับมาอยู่ในบัญชีของผู้ตัดสิน” พ่อให้ ${BAL.startCoin} เบี้ยกรรม แล้วปล่อยให้เจ้ารับสำนวนแรก` },
+    { title:'กฎข้อเดียวที่ห้ามลืม', art:'hero-boss', line:en ? `“Punishment beyond what a soul deserves never disappears. It goes on the judge’s own ledger.” Father hands you ${BAL.startCoin} Karma coins and leaves you to hear your first case.` : `“ทัณฑ์ที่เกินกรรมไม่ได้หายไปไหน มันกลับมาอยู่ในบัญชีของผู้ตัดสิน” พ่อให้ ${BAL.startCoin} เบี้ยกรรม แล้วปล่อยให้เจ้ารับสำนวนแรก` },
   ];
   let page = 0;
   const paint = () => {
     const p = pages[page], image = `img/intro-panel-0${page + 1}-v2.webp`;
-    dlg.innerHTML = `<div class="intro-comic" role="region" aria-label="เรื่องเปิดเกม หน้า ${page + 1} จาก ${pages.length}">
+    dlg.innerHTML = `<div class="intro-comic" role="region" aria-label="${en ? `Prologue, page ${page + 1} of ${pages.length}` : `เรื่องเปิดเกม หน้า ${page + 1} จาก ${pages.length}`}">
       <div class="intro-comic-frame">
         <img src="${image}" alt="" onerror="this.onerror=null;this.src='${artUrl(p.art)}'">
-        <div class="intro-comic-head"><span>อเวจี · บทนำ</span><span>${page + 1} / ${pages.length}</span></div>
+        <div class="intro-comic-head"><span>${en ? 'Avegee · Prologue' : 'อเวจี · บทนำ'}</span><span>${page + 1} / ${pages.length}</span></div>
       </div>
-      <div class="intro-comic-caption"><h2>${esc(p.title)}</h2><p>${esc(p.line)}</p></div>
-      <div class="intro-comic-controls"><button id="intro-skip">${fromTitle ? 'ปิดบทนำ' : 'ข้ามบทนำ'}</button><button class="gold" id="intro-next">${page + 1 === pages.length ? (fromTitle ? 'กลับหน้าเมนู' : 'รับงาน') : 'หน้าถัดไป →'}</button></div>
+      <div class="intro-comic-caption"><h2>${esc(tx(p.title))}</h2><p>${esc(tx(p.line))}</p></div>
+      <div class="intro-comic-controls"><button id="intro-skip">${en ? (fromTitle ? 'Close prologue' : 'Skip prologue') : fromTitle ? 'ปิดบทนำ' : 'ข้ามบทนำ'}</button><button class="gold" id="intro-next">${en ? (page + 1 === pages.length ? (fromTitle ? 'Back to menu' : 'Accept assignment') : 'Next page →') : page + 1 === pages.length ? (fromTitle ? 'กลับหน้าเมนู' : 'รับงาน') : 'หน้าถัดไป →'}</button></div>
     </div>`;
     prepareComicImages(dlg);
     dlg.querySelector('#intro-skip').onclick = () => dlg.close();

@@ -1,0 +1,462 @@
+[
+  {
+    "id": "561f7f37f5fb0ae92b8f",
+    "th": "ลูกทีมถูกสะกด",
+    "en": "Bewitched Ally"
+  },
+  {
+    "id": "baab9c27483d8ad1b760",
+    "th": "แวมไพร์",
+    "en": "Vampire"
+  },
+  {
+    "id": "349d9a00895a8773ff8a",
+    "th": "เทวดาหอกวาลคีรี",
+    "en": "Valkyrie Spear Maiden"
+  },
+  {
+    "id": "599f7070562f19951606",
+    "th": "ยุโรป · อเมริกา · รัสเซีย",
+    "en": "Europe · America · Russia"
+  },
+  {
+    "id": "a23748cd6f510379e4d2",
+    "th": "อัศวินบัญชีปัจฉิม · ผู้ตรวจการบัญชีประจำสาขาปัจฉิม",
+    "en": "Knight of the Western Ledger · Auditor of the Western Branch"
+  },
+  {
+    "id": "8e1c1131609d9f178855",
+    "th": "\"บัญชีนี้จะสอบทานฝีมือเจ้าเอง ว่าสมกับข่าวลือหรือไม่\"",
+    "en": "\"This ledger will tell me whether you live up to your reputation.\""
+  },
+  {
+    "id": "496484b7c5b379c60a2a",
+    "th": "\"ยอดตรวจสอบออกมาสมกับที่เขาลือกันจริง ๆ\"",
+    "en": "\"The figures bear out every word I've heard about you.\""
+  },
+  {
+    "id": "447cd764efaec94dc3d1",
+    "th": "\"ข้าขอปิดบัญชีนี้ด้วยการยกปัจฉิมให้เจ้าปกครอง\"",
+    "en": "\"I close this ledger and entrust the West to your care.\""
+  },
+  {
+    "id": "7c91693eee1adb586806",
+    "th": "\"ยังไม่สมกับข่าวลือเลยนะ กลับมาท้าใหม่เมื่อพร้อม\"",
+    "en": "\"You've yet to live up to your reputation. Challenge me again when you're ready.\""
+  },
+  {
+    "id": "b8c9b9f9a3b879c5bc7f",
+    "th": "สาขานี้มีเอกสารเป็นระเบียบที่สุดที่ท่านเคยเห็น — และมีคิวที่ยาวที่สุดที่ท่านเคยเห็นเหมือนกัน",
+    "en": "This branch has the tidiest records you've ever seen. It also has the longest queue."
+  },
+  {
+    "id": "0601ec1f4b711b8d3a57",
+    "th": "หัวหน้าโซน 3 · ผู้ดูแลบัลลังก์ปัจฉิม",
+    "en": "Zone 3 Chief · Keeper of the Western Throne"
+  },
+  {
+    "id": "8ad57f1a4bac14dfba03",
+    "th": "อ็อกเนียน ผู้คุมไฟประจำปัจฉิม ยื่นจดหมายให้ท่าน ซองยังมีกลิ่นควันติดอยู่",
+    "en": "Ognien, fire warden of the West, hands you a letter. The envelope still smells of smoke."
+  },
+  {
+    "id": "05bcbdcf19bcd2166e04",
+    "th": "จดหมาย (อ็อกเนียน): \"ถึงท่านผู้ถือหมาย ผมอ็อกเนียน ผู้คุมไฟประจำปัจฉิมครับ น้องชายของผมมาถึงคิวพิจารณาของท่านแล้ว เขารับจ้างเผาโกดังและห้องแถวให้คนอื่น ผมไม่กล้าเป็นผู้คุมไฟลงทัณฑ์เขา ผมไม่ขออะไรมาก ขอแค่นั่งอยู่ข้างแท่นเฉย ๆ ได้ไหมครับ\"",
+    "en": "Letter from Ognien: \"Dear Warrant Bearer, I'm Ognien, fire warden of the West. My little brother is in your queue. People paid him to burn down warehouses and row houses. I can't bring myself to tend the fire for his punishment. All I ask is to sit quietly beside the bench. May I?\""
+  },
+  {
+    "id": "7c0b047e07286ab8753c",
+    "th": "อ็อกเนียน: \"ผมไม่ได้ตั้งใจให้น้องเอาอย่างครับ ตอนนั้นผมก่อไฟแรงเกินจนโรงนาข้างบ้านลุกทั้งหลัง แต่ไม่มีใครเอาผิดผม น้องเลยคิดว่าไฟไม่มีโทษ\"",
+    "en": "Ognien: \"I never meant for him to follow my example. I once built a fire so fierce it set the neighbor's whole barn ablaze. No one held me responsible. My brother grew up thinking you could set fires and walk away.\""
+  },
+  {
+    "id": "219880ba595dbd6e06c6",
+    "th": "อ็อกเนียน: \"ผมยังไม่เคยไปขอโทษเจ้าของโรงนาสักครั้งครับ\"",
+    "en": "Ognien: \"I've never once gone to the owner of that barn to say I'm sorry.\""
+  },
+  {
+    "id": "77639c3c6da92d7e36b9",
+    "th": "อ็อกเนียนนั่งเงียบอยู่ข้างแท่น ไม่ขอเป็นผู้คุมไฟให้น้องชาย สำนวน “ช่างก่อไฟรับจ้าง” อยู่ในคิวแล้ว ท่านเลือกผู้คุมและความแรงของไฟได้ตามปกติ",
+    "en": "Ognien sits quietly beside the bench. He won't tend the fire for his brother. “The Hired Firestarter” is in the queue. Choose the warden and the heat as usual."
+  },
+  {
+    "id": "625f90c0f45472f5bee9",
+    "th": "อ็อกเนียน: \"ท่านครับ ผมอยากเขียนจดหมายขอโทษเจ้าของโรงนาเสียที จะให้ผมเขียนตอนนี้หรือรอให้พร้อมก่อนดีครับ อีกเรื่องหนึ่ง ตอนเด็ก ๆ ผมช่วยพ่อตีเหล็ก มีนักพ่นไฟตามงานวัดมาสั่งกระบอกพ่นไฟที่ร้านพ่อทุกปี ผมเป็นคนยกไปส่งให้เขาเอง ถ้าท่านเจอเพลิงผู้คุมไฟที่สุวรรณภูมิ ช่วยฝากบอกเขาว่า การขอโทษไม่ยากเท่าที่กลัว\"",
+    "en": "Ognien: \"I'd like to finally write to the barn owner and apologize. Should I write now or wait until I'm ready? One more thing. As a boy I helped Father at the forge. Every year a fire breather from the temple fair ordered a torch from us. I delivered it myself. If you see Plerng, the fire warden in Suvarnabhumi, tell him saying sorry isn't as hard as he fears.\""
+  },
+  {
+    "id": "10a9b752301ab7400051",
+    "th": "เพลิง: \"อ็อกเนียนเหรอครับ เด็กที่เคยยกกระบอกพ่นไฟมาส่งผมที่หน้าวัดทุกปีน่ะ ตอนนี้เป็นผู้คุมไฟที่ปัจฉิมแล้วสินะ เขาฝากมาว่า การขอโทษไม่ยากเท่าที่กลัวเหรอครับ งั้นผมจะลองเขียนถึงเจ้าของห้องแถวให้จบสักฉบับ ล้อเล่นนะครับ ... เอ้ย ไม่ใช่ล้อเล่น ผมจะทำจริง\"",
+    "en": "Plerng: \"Ognien? The boy who brought me my torch at the temple gate every year? So he's a fire warden out West now. He says apologizing isn't as hard as I fear? Then I'll try to finish just one letter to the owner of those row houses. Just kidding... Wait, I'm serious. I'll do it.\""
+  },
+  {
+    "id": "08d0499df0eb92fcf579",
+    "th": "อ็อกเนียนนั่งลงเขียนจดหมายขอโทษเจ้าของโรงนาที่ท่าเรือจนจบ เป็นครั้งแรกที่เขาขอโทษเรื่องนี้",
+    "en": "Ognien sits down at the pier and finishes his letter to the barn owner. It's the first time he's apologized for the fire."
+  },
+  {
+    "id": "7ab2c8fff1fde2839f41",
+    "th": "อ็อกเนียนยังไม่เขียนจดหมายขอโทษตอนนี้ เขาเก็บกระดาษไว้ก่อน และจะเขียนเมื่อพร้อม",
+    "en": "Ognien puts the paper away for now. He'll write his apology when he's ready."
+  },
+  {
+    "id": "5c5404044b58175db5e6",
+    "th": "จดหมาย (เกรซ): \"ถึงท่านผู้ถือหมายค่ะ ดิฉันเกรซ ดูแลกำลังใจชาวปัจฉิม ลูกสาวของผู้ป่วยที่ดิฉันเคยดูแลมาถึงคิวพิจารณาของท่านแล้ว ดิฉันเก็บคำฝากของแม่เธอไว้ แต่ไม่รู้ว่าควรให้เธอฟังก่อนหรือหลังคำตัดสิน ขอให้ท่านเป็นคนเลือกค่ะ\"",
+    "en": "Letter from Grace: \"Dear Warrant Bearer, I'm Grace. I look after morale in the West. The daughter of a patient I once cared for is in your queue. I have a message from her mother. I can't decide whether she should hear it before or after your verdict. Please choose for me.\""
+  },
+  {
+    "id": "2c13fcdc888fd85748a2",
+    "th": "เกรซ: \"ดิฉันเคยรับปากผู้ป่วยหลายคนว่าจะไม่บอกครอบครัวเรื่องอาการที่ทรุดลง ตอนนั้นดิฉันคิดว่านั่นคือความเมตตาค่ะ\"",
+    "en": "Grace: \"I promised many of my patients I'd keep their families from knowing how ill they were getting. At the time, I thought it was a kindness.\""
+  },
+  {
+    "id": "af4ebf78bec5d9ac3538",
+    "th": "เกรซ: \"แต่ความจริงที่ปิดไว้ กลายเป็นภาระของคนที่ยังอยู่ ตอนนั้นลูกสาวคนนี้ไม่รู้ว่าแม่เหลือเวลาแค่ไม่กี่วัน\"",
+    "en": "Grace: \"The truth I kept from them became a burden for those left behind. This daughter had no idea her mother had only days to live.\""
+  },
+  {
+    "id": "91e9c847e3fb9959ff5b",
+    "th": "เกรซ: \"ดิฉันรับปากแม่ของเธอไว้สองข้อค่ะ ข้อแรกให้ปิดเรื่องอาการไว้ ข้อสองให้เก็บคำฝากไว้ส่งถึงลูกสาว สองข้อนี้ชนกันค่ะ เพราะถ้าคำฝากถูกอ่านออกมา ลูกสาวจะรู้ทันทีว่าแม่รู้ตัวว่าเหลือเวลาน้อย\"",
+    "en": "Grace: \"I made her mother two promises. First, to keep her condition a secret. Second, to deliver a message to her daughter. I can't keep both. The moment I read it, her daughter will know her mother knew how little time she had.\""
+  },
+  {
+    "id": "ba985bd51ac90c7ff810",
+    "th": "เกรซ: \"ถ้าอ่านก่อนท่านตัดสิน เธออาจสะเทือนใจจนท่านแยกไม่ออกว่านั่นคือสำนึกหรือแค่น้ำตา ถ้าอ่านหลังท่านตัดสิน เธออาจรับวาระไปโดยยังคิดว่าแม่โกรธเธออยู่ค่ะ\"",
+    "en": "Grace: \"If I read it before the verdict, she may be so overcome you won't know whether you're seeing remorse or just tears. If I wait, she may begin her sentence still believing her mother was angry with her.\""
+  },
+  {
+    "id": "25e522feb391f32d4e21",
+    "th": "เกรซ: \"ท่านจะให้ดิฉันอ่านคำฝากของแม่เธอตอนนี้ หรือหลังท่านตัดสินคะ\"",
+    "en": "Grace: \"Shall I read her mother's message now or after your verdict?\""
+  },
+  {
+    "id": "33784eade6862e8bc275",
+    "th": "สำนวน “ลูกสาวผู้ไม่เคยมาเยี่ยม” ต้องพิจารณาที่สถานีลานตรากตรำ ซึ่งตรงกับกรรมของเธอ",
+    "en": "Hear “The Daughter Who Never Visited” at the Toil Yard. It matches her deeds."
+  },
+  {
+    "id": "0e4614455c7047fa8a5e",
+    "th": "บุญ: \"ท่านครับ ผมได้ยินเรื่องที่เกรซทำแล้ว ผมเข้าใจเธอนะครับ ผมเองก็เคยใจอ่อนแล้วเก็บเรื่องไว้คนเดียว วาระที่เกินมาไม่ได้หายไปไหน คำที่ไม่ได้พูดก็ไม่หายไปไหนเหมือนกัน\"",
+    "en": "Boon: \"I heard what Grace did. I understand. I once let my heart soften and kept something to myself, too. Those extra terms never went away. Neither do the words we leave unsaid.\""
+  },
+  {
+    "id": "9d99878aa5c0cb2dfbdb",
+    "th": "เกรซ: \"ดิฉันขออ่านคำฝากของแม่เธอก่อนท่านตัดสินนะคะ แม่ฝากบอกว่า แม่ไม่โกรธลูก แม่รู้ว่าลูกกลัวห้องของแม่ เพราะแม่เข้มงวดกับลูกมากเกินไป ถ้ามีโอกาส แม่อยากบอกว่าขอโทษ แต่แม่ไม่เคยกล้าพูดสักคำ\"",
+    "en": "Grace: \"Before you rule, let me read her mother's message. ‘My dear, I'm not angry with you. I know you were afraid to come into my room. I was too hard on you. If I had another chance, I'd tell you I'm sorry. I never had the courage to say it.’\""
+  },
+  {
+    "id": "a32e22a2f83a244ce8a0",
+    "th": "เกรซ: \"ดิฉันเก็บคำฝากนี้ไว้ไม่ได้อีกแล้วค่ะ ความจริงที่ปิดไว้ไม่ใช่ของดิฉัน แต่เป็นของลูกสาวเธอ\"",
+    "en": "Grace: \"I can't keep this message to myself any longer. The truth I've been keeping belongs to her daughter.\""
+  },
+  {
+    "id": "7a8294e8f0207cd4704a",
+    "th": "เกรซ: \"ท่านตัดสินแล้ว ดิฉันขออ่านคำฝากของแม่เธอตอนนี้นะคะ แม่ฝากบอกว่า แม่ไม่โกรธลูก แม่รู้ว่าลูกกลัวห้องของแม่ เพราะแม่เข้มงวดกับลูกมากเกินไป ถ้ามีโอกาส แม่อยากบอกว่าขอโทษ แต่แม่ไม่เคยกล้าพูดสักคำ\"",
+    "en": "Grace: \"Now that you've ruled, let me read her mother's message. ‘My dear, I'm not angry with you. I know you were afraid to come into my room. I was too hard on you. If I had another chance, I'd tell you I'm sorry. I never had the courage to say it.’\""
+  },
+  {
+    "id": "58094ce2328dc4bfadb8",
+    "th": "น้องชายของช่างตีเหล็กหมู่บ้านเหนือ",
+    "en": "Younger brother of the northern village blacksmith"
+  },
+  {
+    "id": "6ee334b7957f22e60b94",
+    "th": "ฝีมือก่อไฟดีที่สุดในเมืองท่า ทุกคนรู้ว่าไฟของเขาไม่เคยดับกลางคัน",
+    "en": "The finest firestarter in the port. Everyone knew his fires never went out before the job was done."
+  },
+  {
+    "id": "c1a780484f404da116cf",
+    "th": "รับจ้างเผาโกดังและห้องแถวให้เจ้าหนี้และเจ้าของที่ดินแปดแห่ง",
+    "en": "Creditors and landlords hired him to burn down warehouses and row houses at eight sites."
+  },
+  {
+    "id": "30cb43a490cb155385c9",
+    "th": "เริ่มรับงานครั้งแรกเพราะอยากให้พี่ชายภูมิใจ พี่ชายเคยก่อไฟแรงเกินจนโรงนาข้างบ้านลุก และไม่มีใครลงโทษพี่ เขาจึงเชื่อว่าไฟไม่มีโทษ",
+    "en": "He took the first job to make his brother proud. His brother had set a neighbor's barn ablaze and gone unpunished. He thought he could do the same."
+  },
+  {
+    "id": "b813b6bce33ee2014e1f",
+    "th": "ครั้งที่หก มีผู้สูงอายุหนึ่งรายนอนอยู่ในห้องแถวโดยเขาไม่รู้ สำลักควันเสียชีวิต เขาไม่ได้ตั้งใจให้ใครตาย (ความประมาท ไม่ผูกศีล) และแอบจ่ายค่าทำศพโดยไม่ออกนาม",
+    "en": "On the sixth job, an elderly resident was asleep inside without his knowledge and died of smoke inhalation. The death was unintentional and counts as negligence, with no precept attached. He paid for the funeral anonymously."
+  },
+  {
+    "id": "3f630480caf26b530e92",
+    "th": "จ่ายค่าทำศพให้ผู้เสียชีวิตโดยไม่ออกนาม",
+    "en": "Paid for the victim's funeral anonymously."
+  },
+  {
+    "id": "c9cadcdad2c2db6ce37f",
+    "th": "\"ผมแค่อยากให้ใครสักคนบอกว่าผมก่อไฟเก่งครับท่าน\"",
+    "en": "\"I just wanted someone to tell me I was good at building fires, Your Honor.\""
+  },
+  {
+    "id": "bc8241c1e61455601757",
+    "th": "ไฟทุกกองที่ผมก่อ ผมคุมได้หมดครับ ไม่เคยมีใครเป็นอะไร",
+    "en": "I had every fire under control. Nobody ever got hurt."
+  },
+  {
+    "id": "ab730b943ffff253b6e8",
+    "th": "\"...ครั้งที่หก ผมไม่รู้ว่ามีคนนอนอยู่ข้างใน ผมเดินดูรอบแล้วนะครับ ผมเดินดูแล้วจริง ๆ\"",
+    "en": "\"...The sixth time, I didn't know someone was asleep inside. I walked all the way around to check. I really did.\""
+  },
+  {
+    "id": "99e915bba3efaac42d14",
+    "th": "ผมรับจ้างเผาจริงครับ แปดครั้ง",
+    "en": "I admit people paid me to set fires. Eight times."
+  },
+  {
+    "id": "9011a9cf09c33524f17f",
+    "th": "ผมไม่ขอให้พี่ผมมาช่วยพูดครับ",
+    "en": "I won't ask my brother to speak for me."
+  },
+  {
+    "id": "542c9dfe9e2840c145eb",
+    "th": "ผมยอมรับวาระครับ แต่ขอให้ไฟใต้กระทะไม่แรงเกินหมาย",
+    "en": "I accept my sentence. Please keep the fire under the cauldron within the limits of the warrant."
+  },
+  {
+    "id": "e8240ef9f4eaa0d760e3",
+    "th": "ลูกสาวคนเดียวของผู้ป่วยระยะท้าย",
+    "en": "Only daughter of a terminally ill patient"
+  },
+  {
+    "id": "697f7ccefe10a82371f6",
+    "th": "ทำงานในบริษัทใหญ่ ประสบความสำเร็จ ส่งค่าสถานพักให้ครบทุกเดือน ไม่เคยขาด",
+    "en": "Built a successful career at a large company and paid the hospice bill in full every month."
+  },
+  {
+    "id": "eed70156dc2e8fac98f4",
+    "th": "ไม่เคยไปเยี่ยมมารดาที่สถานพักผู้ป่วยระยะท้ายเลยตลอดสองปีสุดท้าย",
+    "en": "Never visited her mother in hospice during the last two years of her life."
+  },
+  {
+    "id": "231789dffedfe23dffc5",
+    "th": "มารดาเคยเลี้ยงเธอด้วยความเข้มงวดจนเธอกลัวแม้แต่เสียงฝีเท้าที่เดินใกล้ห้อง",
+    "en": "Her mother raised her so strictly that even the sound of footsteps approaching her room frightened her."
+  },
+  {
+    "id": "5f50af4778e804349d50",
+    "th": "ผู้ดูแลเคยรับปากมารดาว่าจะไม่บอกลูกสาวเรื่องอาการที่ทรุดลง เธอจึงไม่รู้ว่ามารดาเหลือเวลาไม่กี่วัน",
+    "en": "The nurse promised her mother to keep her decline a secret. The daughter never knew her mother had only days left."
+  },
+  {
+    "id": "f21e7126b4294689cf32",
+    "th": "ส่งค่าสถานพักครบทุกเดือนไม่เคยขาด",
+    "en": "Paid the hospice bill in full every month."
+  },
+  {
+    "id": "5d15b0fd6542b7fac28f",
+    "th": "บอกคนที่ทำงานว่าไปเยี่ยมแม่ทุกสัปดาห์",
+    "en": "Told coworkers she visited her mother every week."
+  },
+  {
+    "id": "8031bcda2a95327294e6",
+    "th": "ไม่เคยลงจากรถสักครั้ง — ไม่นับเป็นบุญ",
+    "en": "Never once got out of the car. No merit earned."
+  },
+  {
+    "id": "968c646f57c5ccb8fce0",
+    "th": "\"ดิฉันส่งเงินให้ครบทุกเดือนค่ะ ดิฉันไม่ได้ทิ้งท่านนะคะ\"",
+    "en": "\"I sent the full amount every month. I didn't abandon her.\""
+  },
+  {
+    "id": "a593dbc9b5d5c03e78f4",
+    "th": "ดิฉันไปเยี่ยมทุกเดือนค่ะ ไม่เคยขาด",
+    "en": "I visited every month without fail."
+  },
+  {
+    "id": "a2ec90df0799dc9f629b",
+    "th": "\"...ดิฉันไปจอดรถหน้าสถานพักค่ะ แต่ไม่เคยลงจากรถสักครั้ง\"",
+    "en": "\"...I parked outside the hospice. I never once got out of the car.\""
+  },
+  {
+    "id": "d5b973326037bcc74abd",
+    "th": "ท่านดูบุญของดิฉันด้วยนะคะ — ดิฉันไปเยี่ยมแม่ทุกสัปดาห์",
+    "en": "Please consider my merits, too. I visited my mother every week."
+  },
+  {
+    "id": "9d84356a41cb7159cc2b",
+    "th": "ท่านถามว่าชั้นไหนของสถานพักที่ท่านพัก เธอตอบไม่ได้ — เธอไม่เคยเข้าไปในตึก",
+    "en": "You ask which floor her mother was on. She can't answer. She never went inside."
+  },
+  {
+    "id": "ec62455bedcef90a91ab",
+    "th": "เรื่องไม่ไปเยี่ยมดิฉันยอมรับค่ะ",
+    "en": "I admit I never visited her."
+  },
+  {
+    "id": "004a3ed540fa9c4fe51d",
+    "th": "ดิฉันไม่รู้เลยค่ะว่าท่านเหลือเวลาเท่านั้น ถ้ารู้ ดิฉันคงลงจากรถ",
+    "en": "I had no idea she had so little time left. If I'd known, I'd have got out of the car."
+  },
+  {
+    "id": "319866ba19f98bf5cf5a",
+    "th": "คำฝากถูกอ่านไปก่อนคำตัดสินแล้ว แต่เสียงที่ถูกหักสัญญาเงียบรออยู่จนเรื่องจบ แล้วจึงเข้ามาทวง",
+    "en": "The message was read before the verdict. The voices of broken promises waited in silence until the hearing ended. Now they've come to collect."
+  },
+  {
+    "id": "55fe85fcb87fee886159",
+    "th": "คำฝากเพิ่งถูกอ่านออกมา เสียงที่ถูกหักสัญญาตามออกมาทันที",
+    "en": "The moment the message is read, the voices of broken promises follow."
+  },
+  {
+    "id": "204f126889d802e2c4ab",
+    "th": "ผืนผ้าก๊อซบางหลายผืนลอยออกมาจากช่องแฟ้มเก่า ตัวหนึ่งใหญ่เท่าม่านเตียงผู้ป่วย แต่ละผืนกระซิบประโยคเดียวกันซ้ำ ๆ",
+    "en": "Thin sheets of gauze drift out of an old file slot. One is as large as a hospital bed curtain. Each whispers the same words over and over."
+  },
+  {
+    "id": "64b1bd0aeb4fff6aa0a8",
+    "th": "เงาผ้าก๊อซ: \"อย่าบอกลูกนะ ... อย่าบอกลูกนะ ... เธอรับปากแล้ว\"",
+    "en": "Gauze Shade: \"Don't tell my child... Don't tell my child... You promised.\""
+  },
+  {
+    "id": "e2e5228058615278bd40",
+    "th": "เกรซ: \"ทั้งหมดนี้คือคำสัญญาที่ดิฉันรับไว้กับผู้ป่วยทุกคนค่ะ ดิฉันไม่เคยวางมันลง ท่านคะ ดิฉันไม่ได้จะผิดสัญญา ดิฉันแค่ต้องเลือกว่าข้อไหนควรจบก่อน ช่วยกันมันให้ดิฉันที\"",
+    "en": "Grace: \"These are all the promises I made to my patients. I've carried every one of them. I never meant to break my word. I had to choose which promise to fulfill first. Please hold them back for me!\""
+  },
+  {
+    "id": "d5e3fd159fb056e06d9e",
+    "th": "ผืนผ้าก๊อซผืนสุดท้ายร่วงลงบนพื้น กลายเป็นกระดาษเปล่าแผ่นหนึ่ง",
+    "en": "The last sheet of gauze falls to the floor and turns into a blank sheet of paper."
+  },
+  {
+    "id": "37622b56d76e09c492a8",
+    "th": "เกรซ: \"ดิฉันรับปากว่าจะปิดปาก แต่ไม่เคยรับปากว่าจะปิดตลอดไปค่ะ ความเมตตาที่ปิดความจริงไว้ ไม่ควรกลายเป็นกำแพงระหว่างแม่กับลูก\"",
+    "en": "Grace: \"I promised to keep silent. I never said forever. A kindness that hides the truth shouldn't build a wall between a mother and her child.\""
+  },
+  {
+    "id": "2bb16de1ba54201d99a4",
+    "th": "เกรซพับกระดาษเปล่าแผ่นนั้นเก็บใส่กระเป๋าเสื้อ ข้างซองคำฝากที่เปิดแล้ว",
+    "en": "Grace folds the blank sheet and slips it into her pocket beside the open envelope."
+  },
+  {
+    "id": "d94fd3379eb939fc4e78",
+    "th": "เกรซ: \"คราวหน้า ดิฉันจะถามผู้ป่วยก่อนรับปากค่ะ ว่าให้ปิดนานแค่ไหน และถ้าเขาไม่มีโอกาสพูดเอง ใครควรพูดแทน\"",
+    "en": "Grace: \"Next time, before I promise, I'll ask my patient how long to keep quiet. And if they never get to speak for themselves, who should speak for them?\""
+  },
+  {
+    "id": "0e671600ccba03951b2e",
+    "th": "ผืนผ้าก๊อซถอยกลับเข้าช่องแฟ้ม เกรซหายใจติดขัดแต่ไม่เป็นอะไร",
+    "en": "The gauze retreats into the file slot. Grace struggles for breath but is unharmed."
+  },
+  {
+    "id": "077fa3135689826a8d8a",
+    "th": "เกรซ: \"ยังไม่ได้ค่ะ ดิฉันยังไม่อยากให้เรื่องนี้จบแบบนี้ ขอตั้งหลักก่อนนะคะ\"",
+    "en": "Grace: \"Wait. I can't let it end like this. Give me a moment to catch my breath.\""
+  },
+  {
+    "id": "9b91d64d3147292b49c4",
+    "th": "เงาผ้าก๊อซผืนใหญ่",
+    "en": "Great Gauze Shade"
+  },
+  {
+    "id": "3c92c2f45fac0cc6c815",
+    "th": "ม่านเตียงผู้ป่วย",
+    "en": "Hospital Bed Curtain"
+  },
+  {
+    "id": "87ad1f8f0781f17c43a5",
+    "th": "เงาผ้าก๊อซ",
+    "en": "Gauze Shade"
+  },
+  {
+    "id": "4472d617ae115e1d17c8",
+    "th": "กระซิบซ้ำ ๆ",
+    "en": "Whispering over and over"
+  },
+  {
+    "id": "996663ca13f2f02e10a5",
+    "th": "ปัจฉิมกลับเข้าคิวแล้ว",
+    "en": "The West Is Back in Line"
+  },
+  {
+    "id": "de6273ca9c54b086cbd3",
+    "th": "วิญญาณทุกดวงหลุดจากมนต์แล้ว และท่านสร้างสถานที่ได้ตั้งแต่บัดนี้",
+    "en": "Every soul is free of the spell. You can now build facilities."
+  },
+  {
+    "id": "dcb7235361e759b9c77e",
+    "th": "วาลดริก — เคานต์โลหิตรัตติกาล",
+    "en": "Valdric, Count of Nightblood"
+  },
+  {
+    "id": "b90771d0725b8ff79ffa",
+    "th": "เจ้าแห่งคฤหาสน์ราตรีริมชายแดนปัจฉิม",
+    "en": "Lord of the Manor of Night on the western frontier"
+  },
+  {
+    "id": "cb152728778ef25c19b9",
+    "th": "ชายชราผมขาว หนวดยาวเรียบร้อย โค้ตดำซับแดง ไม้เท้าหัวค้างคาวอยู่ในมือ ยืนตัวตรงเยือกเย็น แต่แก้วไวน์ที่ถืออยู่สั่นนิดเดียวเวลาถูกเอ่ยถึงผู้เช่า",
+    "en": "A white-haired old man with a long, neatly groomed mustache and a black coat lined in red. He stands erect and composed, holding a bat-headed cane. Only when someone mentions the tenants does his wineglass tremble slightly."
+  },
+  {
+    "id": "c62cf8827989772253f1",
+    "th": "\"ราตรียังยาวนัก ท่านผู้มาเยือน ข้าเพียงรักษาไม่ให้ใครต้องตื่นไปพบสิ่งที่เขายังไม่พร้อมพบ\"",
+    "en": "\"The night is young, dear guest. I merely spare people from waking to what they are not yet ready to face.\""
+  },
+  {
+    "id": "8376e13b532c759f63d0",
+    "th": "ยมบาทน้อย: \"ผมสั่งทัณฑ์ระดับหนักที่กระทะทองแดงครับ ท่านรู้ว่าหมอกไปถึงลานปัจฉิมแล้วไม่ทำอะไรหลายวัน ผมไม่ลดให้ในข้อนี้ ให้ท่านได้รู้สึกร้อนจริง ๆ จนสุด แล้วเปิดหน้าต่างของท่านเอง\"",
+    "en": "Young Yama: \"I sentence you to severe punishment in the Copper Cauldron. You knew the mist had reached the western court and did nothing for days. I won't reduce your sentence for that. Feel the heat to the very end. Then open your own window.\""
+  },
+  {
+    "id": "6c2959a7c087102de67c",
+    "th": "วาลดริก: \"ความร้อนที่ทำให้ข้ารู้สึกอีกครั้ง และหนักเท่าที่ข้าควรรับ ข้ารับ โทษนี้ข้ามองหน้าตัวเองได้\"",
+    "en": "Valdric: \"Heat enough to make me feel again. Exactly as much as I deserve. I accept. With this sentence, I can look myself in the eye.\""
+  },
+  {
+    "id": "6663b7984fad31120317",
+    "th": "ผ่านการทดสอบของเอียร์ลิน",
+    "en": "Eirlin's Test Passed"
+  },
+  {
+    "id": "d844ad729a27992c17c4",
+    "th": "ท่านผ่านการทดสอบของเอียร์ลิน หอกถูกเก็บเข้าฝักแล้ว",
+    "en": "You passed Eirlin's test. She has sheathed her spear."
+  },
+  {
+    "id": "10714ff38313f2cc495d",
+    "th": "หอกหยุดชั่วคราว",
+    "en": "A Pause in the Duel"
+  },
+  {
+    "id": "15b08493955dd64afd72",
+    "th": "เอียร์ลินลดหอกลงก่อน ท่านตั้งหลักแล้วลองอีกครั้งได้",
+    "en": "Eirlin has lowered her spear for now. Regroup and try again."
+  },
+  {
+    "id": "d302516b913af62f9b7c",
+    "th": "อสรพิษโลกถอยแล้ว",
+    "en": "The World Serpent Retreats"
+  },
+  {
+    "id": "09d008b4209f7ac5dfbb",
+    "th": "ยอร์มุนกันดร์คลายขดและจมลงสู่แม่น้ำวิญญาณ เซเวอรินก้าวขึ้นท่าเรือมาเอง",
+    "en": "Jörmungandr uncoils and sinks into the River of Souls. Severin steps onto the pier himself."
+  },
+  {
+    "id": "3bbcfc8f317af3cdadfa",
+    "th": "อสรพิษโลกรออยู่",
+    "en": "The World Serpent Awaits"
+  },
+  {
+    "id": "2b5e9dea97424d18e46e",
+    "th": "ยอร์มุนกันดร์หยุดนิ่งไว้ก่อน ท่านตั้งหลักแล้วสู้อีกครั้งได้",
+    "en": "Jörmungandr lies still for now. Regroup and fight again when you're ready."
+  },
+  {
+    "id": "74891b0b0d9d7ec799a7",
+    "th": "นัวร์เริ่มติดป้ายวันต้มบนหม้อในโรงอาหาร",
+    "en": "Noir starts labeling the pots in the canteen with the date each batch was cooked."
+  },
+  {
+    "id": "483bafad27f7552b2ff1",
+    "th": "ปัจฉิมเป็นดินแดนหิมะและศาลหิน วิญญาณของที่นี่มีชีวิตและภูมิหลังต่างจากสาขาก่อน เราต้องฟังเรื่องของพวกเขาให้ครบ",
+    "en": "The West is a land of snow and stone courts. The souls here led very different lives from those at our last branch. We must hear their stories in full."
+  },
+  {
+    "id": "14f8207b1a47da8e4845",
+    "th": "ยินดีต้อนรับสู่ปัจฉิม ข้าดูแลศาลแห่งนี้และจะช่วยท่านชั่งน้ำหนักความผิดกับความดี เตรียมทีมให้พร้อมรับคดีแรก",
+    "en": "Welcome to the West. I oversee this court and will help you weigh wrongdoing against good deeds. Get your team ready for the first case."
+  }
+]

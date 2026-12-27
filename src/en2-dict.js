@@ -3029,6 +3029,22 @@ export default new Map([
     "The king bows to the verdict without a word. His tightly clasped hands slowly relax. Somewhere in the distance, water drips softly, though there are no pipes."
   ],
   [
+    "นิรา — แสงฟื้นบารมี",
+    "Nira — Light of Authority"
+  ],
+  [
+    "นิราร่ายแสงฟื้นบารมี",
+    "Nira casts Light of Authority"
+  ],
+  [
+    "นิรา · แสงฟื้นบารมี",
+    "Nira · Light of Authority"
+  ],
+  [
+    "ข้าม / Skip",
+    "Skip"
+  ],
+  [
     "\"ท่านเคยผ่านกระทะทองแดงที่สุวรรณภูมิใช่ไหมครับ ผู้คุมผมสีเทาที่ไม่ยอมให้ใครสอน เขาเป็นพ่อผมเอง\" · \"ผมกดแบนด้วยนิ้ว พ่อตีตรวนด้วยมือ ต่างกันแค่เครื่องมือ\"",
     "\"You’ve been past the Copper Cauldron in Suvarnabhumi, haven’t you? The grey-haired warden who won’t take advice is my father.\" · \"I tap a button to ban people. Father hammers shackles by hand. Only the tools have changed.\""
   ],
@@ -3575,6 +3591,1822 @@ export default new Map([
   [
     "บรรยาย: วิญญาณดวงนี้เคยขึ้นแท่นของท่านมาแล้วครั้งหนึ่ง วันนี้เขากลับมาที่คิวอีกครั้งเพราะคุโรขอให้ท่านฟังเรื่องของเขาอีกด้าน",
     "Narration: This soul has stood before you once. Today he returns to the queue because Kuro asked you to hear another side of his story."
+  ],
+  [
+    "ฆ่าคนตายเจ็ดคนในเวลาสี่ปี",
+    "Killed seven people in four years."
+  ],
+  [
+    "ทั้งเจ็ดคนคือคนที่ทำร้ายเด็กแล้วหลุดคดี",
+    "All seven had hurt children and escaped justice."
+  ],
+  [
+    "ไม่เคยแตะคนที่ไม่เกี่ยวข้องเลยสักคน",
+    "Never harmed a single bystander."
+  ],
+  [
+    "\"ผมรู้ว่าผมผิดครับท่าน ผมแค่ไม่รู้ว่าจะให้ใครทำแทน\"",
+    "\"I know I did wrong, Your Honor. I just didn't know who else to turn to.\""
+  ],
+  [
+    "วางยาสามีจนเสียชีวิต",
+    "Poisoned her husband."
+  ],
+  [
+    "เขาทุบตีเธอกับลูกมาสิบสี่ปี แจ้งความแล้วเก้าครั้ง",
+    "He had beaten her and their child for fourteen years. She reported him nine times."
+  ],
+  [
+    "มอบตัวเองในวันรุ่งขึ้น",
+    "Turned herself in the next day."
+  ],
+  [
+    "\"ดิฉันไม่ขอให้ท่านยกโทษค่ะ ขอแค่อย่าให้ลูกดิฉันมาที่นี่ก็พอ\"",
+    "\"I'm not asking you to forgive me. Just promise me my child won't end up here.\""
+  ],
+  [
+    "โกงเงินบริษัทไปสิบสองล้าน",
+    "Embezzled twelve million from the company."
+  ],
+  [
+    "เอาไปจ่ายค่ารักษาลูกน้องที่ป่วยทั้งแผนก",
+    "Spent it on medical care for sick employees across the department."
+  ],
+  [
+    "ไม่เคยปลดลูกน้องออก แม้ปีที่บริษัทขาดทุน",
+    "Never laid anyone off, even when the company lost money."
+  ],
+  [
+    "\"ผมโกงจริงครับ ไม่เถียง แต่ท่านลองถามคนที่ยังอยู่ดูก็ได้\"",
+    "\"I took the money. I won't deny it. But ask the people who still work there.\""
+  ],
+  [
+    "เปิดโปงเอกสารลับจนคนตกงานสี่ร้อยคน",
+    "Leaked confidential documents that cost four hundred people their jobs."
+  ],
+  [
+    "เอกสารนั้นคือหลักฐานว่าโรงงานปล่อยสารพิษลงน้ำมาสิบปี",
+    "The documents proved the factory had been dumping toxins into the water for ten years."
+  ],
+  [
+    "ยอมเสียงานและอนาคตตัวเอง ไม่หวังตอบแทน",
+    "Gave up a job and a future without expecting anything in return."
+  ],
+  [
+    "\"ถ้าผมเงียบ คนสี่ร้อยคนยังมีงาน แล้วเด็กในหมู่บ้านนั้นล่ะครับ\"",
+    "\"If I'd kept quiet, four hundred people would still have jobs. What about the children in that village?\""
+  ],
+  [
+    "ขโมยของในร้านสะดวกซื้อสามสิบกว่าครั้ง",
+    "Stole from a convenience store more than thirty times."
+  ],
+  [
+    "ของที่ขโมยเป็นนมผงกับผ้าอ้อมทั้งหมด",
+    "Only ever took baby formula and diapers."
+  ],
+  [
+    "จดบัญชีไว้ทุกครั้งว่าติดเงินร้านเท่าไหร่",
+    "Kept a running tally of every debt to the store."
+  ],
+  [
+    "\"หนูตั้งใจจะเอาไปคืนค่ะ จดไว้หมดเลย อยู่ในกระเป๋าหนูนั่นแหละ\"",
+    "\"I meant to pay it back. I wrote it all down. The list is right here in my bag.\""
+  ],
+  [
+    "{i}ไม่เคยเอาของใครมาแม้แต่บาทเดียว{p} ท่านไปถามใครในตลาดก็ได้",
+    "I've never taken so much as a baht from anyone. Ask anyone at the market."
+  ],
+  [
+    "ผมไม่เคยเอาของใครมาแม้แต่บาทเดียวครับ ท่านไปถามใครในตลาดก็ได้",
+    "I've never taken so much as a baht from anyone. Ask anyone at the market."
+  ],
+  [
+    "ดิฉันไม่เคยเอาของใครมาแม้แต่บาทเดียวค่ะ ท่านไปถามใครในตลาดก็ได้",
+    "I've never taken so much as a baht from anyone. Ask anyone at the market."
+  ],
+  [
+    "หนูไม่เคยเอาของใครมาแม้แต่บาทเดียวค่ะ ท่านไปถามใครในตลาดก็ได้",
+    "I've never taken so much as a baht from anyone. Ask anyone at the market."
+  ],
+  [
+    "อาตมาไม่เคยเอาของใครมาแม้แต่บาทเดียว ท่านไปถามใครในตลาดก็ได้",
+    "I've never taken so much as a baht from anyone. Ask anyone at the market."
+  ],
+  [
+    "บัญชีของ{i}ตรงทุกบาท{p} ใครเอาไปพูดก็ไม่รู้",
+    "My books balance down to the last baht. Who's been saying otherwise?"
+  ],
+  [
+    "บัญชีของผมตรงทุกบาทครับ ใครเอาไปพูดก็ไม่รู้",
+    "My books balance down to the last baht. Who's been saying otherwise?"
+  ],
+  [
+    "บัญชีของดิฉันตรงทุกบาทค่ะ ใครเอาไปพูดก็ไม่รู้",
+    "My books balance down to the last baht. Who's been saying otherwise?"
+  ],
+  [
+    "บัญชีของหนูตรงทุกบาทค่ะ ใครเอาไปพูดก็ไม่รู้",
+    "My books balance down to the last baht. Who's been saying otherwise?"
+  ],
+  [
+    "บัญชีของอาตมาตรงทุกบาท ใครเอาไปพูดก็ไม่รู้",
+    "My books balance down to the last baht. Who's been saying otherwise?"
+  ],
+  [
+    "เงินก้อนนั้นเขายกให้{i}เอง{p} {i}ไม่ได้ไปขอสักคำ",
+    "They gave me that money of their own accord. I never even asked."
+  ],
+  [
+    "เงินก้อนนั้นเขายกให้ผมเองครับ ผมไม่ได้ไปขอสักคำ",
+    "They gave me that money of their own accord. I never even asked."
+  ],
+  [
+    "เงินก้อนนั้นเขายกให้ดิฉันเองค่ะ ดิฉันไม่ได้ไปขอสักคำ",
+    "They gave me that money of their own accord. I never even asked."
+  ],
+  [
+    "เงินก้อนนั้นเขายกให้หนูเองค่ะ หนูไม่ได้ไปขอสักคำ",
+    "They gave me that money of their own accord. I never even asked."
+  ],
+  [
+    "เงินก้อนนั้นเขายกให้อาตมาเอง อาตมาไม่ได้ไปขอสักคำ",
+    "They gave me that money of their own accord. I never even asked."
+  ],
+  [
+    "{i}ยอมรับว่าเคยหยิบไปใช้ก่อนจริง{p} แต่ตั้งใจจะทยอยคืนทุกบาททุกสตางค์",
+    "I admit I dipped into it. I meant to pay it all back, a little at a time."
+  ],
+  [
+    "ผมยอมรับว่าเคยหยิบไปใช้ก่อนจริงครับ แต่ตั้งใจจะทยอยคืนทุกบาททุกสตางค์",
+    "I admit I dipped into it. I meant to pay it all back, a little at a time."
+  ],
+  [
+    "ดิฉันยอมรับว่าเคยหยิบไปใช้ก่อนจริงค่ะ แต่ตั้งใจจะทยอยคืนทุกบาททุกสตางค์",
+    "I admit I dipped into it. I meant to pay it all back, a little at a time."
+  ],
+  [
+    "หนูยอมรับว่าเคยหยิบไปใช้ก่อนจริงค่ะ แต่ตั้งใจจะทยอยคืนทุกบาททุกสตางค์",
+    "I admit I dipped into it. I meant to pay it all back, a little at a time."
+  ],
+  [
+    "อาตมายอมรับว่าเคยหยิบไปใช้ก่อนจริง แต่ตั้งใจจะทยอยคืนทุกบาททุกสตางค์",
+    "I admit I dipped into it. I meant to pay it all back, a little at a time."
+  ],
+  [
+    "เรื่องเงินก้อนนั้น {i}รับผิดแค่ส่วนของ{i}{p} ที่เหลือเป็นฝีมือคนอื่นทั้งนั้น",
+    "I'll answer for my share of that money. Other people took the rest."
+  ],
+  [
+    "เรื่องเงินก้อนนั้น ผมรับผิดแค่ส่วนของผมครับ ที่เหลือเป็นฝีมือคนอื่นทั้งนั้น",
+    "I'll answer for my share of that money. Other people took the rest."
+  ],
+  [
+    "เรื่องเงินก้อนนั้น ดิฉันรับผิดแค่ส่วนของดิฉันค่ะ ที่เหลือเป็นฝีมือคนอื่นทั้งนั้น",
+    "I'll answer for my share of that money. Other people took the rest."
+  ],
+  [
+    "เรื่องเงินก้อนนั้น หนูรับผิดแค่ส่วนของหนูค่ะ ที่เหลือเป็นฝีมือคนอื่นทั้งนั้น",
+    "I'll answer for my share of that money. Other people took the rest."
+  ],
+  [
+    "เรื่องเงินก้อนนั้น อาตมารับผิดแค่ส่วนของอาตมา ที่เหลือเป็นฝีมือคนอื่นทั้งนั้น",
+    "I'll answer for my share of that money. Other people took the rest."
+  ],
+  [
+    "เรื่องนี้{i}ไม่ได้เป็นคนคิดเองทั้งหมด{p} มีคนอื่นชักจูงให้ทำด้วยเหมือนกัน",
+    "It wasn't entirely my idea. I had people talking me into it, too."
+  ],
+  [
+    "เรื่องนี้ผมไม่ได้เป็นคนคิดเองทั้งหมดครับ มีคนอื่นชักจูงให้ทำด้วยเหมือนกัน",
+    "It wasn't entirely my idea. I had people talking me into it, too."
+  ],
+  [
+    "เรื่องนี้ดิฉันไม่ได้เป็นคนคิดเองทั้งหมดค่ะ มีคนอื่นชักจูงให้ทำด้วยเหมือนกัน",
+    "It wasn't entirely my idea. I had people talking me into it, too."
+  ],
+  [
+    "เรื่องนี้หนูไม่ได้เป็นคนคิดเองทั้งหมดค่ะ มีคนอื่นชักจูงให้ทำด้วยเหมือนกัน",
+    "It wasn't entirely my idea. I had people talking me into it, too."
+  ],
+  [
+    "เรื่องนี้อาตมาไม่ได้เป็นคนคิดเองทั้งหมด มีคนอื่นชักจูงให้ทำด้วยเหมือนกัน",
+    "It wasn't entirely my idea. I had people talking me into it, too."
+  ],
+  [
+    "ถ้าจะโทษ ก็ต้องโทษคนที่ไว้ใจ{i}มากเกินไปด้วย{na} {i}แค่ไหวตัวตามโอกาสที่เขาเปิดให้เอง",
+    "Surely some of the blame lies with those who trusted me too much. I just took the chance they gave me."
+  ],
+  [
+    "ถ้าจะโทษ ก็ต้องโทษคนที่ไว้ใจผมมากเกินไปด้วยนะครับ ผมแค่ไหวตัวตามโอกาสที่เขาเปิดให้เอง",
+    "Surely some of the blame lies with those who trusted me too much. I just took the chance they gave me."
+  ],
+  [
+    "ถ้าจะโทษ ก็ต้องโทษคนที่ไว้ใจดิฉันมากเกินไปด้วยนะคะ ดิฉันแค่ไหวตัวตามโอกาสที่เขาเปิดให้เอง",
+    "Surely some of the blame lies with those who trusted me too much. I just took the chance they gave me."
+  ],
+  [
+    "ถ้าจะโทษ ก็ต้องโทษคนที่ไว้ใจหนูมากเกินไปด้วยนะคะ หนูแค่ไหวตัวตามโอกาสที่เขาเปิดให้เอง",
+    "Surely some of the blame lies with those who trusted me too much. I just took the chance they gave me."
+  ],
+  [
+    "ถ้าจะโทษ ก็ต้องโทษคนที่ไว้ใจอาตมามากเกินไปด้วยนะ อาตมาแค่ไหวตัวตามโอกาสที่เขาเปิดให้เอง",
+    "Surely some of the blame lies with those who trusted me too much. I just took the chance they gave me."
+  ],
+  [
+    "มันก็แค่เงินจำนวนไม่มาก{p} ไม่น่าจะทำให้ใครถึงกับเดือดร้อน",
+    "It was such a small sum. I can't see how anyone could have suffered over it."
+  ],
+  [
+    "มันก็แค่เงินจำนวนไม่มากครับ ไม่น่าจะทำให้ใครถึงกับเดือดร้อน",
+    "It was such a small sum. I can't see how anyone could have suffered over it."
+  ],
+  [
+    "มันก็แค่เงินจำนวนไม่มากค่ะ ไม่น่าจะทำให้ใครถึงกับเดือดร้อน",
+    "It was such a small sum. I can't see how anyone could have suffered over it."
+  ],
+  [
+    "มันก็แค่เงินจำนวนไม่มาก ไม่น่าจะทำให้ใครถึงกับเดือดร้อน",
+    "It was such a small sum. I can't see how anyone could have suffered over it."
+  ],
+  [
+    "{i}หยิบไปแค่ช่วงสั้น ๆ{p} เดี๋ยวก็คงมีจังหวะได้คืนเขาอยู่ดี",
+    "I only borrowed it for a little while. I'd have found a way to pay them back soon enough."
+  ],
+  [
+    "ผมหยิบไปแค่ช่วงสั้น ๆครับ เดี๋ยวก็คงมีจังหวะได้คืนเขาอยู่ดี",
+    "I only borrowed it for a little while. I'd have found a way to pay them back soon enough."
+  ],
+  [
+    "ดิฉันหยิบไปแค่ช่วงสั้น ๆค่ะ เดี๋ยวก็คงมีจังหวะได้คืนเขาอยู่ดี",
+    "I only borrowed it for a little while. I'd have found a way to pay them back soon enough."
+  ],
+  [
+    "หนูหยิบไปแค่ช่วงสั้น ๆค่ะ เดี๋ยวก็คงมีจังหวะได้คืนเขาอยู่ดี",
+    "I only borrowed it for a little while. I'd have found a way to pay them back soon enough."
+  ],
+  [
+    "อาตมาหยิบไปแค่ช่วงสั้น ๆ เดี๋ยวก็คงมีจังหวะได้คืนเขาอยู่ดี",
+    "I only borrowed it for a little while. I'd have found a way to pay them back soon enough."
+  ],
+  [
+    "ถ้าจะนับเป็นความผิด {i}ก็คงมีส่วนอยู่บ้าง{p} แต่ไม่ได้ถึงขั้นที่สำนวนเขียนไว้หรอก",
+    "I suppose I bear some blame, if you call that a crime. The file makes it sound much worse."
+  ],
+  [
+    "ถ้าจะนับเป็นความผิด ผมก็คงมีส่วนอยู่บ้างครับ แต่ไม่ได้ถึงขั้นที่สำนวนเขียนไว้หรอก",
+    "I suppose I bear some blame, if you call that a crime. The file makes it sound much worse."
+  ],
+  [
+    "ถ้าจะนับเป็นความผิด ดิฉันก็คงมีส่วนอยู่บ้างค่ะ แต่ไม่ได้ถึงขั้นที่สำนวนเขียนไว้หรอก",
+    "I suppose I bear some blame, if you call that a crime. The file makes it sound much worse."
+  ],
+  [
+    "ถ้าจะนับเป็นความผิด หนูก็คงมีส่วนอยู่บ้างค่ะ แต่ไม่ได้ถึงขั้นที่สำนวนเขียนไว้หรอก",
+    "I suppose I bear some blame, if you call that a crime. The file makes it sound much worse."
+  ],
+  [
+    "ถ้าจะนับเป็นความผิด อาตมาก็คงมีส่วนอยู่บ้าง แต่ไม่ได้ถึงขั้นที่สำนวนเขียนไว้หรอก",
+    "I suppose I bear some blame, if you call that a crime. The file makes it sound much worse."
+  ],
+  [
+    "{i}อยู่กับบ้านมาตลอดชีวิต{p} ไม่เคยมีเรื่องแบบนั้นเลย",
+    "I've been devoted to my family all my life. Nothing like that ever happened."
+  ],
+  [
+    "ผมอยู่กับบ้านมาตลอดชีวิตครับ ไม่เคยมีเรื่องแบบนั้นเลย",
+    "I've been devoted to my family all my life. Nothing like that ever happened."
+  ],
+  [
+    "ดิฉันอยู่กับบ้านมาตลอดชีวิตค่ะ ไม่เคยมีเรื่องแบบนั้นเลย",
+    "I've been devoted to my family all my life. Nothing like that ever happened."
+  ],
+  [
+    "หนูอยู่กับบ้านมาตลอดชีวิตค่ะ ไม่เคยมีเรื่องแบบนั้นเลย",
+    "I've been devoted to my family all my life. Nothing like that ever happened."
+  ],
+  [
+    "อาตมาอยู่กับบ้านมาตลอดชีวิต ไม่เคยมีเรื่องแบบนั้นเลย",
+    "I've been devoted to my family all my life. Nothing like that ever happened."
+  ],
+  [
+    "ที่บ้าน{i}รู้ทุกเรื่อง{p} ไม่มีอะไรที่{i}ปิดไว้",
+    "My family knows everything. I've kept nothing from them."
+  ],
+  [
+    "ที่บ้านผมรู้ทุกเรื่องครับ ไม่มีอะไรที่ผมปิดไว้",
+    "My family knows everything. I've kept nothing from them."
+  ],
+  [
+    "ที่บ้านดิฉันรู้ทุกเรื่องค่ะ ไม่มีอะไรที่ดิฉันปิดไว้",
+    "My family knows everything. I've kept nothing from them."
+  ],
+  [
+    "ที่บ้านหนูรู้ทุกเรื่องค่ะ ไม่มีอะไรที่หนูปิดไว้",
+    "My family knows everything. I've kept nothing from them."
+  ],
+  [
+    "ที่บ้านอาตมารู้ทุกเรื่อง ไม่มีอะไรที่อาตมาปิดไว้",
+    "My family knows everything. I've kept nothing from them."
+  ],
+  [
+    "เขาแค่รู้จักกัน{p} ใครไปเล่าให้ท่านฟังก็เข้าใจผิดแล้ว",
+    "We were just acquaintances. Whoever told you that got the wrong idea."
+  ],
+  [
+    "เขาแค่รู้จักกันครับ ใครไปเล่าให้ท่านฟังก็เข้าใจผิดแล้ว",
+    "We were just acquaintances. Whoever told you that got the wrong idea."
+  ],
+  [
+    "เขาแค่รู้จักกันค่ะ ใครไปเล่าให้ท่านฟังก็เข้าใจผิดแล้ว",
+    "We were just acquaintances. Whoever told you that got the wrong idea."
+  ],
+  [
+    "เขาแค่รู้จักกัน ใครไปเล่าให้ท่านฟังก็เข้าใจผิดแล้ว",
+    "We were just acquaintances. Whoever told you that got the wrong idea."
+  ],
+  [
+    "{i}คบกับเขาจริง{p} แต่{i}ตั้งใจจะเลิกกับทางบ้านเดิมอยู่แล้วตอนนั้น",
+    "Yes, we were seeing each other. I was already planning to leave my spouse by then."
+  ],
+  [
+    "ผมคบกับเขาจริงครับ แต่ผมตั้งใจจะเลิกกับทางบ้านเดิมอยู่แล้วตอนนั้น",
+    "Yes, we were seeing each other. I was already planning to leave my spouse by then."
+  ],
+  [
+    "ดิฉันคบกับเขาจริงค่ะ แต่ดิฉันตั้งใจจะเลิกกับทางบ้านเดิมอยู่แล้วตอนนั้น",
+    "Yes, we were seeing each other. I was already planning to leave my spouse by then."
+  ],
+  [
+    "หนูคบกับเขาจริงค่ะ แต่หนูตั้งใจจะเลิกกับทางบ้านเดิมอยู่แล้วตอนนั้น",
+    "Yes, we were seeing each other. I was already planning to leave my spouse by then."
+  ],
+  [
+    "อาตมาคบกับเขาจริง แต่อาตมาตั้งใจจะเลิกกับทางบ้านเดิมอยู่แล้วตอนนั้น",
+    "Yes, we were seeing each other. I was already planning to leave my spouse by then."
+  ],
+  [
+    "เรื่องที่ท่านว่า {i}ยอมรับครึ่งหนึ่ง{p} อีกครึ่งเขาก็รู้เห็นเป็นใจเหมือนกัน",
+    "I'll own up to half of that. They went along with the other half willingly."
+  ],
+  [
+    "เรื่องที่ท่านว่า ผมยอมรับครึ่งหนึ่งครับ อีกครึ่งเขาก็รู้เห็นเป็นใจเหมือนกัน",
+    "I'll own up to half of that. They went along with the other half willingly."
+  ],
+  [
+    "เรื่องที่ท่านว่า ดิฉันยอมรับครึ่งหนึ่งค่ะ อีกครึ่งเขาก็รู้เห็นเป็นใจเหมือนกัน",
+    "I'll own up to half of that. They went along with the other half willingly."
+  ],
+  [
+    "เรื่องที่ท่านว่า หนูยอมรับครึ่งหนึ่งค่ะ อีกครึ่งเขาก็รู้เห็นเป็นใจเหมือนกัน",
+    "I'll own up to half of that. They went along with the other half willingly."
+  ],
+  [
+    "เรื่องที่ท่านว่า อาตมายอมรับครึ่งหนึ่ง อีกครึ่งเขาก็รู้เห็นเป็นใจเหมือนกัน",
+    "I'll own up to half of that. They went along with the other half willingly."
+  ],
+  [
+    "ถ้าที่บ้าน{i}ดูแล{i}ดีกว่านี้ {i}ก็คงไม่ต้องไปหาที่อื่น{p}",
+    "If I'd been treated better at home, I wouldn't have had to look elsewhere."
+  ],
+  [
+    "ถ้าที่บ้านผมดูแลผมดีกว่านี้ ผมก็คงไม่ต้องไปหาที่อื่นครับ",
+    "If I'd been treated better at home, I wouldn't have had to look elsewhere."
+  ],
+  [
+    "ถ้าที่บ้านดิฉันดูแลดิฉันดีกว่านี้ ดิฉันก็คงไม่ต้องไปหาที่อื่นค่ะ",
+    "If I'd been treated better at home, I wouldn't have had to look elsewhere."
+  ],
+  [
+    "ถ้าที่บ้านหนูดูแลหนูดีกว่านี้ หนูก็คงไม่ต้องไปหาที่อื่นค่ะ",
+    "If I'd been treated better at home, I wouldn't have had to look elsewhere."
+  ],
+  [
+    "ถ้าที่บ้านอาตมาดูแลอาตมาดีกว่านี้ อาตมาก็คงไม่ต้องไปหาที่อื่น",
+    "If I'd been treated better at home, I wouldn't have had to look elsewhere."
+  ],
+  [
+    "{i}ไม่ได้เริ่มก่อนสักคน{p} เขาเดินเข้ามาหา{i}เองต่างหาก",
+    "I never made the first move. Every one of them came to me."
+  ],
+  [
+    "ผมไม่ได้เริ่มก่อนสักคนครับ เขาเดินเข้ามาหาผมเองต่างหาก",
+    "I never made the first move. Every one of them came to me."
+  ],
+  [
+    "ดิฉันไม่ได้เริ่มก่อนสักคนค่ะ เขาเดินเข้ามาหาดิฉันเองต่างหาก",
+    "I never made the first move. Every one of them came to me."
+  ],
+  [
+    "หนูไม่ได้เริ่มก่อนสักคนค่ะ เขาเดินเข้ามาหาหนูเองต่างหาก",
+    "I never made the first move. Every one of them came to me."
+  ],
+  [
+    "อาตมาไม่ได้เริ่มก่อนสักคน เขาเดินเข้ามาหาอาตมาเองต่างหาก",
+    "I never made the first move. Every one of them came to me."
+  ],
+  [
+    "มันก็แค่เรื่องผ่าน ๆ ไม่ได้จริงจังอะไร{p}",
+    "It was just a fling. Nothing serious."
+  ],
+  [
+    "มันก็แค่เรื่องผ่าน ๆ ไม่ได้จริงจังอะไรครับ",
+    "It was just a fling. Nothing serious."
+  ],
+  [
+    "มันก็แค่เรื่องผ่าน ๆ ไม่ได้จริงจังอะไรค่ะ",
+    "It was just a fling. Nothing serious."
+  ],
+  [
+    "มันก็แค่เรื่องผ่าน ๆ ไม่ได้จริงจังอะไร",
+    "It was just a fling. Nothing serious."
+  ],
+  [
+    "{i}ไม่ได้ทำร้ายใครด้วยเรื่องนี้{p} ไม่มีใครเสียอะไรไปจริง ๆ",
+    "I didn't hurt anyone. Nobody really lost anything."
+  ],
+  [
+    "ผมไม่ได้ทำร้ายใครด้วยเรื่องนี้ครับ ไม่มีใครเสียอะไรไปจริง ๆ",
+    "I didn't hurt anyone. Nobody really lost anything."
+  ],
+  [
+    "ดิฉันไม่ได้ทำร้ายใครด้วยเรื่องนี้ค่ะ ไม่มีใครเสียอะไรไปจริง ๆ",
+    "I didn't hurt anyone. Nobody really lost anything."
+  ],
+  [
+    "หนูไม่ได้ทำร้ายใครด้วยเรื่องนี้ค่ะ ไม่มีใครเสียอะไรไปจริง ๆ",
+    "I didn't hurt anyone. Nobody really lost anything."
+  ],
+  [
+    "อาตมาไม่ได้ทำร้ายใครด้วยเรื่องนี้ ไม่มีใครเสียอะไรไปจริง ๆ",
+    "I didn't hurt anyone. Nobody really lost anything."
+  ],
+  [
+    "ใช่ {i}มีอีกคนจริง{p} แต่{i}ไม่เคยตั้งใจให้ใครต้องเจ็บเลยสักคน",
+    "Yes, there was someone else. I never meant to hurt either of them."
+  ],
+  [
+    "ใช่ ผมมีอีกคนจริงครับ แต่ผมไม่เคยตั้งใจให้ใครต้องเจ็บเลยสักคน",
+    "Yes, there was someone else. I never meant to hurt either of them."
+  ],
+  [
+    "ใช่ ดิฉันมีอีกคนจริงค่ะ แต่ดิฉันไม่เคยตั้งใจให้ใครต้องเจ็บเลยสักคน",
+    "Yes, there was someone else. I never meant to hurt either of them."
+  ],
+  [
+    "ใช่ หนูมีอีกคนจริงค่ะ แต่หนูไม่เคยตั้งใจให้ใครต้องเจ็บเลยสักคน",
+    "Yes, there was someone else. I never meant to hurt either of them."
+  ],
+  [
+    "ใช่ อาตมามีอีกคนจริง แต่อาตมาไม่เคยตั้งใจให้ใครต้องเจ็บเลยสักคน",
+    "Yes, there was someone else. I never meant to hurt either of them."
+  ],
+  [
+    "{i}ไม่เคยทำร้ายใคร{p} ขนาดมด{i}ยังเดินหลบเลย",
+    "I've never hurt anyone. I even step around ants."
+  ],
+  [
+    "ผมไม่เคยทำร้ายใครครับ ขนาดมดผมยังเดินหลบเลย",
+    "I've never hurt anyone. I even step around ants."
+  ],
+  [
+    "ดิฉันไม่เคยทำร้ายใครค่ะ ขนาดมดดิฉันยังเดินหลบเลย",
+    "I've never hurt anyone. I even step around ants."
+  ],
+  [
+    "หนูไม่เคยทำร้ายใครค่ะ ขนาดมดหนูยังเดินหลบเลย",
+    "I've never hurt anyone. I even step around ants."
+  ],
+  [
+    "อาตมาไม่เคยทำร้ายใคร ขนาดมดอาตมายังเดินหลบเลย",
+    "I've never hurt anyone. I even step around ants."
+  ],
+  [
+    "วันนั้น{i}ไม่ได้อยู่ตรงนั้นด้วยซ้ำ{p}",
+    "I wasn't even there that day."
+  ],
+  [
+    "วันนั้นผมไม่ได้อยู่ตรงนั้นด้วยซ้ำครับ",
+    "I wasn't even there that day."
+  ],
+  [
+    "วันนั้นดิฉันไม่ได้อยู่ตรงนั้นด้วยซ้ำค่ะ",
+    "I wasn't even there that day."
+  ],
+  [
+    "วันนั้นหนูไม่ได้อยู่ตรงนั้นด้วยซ้ำค่ะ",
+    "I wasn't even there that day."
+  ],
+  [
+    "วันนั้นอาตมาไม่ได้อยู่ตรงนั้นด้วยซ้ำ",
+    "I wasn't even there that day."
+  ],
+  [
+    "มือ{i}ไม่เคยเปื้อนเลือดใคร{p} ท่านดูให้ดีอีกที",
+    "There's no blood on my hands. Look again."
+  ],
+  [
+    "มือผมไม่เคยเปื้อนเลือดใครครับ ท่านดูให้ดีอีกที",
+    "There's no blood on my hands. Look again."
+  ],
+  [
+    "มือดิฉันไม่เคยเปื้อนเลือดใครค่ะ ท่านดูให้ดีอีกที",
+    "There's no blood on my hands. Look again."
+  ],
+  [
+    "มือหนูไม่เคยเปื้อนเลือดใครค่ะ ท่านดูให้ดีอีกที",
+    "There's no blood on my hands. Look again."
+  ],
+  [
+    "มืออาตมาไม่เคยเปื้อนเลือดใคร ท่านดูให้ดีอีกที",
+    "There's no blood on my hands. Look again."
+  ],
+  [
+    "{i}อยู่ตรงนั้นจริง{p} แต่{i}แค่ยืนดู ไม่ได้ลงมืออะไรเลยสักนิด",
+    "Yes, I was there. All I did was watch. I never lifted a finger."
+  ],
+  [
+    "ผมอยู่ตรงนั้นจริงครับ แต่ผมแค่ยืนดู ไม่ได้ลงมืออะไรเลยสักนิด",
+    "Yes, I was there. All I did was watch. I never lifted a finger."
+  ],
+  [
+    "ดิฉันอยู่ตรงนั้นจริงค่ะ แต่ดิฉันแค่ยืนดู ไม่ได้ลงมืออะไรเลยสักนิด",
+    "Yes, I was there. All I did was watch. I never lifted a finger."
+  ],
+  [
+    "หนูอยู่ตรงนั้นจริงค่ะ แต่หนูแค่ยืนดู ไม่ได้ลงมืออะไรเลยสักนิด",
+    "Yes, I was there. All I did was watch. I never lifted a finger."
+  ],
+  [
+    "อาตมาอยู่ตรงนั้นจริง แต่อาตมาแค่ยืนดู ไม่ได้ลงมืออะไรเลยสักนิด",
+    "Yes, I was there. All I did was watch. I never lifted a finger."
+  ],
+  [
+    "{i}ทำจริงแค่ครั้งเดียว{p} ที่เหลือคนอื่นเขาพูดต่อกันไปเอง",
+    "I only did it once. The rest is hearsay."
+  ],
+  [
+    "ผมทำจริงแค่ครั้งเดียวครับ ที่เหลือคนอื่นเขาพูดต่อกันไปเอง",
+    "I only did it once. The rest is hearsay."
+  ],
+  [
+    "ดิฉันทำจริงแค่ครั้งเดียวค่ะ ที่เหลือคนอื่นเขาพูดต่อกันไปเอง",
+    "I only did it once. The rest is hearsay."
+  ],
+  [
+    "หนูทำจริงแค่ครั้งเดียวค่ะ ที่เหลือคนอื่นเขาพูดต่อกันไปเอง",
+    "I only did it once. The rest is hearsay."
+  ],
+  [
+    "อาตมาทำจริงแค่ครั้งเดียว ที่เหลือคนอื่นเขาพูดต่อกันไปเอง",
+    "I only did it once. The rest is hearsay."
+  ],
+  [
+    "ถ้าเขาไม่ยั่วโมโห{i}ก่อน เรื่องมันก็คงไม่ลุกลามขนาดนี้{p}",
+    "If they hadn't provoked me, things would never have gone that far."
+  ],
+  [
+    "ถ้าเขาไม่ยั่วโมโหผมก่อน เรื่องมันก็คงไม่ลุกลามขนาดนี้ครับ",
+    "If they hadn't provoked me, things would never have gone that far."
+  ],
+  [
+    "ถ้าเขาไม่ยั่วโมโหดิฉันก่อน เรื่องมันก็คงไม่ลุกลามขนาดนี้ค่ะ",
+    "If they hadn't provoked me, things would never have gone that far."
+  ],
+  [
+    "ถ้าเขาไม่ยั่วโมโหหนูก่อน เรื่องมันก็คงไม่ลุกลามขนาดนี้ค่ะ",
+    "If they hadn't provoked me, things would never have gone that far."
+  ],
+  [
+    "ถ้าเขาไม่ยั่วโมโหอาตมาก่อน เรื่องมันก็คงไม่ลุกลามขนาดนี้",
+    "If they hadn't provoked me, things would never have gone that far."
+  ],
+  [
+    "{i}แค่เป็นคนอยู่ใกล้ที่สุดตอนนั้น{p} คนที่ลงมือจริงหนีไปนานแล้ว",
+    "I just happened to be the closest. The one who did it was long gone."
+  ],
+  [
+    "ผมแค่เป็นคนอยู่ใกล้ที่สุดตอนนั้นครับ คนที่ลงมือจริงหนีไปนานแล้ว",
+    "I just happened to be the closest. The one who did it was long gone."
+  ],
+  [
+    "ดิฉันแค่เป็นคนอยู่ใกล้ที่สุดตอนนั้นค่ะ คนที่ลงมือจริงหนีไปนานแล้ว",
+    "I just happened to be the closest. The one who did it was long gone."
+  ],
+  [
+    "หนูแค่เป็นคนอยู่ใกล้ที่สุดตอนนั้นค่ะ คนที่ลงมือจริงหนีไปนานแล้ว",
+    "I just happened to be the closest. The one who did it was long gone."
+  ],
+  [
+    "อาตมาแค่เป็นคนอยู่ใกล้ที่สุดตอนนั้น คนที่ลงมือจริงหนีไปนานแล้ว",
+    "I just happened to be the closest. The one who did it was long gone."
+  ],
+  [
+    "มันก็แค่ชกไปสองสามที{p} ไม่คิดว่าจะถึงขั้นนั้น",
+    "It was only a few punches. I had no idea it would end like that."
+  ],
+  [
+    "มันก็แค่ชกไปสองสามทีครับ ไม่คิดว่าจะถึงขั้นนั้น",
+    "It was only a few punches. I had no idea it would end like that."
+  ],
+  [
+    "มันก็แค่ชกไปสองสามทีค่ะ ไม่คิดว่าจะถึงขั้นนั้น",
+    "It was only a few punches. I had no idea it would end like that."
+  ],
+  [
+    "มันก็แค่ชกไปสองสามที ไม่คิดว่าจะถึงขั้นนั้น",
+    "It was only a few punches. I had no idea it would end like that."
+  ],
+  [
+    "{i}ไม่ได้ตั้งใจให้มันรุนแรงขนาดนั้น{p} มันเลยเถิดไปเองมากกว่า",
+    "I never meant for it to get so violent. Things got out of hand."
+  ],
+  [
+    "ผมไม่ได้ตั้งใจให้มันรุนแรงขนาดนั้นครับ มันเลยเถิดไปเองมากกว่า",
+    "I never meant for it to get so violent. Things got out of hand."
+  ],
+  [
+    "ดิฉันไม่ได้ตั้งใจให้มันรุนแรงขนาดนั้นค่ะ มันเลยเถิดไปเองมากกว่า",
+    "I never meant for it to get so violent. Things got out of hand."
+  ],
+  [
+    "หนูไม่ได้ตั้งใจให้มันรุนแรงขนาดนั้นค่ะ มันเลยเถิดไปเองมากกว่า",
+    "I never meant for it to get so violent. Things got out of hand."
+  ],
+  [
+    "อาตมาไม่ได้ตั้งใจให้มันรุนแรงขนาดนั้น มันเลยเถิดไปเองมากกว่า",
+    "I never meant for it to get so violent. Things got out of hand."
+  ],
+  [
+    "ตอนนั้น{i}แค่ป้องกันตัวเองเท่านั้นเอง{p} ไม่ได้ตั้งใจจะลงมือก่อนสักครั้ง",
+    "I was defending myself. I never meant to strike first."
+  ],
+  [
+    "ตอนนั้นผมแค่ป้องกันตัวเองเท่านั้นเองครับ ไม่ได้ตั้งใจจะลงมือก่อนสักครั้ง",
+    "I was defending myself. I never meant to strike first."
+  ],
+  [
+    "ตอนนั้นดิฉันแค่ป้องกันตัวเองเท่านั้นเองค่ะ ไม่ได้ตั้งใจจะลงมือก่อนสักครั้ง",
+    "I was defending myself. I never meant to strike first."
+  ],
+  [
+    "ตอนนั้นหนูแค่ป้องกันตัวเองเท่านั้นเองค่ะ ไม่ได้ตั้งใจจะลงมือก่อนสักครั้ง",
+    "I was defending myself. I never meant to strike first."
+  ],
+  [
+    "ตอนนั้นอาตมาแค่ป้องกันตัวเองเท่านั้นเอง ไม่ได้ตั้งใจจะลงมือก่อนสักครั้ง",
+    "I was defending myself. I never meant to strike first."
+  ],
+  [
+    "{i}พูดแต่ความจริง{p} ไม่เคยว่าใครลับหลังสักคำ",
+    "I only speak the truth. I've never said a word behind anyone's back."
+  ],
+  [
+    "ผมพูดแต่ความจริงครับ ไม่เคยว่าใครลับหลังสักคำ",
+    "I only speak the truth. I've never said a word behind anyone's back."
+  ],
+  [
+    "ดิฉันพูดแต่ความจริงค่ะ ไม่เคยว่าใครลับหลังสักคำ",
+    "I only speak the truth. I've never said a word behind anyone's back."
+  ],
+  [
+    "หนูพูดแต่ความจริงค่ะ ไม่เคยว่าใครลับหลังสักคำ",
+    "I only speak the truth. I've never said a word behind anyone's back."
+  ],
+  [
+    "อาตมาพูดแต่ความจริง ไม่เคยว่าใครลับหลังสักคำ",
+    "I only speak the truth. I've never said a word behind anyone's back."
+  ],
+  [
+    "ปาก{i}ตรงเกินไปก็เท่านั้น{p} แต่ไม่เคยโกหกใคร",
+    "I'm too blunt for my own good. But I've never lied to anyone."
+  ],
+  [
+    "ปากผมตรงเกินไปก็เท่านั้นครับ แต่ไม่เคยโกหกใคร",
+    "I'm too blunt for my own good. But I've never lied to anyone."
+  ],
+  [
+    "ปากดิฉันตรงเกินไปก็เท่านั้นค่ะ แต่ไม่เคยโกหกใคร",
+    "I'm too blunt for my own good. But I've never lied to anyone."
+  ],
+  [
+    "ปากหนูตรงเกินไปก็เท่านั้นค่ะ แต่ไม่เคยโกหกใคร",
+    "I'm too blunt for my own good. But I've never lied to anyone."
+  ],
+  [
+    "ปากอาตมาตรงเกินไปก็เท่านั้น แต่ไม่เคยโกหกใคร",
+    "I'm too blunt for my own good. But I've never lied to anyone."
+  ],
+  [
+    "เรื่องที่เล่า {i}ได้ยินเขาเล่ามาอีกที{p} ไม่ได้แต่งเอง",
+    "I heard that story from someone else. I didn't make it up."
+  ],
+  [
+    "เรื่องที่เล่า ผมได้ยินเขาเล่ามาอีกทีครับ ไม่ได้แต่งเอง",
+    "I heard that story from someone else. I didn't make it up."
+  ],
+  [
+    "เรื่องที่เล่า ดิฉันได้ยินเขาเล่ามาอีกทีค่ะ ไม่ได้แต่งเอง",
+    "I heard that story from someone else. I didn't make it up."
+  ],
+  [
+    "เรื่องที่เล่า หนูได้ยินเขาเล่ามาอีกทีค่ะ ไม่ได้แต่งเอง",
+    "I heard that story from someone else. I didn't make it up."
+  ],
+  [
+    "เรื่องที่เล่า อาตมาได้ยินเขาเล่ามาอีกที ไม่ได้แต่งเอง",
+    "I heard that story from someone else. I didn't make it up."
+  ],
+  [
+    "{i}พูดออกไปจริง{p} แต่{i}ไม่รู้ว่ามันจะไปไกลถึงขนาดนั้น",
+    "I did say it. I had no idea word would spread that far."
+  ],
+  [
+    "ผมพูดออกไปจริงครับ แต่ผมไม่รู้ว่ามันจะไปไกลถึงขนาดนั้น",
+    "I did say it. I had no idea word would spread that far."
+  ],
+  [
+    "ดิฉันพูดออกไปจริงค่ะ แต่ดิฉันไม่รู้ว่ามันจะไปไกลถึงขนาดนั้น",
+    "I did say it. I had no idea word would spread that far."
+  ],
+  [
+    "หนูพูดออกไปจริงค่ะ แต่หนูไม่รู้ว่ามันจะไปไกลถึงขนาดนั้น",
+    "I did say it. I had no idea word would spread that far."
+  ],
+  [
+    "อาตมาพูดออกไปจริง แต่อาตมาไม่รู้ว่ามันจะไปไกลถึงขนาดนั้น",
+    "I did say it. I had no idea word would spread that far."
+  ],
+  [
+    "เรื่องที่เล่า {i}เติมนิดหน่อยให้สนุกปาก{p} แก่นเรื่องจริงทั้งนั้น",
+    "I added a few details to spice it up. The heart of the story was true."
+  ],
+  [
+    "เรื่องที่เล่า ผมเติมนิดหน่อยให้สนุกปากครับ แก่นเรื่องจริงทั้งนั้น",
+    "I added a few details to spice it up. The heart of the story was true."
+  ],
+  [
+    "เรื่องที่เล่า ดิฉันเติมนิดหน่อยให้สนุกปากค่ะ แก่นเรื่องจริงทั้งนั้น",
+    "I added a few details to spice it up. The heart of the story was true."
+  ],
+  [
+    "เรื่องที่เล่า หนูเติมนิดหน่อยให้สนุกปากค่ะ แก่นเรื่องจริงทั้งนั้น",
+    "I added a few details to spice it up. The heart of the story was true."
+  ],
+  [
+    "เรื่องที่เล่า อาตมาเติมนิดหน่อยให้สนุกปาก แก่นเรื่องจริงทั้งนั้น",
+    "I added a few details to spice it up. The heart of the story was true."
+  ],
+  [
+    "ถ้าคนอื่นไม่เอาไปขยายต่อ มันก็คงเงียบไปแล้ว{p}",
+    "If people hadn't kept embellishing it, it would have blown over."
+  ],
+  [
+    "ถ้าคนอื่นไม่เอาไปขยายต่อ มันก็คงเงียบไปแล้วครับ",
+    "If people hadn't kept embellishing it, it would have blown over."
+  ],
+  [
+    "ถ้าคนอื่นไม่เอาไปขยายต่อ มันก็คงเงียบไปแล้วค่ะ",
+    "If people hadn't kept embellishing it, it would have blown over."
+  ],
+  [
+    "ถ้าคนอื่นไม่เอาไปขยายต่อ มันก็คงเงียบไปแล้ว",
+    "If people hadn't kept embellishing it, it would have blown over."
+  ],
+  [
+    "{i}แค่พูดในวงเพื่อน{p} ใครเอาไปแชร์ต่อก็ไม่ใช่เรื่องของ{i}แล้ว",
+    "I said it among friends. Whoever shared it after that is out of my hands."
+  ],
+  [
+    "ผมแค่พูดในวงเพื่อนครับ ใครเอาไปแชร์ต่อก็ไม่ใช่เรื่องของผมแล้ว",
+    "I said it among friends. Whoever shared it after that is out of my hands."
+  ],
+  [
+    "ดิฉันแค่พูดในวงเพื่อนค่ะ ใครเอาไปแชร์ต่อก็ไม่ใช่เรื่องของดิฉันแล้ว",
+    "I said it among friends. Whoever shared it after that is out of my hands."
+  ],
+  [
+    "หนูแค่พูดในวงเพื่อนค่ะ ใครเอาไปแชร์ต่อก็ไม่ใช่เรื่องของหนูแล้ว",
+    "I said it among friends. Whoever shared it after that is out of my hands."
+  ],
+  [
+    "อาตมาแค่พูดในวงเพื่อน ใครเอาไปแชร์ต่อก็ไม่ใช่เรื่องของอาตมาแล้ว",
+    "I said it among friends. Whoever shared it after that is out of my hands."
+  ],
+  [
+    "มันก็แค่คำพูดลอย ๆ{p} ไม่คิดว่าจะมีใครเอาไปคิดมาก",
+    "It was just a passing remark. I didn't think anyone would take it to heart."
+  ],
+  [
+    "มันก็แค่คำพูดลอย ๆครับ ไม่คิดว่าจะมีใครเอาไปคิดมาก",
+    "It was just a passing remark. I didn't think anyone would take it to heart."
+  ],
+  [
+    "มันก็แค่คำพูดลอย ๆค่ะ ไม่คิดว่าจะมีใครเอาไปคิดมาก",
+    "It was just a passing remark. I didn't think anyone would take it to heart."
+  ],
+  [
+    "มันก็แค่คำพูดลอย ๆ ไม่คิดว่าจะมีใครเอาไปคิดมาก",
+    "It was just a passing remark. I didn't think anyone would take it to heart."
+  ],
+  [
+    "{i}แซวเล่นเฉย ๆ{p} ไม่ได้ตั้งใจให้ใครเสียใจ",
+    "I was only teasing. I never meant to upset anyone."
+  ],
+  [
+    "ผมแซวเล่นเฉย ๆครับ ไม่ได้ตั้งใจให้ใครเสียใจ",
+    "I was only teasing. I never meant to upset anyone."
+  ],
+  [
+    "ดิฉันแซวเล่นเฉย ๆค่ะ ไม่ได้ตั้งใจให้ใครเสียใจ",
+    "I was only teasing. I never meant to upset anyone."
+  ],
+  [
+    "หนูแซวเล่นเฉย ๆค่ะ ไม่ได้ตั้งใจให้ใครเสียใจ",
+    "I was only teasing. I never meant to upset anyone."
+  ],
+  [
+    "อาตมาแซวเล่นเฉย ๆ ไม่ได้ตั้งใจให้ใครเสียใจ",
+    "I was only teasing. I never meant to upset anyone."
+  ],
+  [
+    "ใช่ {i}พูดจริง{p} แต่{i}พูดเพราะอยากเตือนเขา ไม่ได้อยากทำร้ายใคร",
+    "Yes, I said it. I wanted to warn them. I didn't want to hurt anyone."
+  ],
+  [
+    "ใช่ ผมพูดจริงครับ แต่ผมพูดเพราะอยากเตือนเขา ไม่ได้อยากทำร้ายใคร",
+    "Yes, I said it. I wanted to warn them. I didn't want to hurt anyone."
+  ],
+  [
+    "ใช่ ดิฉันพูดจริงค่ะ แต่ดิฉันพูดเพราะอยากเตือนเขา ไม่ได้อยากทำร้ายใคร",
+    "Yes, I said it. I wanted to warn them. I didn't want to hurt anyone."
+  ],
+  [
+    "ใช่ หนูพูดจริงค่ะ แต่หนูพูดเพราะอยากเตือนเขา ไม่ได้อยากทำร้ายใคร",
+    "Yes, I said it. I wanted to warn them. I didn't want to hurt anyone."
+  ],
+  [
+    "ใช่ อาตมาพูดจริง แต่อาตมาพูดเพราะอยากเตือนเขา ไม่ได้อยากทำร้ายใคร",
+    "Yes, I said it. I wanted to warn them. I didn't want to hurt anyone."
+  ],
+  [
+    "{i}ไม่แตะเหล้าไม่แตะการพนัน{p} ถือศีลห้ามาทั้งชีวิต",
+    "I never drink or gamble. I've kept the Five Precepts all my life."
+  ],
+  [
+    "ผมไม่แตะเหล้าไม่แตะการพนันครับ ถือศีลห้ามาทั้งชีวิต",
+    "I never drink or gamble. I've kept the Five Precepts all my life."
+  ],
+  [
+    "ดิฉันไม่แตะเหล้าไม่แตะการพนันค่ะ ถือศีลห้ามาทั้งชีวิต",
+    "I never drink or gamble. I've kept the Five Precepts all my life."
+  ],
+  [
+    "หนูไม่แตะเหล้าไม่แตะการพนันค่ะ ถือศีลห้ามาทั้งชีวิต",
+    "I never drink or gamble. I've kept the Five Precepts all my life."
+  ],
+  [
+    "อาตมาไม่แตะเหล้าไม่แตะการพนัน ถือศีลห้ามาทั้งชีวิต",
+    "I never drink or gamble. I've kept the Five Precepts all my life."
+  ],
+  [
+    "{i}เข้าวงกับเขาแค่นั่งดู{p} ไม่เคยลงเงินสักบาท",
+    "I sat at the table to watch. I never wagered a single baht."
+  ],
+  [
+    "ผมเข้าวงกับเขาแค่นั่งดูครับ ไม่เคยลงเงินสักบาท",
+    "I sat at the table to watch. I never wagered a single baht."
+  ],
+  [
+    "ดิฉันเข้าวงกับเขาแค่นั่งดูค่ะ ไม่เคยลงเงินสักบาท",
+    "I sat at the table to watch. I never wagered a single baht."
+  ],
+  [
+    "หนูเข้าวงกับเขาแค่นั่งดูค่ะ ไม่เคยลงเงินสักบาท",
+    "I sat at the table to watch. I never wagered a single baht."
+  ],
+  [
+    "อาตมาเข้าวงกับเขาแค่นั่งดู ไม่เคยลงเงินสักบาท",
+    "I sat at the table to watch. I never wagered a single baht."
+  ],
+  [
+    "เลิกมาหลายปีแล้ว{p} ท่านไปถามคนที่บ้านก็ได้",
+    "I quit years ago. Ask my family."
+  ],
+  [
+    "เลิกมาหลายปีแล้วครับ ท่านไปถามคนที่บ้านก็ได้",
+    "I quit years ago. Ask my family."
+  ],
+  [
+    "เลิกมาหลายปีแล้วค่ะ ท่านไปถามคนที่บ้านก็ได้",
+    "I quit years ago. Ask my family."
+  ],
+  [
+    "เลิกมาหลายปีแล้ว ท่านไปถามคนที่บ้านก็ได้",
+    "I quit years ago. Ask my family."
+  ],
+  [
+    "{i}เล่นจริง{p} แต่เล่นแค่เป็นงานอดิเรก ไม่เคยเสียหนักขนาดนั้น",
+    "I did gamble, but only as a hobby. I never lost that much."
+  ],
+  [
+    "ผมเล่นจริงครับ แต่เล่นแค่เป็นงานอดิเรก ไม่เคยเสียหนักขนาดนั้น",
+    "I did gamble, but only as a hobby. I never lost that much."
+  ],
+  [
+    "ดิฉันเล่นจริงค่ะ แต่เล่นแค่เป็นงานอดิเรก ไม่เคยเสียหนักขนาดนั้น",
+    "I did gamble, but only as a hobby. I never lost that much."
+  ],
+  [
+    "หนูเล่นจริงค่ะ แต่เล่นแค่เป็นงานอดิเรก ไม่เคยเสียหนักขนาดนั้น",
+    "I did gamble, but only as a hobby. I never lost that much."
+  ],
+  [
+    "อาตมาเล่นจริง แต่เล่นแค่เป็นงานอดิเรก ไม่เคยเสียหนักขนาดนั้น",
+    "I did gamble, but only as a hobby. I never lost that much."
+  ],
+  [
+    "{i}เคยพาไปครั้งสองครั้งจริง{p} แต่{i}ไม่ใช่คนตั้งวงเอง",
+    "I took them along once or twice, yes. Someone else ran the games."
+  ],
+  [
+    "ผมเคยพาไปครั้งสองครั้งจริงครับ แต่ผมไม่ใช่คนตั้งวงเอง",
+    "I took them along once or twice, yes. Someone else ran the games."
+  ],
+  [
+    "ดิฉันเคยพาไปครั้งสองครั้งจริงค่ะ แต่ดิฉันไม่ใช่คนตั้งวงเอง",
+    "I took them along once or twice, yes. Someone else ran the games."
+  ],
+  [
+    "หนูเคยพาไปครั้งสองครั้งจริงค่ะ แต่หนูไม่ใช่คนตั้งวงเอง",
+    "I took them along once or twice, yes. Someone else ran the games."
+  ],
+  [
+    "อาตมาเคยพาไปครั้งสองครั้งจริง แต่อาตมาไม่ใช่คนตั้งวงเอง",
+    "I took them along once or twice, yes. Someone else ran the games."
+  ],
+  [
+    "ถ้าเพื่อนไม่ชวน{i}คงไม่ไปแตะเรื่องพวกนี้เลย{p}",
+    "I wouldn't have touched any of it if my friends hadn't invited me."
+  ],
+  [
+    "ถ้าเพื่อนไม่ชวนผมคงไม่ไปแตะเรื่องพวกนี้เลยครับ",
+    "I wouldn't have touched any of it if my friends hadn't invited me."
+  ],
+  [
+    "ถ้าเพื่อนไม่ชวนดิฉันคงไม่ไปแตะเรื่องพวกนี้เลยค่ะ",
+    "I wouldn't have touched any of it if my friends hadn't invited me."
+  ],
+  [
+    "ถ้าเพื่อนไม่ชวนหนูคงไม่ไปแตะเรื่องพวกนี้เลยค่ะ",
+    "I wouldn't have touched any of it if my friends hadn't invited me."
+  ],
+  [
+    "ถ้าเพื่อนไม่ชวนอาตมาคงไม่ไปแตะเรื่องพวกนี้เลย",
+    "I wouldn't have touched any of it if my friends hadn't invited me."
+  ],
+  [
+    "ถ้าคนอื่นไม่ชวนไม่พา{i}เข้าไปเกี่ยวตั้งแต่ต้น เรื่องนี้ก็คงไม่เกิดขึ้นเลย{p}",
+    "None of this would have happened if they hadn't dragged me into it in the first place."
+  ],
+  [
+    "ถ้าคนอื่นไม่ชวนไม่พาผมเข้าไปเกี่ยวตั้งแต่ต้น เรื่องนี้ก็คงไม่เกิดขึ้นเลยครับ",
+    "None of this would have happened if they hadn't dragged me into it in the first place."
+  ],
+  [
+    "ถ้าคนอื่นไม่ชวนไม่พาดิฉันเข้าไปเกี่ยวตั้งแต่ต้น เรื่องนี้ก็คงไม่เกิดขึ้นเลยค่ะ",
+    "None of this would have happened if they hadn't dragged me into it in the first place."
+  ],
+  [
+    "ถ้าคนอื่นไม่ชวนไม่พาหนูเข้าไปเกี่ยวตั้งแต่ต้น เรื่องนี้ก็คงไม่เกิดขึ้นเลยค่ะ",
+    "None of this would have happened if they hadn't dragged me into it in the first place."
+  ],
+  [
+    "ถ้าคนอื่นไม่ชวนไม่พาอาตมาเข้าไปเกี่ยวตั้งแต่ต้น เรื่องนี้ก็คงไม่เกิดขึ้นเลย",
+    "None of this would have happened if they hadn't dragged me into it in the first place."
+  ],
+  [
+    "มันก็แค่กินให้สนุกตามเทศกาล{p} ไม่ได้ติดงอมแงมอะไร",
+    "I only drank at festivals for fun. I wasn't hooked."
+  ],
+  [
+    "มันก็แค่กินให้สนุกตามเทศกาลครับ ไม่ได้ติดงอมแงมอะไร",
+    "I only drank at festivals for fun. I wasn't hooked."
+  ],
+  [
+    "มันก็แค่กินให้สนุกตามเทศกาลค่ะ ไม่ได้ติดงอมแงมอะไร",
+    "I only drank at festivals for fun. I wasn't hooked."
+  ],
+  [
+    "มันก็แค่กินให้สนุกตามเทศกาล ไม่ได้ติดงอมแงมอะไร",
+    "I only drank at festivals for fun. I wasn't hooked."
+  ],
+  [
+    "{i}เล่นแค่เสียเวลา{p} เงินก็ไม่ได้เสียหายอะไรมาก",
+    "I played to pass the time. I barely lost any money."
+  ],
+  [
+    "ผมเล่นแค่เสียเวลาครับ เงินก็ไม่ได้เสียหายอะไรมาก",
+    "I played to pass the time. I barely lost any money."
+  ],
+  [
+    "ดิฉันเล่นแค่เสียเวลาค่ะ เงินก็ไม่ได้เสียหายอะไรมาก",
+    "I played to pass the time. I barely lost any money."
+  ],
+  [
+    "หนูเล่นแค่เสียเวลาค่ะ เงินก็ไม่ได้เสียหายอะไรมาก",
+    "I played to pass the time. I barely lost any money."
+  ],
+  [
+    "อาตมาเล่นแค่เสียเวลา เงินก็ไม่ได้เสียหายอะไรมาก",
+    "I played to pass the time. I barely lost any money."
+  ],
+  [
+    "ท่านอยากรู้ว่า{i}เลิกได้ไหม — เลิกได้{p} {i}แค่ยังไม่ได้เริ่มเท่านั้นเอง",
+    "You want to know if I can quit? Of course I can. I just haven't started yet."
+  ],
+  [
+    "ท่านอยากรู้ว่าผมเลิกได้ไหม — เลิกได้ครับ ผมแค่ยังไม่ได้เริ่มเท่านั้นเอง",
+    "You want to know if I can quit? Of course I can. I just haven't started yet."
+  ],
+  [
+    "ท่านอยากรู้ว่าดิฉันเลิกได้ไหม — เลิกได้ค่ะ ดิฉันแค่ยังไม่ได้เริ่มเท่านั้นเอง",
+    "You want to know if I can quit? Of course I can. I just haven't started yet."
+  ],
+  [
+    "ท่านอยากรู้ว่าหนูเลิกได้ไหม — เลิกได้ค่ะ หนูแค่ยังไม่ได้เริ่มเท่านั้นเอง",
+    "You want to know if I can quit? Of course I can. I just haven't started yet."
+  ],
+  [
+    "ท่านอยากรู้ว่าอาตมาเลิกได้ไหม — เลิกได้ อาตมาแค่ยังไม่ได้เริ่มเท่านั้นเอง",
+    "You want to know if I can quit? Of course I can. I just haven't started yet."
+  ],
+  [
+    "{i}อยู่ของ{i}เงียบ ๆ {p} ไม่เคยไปเบียดเบียนใคร",
+    "I keep to myself. I've never bothered anyone."
+  ],
+  [
+    "ผมอยู่ของผมเงียบ ๆ ครับ ไม่เคยไปเบียดเบียนใคร",
+    "I keep to myself. I've never bothered anyone."
+  ],
+  [
+    "ดิฉันอยู่ของดิฉันเงียบ ๆ ค่ะ ไม่เคยไปเบียดเบียนใคร",
+    "I keep to myself. I've never bothered anyone."
+  ],
+  [
+    "หนูอยู่ของหนูเงียบ ๆ ค่ะ ไม่เคยไปเบียดเบียนใคร",
+    "I keep to myself. I've never bothered anyone."
+  ],
+  [
+    "อาตมาอยู่ของอาตมาเงียบ ๆ  ไม่เคยไปเบียดเบียนใคร",
+    "I keep to myself. I've never bothered anyone."
+  ],
+  [
+    "งานที่{i}ทำ มันเป็นแบบนั้นกันทุกคน{p}",
+    "Everyone in my line of work does it."
+  ],
+  [
+    "งานที่ผมทำ มันเป็นแบบนั้นกันทุกคนครับ",
+    "Everyone in my line of work does it."
+  ],
+  [
+    "งานที่ดิฉันทำ มันเป็นแบบนั้นกันทุกคนค่ะ",
+    "Everyone in my line of work does it."
+  ],
+  [
+    "งานที่หนูทำ มันเป็นแบบนั้นกันทุกคนค่ะ",
+    "Everyone in my line of work does it."
+  ],
+  [
+    "งานที่อาตมาทำ มันเป็นแบบนั้นกันทุกคน",
+    "Everyone in my line of work does it."
+  ],
+  [
+    "{i}ก็แค่ทำตามที่เขาสั่งมา{p} จะให้{i}ทำยังไงได้",
+    "I was following orders. What else could I do?"
+  ],
+  [
+    "ผมก็แค่ทำตามที่เขาสั่งมาครับ จะให้ผมทำยังไงได้",
+    "I was following orders. What else could I do?"
+  ],
+  [
+    "ดิฉันก็แค่ทำตามที่เขาสั่งมาค่ะ จะให้ดิฉันทำยังไงได้",
+    "I was following orders. What else could I do?"
+  ],
+  [
+    "หนูก็แค่ทำตามที่เขาสั่งมาค่ะ จะให้หนูทำยังไงได้",
+    "I was following orders. What else could I do?"
+  ],
+  [
+    "อาตมาก็แค่ทำตามที่เขาสั่งมา จะให้อาตมาทำยังไงได้",
+    "I was following orders. What else could I do?"
+  ],
+  [
+    "{i}ทำจริง{p} แต่{i}ทำแค่ช่วงสั้น ๆ ตอนธุรกิจฝืดเท่านั้น",
+    "Yes, I did it, but only for a little while when business was slow."
+  ],
+  [
+    "ผมทำจริงครับ แต่ผมทำแค่ช่วงสั้น ๆ ตอนธุรกิจฝืดเท่านั้น",
+    "Yes, I did it, but only for a little while when business was slow."
+  ],
+  [
+    "ดิฉันทำจริงค่ะ แต่ดิฉันทำแค่ช่วงสั้น ๆ ตอนธุรกิจฝืดเท่านั้น",
+    "Yes, I did it, but only for a little while when business was slow."
+  ],
+  [
+    "หนูทำจริงค่ะ แต่หนูทำแค่ช่วงสั้น ๆ ตอนธุรกิจฝืดเท่านั้น",
+    "Yes, I did it, but only for a little while when business was slow."
+  ],
+  [
+    "อาตมาทำจริง แต่อาตมาทำแค่ช่วงสั้น ๆ ตอนธุรกิจฝืดเท่านั้น",
+    "Yes, I did it, but only for a little while when business was slow."
+  ],
+  [
+    "เรื่องนั้น{i}มีส่วนจริง{p} แต่แถวนั้นใคร ๆ ก็ทำกันแบบนี้ทั้งนั้น",
+    "I had a hand in it, yes. Everyone around there does it that way."
+  ],
+  [
+    "เรื่องนั้นผมมีส่วนจริงครับ แต่แถวนั้นใคร ๆ ก็ทำกันแบบนี้ทั้งนั้น",
+    "I had a hand in it, yes. Everyone around there does it that way."
+  ],
+  [
+    "เรื่องนั้นดิฉันมีส่วนจริงค่ะ แต่แถวนั้นใคร ๆ ก็ทำกันแบบนี้ทั้งนั้น",
+    "I had a hand in it, yes. Everyone around there does it that way."
+  ],
+  [
+    "เรื่องนั้นหนูมีส่วนจริงค่ะ แต่แถวนั้นใคร ๆ ก็ทำกันแบบนี้ทั้งนั้น",
+    "I had a hand in it, yes. Everyone around there does it that way."
+  ],
+  [
+    "เรื่องนั้นอาตมามีส่วนจริง แต่แถวนั้นใคร ๆ ก็ทำกันแบบนี้ทั้งนั้น",
+    "I had a hand in it, yes. Everyone around there does it that way."
+  ],
+  [
+    "ถ้าตอนนั้นมีทางเลือกอื่นที่ง่ายกว่านี้ {i}ก็คงไม่ทำแบบนี้หรอก{na}",
+    "If there'd been an easier way back then, I'd have taken it."
+  ],
+  [
+    "ถ้าตอนนั้นมีทางเลือกอื่นที่ง่ายกว่านี้ ผมก็คงไม่ทำแบบนี้หรอกนะครับ",
+    "If there'd been an easier way back then, I'd have taken it."
+  ],
+  [
+    "ถ้าตอนนั้นมีทางเลือกอื่นที่ง่ายกว่านี้ ดิฉันก็คงไม่ทำแบบนี้หรอกนะคะ",
+    "If there'd been an easier way back then, I'd have taken it."
+  ],
+  [
+    "ถ้าตอนนั้นมีทางเลือกอื่นที่ง่ายกว่านี้ หนูก็คงไม่ทำแบบนี้หรอกนะคะ",
+    "If there'd been an easier way back then, I'd have taken it."
+  ],
+  [
+    "ถ้าตอนนั้นมีทางเลือกอื่นที่ง่ายกว่านี้ อาตมาก็คงไม่ทำแบบนี้หรอกนะ",
+    "If there'd been an easier way back then, I'd have taken it."
+  ],
+  [
+    "ตอนเริ่มทำเรื่องนี้ {i}ไม่ใช่คนต้นคิดด้วยซ้ำ{p} มีคนอื่นชวนไปก่อนทั้งนั้น",
+    "It wasn't even my idea in the first place. Someone else got me involved."
+  ],
+  [
+    "ตอนเริ่มทำเรื่องนี้ ผมไม่ใช่คนต้นคิดด้วยซ้ำครับ มีคนอื่นชวนไปก่อนทั้งนั้น",
+    "It wasn't even my idea in the first place. Someone else got me involved."
+  ],
+  [
+    "ตอนเริ่มทำเรื่องนี้ ดิฉันไม่ใช่คนต้นคิดด้วยซ้ำค่ะ มีคนอื่นชวนไปก่อนทั้งนั้น",
+    "It wasn't even my idea in the first place. Someone else got me involved."
+  ],
+  [
+    "ตอนเริ่มทำเรื่องนี้ หนูไม่ใช่คนต้นคิดด้วยซ้ำค่ะ มีคนอื่นชวนไปก่อนทั้งนั้น",
+    "It wasn't even my idea in the first place. Someone else got me involved."
+  ],
+  [
+    "ตอนเริ่มทำเรื่องนี้ อาตมาไม่ใช่คนต้นคิดด้วยซ้ำ มีคนอื่นชวนไปก่อนทั้งนั้น",
+    "It wasn't even my idea in the first place. Someone else got me involved."
+  ],
+  [
+    "มันก็แค่ปล่อยไปนิดหน่อย{p} ธรรมชาติเดี๋ยวก็ฟื้นเอง",
+    "I only let a little out. Nature will recover on its own."
+  ],
+  [
+    "มันก็แค่ปล่อยไปนิดหน่อยครับ ธรรมชาติเดี๋ยวก็ฟื้นเอง",
+    "I only let a little out. Nature will recover on its own."
+  ],
+  [
+    "มันก็แค่ปล่อยไปนิดหน่อยค่ะ ธรรมชาติเดี๋ยวก็ฟื้นเอง",
+    "I only let a little out. Nature will recover on its own."
+  ],
+  [
+    "มันก็แค่ปล่อยไปนิดหน่อย ธรรมชาติเดี๋ยวก็ฟื้นเอง",
+    "I only let a little out. Nature will recover on its own."
+  ],
+  [
+    "ที่ทำไปไม่ได้กระทบใครมากขนาดนั้นหรอก{p}",
+    "What I did hardly affected anyone."
+  ],
+  [
+    "ที่ทำไปไม่ได้กระทบใครมากขนาดนั้นหรอกครับ",
+    "What I did hardly affected anyone."
+  ],
+  [
+    "ที่ทำไปไม่ได้กระทบใครมากขนาดนั้นหรอกค่ะ",
+    "What I did hardly affected anyone."
+  ],
+  [
+    "ที่ทำไปไม่ได้กระทบใครมากขนาดนั้นหรอก",
+    "What I did hardly affected anyone."
+  ],
+  [
+    "มองในมุม{i} มันเป็นเรื่องเล็กกว่าที่สำนวนเขียนไว้เยอะ{p} ไม่ได้ร้ายแรงขนาดนั้น",
+    "The way I see it, the case file blows things way out of proportion. It wasn't that serious."
+  ],
+  [
+    "มองในมุมผม มันเป็นเรื่องเล็กกว่าที่สำนวนเขียนไว้เยอะครับ ไม่ได้ร้ายแรงขนาดนั้น",
+    "The way I see it, the case file blows things way out of proportion. It wasn't that serious."
+  ],
+  [
+    "มองในมุมดิฉัน มันเป็นเรื่องเล็กกว่าที่สำนวนเขียนไว้เยอะค่ะ ไม่ได้ร้ายแรงขนาดนั้น",
+    "The way I see it, the case file blows things way out of proportion. It wasn't that serious."
+  ],
+  [
+    "มองในมุมหนู มันเป็นเรื่องเล็กกว่าที่สำนวนเขียนไว้เยอะค่ะ ไม่ได้ร้ายแรงขนาดนั้น",
+    "The way I see it, the case file blows things way out of proportion. It wasn't that serious."
+  ],
+  [
+    "มองในมุมอาตมา มันเป็นเรื่องเล็กกว่าที่สำนวนเขียนไว้เยอะ ไม่ได้ร้ายแรงขนาดนั้น",
+    "The way I see it, the case file blows things way out of proportion. It wasn't that serious."
+  ],
+  [
+    "{i}เลี้ยงพ่อแม่มาจนวันสุดท้ายของท่าน{p}",
+    "I looked after my parents until their dying day."
+  ],
+  [
+    "ผมเลี้ยงพ่อแม่มาจนวันสุดท้ายของท่านครับ",
+    "I looked after my parents until their dying day."
+  ],
+  [
+    "ดิฉันเลี้ยงพ่อแม่มาจนวันสุดท้ายของท่านค่ะ",
+    "I looked after my parents until their dying day."
+  ],
+  [
+    "หนูเลี้ยงพ่อแม่มาจนวันสุดท้ายของท่านค่ะ",
+    "I looked after my parents until their dying day."
+  ],
+  [
+    "อาตมาเลี้ยงพ่อแม่มาจนวันสุดท้ายของท่าน",
+    "I looked after my parents until their dying day."
+  ],
+  [
+    "เงินที่ส่งกลับบ้าน{i}ไม่เคยขาดสักเดือน{p}",
+    "I never missed a month sending money home."
+  ],
+  [
+    "เงินที่ส่งกลับบ้านผมไม่เคยขาดสักเดือนครับ",
+    "I never missed a month sending money home."
+  ],
+  [
+    "เงินที่ส่งกลับบ้านดิฉันไม่เคยขาดสักเดือนค่ะ",
+    "I never missed a month sending money home."
+  ],
+  [
+    "เงินที่ส่งกลับบ้านหนูไม่เคยขาดสักเดือนค่ะ",
+    "I never missed a month sending money home."
+  ],
+  [
+    "เงินที่ส่งกลับบ้านอาตมาไม่เคยขาดสักเดือน",
+    "I never missed a month sending money home."
+  ],
+  [
+    "ที่ไม่ได้กลับไปเพราะงานรัด{p} ไม่ใช่ว่า{i}ไม่คิดถึงท่าน",
+    "Work kept me from going home. Of course I missed them."
+  ],
+  [
+    "ที่ไม่ได้กลับไปเพราะงานรัดครับ ไม่ใช่ว่าผมไม่คิดถึงท่าน",
+    "Work kept me from going home. Of course I missed them."
+  ],
+  [
+    "ที่ไม่ได้กลับไปเพราะงานรัดค่ะ ไม่ใช่ว่าดิฉันไม่คิดถึงท่าน",
+    "Work kept me from going home. Of course I missed them."
+  ],
+  [
+    "ที่ไม่ได้กลับไปเพราะงานรัดค่ะ ไม่ใช่ว่าหนูไม่คิดถึงท่าน",
+    "Work kept me from going home. Of course I missed them."
+  ],
+  [
+    "ที่ไม่ได้กลับไปเพราะงานรัด ไม่ใช่ว่าอาตมาไม่คิดถึงท่าน",
+    "Work kept me from going home. Of course I missed them."
+  ],
+  [
+    "{i}ห่างไปจริง{p} แต่{i}ตั้งใจว่าจะกลับไปหาท่านให้ได้ทุกปี",
+    "I did drift away. Every year I meant to go back and see them."
+  ],
+  [
+    "ผมห่างไปจริงครับ แต่ผมตั้งใจว่าจะกลับไปหาท่านให้ได้ทุกปี",
+    "I did drift away. Every year I meant to go back and see them."
+  ],
+  [
+    "ดิฉันห่างไปจริงค่ะ แต่ดิฉันตั้งใจว่าจะกลับไปหาท่านให้ได้ทุกปี",
+    "I did drift away. Every year I meant to go back and see them."
+  ],
+  [
+    "หนูห่างไปจริงค่ะ แต่หนูตั้งใจว่าจะกลับไปหาท่านให้ได้ทุกปี",
+    "I did drift away. Every year I meant to go back and see them."
+  ],
+  [
+    "อาตมาห่างไปจริง แต่อาตมาตั้งใจว่าจะกลับไปหาท่านให้ได้ทุกปี",
+    "I did drift away. Every year I meant to go back and see them."
+  ],
+  [
+    "เงินที่ขาดไปบางเดือน {i}แค่ลืมโอนเฉย ๆ{p} ไม่ได้ตั้งใจทิ้งท่าน",
+    "Those months the money didn't come, I just forgot to send it. I never meant to abandon them."
+  ],
+  [
+    "เงินที่ขาดไปบางเดือน ผมแค่ลืมโอนเฉย ๆครับ ไม่ได้ตั้งใจทิ้งท่าน",
+    "Those months the money didn't come, I just forgot to send it. I never meant to abandon them."
+  ],
+  [
+    "เงินที่ขาดไปบางเดือน ดิฉันแค่ลืมโอนเฉย ๆค่ะ ไม่ได้ตั้งใจทิ้งท่าน",
+    "Those months the money didn't come, I just forgot to send it. I never meant to abandon them."
+  ],
+  [
+    "เงินที่ขาดไปบางเดือน หนูแค่ลืมโอนเฉย ๆค่ะ ไม่ได้ตั้งใจทิ้งท่าน",
+    "Those months the money didn't come, I just forgot to send it. I never meant to abandon them."
+  ],
+  [
+    "เงินที่ขาดไปบางเดือน อาตมาแค่ลืมโอนเฉย ๆ ไม่ได้ตั้งใจทิ้งท่าน",
+    "Those months the money didn't come, I just forgot to send it. I never meant to abandon them."
+  ],
+  [
+    "ถ้าพี่น้อง{i}คนอื่นช่วยดูแลบ้าง {i}ก็คงไม่ต้องแบกคนเดียวขนาดนี้{p}",
+    "If my siblings had helped out, I wouldn't have had to shoulder it all alone."
+  ],
+  [
+    "ถ้าพี่น้องผมคนอื่นช่วยดูแลบ้าง ผมก็คงไม่ต้องแบกคนเดียวขนาดนี้ครับ",
+    "If my siblings had helped out, I wouldn't have had to shoulder it all alone."
+  ],
+  [
+    "ถ้าพี่น้องดิฉันคนอื่นช่วยดูแลบ้าง ดิฉันก็คงไม่ต้องแบกคนเดียวขนาดนี้ค่ะ",
+    "If my siblings had helped out, I wouldn't have had to shoulder it all alone."
+  ],
+  [
+    "ถ้าพี่น้องหนูคนอื่นช่วยดูแลบ้าง หนูก็คงไม่ต้องแบกคนเดียวขนาดนี้ค่ะ",
+    "If my siblings had helped out, I wouldn't have had to shoulder it all alone."
+  ],
+  [
+    "ถ้าพี่น้องอาตมาคนอื่นช่วยดูแลบ้าง อาตมาก็คงไม่ต้องแบกคนเดียวขนาดนี้",
+    "If my siblings had helped out, I wouldn't have had to shoulder it all alone."
+  ],
+  [
+    "ที่บ้านเก่าเขาก็ไม่เคยเรียกร้องให้{i}กลับไปเหมือนกัน{p}",
+    "Nobody back home ever asked me to come back, either."
+  ],
+  [
+    "ที่บ้านเก่าเขาก็ไม่เคยเรียกร้องให้ผมกลับไปเหมือนกันครับ",
+    "Nobody back home ever asked me to come back, either."
+  ],
+  [
+    "ที่บ้านเก่าเขาก็ไม่เคยเรียกร้องให้ดิฉันกลับไปเหมือนกันค่ะ",
+    "Nobody back home ever asked me to come back, either."
+  ],
+  [
+    "ที่บ้านเก่าเขาก็ไม่เคยเรียกร้องให้หนูกลับไปเหมือนกันค่ะ",
+    "Nobody back home ever asked me to come back, either."
+  ],
+  [
+    "ที่บ้านเก่าเขาก็ไม่เคยเรียกร้องให้อาตมากลับไปเหมือนกัน",
+    "Nobody back home ever asked me to come back, either."
+  ],
+  [
+    "ท่านก็อยู่ได้ตามปกติ{p} ไม่ได้เดือดร้อนอะไรมากมาย",
+    "They got along just fine. They were hardly suffering."
+  ],
+  [
+    "ท่านก็อยู่ได้ตามปกติครับ ไม่ได้เดือดร้อนอะไรมากมาย",
+    "They got along just fine. They were hardly suffering."
+  ],
+  [
+    "ท่านก็อยู่ได้ตามปกติค่ะ ไม่ได้เดือดร้อนอะไรมากมาย",
+    "They got along just fine. They were hardly suffering."
+  ],
+  [
+    "ท่านก็อยู่ได้ตามปกติ ไม่ได้เดือดร้อนอะไรมากมาย",
+    "They got along just fine. They were hardly suffering."
+  ],
+  [
+    "แค่ไม่ได้โทรหาถี่เท่าเดิมเฉย ๆ{p} ไม่ถึงกับทอดทิ้งกันหรอก",
+    "I called less often than I used to. That hardly counts as abandonment."
+  ],
+  [
+    "แค่ไม่ได้โทรหาถี่เท่าเดิมเฉย ๆครับ ไม่ถึงกับทอดทิ้งกันหรอก",
+    "I called less often than I used to. That hardly counts as abandonment."
+  ],
+  [
+    "แค่ไม่ได้โทรหาถี่เท่าเดิมเฉย ๆค่ะ ไม่ถึงกับทอดทิ้งกันหรอก",
+    "I called less often than I used to. That hardly counts as abandonment."
+  ],
+  [
+    "แค่ไม่ได้โทรหาถี่เท่าเดิมเฉย ๆ ไม่ถึงกับทอดทิ้งกันหรอก",
+    "I called less often than I used to. That hardly counts as abandonment."
+  ],
+  [
+    "จะว่า{i}ห่างจากท่านไปก็ใช่{na} แต่ในใจ{i}ไม่เคยตัดท่านออกไปเลยสักที",
+    "Yes, I grew distant. But I always held them close in my heart."
+  ],
+  [
+    "จะว่าผมห่างจากท่านไปก็ใช่นะครับ แต่ในใจผมไม่เคยตัดท่านออกไปเลยสักที",
+    "Yes, I grew distant. But I always held them close in my heart."
+  ],
+  [
+    "จะว่าดิฉันห่างจากท่านไปก็ใช่นะคะ แต่ในใจดิฉันไม่เคยตัดท่านออกไปเลยสักที",
+    "Yes, I grew distant. But I always held them close in my heart."
+  ],
+  [
+    "จะว่าหนูห่างจากท่านไปก็ใช่นะคะ แต่ในใจหนูไม่เคยตัดท่านออกไปเลยสักที",
+    "Yes, I grew distant. But I always held them close in my heart."
+  ],
+  [
+    "จะว่าอาตมาห่างจากท่านไปก็ใช่นะ แต่ในใจอาตมาไม่เคยตัดท่านออกไปเลยสักที",
+    "Yes, I grew distant. But I always held them close in my heart."
+  ],
+  [
+    "\"เจ็บ... แต่{i}ยังไม่ลง\"",
+    "\"That hurt... but I'm still standing.\""
+  ],
+  [
+    "\"เจ็บ... แต่ผมยังไม่ลง\"",
+    "\"That hurt... but I'm still standing.\""
+  ],
+  [
+    "\"เจ็บ... แต่ดิฉันยังไม่ลง\"",
+    "\"That hurt... but I'm still standing.\""
+  ],
+  [
+    "\"เจ็บ... แต่หนูยังไม่ลง\"",
+    "\"That hurt... but I'm still standing.\""
+  ],
+  [
+    "\"เจ็บ... แต่อาตมายังไม่ลง\"",
+    "\"That hurt... but I'm still standing.\""
+  ],
+  [
+    "\"ท่านตีแรงกว่าที่{i}คิดไว้นะ\"",
+    "\"You hit harder than I thought.\""
+  ],
+  [
+    "\"ท่านตีแรงกว่าที่ผมคิดไว้นะ\"",
+    "\"You hit harder than I thought.\""
+  ],
+  [
+    "\"ท่านตีแรงกว่าที่ดิฉันคิดไว้นะ\"",
+    "\"You hit harder than I thought.\""
+  ],
+  [
+    "\"ท่านตีแรงกว่าที่หนูคิดไว้นะ\"",
+    "\"You hit harder than I thought.\""
+  ],
+  [
+    "\"ท่านตีแรงกว่าที่อาตมาคิดไว้นะ\"",
+    "\"You hit harder than I thought.\""
+  ],
+  [
+    "\"แค่นี้{i}ทนได้{p}\"",
+    "\"I can take this.\""
+  ],
+  [
+    "\"แค่นี้ผมทนได้ครับ\"",
+    "\"I can take this.\""
+  ],
+  [
+    "\"แค่นี้ดิฉันทนได้ค่ะ\"",
+    "\"I can take this.\""
+  ],
+  [
+    "\"แค่นี้หนูทนได้ค่ะ\"",
+    "\"I can take this.\""
+  ],
+  [
+    "\"แค่นี้อาตมาทนได้\"",
+    "\"I can take this.\""
+  ],
+  [
+    "\"ตอนอยู่บนโลก{i}โดนหนักกว่านี้อีก\"",
+    "\"I took worse in life.\""
+  ],
+  [
+    "\"ตอนอยู่บนโลกผมโดนหนักกว่านี้อีก\"",
+    "\"I took worse in life.\""
+  ],
+  [
+    "\"ตอนอยู่บนโลกดิฉันโดนหนักกว่านี้อีก\"",
+    "\"I took worse in life.\""
+  ],
+  [
+    "\"ตอนอยู่บนโลกหนูโดนหนักกว่านี้อีก\"",
+    "\"I took worse in life.\""
+  ],
+  [
+    "\"ตอนอยู่บนโลกอาตมาโดนหนักกว่านี้อีก\"",
+    "\"I took worse in life.\""
+  ],
+  [
+    "\"อึก—\"  เขาถอยไปสองก้าว",
+    "\"Urgh!\" The soul staggers back two steps."
+  ],
+  [
+    "\"ท่าน... ไม่ฟัง{i}เลยสักคำ\"",
+    "\"You... haven't heard a word I've said.\""
+  ],
+  [
+    "\"ท่าน... ไม่ฟังผมเลยสักคำ\"",
+    "\"You... haven't heard a word I've said.\""
+  ],
+  [
+    "\"ท่าน... ไม่ฟังดิฉันเลยสักคำ\"",
+    "\"You... haven't heard a word I've said.\""
+  ],
+  [
+    "\"ท่าน... ไม่ฟังหนูเลยสักคำ\"",
+    "\"You... haven't heard a word I've said.\""
+  ],
+  [
+    "\"ท่าน... ไม่ฟังอาตมาเลยสักคำ\"",
+    "\"You... haven't heard a word I've said.\""
+  ],
+  [
+    "เขาคายลมออกมาแล้วยืนไม่ตรงอีกเลย",
+    "The soul exhales and can barely stand."
+  ],
+  [
+    "\"ท่านคิดว่าตัวเองสะอาดกว่า{i}ตรงไหน\"",
+    "\"What makes you think you're any better than me?\""
+  ],
+  [
+    "\"ท่านคิดว่าตัวเองสะอาดกว่าผมตรงไหน\"",
+    "\"What makes you think you're any better than me?\""
+  ],
+  [
+    "\"ท่านคิดว่าตัวเองสะอาดกว่าดิฉันตรงไหน\"",
+    "\"What makes you think you're any better than me?\""
+  ],
+  [
+    "\"ท่านคิดว่าตัวเองสะอาดกว่าหนูตรงไหน\"",
+    "\"What makes you think you're any better than me?\""
+  ],
+  [
+    "\"ท่านคิดว่าตัวเองสะอาดกว่าอาตมาตรงไหน\"",
+    "\"What makes you think you're any better than me?\""
+  ],
+  [
+    "\"ท่านก็ตัดสินคนมาผิดไม่ใช่หรือ\"",
+    "\"You've judged people wrongly too, haven't you?\""
+  ],
+  [
+    "\"{i}เห็นบัญชีของท่านแล้วนะ\"",
+    "\"I've seen your ledger.\""
+  ],
+  [
+    "\"ผมเห็นบัญชีของท่านแล้วนะ\"",
+    "\"I've seen your ledger.\""
+  ],
+  [
+    "\"ดิฉันเห็นบัญชีของท่านแล้วนะ\"",
+    "\"I've seen your ledger.\""
+  ],
+  [
+    "\"หนูเห็นบัญชีของท่านแล้วนะ\"",
+    "\"I've seen your ledger.\""
+  ],
+  [
+    "\"อาตมาเห็นบัญชีของท่านแล้วนะ\"",
+    "\"I've seen your ledger.\""
+  ],
+  [
+    "\"ท่านจะลง{i} ก็ลงตัวท่านเองด้วยสิ\"",
+    "\"If you punish me, punish yourself too!\""
+  ],
+  [
+    "\"ท่านจะลงผม ก็ลงตัวท่านเองด้วยสิ\"",
+    "\"If you punish me, punish yourself too!\""
+  ],
+  [
+    "\"ท่านจะลงดิฉัน ก็ลงตัวท่านเองด้วยสิ\"",
+    "\"If you punish me, punish yourself too!\""
+  ],
+  [
+    "\"ท่านจะลงหนู ก็ลงตัวท่านเองด้วยสิ\"",
+    "\"If you punish me, punish yourself too!\""
+  ],
+  [
+    "\"ท่านจะลงอาตมา ก็ลงตัวท่านเองด้วยสิ\"",
+    "\"If you punish me, punish yourself too!\""
+  ],
+  [
+    "\"พอ... พอแล้ว{p}\"",
+    "\"Stop... that's enough.\""
+  ],
+  [
+    "\"พอ... พอแล้วครับ\"",
+    "\"Stop... that's enough.\""
+  ],
+  [
+    "\"พอ... พอแล้วค่ะ\"",
+    "\"Stop... that's enough.\""
+  ],
+  [
+    "\"พอ... พอแล้ว\"",
+    "\"Stop... that's enough.\""
+  ],
+  [
+    "\"{i}ไม่ไหวแล้ว{p}\"",
+    "\"I can't take any more.\""
+  ],
+  [
+    "\"ผมไม่ไหวแล้วครับ\"",
+    "\"I can't take any more.\""
+  ],
+  [
+    "\"ดิฉันไม่ไหวแล้วค่ะ\"",
+    "\"I can't take any more.\""
+  ],
+  [
+    "\"หนูไม่ไหวแล้วค่ะ\"",
+    "\"I can't take any more.\""
+  ],
+  [
+    "\"อาตมาไม่ไหวแล้ว\"",
+    "\"I can't take any more.\""
+  ],
+  [
+    "เขาคุกเข่าลงข้างหนึ่ง แต่ยังไม่ยอมล้ม",
+    "The soul drops to one knee but refuses to fall."
+  ],
+  [
+    "\"...พอแล้ว{p} {i}จะไปเอง\"",
+    "\"...Enough. I'll go willingly.\""
+  ],
+  [
+    "\"...พอแล้วครับ ผมจะไปเอง\"",
+    "\"...Enough. I'll go willingly.\""
+  ],
+  [
+    "\"...พอแล้วค่ะ ดิฉันจะไปเอง\"",
+    "\"...Enough. I'll go willingly.\""
+  ],
+  [
+    "\"...พอแล้วค่ะ หนูจะไปเอง\"",
+    "\"...Enough. I'll go willingly.\""
+  ],
+  [
+    "\"...พอแล้ว อาตมาจะไปเอง\"",
+    "\"...Enough. I'll go willingly.\""
+  ],
+  [
+    "เขาทรุดลงกับพื้นแล้วไม่ลุกอีก",
+    "The soul crumples to the ground and stays there."
+  ],
+  [
+    "\"พาไปเถอะ{p} {i}ไม่สู้แล้ว\"",
+    "\"Take me away. I'm done fighting.\""
+  ],
+  [
+    "\"พาไปเถอะครับ ผมไม่สู้แล้ว\"",
+    "\"Take me away. I'm done fighting.\""
+  ],
+  [
+    "\"พาไปเถอะค่ะ ดิฉันไม่สู้แล้ว\"",
+    "\"Take me away. I'm done fighting.\""
+  ],
+  [
+    "\"พาไปเถอะค่ะ หนูไม่สู้แล้ว\"",
+    "\"Take me away. I'm done fighting.\""
+  ],
+  [
+    "\"พาไปเถอะ อาตมาไม่สู้แล้ว\"",
+    "\"Take me away. I'm done fighting.\""
+  ],
+  [
+    "\"เห็นไหม{p} ท่านยังไม่พร้อมจะตัดสินใคร\"",
+    "\"See? You're not ready to judge anyone.\""
+  ],
+  [
+    "\"เห็นไหมครับ ท่านยังไม่พร้อมจะตัดสินใคร\"",
+    "\"See? You're not ready to judge anyone.\""
+  ],
+  [
+    "\"เห็นไหมค่ะ ท่านยังไม่พร้อมจะตัดสินใคร\"",
+    "\"See? You're not ready to judge anyone.\""
+  ],
+  [
+    "\"เห็นไหม ท่านยังไม่พร้อมจะตัดสินใคร\"",
+    "\"See? You're not ready to judge anyone.\""
+  ],
+  [
+    "เขาสลัดหลุดแล้วเดินกลับเข้าคิวไปเอง",
+    "The soul breaks free and walks back to the line."
+  ],
+  [
+    "มันสะบัดหัวแล้วส่งเสียงที่ไม่ใช่ภาษาคน",
+    "It shakes its head and cries out in an inhuman tongue."
+  ],
+  [
+    "มันถอยไปครึ่งก้าวแล้วเข้ามาใหม่",
+    "It retreats half a step, then lunges again."
+  ],
+  [
+    "มันกรีดร้องจนธารลาวาสั่น",
+    "Its shriek makes the river of lava tremble."
+  ],
+  [
+    "ควันดำพุ่งออกจากแผลที่ท่านเปิดไว้",
+    "Black smoke pours from the wound you opened."
+  ],
+  [
+    "มันตะปบเข้าที่แขนท่าน",
+    "It claws at your arm."
+  ],
+  [
+    "มันพุ่งเข้าชนจนท่านเสียหลัก",
+    "It slams into you, knocking you off balance."
+  ],
+  [
+    "มันเริ่มจางลงจนเห็นทะลุ",
+    "It fades until you can see right through it."
+  ],
+  [
+    "เสียงมันเบาลงเหมือนอยู่ไกลออกไป",
+    "Its voice grows faint, as if receding into the distance."
+  ],
+  [
+    "มันสลายเป็นควันแล้วจมหายลงรอยแยก",
+    "It dissolves into smoke and sinks into the fissure."
+  ],
+  [
+    "มันหันหลังกลับเข้าเงา — ยังอยู่ในโซนนี้",
+    "It slips back into the shadows, still somewhere in this realm."
+  ],
+  [
+    "ง่าย",
+    "Easy"
+  ],
+  [
+    "กลาง",
+    "Medium"
+  ],
+  [
+    "ยาก",
+    "Hard"
+  ],
+  [
+    "ยากมาก",
+    "Very Hard"
+  ],
+  [
+    "ซาโตริ: \"ท่านเปิดเรื่องที่เขายังไม่ได้อนุญาตให้ใครรู้ไปแล้วนะครับ\"",
+    "Satori: \"You've revealed something they never gave anyone permission to know.\""
+  ],
+  [
+    "ชนะบอสใหญ่โซน 3",
+    "Defeat the Zone 3 main boss"
+  ],
+  [
+    "ชนะบอสชายแดนโซน 3",
+    "Defeat the Zone 3 border boss"
+  ],
+  [
+    "ชนะเทวดาโซน 1",
+    "Defeat the Zone 1 deva"
+  ],
+  [
+    "สามร้อยปีที่ไม่มีใครอยากพูดถึง",
+    "Three Hundred Years of Silence"
+  ],
+  [
+    "โซนสุวรรณภูมิเคยมีผู้คุมสิบสองคน ตอนนี้เหลือสองคน และสำนวนที่ยังไม่มีใครกล้าเปิดอ่าน",
+    "Suvarnabhumi once had twelve wardens. Now only two remain, along with a case file no one dares open."
+  ],
+  [
+    "งานแรกของลูกพญายม",
+    "The King's Child Gets a First Assignment"
+  ],
+  [
+    "“เจ้าจะไม่ตัดสินจากหน้าตา จากคำร่ำลือ หรือจากความโกรธของตัวเอง” พ่อวางตรายมบาทลงในมือยมบาทน้อย",
+    "“Never judge by appearances, hearsay, or your own anger.” Father places the seal in young Yama's hand."
+  ],
+  [
+    "แฟ้มเล่มแรก",
+    "The First File"
+  ],
+  [
+    "“นิราจะอ่านสำนวนให้ท่าน และแค่คอยช่วยอยู่ด้านหลัง” พ่อแนะนำก่อนให้นิราเปิดแฟ้ม นิราอ่านเพียงสิ่งที่คนบนโลกเห็น บางวิญญาณดูดี บางวิญญาณดูร้าย แต่สิ่งที่ซ่อนอยู่จะปรากฏก็ต่อเมื่อเจ้าสอบสวน",
+    "“Nira will read the file to you. She'll be right behind you if you need help.” At Father's signal, Nira opens the file. She reads only what the living saw. Some souls look good, others wicked. Only questioning will bring the hidden facts to light."
+  ],
+  [
+    "คำตัดสินเดินได้",
+    "A Verdict Takes Its First Steps"
+  ],
+  [
+    "เมื่อออกหมาย ยมทูตจะพาวิญญาณไปยังสถานที่ที่เจ้าสร้างไว้ ตัดสินให้ตรงกรรมและตรงวาระ เพราะทุกคำสั่งมีผลตามมา",
+    "Once you issue a warrant, a reaper escorts the soul to a facility you've built. Match both the punishment and its duration to the deed. Every order has consequences."
+  ],
+  [
+    "กฎข้อเดียวที่ห้ามลืม",
+    "The One Rule You Must Remember"
   ],
   [
     "วันนี้เงียบดี… เงียบจนข้าอยากหาอะไรทุบเล่น",
@@ -5355,6 +7187,374 @@ export default new Map([
   [
     "แขนจะหลุดอยู่แล้ว แต่ใกล้จบแล้ว {progress}%",
     "My arms are about to fall off. Almost there. {progress}% done."
+  ],
+  [
+    "ลูกทีมถูกสะกด",
+    "Bewitched Ally"
+  ],
+  [
+    "แวมไพร์",
+    "Vampire"
+  ],
+  [
+    "เทวดาหอกวาลคีรี",
+    "Valkyrie Spear Maiden"
+  ],
+  [
+    "ยุโรป · อเมริกา · รัสเซีย",
+    "Europe · America · Russia"
+  ],
+  [
+    "อัศวินบัญชีปัจฉิม · ผู้ตรวจการบัญชีประจำสาขาปัจฉิม",
+    "Knight of the Western Ledger · Auditor of the Western Branch"
+  ],
+  [
+    "\"บัญชีนี้จะสอบทานฝีมือเจ้าเอง ว่าสมกับข่าวลือหรือไม่\"",
+    "\"This ledger will tell me whether you live up to your reputation.\""
+  ],
+  [
+    "\"ยอดตรวจสอบออกมาสมกับที่เขาลือกันจริง ๆ\"",
+    "\"The figures bear out every word I've heard about you.\""
+  ],
+  [
+    "\"ข้าขอปิดบัญชีนี้ด้วยการยกปัจฉิมให้เจ้าปกครอง\"",
+    "\"I close this ledger and entrust the West to your care.\""
+  ],
+  [
+    "\"ยังไม่สมกับข่าวลือเลยนะ กลับมาท้าใหม่เมื่อพร้อม\"",
+    "\"You've yet to live up to your reputation. Challenge me again when you're ready.\""
+  ],
+  [
+    "สาขานี้มีเอกสารเป็นระเบียบที่สุดที่ท่านเคยเห็น — และมีคิวที่ยาวที่สุดที่ท่านเคยเห็นเหมือนกัน",
+    "This branch has the tidiest records you've ever seen. It also has the longest queue."
+  ],
+  [
+    "หัวหน้าโซน 3 · ผู้ดูแลบัลลังก์ปัจฉิม",
+    "Zone 3 Chief · Keeper of the Western Throne"
+  ],
+  [
+    "อ็อกเนียน ผู้คุมไฟประจำปัจฉิม ยื่นจดหมายให้ท่าน ซองยังมีกลิ่นควันติดอยู่",
+    "Ognien, fire warden of the West, hands you a letter. The envelope still smells of smoke."
+  ],
+  [
+    "จดหมาย (อ็อกเนียน): \"ถึงท่านผู้ถือหมาย ผมอ็อกเนียน ผู้คุมไฟประจำปัจฉิมครับ น้องชายของผมมาถึงคิวพิจารณาของท่านแล้ว เขารับจ้างเผาโกดังและห้องแถวให้คนอื่น ผมไม่กล้าเป็นผู้คุมไฟลงทัณฑ์เขา ผมไม่ขออะไรมาก ขอแค่นั่งอยู่ข้างแท่นเฉย ๆ ได้ไหมครับ\"",
+    "Letter from Ognien: \"Dear Warrant Bearer, I'm Ognien, fire warden of the West. My little brother is in your queue. People paid him to burn down warehouses and row houses. I can't bring myself to tend the fire for his punishment. All I ask is to sit quietly beside the bench. May I?\""
+  ],
+  [
+    "อ็อกเนียน: \"ผมไม่ได้ตั้งใจให้น้องเอาอย่างครับ ตอนนั้นผมก่อไฟแรงเกินจนโรงนาข้างบ้านลุกทั้งหลัง แต่ไม่มีใครเอาผิดผม น้องเลยคิดว่าไฟไม่มีโทษ\"",
+    "Ognien: \"I never meant for him to follow my example. I once built a fire so fierce it set the neighbor's whole barn ablaze. No one held me responsible. My brother grew up thinking you could set fires and walk away.\""
+  ],
+  [
+    "อ็อกเนียน: \"ผมยังไม่เคยไปขอโทษเจ้าของโรงนาสักครั้งครับ\"",
+    "Ognien: \"I've never once gone to the owner of that barn to say I'm sorry.\""
+  ],
+  [
+    "อ็อกเนียนนั่งเงียบอยู่ข้างแท่น ไม่ขอเป็นผู้คุมไฟให้น้องชาย สำนวน “ช่างก่อไฟรับจ้าง” อยู่ในคิวแล้ว ท่านเลือกผู้คุมและความแรงของไฟได้ตามปกติ",
+    "Ognien sits quietly beside the bench. He won't tend the fire for his brother. “The Hired Firestarter” is in the queue. Choose the warden and the heat as usual."
+  ],
+  [
+    "อ็อกเนียน: \"ท่านครับ ผมอยากเขียนจดหมายขอโทษเจ้าของโรงนาเสียที จะให้ผมเขียนตอนนี้หรือรอให้พร้อมก่อนดีครับ อีกเรื่องหนึ่ง ตอนเด็ก ๆ ผมช่วยพ่อตีเหล็ก มีนักพ่นไฟตามงานวัดมาสั่งกระบอกพ่นไฟที่ร้านพ่อทุกปี ผมเป็นคนยกไปส่งให้เขาเอง ถ้าท่านเจอเพลิงผู้คุมไฟที่สุวรรณภูมิ ช่วยฝากบอกเขาว่า การขอโทษไม่ยากเท่าที่กลัว\"",
+    "Ognien: \"I'd like to finally write to the barn owner and apologize. Should I write now or wait until I'm ready? One more thing. As a boy I helped Father at the forge. Every year a fire breather from the temple fair ordered a torch from us. I delivered it myself. If you see Plerng, the fire warden in Suvarnabhumi, tell him saying sorry isn't as hard as he fears.\""
+  ],
+  [
+    "เพลิง: \"อ็อกเนียนเหรอครับ เด็กที่เคยยกกระบอกพ่นไฟมาส่งผมที่หน้าวัดทุกปีน่ะ ตอนนี้เป็นผู้คุมไฟที่ปัจฉิมแล้วสินะ เขาฝากมาว่า การขอโทษไม่ยากเท่าที่กลัวเหรอครับ งั้นผมจะลองเขียนถึงเจ้าของห้องแถวให้จบสักฉบับ ล้อเล่นนะครับ ... เอ้ย ไม่ใช่ล้อเล่น ผมจะทำจริง\"",
+    "Plerng: \"Ognien? The boy who brought me my torch at the temple gate every year? So he's a fire warden out West now. He says apologizing isn't as hard as I fear? Then I'll try to finish just one letter to the owner of those row houses. Just kidding... Wait, I'm serious. I'll do it.\""
+  ],
+  [
+    "อ็อกเนียนนั่งลงเขียนจดหมายขอโทษเจ้าของโรงนาที่ท่าเรือจนจบ เป็นครั้งแรกที่เขาขอโทษเรื่องนี้",
+    "Ognien sits down at the pier and finishes his letter to the barn owner. It's the first time he's apologized for the fire."
+  ],
+  [
+    "อ็อกเนียนยังไม่เขียนจดหมายขอโทษตอนนี้ เขาเก็บกระดาษไว้ก่อน และจะเขียนเมื่อพร้อม",
+    "Ognien puts the paper away for now. He'll write his apology when he's ready."
+  ],
+  [
+    "จดหมาย (เกรซ): \"ถึงท่านผู้ถือหมายค่ะ ดิฉันเกรซ ดูแลกำลังใจชาวปัจฉิม ลูกสาวของผู้ป่วยที่ดิฉันเคยดูแลมาถึงคิวพิจารณาของท่านแล้ว ดิฉันเก็บคำฝากของแม่เธอไว้ แต่ไม่รู้ว่าควรให้เธอฟังก่อนหรือหลังคำตัดสิน ขอให้ท่านเป็นคนเลือกค่ะ\"",
+    "Letter from Grace: \"Dear Warrant Bearer, I'm Grace. I look after morale in the West. The daughter of a patient I once cared for is in your queue. I have a message from her mother. I can't decide whether she should hear it before or after your verdict. Please choose for me.\""
+  ],
+  [
+    "เกรซ: \"ดิฉันเคยรับปากผู้ป่วยหลายคนว่าจะไม่บอกครอบครัวเรื่องอาการที่ทรุดลง ตอนนั้นดิฉันคิดว่านั่นคือความเมตตาค่ะ\"",
+    "Grace: \"I promised many of my patients I'd keep their families from knowing how ill they were getting. At the time, I thought it was a kindness.\""
+  ],
+  [
+    "เกรซ: \"แต่ความจริงที่ปิดไว้ กลายเป็นภาระของคนที่ยังอยู่ ตอนนั้นลูกสาวคนนี้ไม่รู้ว่าแม่เหลือเวลาแค่ไม่กี่วัน\"",
+    "Grace: \"The truth I kept from them became a burden for those left behind. This daughter had no idea her mother had only days to live.\""
+  ],
+  [
+    "เกรซ: \"ดิฉันรับปากแม่ของเธอไว้สองข้อค่ะ ข้อแรกให้ปิดเรื่องอาการไว้ ข้อสองให้เก็บคำฝากไว้ส่งถึงลูกสาว สองข้อนี้ชนกันค่ะ เพราะถ้าคำฝากถูกอ่านออกมา ลูกสาวจะรู้ทันทีว่าแม่รู้ตัวว่าเหลือเวลาน้อย\"",
+    "Grace: \"I made her mother two promises. First, to keep her condition a secret. Second, to deliver a message to her daughter. I can't keep both. The moment I read it, her daughter will know her mother knew how little time she had.\""
+  ],
+  [
+    "เกรซ: \"ถ้าอ่านก่อนท่านตัดสิน เธออาจสะเทือนใจจนท่านแยกไม่ออกว่านั่นคือสำนึกหรือแค่น้ำตา ถ้าอ่านหลังท่านตัดสิน เธออาจรับวาระไปโดยยังคิดว่าแม่โกรธเธออยู่ค่ะ\"",
+    "Grace: \"If I read it before the verdict, she may be so overcome you won't know whether you're seeing remorse or just tears. If I wait, she may begin her sentence still believing her mother was angry with her.\""
+  ],
+  [
+    "เกรซ: \"ท่านจะให้ดิฉันอ่านคำฝากของแม่เธอตอนนี้ หรือหลังท่านตัดสินคะ\"",
+    "Grace: \"Shall I read her mother's message now or after your verdict?\""
+  ],
+  [
+    "สำนวน “ลูกสาวผู้ไม่เคยมาเยี่ยม” ต้องพิจารณาที่สถานีลานตรากตรำ ซึ่งตรงกับกรรมของเธอ",
+    "Hear “The Daughter Who Never Visited” at the Toil Yard. It matches her deeds."
+  ],
+  [
+    "บุญ: \"ท่านครับ ผมได้ยินเรื่องที่เกรซทำแล้ว ผมเข้าใจเธอนะครับ ผมเองก็เคยใจอ่อนแล้วเก็บเรื่องไว้คนเดียว วาระที่เกินมาไม่ได้หายไปไหน คำที่ไม่ได้พูดก็ไม่หายไปไหนเหมือนกัน\"",
+    "Boon: \"I heard what Grace did. I understand. I once let my heart soften and kept something to myself, too. Those extra terms never went away. Neither do the words we leave unsaid.\""
+  ],
+  [
+    "เกรซ: \"ดิฉันขออ่านคำฝากของแม่เธอก่อนท่านตัดสินนะคะ แม่ฝากบอกว่า แม่ไม่โกรธลูก แม่รู้ว่าลูกกลัวห้องของแม่ เพราะแม่เข้มงวดกับลูกมากเกินไป ถ้ามีโอกาส แม่อยากบอกว่าขอโทษ แต่แม่ไม่เคยกล้าพูดสักคำ\"",
+    "Grace: \"Before you rule, let me read her mother's message. ‘My dear, I'm not angry with you. I know you were afraid to come into my room. I was too hard on you. If I had another chance, I'd tell you I'm sorry. I never had the courage to say it.’\""
+  ],
+  [
+    "เกรซ: \"ดิฉันเก็บคำฝากนี้ไว้ไม่ได้อีกแล้วค่ะ ความจริงที่ปิดไว้ไม่ใช่ของดิฉัน แต่เป็นของลูกสาวเธอ\"",
+    "Grace: \"I can't keep this message to myself any longer. The truth I've been keeping belongs to her daughter.\""
+  ],
+  [
+    "เกรซ: \"ท่านตัดสินแล้ว ดิฉันขออ่านคำฝากของแม่เธอตอนนี้นะคะ แม่ฝากบอกว่า แม่ไม่โกรธลูก แม่รู้ว่าลูกกลัวห้องของแม่ เพราะแม่เข้มงวดกับลูกมากเกินไป ถ้ามีโอกาส แม่อยากบอกว่าขอโทษ แต่แม่ไม่เคยกล้าพูดสักคำ\"",
+    "Grace: \"Now that you've ruled, let me read her mother's message. ‘My dear, I'm not angry with you. I know you were afraid to come into my room. I was too hard on you. If I had another chance, I'd tell you I'm sorry. I never had the courage to say it.’\""
+  ],
+  [
+    "น้องชายของช่างตีเหล็กหมู่บ้านเหนือ",
+    "Younger brother of the northern village blacksmith"
+  ],
+  [
+    "ฝีมือก่อไฟดีที่สุดในเมืองท่า ทุกคนรู้ว่าไฟของเขาไม่เคยดับกลางคัน",
+    "The finest firestarter in the port. Everyone knew his fires never went out before the job was done."
+  ],
+  [
+    "รับจ้างเผาโกดังและห้องแถวให้เจ้าหนี้และเจ้าของที่ดินแปดแห่ง",
+    "Creditors and landlords hired him to burn down warehouses and row houses at eight sites."
+  ],
+  [
+    "เริ่มรับงานครั้งแรกเพราะอยากให้พี่ชายภูมิใจ พี่ชายเคยก่อไฟแรงเกินจนโรงนาข้างบ้านลุก และไม่มีใครลงโทษพี่ เขาจึงเชื่อว่าไฟไม่มีโทษ",
+    "He took the first job to make his brother proud. His brother had set a neighbor's barn ablaze and gone unpunished. He thought he could do the same."
+  ],
+  [
+    "ครั้งที่หก มีผู้สูงอายุหนึ่งรายนอนอยู่ในห้องแถวโดยเขาไม่รู้ สำลักควันเสียชีวิต เขาไม่ได้ตั้งใจให้ใครตาย (ความประมาท ไม่ผูกศีล) และแอบจ่ายค่าทำศพโดยไม่ออกนาม",
+    "On the sixth job, an elderly resident was asleep inside without his knowledge and died of smoke inhalation. The death was unintentional and counts as negligence, with no precept attached. He paid for the funeral anonymously."
+  ],
+  [
+    "จ่ายค่าทำศพให้ผู้เสียชีวิตโดยไม่ออกนาม",
+    "Paid for the victim's funeral anonymously."
+  ],
+  [
+    "\"ผมแค่อยากให้ใครสักคนบอกว่าผมก่อไฟเก่งครับท่าน\"",
+    "\"I just wanted someone to tell me I was good at building fires, Your Honor.\""
+  ],
+  [
+    "ไฟทุกกองที่ผมก่อ ผมคุมได้หมดครับ ไม่เคยมีใครเป็นอะไร",
+    "I had every fire under control. Nobody ever got hurt."
+  ],
+  [
+    "\"...ครั้งที่หก ผมไม่รู้ว่ามีคนนอนอยู่ข้างใน ผมเดินดูรอบแล้วนะครับ ผมเดินดูแล้วจริง ๆ\"",
+    "\"...The sixth time, I didn't know someone was asleep inside. I walked all the way around to check. I really did.\""
+  ],
+  [
+    "ผมรับจ้างเผาจริงครับ แปดครั้ง",
+    "I admit people paid me to set fires. Eight times."
+  ],
+  [
+    "ผมไม่ขอให้พี่ผมมาช่วยพูดครับ",
+    "I won't ask my brother to speak for me."
+  ],
+  [
+    "ผมยอมรับวาระครับ แต่ขอให้ไฟใต้กระทะไม่แรงเกินหมาย",
+    "I accept my sentence. Please keep the fire under the cauldron within the limits of the warrant."
+  ],
+  [
+    "ลูกสาวคนเดียวของผู้ป่วยระยะท้าย",
+    "Only daughter of a terminally ill patient"
+  ],
+  [
+    "ทำงานในบริษัทใหญ่ ประสบความสำเร็จ ส่งค่าสถานพักให้ครบทุกเดือน ไม่เคยขาด",
+    "Built a successful career at a large company and paid the hospice bill in full every month."
+  ],
+  [
+    "ไม่เคยไปเยี่ยมมารดาที่สถานพักผู้ป่วยระยะท้ายเลยตลอดสองปีสุดท้าย",
+    "Never visited her mother in hospice during the last two years of her life."
+  ],
+  [
+    "มารดาเคยเลี้ยงเธอด้วยความเข้มงวดจนเธอกลัวแม้แต่เสียงฝีเท้าที่เดินใกล้ห้อง",
+    "Her mother raised her so strictly that even the sound of footsteps approaching her room frightened her."
+  ],
+  [
+    "ผู้ดูแลเคยรับปากมารดาว่าจะไม่บอกลูกสาวเรื่องอาการที่ทรุดลง เธอจึงไม่รู้ว่ามารดาเหลือเวลาไม่กี่วัน",
+    "The nurse promised her mother to keep her decline a secret. The daughter never knew her mother had only days left."
+  ],
+  [
+    "ส่งค่าสถานพักครบทุกเดือนไม่เคยขาด",
+    "Paid the hospice bill in full every month."
+  ],
+  [
+    "บอกคนที่ทำงานว่าไปเยี่ยมแม่ทุกสัปดาห์",
+    "Told coworkers she visited her mother every week."
+  ],
+  [
+    "ไม่เคยลงจากรถสักครั้ง — ไม่นับเป็นบุญ",
+    "Never once got out of the car. No merit earned."
+  ],
+  [
+    "\"ดิฉันส่งเงินให้ครบทุกเดือนค่ะ ดิฉันไม่ได้ทิ้งท่านนะคะ\"",
+    "\"I sent the full amount every month. I didn't abandon her.\""
+  ],
+  [
+    "ดิฉันไปเยี่ยมทุกเดือนค่ะ ไม่เคยขาด",
+    "I visited every month without fail."
+  ],
+  [
+    "\"...ดิฉันไปจอดรถหน้าสถานพักค่ะ แต่ไม่เคยลงจากรถสักครั้ง\"",
+    "\"...I parked outside the hospice. I never once got out of the car.\""
+  ],
+  [
+    "ท่านดูบุญของดิฉันด้วยนะคะ — ดิฉันไปเยี่ยมแม่ทุกสัปดาห์",
+    "Please consider my merits, too. I visited my mother every week."
+  ],
+  [
+    "ท่านถามว่าชั้นไหนของสถานพักที่ท่านพัก เธอตอบไม่ได้ — เธอไม่เคยเข้าไปในตึก",
+    "You ask which floor her mother was on. She can't answer. She never went inside."
+  ],
+  [
+    "เรื่องไม่ไปเยี่ยมดิฉันยอมรับค่ะ",
+    "I admit I never visited her."
+  ],
+  [
+    "ดิฉันไม่รู้เลยค่ะว่าท่านเหลือเวลาเท่านั้น ถ้ารู้ ดิฉันคงลงจากรถ",
+    "I had no idea she had so little time left. If I'd known, I'd have got out of the car."
+  ],
+  [
+    "คำฝากถูกอ่านไปก่อนคำตัดสินแล้ว แต่เสียงที่ถูกหักสัญญาเงียบรออยู่จนเรื่องจบ แล้วจึงเข้ามาทวง",
+    "The message was read before the verdict. The voices of broken promises waited in silence until the hearing ended. Now they've come to collect."
+  ],
+  [
+    "คำฝากเพิ่งถูกอ่านออกมา เสียงที่ถูกหักสัญญาตามออกมาทันที",
+    "The moment the message is read, the voices of broken promises follow."
+  ],
+  [
+    "ผืนผ้าก๊อซบางหลายผืนลอยออกมาจากช่องแฟ้มเก่า ตัวหนึ่งใหญ่เท่าม่านเตียงผู้ป่วย แต่ละผืนกระซิบประโยคเดียวกันซ้ำ ๆ",
+    "Thin sheets of gauze drift out of an old file slot. One is as large as a hospital bed curtain. Each whispers the same words over and over."
+  ],
+  [
+    "เงาผ้าก๊อซ: \"อย่าบอกลูกนะ ... อย่าบอกลูกนะ ... เธอรับปากแล้ว\"",
+    "Gauze Shade: \"Don't tell my child... Don't tell my child... You promised.\""
+  ],
+  [
+    "เกรซ: \"ทั้งหมดนี้คือคำสัญญาที่ดิฉันรับไว้กับผู้ป่วยทุกคนค่ะ ดิฉันไม่เคยวางมันลง ท่านคะ ดิฉันไม่ได้จะผิดสัญญา ดิฉันแค่ต้องเลือกว่าข้อไหนควรจบก่อน ช่วยกันมันให้ดิฉันที\"",
+    "Grace: \"These are all the promises I made to my patients. I've carried every one of them. I never meant to break my word. I had to choose which promise to fulfill first. Please hold them back for me!\""
+  ],
+  [
+    "ผืนผ้าก๊อซผืนสุดท้ายร่วงลงบนพื้น กลายเป็นกระดาษเปล่าแผ่นหนึ่ง",
+    "The last sheet of gauze falls to the floor and turns into a blank sheet of paper."
+  ],
+  [
+    "เกรซ: \"ดิฉันรับปากว่าจะปิดปาก แต่ไม่เคยรับปากว่าจะปิดตลอดไปค่ะ ความเมตตาที่ปิดความจริงไว้ ไม่ควรกลายเป็นกำแพงระหว่างแม่กับลูก\"",
+    "Grace: \"I promised to keep silent. I never said forever. A kindness that hides the truth shouldn't build a wall between a mother and her child.\""
+  ],
+  [
+    "เกรซพับกระดาษเปล่าแผ่นนั้นเก็บใส่กระเป๋าเสื้อ ข้างซองคำฝากที่เปิดแล้ว",
+    "Grace folds the blank sheet and slips it into her pocket beside the open envelope."
+  ],
+  [
+    "เกรซ: \"คราวหน้า ดิฉันจะถามผู้ป่วยก่อนรับปากค่ะ ว่าให้ปิดนานแค่ไหน และถ้าเขาไม่มีโอกาสพูดเอง ใครควรพูดแทน\"",
+    "Grace: \"Next time, before I promise, I'll ask my patient how long to keep quiet. And if they never get to speak for themselves, who should speak for them?\""
+  ],
+  [
+    "ผืนผ้าก๊อซถอยกลับเข้าช่องแฟ้ม เกรซหายใจติดขัดแต่ไม่เป็นอะไร",
+    "The gauze retreats into the file slot. Grace struggles for breath but is unharmed."
+  ],
+  [
+    "เกรซ: \"ยังไม่ได้ค่ะ ดิฉันยังไม่อยากให้เรื่องนี้จบแบบนี้ ขอตั้งหลักก่อนนะคะ\"",
+    "Grace: \"Wait. I can't let it end like this. Give me a moment to catch my breath.\""
+  ],
+  [
+    "เงาผ้าก๊อซผืนใหญ่",
+    "Great Gauze Shade"
+  ],
+  [
+    "ม่านเตียงผู้ป่วย",
+    "Hospital Bed Curtain"
+  ],
+  [
+    "เงาผ้าก๊อซ",
+    "Gauze Shade"
+  ],
+  [
+    "กระซิบซ้ำ ๆ",
+    "Whispering over and over"
+  ],
+  [
+    "ปัจฉิมกลับเข้าคิวแล้ว",
+    "The West Is Back in Line"
+  ],
+  [
+    "วิญญาณทุกดวงหลุดจากมนต์แล้ว และท่านสร้างสถานที่ได้ตั้งแต่บัดนี้",
+    "Every soul is free of the spell. You can now build facilities."
+  ],
+  [
+    "วาลดริก — เคานต์โลหิตรัตติกาล",
+    "Valdric, Count of Nightblood"
+  ],
+  [
+    "เจ้าแห่งคฤหาสน์ราตรีริมชายแดนปัจฉิม",
+    "Lord of the Manor of Night on the western frontier"
+  ],
+  [
+    "ชายชราผมขาว หนวดยาวเรียบร้อย โค้ตดำซับแดง ไม้เท้าหัวค้างคาวอยู่ในมือ ยืนตัวตรงเยือกเย็น แต่แก้วไวน์ที่ถืออยู่สั่นนิดเดียวเวลาถูกเอ่ยถึงผู้เช่า",
+    "A white-haired old man with a long, neatly groomed mustache and a black coat lined in red. He stands erect and composed, holding a bat-headed cane. Only when someone mentions the tenants does his wineglass tremble slightly."
+  ],
+  [
+    "\"ราตรียังยาวนัก ท่านผู้มาเยือน ข้าเพียงรักษาไม่ให้ใครต้องตื่นไปพบสิ่งที่เขายังไม่พร้อมพบ\"",
+    "\"The night is young, dear guest. I merely spare people from waking to what they are not yet ready to face.\""
+  ],
+  [
+    "ยมบาทน้อย: \"ผมสั่งทัณฑ์ระดับหนักที่กระทะทองแดงครับ ท่านรู้ว่าหมอกไปถึงลานปัจฉิมแล้วไม่ทำอะไรหลายวัน ผมไม่ลดให้ในข้อนี้ ให้ท่านได้รู้สึกร้อนจริง ๆ จนสุด แล้วเปิดหน้าต่างของท่านเอง\"",
+    "Young Yama: \"I sentence you to severe punishment in the Copper Cauldron. You knew the mist had reached the western court and did nothing for days. I won't reduce your sentence for that. Feel the heat to the very end. Then open your own window.\""
+  ],
+  [
+    "วาลดริก: \"ความร้อนที่ทำให้ข้ารู้สึกอีกครั้ง และหนักเท่าที่ข้าควรรับ ข้ารับ โทษนี้ข้ามองหน้าตัวเองได้\"",
+    "Valdric: \"Heat enough to make me feel again. Exactly as much as I deserve. I accept. With this sentence, I can look myself in the eye.\""
+  ],
+  [
+    "ผ่านการทดสอบของเอียร์ลิน",
+    "Eirlin's Test Passed"
+  ],
+  [
+    "ท่านผ่านการทดสอบของเอียร์ลิน หอกถูกเก็บเข้าฝักแล้ว",
+    "You passed Eirlin's test. She has sheathed her spear."
+  ],
+  [
+    "หอกหยุดชั่วคราว",
+    "A Pause in the Duel"
+  ],
+  [
+    "เอียร์ลินลดหอกลงก่อน ท่านตั้งหลักแล้วลองอีกครั้งได้",
+    "Eirlin has lowered her spear for now. Regroup and try again."
+  ],
+  [
+    "อสรพิษโลกถอยแล้ว",
+    "The World Serpent Retreats"
+  ],
+  [
+    "ยอร์มุนกันดร์คลายขดและจมลงสู่แม่น้ำวิญญาณ เซเวอรินก้าวขึ้นท่าเรือมาเอง",
+    "Jörmungandr uncoils and sinks into the River of Souls. Severin steps onto the pier himself."
+  ],
+  [
+    "อสรพิษโลกรออยู่",
+    "The World Serpent Awaits"
+  ],
+  [
+    "ยอร์มุนกันดร์หยุดนิ่งไว้ก่อน ท่านตั้งหลักแล้วสู้อีกครั้งได้",
+    "Jörmungandr lies still for now. Regroup and fight again when you're ready."
+  ],
+  [
+    "นัวร์เริ่มติดป้ายวันต้มบนหม้อในโรงอาหาร",
+    "Noir starts labeling the pots in the canteen with the date each batch was cooked."
+  ],
+  [
+    "ปัจฉิมเป็นดินแดนหิมะและศาลหิน วิญญาณของที่นี่มีชีวิตและภูมิหลังต่างจากสาขาก่อน เราต้องฟังเรื่องของพวกเขาให้ครบ",
+    "The West is a land of snow and stone courts. The souls here led very different lives from those at our last branch. We must hear their stories in full."
+  ],
+  [
+    "ยินดีต้อนรับสู่ปัจฉิม ข้าดูแลศาลแห่งนี้และจะช่วยท่านชั่งน้ำหนักความผิดกับความดี เตรียมทีมให้พร้อมรับคดีแรก",
+    "Welcome to the West. I oversee this court and will help you weigh wrongdoing against good deeds. Get your team ready for the first case."
   ],
   [
     "เรื่องแต่งของสำนักงานนรก",

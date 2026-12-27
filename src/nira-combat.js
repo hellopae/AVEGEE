@@ -1,3 +1,4 @@
+import { tx } from './story-en.js';
 // The traveling party is explicit: ordinary border patrols retain their selected team.
 // Retain the export name for existing Nira animation callers; expeditions also include the guide.
 export const isFrontierDuoBattle = battle => battle?.expeditionParty === true;
@@ -137,14 +138,14 @@ export function playNiraHealingCutscene(dialog, zone, fallback, duration = 1300,
   dialog.querySelector('.action-cutscene')?.remove();
   const overlay = document.createElement('div');
   overlay.className = 'action-cutscene right-facing nira-healing-cutscene';
-  overlay.setAttribute('role','status'); overlay.setAttribute('aria-label','นิรา — แสงฟื้นบารมี');
+  overlay.setAttribute('role','status'); overlay.setAttribute('aria-label',tx('นิรา — แสงฟื้นบารมี'));
   Object.assign(overlay.style,{display:'grid',placeItems:'center',background:'#10151a'});
-  const image = decodedImage || document.createElement('img'); if (decodedImage === undefined) image.src = niraHealingCutscene(zone); image.alt = 'นิราร่ายแสงฟื้นบารมี';
+  const image = decodedImage || document.createElement('img'); if (decodedImage === undefined) image.src = niraHealingCutscene(zone); image.alt = tx('นิราร่ายแสงฟื้นบารมี');
   image.onerror = () => { image.onerror = null; image.src = fallback; };
   Object.assign(image.style,{position:'absolute',inset:'0',width:'100%',height:'100%',objectFit:'cover',objectPosition:'center',transform:'none',animation:'none'});
-  const title = document.createElement('strong'); title.textContent = 'นิรา · แสงฟื้นบารมี';
+  const title = document.createElement('strong'); title.textContent = tx('นิรา · แสงฟื้นบารมี');
   Object.assign(title.style,{position:'absolute',bottom:'12%',color:'#f5ffdb',fontSize:'clamp(20px,3vw,40px)',textShadow:'0 2px 12px #0b3221',zIndex:'3'});
-  const skip = document.createElement('button'); skip.type='button';skip.textContent='ข้าม / Skip';
+  const skip = document.createElement('button'); skip.type='button';skip.textContent=tx('ข้าม / Skip');
   Object.assign(skip.style,{position:'absolute',right:'5%',bottom:'5%',zIndex:'4'});
   if (decodedImage !== null) overlay.append(image); else overlay.dataset.imageState = 'unavailable';
   overlay.append(title,skip); dialog.appendChild(overlay);

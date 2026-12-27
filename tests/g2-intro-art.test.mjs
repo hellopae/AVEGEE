@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync, existsSync} from 'node:fs';
+import {getLang} from '../src/i18n.js';
+import {tx} from '../src/story-en.js';
 import vm from 'node:vm';
 import {zoneAssets} from '../src/asset-preload.js';
 import {comicImageLayout} from '../src/cutscene-presentation.js';
@@ -19,7 +21,7 @@ test('new-game and menu intro navigation render all five shipped G2 panels', () 
       if (!nodes.has(id)) nodes.set(id, {});
       return nodes.get(id);
     }, close() { closed++; }};
-    const context = vm.createContext({dlg, BAL:{startCoin:123}, esc:String, artUrl:key => `img/${key}.webp`,
+    const context = vm.createContext({getLang, tx, dlg, BAL:{startCoin:123}, esc:String, artUrl:key => `img/${key}.webp`,
       prepareComicImages() {}, pauseForDlg() { paused++; }, openDlg() {}});
     vm.runInContext(ui.slice(start, end), context);
     context.openIntro(fromTitle);
