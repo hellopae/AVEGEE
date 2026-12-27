@@ -1637,6 +1637,10 @@ export default new Map([
     "Back to work"
   ],
   [
+    "พร้อมสู้",
+    "Ready to fight"
+  ],
+  [
     "อ่านชื่อบนหมายทุกฉบับก่อนลงมือ",
     "Read the name on every warrant before acting"
   ],

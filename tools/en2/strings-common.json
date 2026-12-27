@@ -49202,8 +49202,8 @@
     "status": "missing"
   },
   {
-    "id": "381d20055f18705f8ce6",
-    "th": "${c.name} · 💊 พักฟื้น ${g.niraRest.remaining}",
+    "id": "51755294e3147295f862",
+    "th": "พักฟื้น",
     "file": "src/scene.js",
     "line": 987,
     "kind": "ui",
@@ -49212,12 +49212,10 @@
       "before": null,
       "after": null
     },
-    "template": true,
-    "variables": [
-      "c.name",
-      "g.niraRest.remaining"
-    ],
-    "status": "missing"
+    "template": false,
+    "variables": [],
+    "status": "has_en",
+    "en": "Recovering"
   },
   {
     "id": "976bf1b29fe9e4d58410",
@@ -49235,8 +49233,8 @@
     "status": "missing"
   },
   {
-    "id": "83c3b84a710118922343",
-    "th": " · พร้อมสู้",
+    "id": "e78827592c59f80f5277",
+    "th": "พร้อมสู้",
     "file": "src/scene.js",
     "line": 1017,
     "kind": "ui",
@@ -49247,7 +49245,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Ready to fight"
   },
   {
     "id": "3e2a1abb42bff985a8c6",

@@ -984,7 +984,7 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
       overlay(() => {
         if(c.cook && (g.zone!=='th'||motion.moving))label(ctx,'🍙',c.x,c.y-crewHeight-8,14);
         if(c.fmCarry&&!damDrawn)label(ctx,{rice:'🍙',wood:'🔥',shards:'💎'}[c.fmCarry]||'📦',c.x,c.y-crewHeight-8,14);   // FOREMAN: what Dam is carrying (the drawn carry walk shows it itself)
-        mapName(ctx, c.k === 'nira' && g.niraRest ? `${c.name} · 💊 พักฟื้น ${g.niraRest.remaining}` : c.name, c.x, c.y + 10, 'rgba(255,225,195,.72)');
+        mapName(ctx, c.k === 'nira' && g.niraRest ? `${txName(c.name)} · 💊 ${tx('พักฟื้น')} ${g.niraRest.remaining}` : c.name, c.x, c.y + 10, 'rgba(255,225,195,.72)');
         if (meal && !hasMealPose) mealMark(ctx, c.x, c.y - crewHeight, meal, t);
         if (c.morale < 35) label(ctx, '💤', c.x + crewHeight * 0.32, c.y - crewHeight + 6, 16);
         if (!c.self && (c.hunger ?? 100) <= 0) hungerMark(ctx, c.x, c.y - crewHeight - 6);   // FB2-6: small hunger icon over the head (no banner)
@@ -1014,7 +1014,7 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
         ? drawBossArrival(c, x, y, h, t, g.zone, motion, reduced)
         : drawStandee(c, a.art, x, y, h, t, a.reinforcement ? '🛡️' : '⚔️', 1, false, a.sourceZone));
       const above = !a.reinforcement && Math.round((x - 1110) / 80) % 2 === 1;
-      overlay(() => mapName(ctx, `${a.name}${a.reinforcement || !a.enabled ? '' : ' · พร้อมสู้'}`, x, above ? y - 78 * CHAR_SCALE_MAP - 6 : y + 10, a.enabled ? '#f7c371' : '#ddd'));
+      overlay(() => mapName(ctx, `${txName(a.name)}${a.reinforcement || !a.enabled ? '' : ' · '+tx('พร้อมสู้')}`, x, above ? y - 78 * CHAR_SCALE_MAP - 6 : y + 10, a.enabled ? '#f7c371' : '#ddd'));
       if (arrival.presentation === 'warp') ctx.restore();
     });
   }
