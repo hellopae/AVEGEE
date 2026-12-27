@@ -190,7 +190,7 @@ import { prepareComicImages, bossArrivalScene, ACTION_CUTSCENE_PRESENTATION, cre
 import { frontierIntroduction } from './narrative-cutscenes.js';
 import { prepareVerdictArt, runVerdictCut } from './verdict-cutscene.js';
 import { verdictSceneImage } from './verdict-scene.js';
-import { tx, txf, txName } from './story-en.js';
+import { tx, txf, txName, verdictText } from './story-en.js';
 
 const $ = s => document.querySelector(s);
 const esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -983,10 +983,10 @@ function verdictCard(soul, r, stK, crewK, intensity, closed) {
     || `<div class="row-truth">${esc(tx('ไม่มีบุญถ่วงเลย'))}</div>`;
 
 
-  return `<div class="sec">${esc(tx('ความจริงทั้งหมด (ตอนนี้เห็นได้แล้ว)'))}</div>${truth}
+  return `<div class="sec">${esc(!closed && getLang()==='en' ? 'Findings so far' : tx('ความจริงทั้งหมด (ตอนนี้เห็นได้แล้ว)'))}</div>${truth}
     <div class="sec">${esc(tx('บุญที่อ้าง'))}</div>${merit}
     <div class="sec">${esc(tx(closed ? 'ท่านตัดสินไปว่า' : 'ท่านสั่งไปว่า'))}</div>
-    <div class="row-truth">${esc(tx('ส่ง'))}<b>${esc(tx(st?.name ?? '—'))}</b> ${hit ? `<span style="color:var(--success)">${esc(tx('ตรงชนิดกรรม'))}</span>` : `<span style="color:var(--destructive)">${esc(tx('ไม่ตรงชนิดกรรม'))}</span>`}
+    <div class="row-truth">${esc(tx('ส่ง'))}${getLang()==='en' ? ' ' : ''}<b>${esc(tx(st?.name ?? '—'))}</b> ${hit ? `<span style="color:var(--success)">${esc(tx('ตรงชนิดกรรม'))}</span>` : `<span style="color:var(--destructive)">${esc(tx('ไม่ตรงชนิดกรรม'))}</span>`}
 ${crewK ? `
       · ${esc(tx('ผู้คุม'))} ${esc(txName(g.crewOf(crewK)?.name ?? crewName(CREW.find(c => c.k === crewK), g.zone)))}` : ''}</div>
     <div class="row-truth">${esc(tx('ระดับวาระ'))} <b>${intensity} ${esc(tx(INTENSITY[intensity]))}</b> · ${esc(tx('ระยะเวลา'))} <b>${esc(tx(punishmentTimeLabel(intensity)))}</b></div>
@@ -1582,10 +1582,10 @@ function drawOverlay() {
     d.dataset.sx = SPOTS.bench.x; d.dataset.sy = SPOTS.bench.y - 104;
     const st = '★'.repeat(fx.stars) + '☆'.repeat(5 - fx.stars);
     d.innerHTML = `<span style="color:${col};font-size:2rem;letter-spacing:2px">${st}</span>` +
-      `<small style="color:${col}">${fx.score} คะแนน · ธรรม ${fx.tham}</small>`;
+      `<small style="color:${col}">${getLang()==='en' ? `${fx.score} points · Justice ${fx.tham}` : `${fx.score} คะแนน · ธรรม ${fx.tham}`}</small>`;
     ov.appendChild(d); place(d);
     const feedback=mark('boss speech-side', SPOTS.throne.x, SPOTS.throne.y - charH() - 8, '👑',
-      `<span class="who">${esc(authorityOf(g.zone).title)}</span>${esc(fx.line)}<button type="button" class="verdict-dismiss" data-dismiss-verdict>รับทราบ · ข้ามข้อความ</button>`, true);
+      `<span class="who">${esc(getLang()==='en' ? HEAD_NAME_EN[g.zone] : authorityOf(g.zone).title)}</span>${esc(verdictText(fx.line))}<button type="button" class="verdict-dismiss" data-dismiss-verdict>${getLang()==='en' ? 'Dismiss' : 'รับทราบ · ข้ามข้อความ'}</button>`, true);
     feedback.querySelector('[data-dismiss-verdict]').onclick=()=>showVerdict.dismiss?.();
   }
   const nira = g.crewOf('nira');
@@ -2712,19 +2712,22 @@ function openVerdictScene() {
   if (g.pendingVerdict?.id === sc.id) g.pendingVerdict = null;
   g.markHistoryHead(sc.zone); g.pendingVerdictScene = null; g.save();   // Q2: เห็นหัวหน้าสาขาในฉากคำตัดสิน = เปิดการ์ดคู่มือ
   pauseForDlg();
+  const en = getLang() === 'en';
+  const speaker = en ? HEAD_NAME_EN[sc.zone] || HEAD_NAME_EN.th : sc.speaker;
+  const title = en && sc.title.endsWith('ให้ความเห็น') ? speaker + ' reviews the verdict' : tx(sc.title);
   const col = sc.kind === 'blame' ? 'var(--destructive)' : sc.score >= 78 ? 'var(--success)' : sc.score >= 50 ? 'var(--gold)' : 'var(--destructive)';
   const stars = '★'.repeat(sc.stars) + '☆'.repeat(Math.max(0, 5 - sc.stars));
-  dlg.innerHTML = `<div class="intro-comic zone-arrival verdict-scene is-${sc.kind}" role="region" aria-label="${esc(sc.title)}">
+  dlg.innerHTML = `<div class="intro-comic zone-arrival verdict-scene is-${sc.kind}" role="region" aria-label="${esc(title)}">
     <div class="intro-comic-frame">
-      <img src="${esc(verdictSceneImage(sc.zone, sc.kind))}" alt="${esc(sc.speaker)}">
-      <div class="intro-comic-head"><span>${esc(sc.title)}</span></div>
+      <img src="${esc(verdictSceneImage(sc.zone, sc.kind))}" alt="${esc(speaker)}">
+      <div class="intro-comic-head"><span>${esc(title)}</span></div>
     </div>
     <div class="zone-arrival-band">
-      <div class="intro-comic-caption"><h2>${esc(sc.speaker)}</h2><p class="verdict-line">${esc(sc.line)}</p>
-        <div class="verdict-stats" style="color:${col}"><span class="verdict-stars">${stars}</span><small>${esc(sc.score)} คะแนน · ธรรม ${esc(sc.tham)}</small></div>
-        ${sc.reason ? `<p class="verdict-reason">${esc(sc.reason)}</p>` : ''}
-        ${sc.reward ? `<div class="verdict-reward">${esc(sc.reward)}</div>` : ''}</div>
-      <div class="intro-comic-controls"><button class="gold" data-verdict-scene-done>รับทราบ · ข้าม</button></div>
+      <div class="intro-comic-caption"><h2>${esc(speaker)}</h2><p class="verdict-line">${esc(verdictText(sc.line))}</p>
+        <div class="verdict-stats" style="color:${col}"><span class="verdict-stars">${stars}</span><small>${esc(sc.score)} ${en ? 'points · Justice' : 'คะแนน · ธรรม'} ${esc(sc.tham)}</small></div>
+        ${sc.reason ? `<p class="verdict-reason">${esc(verdictText(sc.reason))}</p>` : ''}
+        ${sc.reward ? `<div class="verdict-reward">${esc(verdictText(sc.reward))}</div>` : ''}</div>
+      <div class="intro-comic-controls"><button class="gold" data-verdict-scene-done>${en ? 'Continue' : 'รับทราบ · ข้าม'}</button></div>
     </div>
   </div>`;
   openDlg('intro-comic-dialog verdict-dialog');
@@ -3503,7 +3506,7 @@ function openTrial(initialError = '', archivedFile = null) {
       const outOfAmmoHint = p.k === 'mirror' ? txf('หมดแล้ว — เลื่อนขั้นแล้วได้เติมให้ หรือเติมที่หอส่องกรรม ({event})', {event:t('unlock.towerEvent')})
                            : tx('หมดแล้ว');
       const mpPower = p.k === 'hypno' || p.k === 'ice';
-      const why = noIssue || (locked ? (storyPowerHint(p) ? txf('ล็อก · {hint}ก่อน', {hint:tx(storyPowerHint(p))}) : txf('ล็อก · ต้องเป็น{level}ก่อน', {level:tx(LEVELS[p.lv - 1].name)}))
+      const why = tx(noIssue) || (locked ? (storyPowerHint(p) ? txf('ล็อก · {hint}ก่อน', {hint:tx(storyPowerHint(p))}) : txf('ล็อก · ต้องเป็น{level}ก่อน', {level:tx(LEVELS[p.lv - 1].name)}))
                 : p.realtime ? (ok ? tx('พร้อมใช้ — ไม่ต้องใช้ item') : txf('รออีก {time}', {time:fmtCountdown(pw.readyAt)}))
                 : mpPower && g.mp < BATTLE.mpCost[p.k] ? txf('{mp}ไม่พอ · ใช้ {cost}', {mp:t('battle.mp'),cost:BATTLE.mpCost[p.k]})
                 : !mpPower && ammo <= 0 ? outOfAmmoHint
@@ -3844,7 +3847,7 @@ function openTrial(initialError = '', archivedFile = null) {
     }
     const b = dlg.querySelector('[data-pw="roar"]');
     if (!b) return;
-    const why = g.roarWhy(s);
+    const why = tx(g.roarWhy(s));
     if (why) { b.disabled = true; b.title = why; const badge = b.querySelector('i'); if (badge) badge.textContent = why; return; }
     const ok = g.powerReady('roar');
     if (ok && !b.disabled) return;               // พร้อมอยู่แล้ว ไม่ต้องอัปเดตซ้ำทุกวิ
@@ -4348,7 +4351,7 @@ function openKinAfter(k) {
   const row = Z2_KIN_BY_KEY[k], rec = g.kinDone?.[k], nid = `kin-after-${k}`;
   if (!row || !rec) { g.ackNotice(nid); return; }
   pauseForDlg();
-  const en = getLang() === 'en', pickL = (th, e) => (en && e) || th;
+  const en = getLang() === 'en', pickL = (th, e) => !en ? th : e || (Array.isArray(th) ? th.map(line => tx(line)) : tx(th));
   const soul = standingOf(NOTICES[`kin-${k}`]?.art);                       // the relative's own drawing: what the talk is about
   const paint = () => {
     const chosen = rec.choice != null;
@@ -4360,7 +4363,7 @@ function openKinAfter(k) {
         act:() => { rec.choice = i; g.payKinReward(k); g.kinChoiceMade?.(k, rec.choice); g.save(); paint(); } }));
     dlg.replaceChildren(); openDlg('story-talk notice-scene kin-after');
     renderStoryTalk(dlg, scriptLines(rows.join('\n'), talkContext({ soul }), pickL(row.notice.title, row.notice.en?.title)),
-      { scene:{ sceneId:`notice:kin-after-${k}`, soulArt:soul, partner:'soul' }, actions, extraHtml:chosen && row.reward ? `<p class="hint">${esc(g.kinRewardText(k, en))}</p>` : '' });
+      { scene:{ sceneId:`notice:kin-after-${k}`, soulArt:soul, partner:'soul' }, actions, extraHtml:chosen && row.reward ? `<p class="hint">${esc(g.kinRewardText(k, en, en ? itemName : null))}</p>` : '' });
   };
   paint();
   onDlgClose(() => { if (rec.choice != null && g.notices.includes(nid)) g.ackNotice(nid); });
@@ -4398,10 +4401,10 @@ function openBoonEventIfDue() {
 /** Z2-EVENTS fakecup: the crew member who knows the cup tells the truth himself (a second orb next to Satori's). */
 function kinAssistHtml(s) {
   if (!s?.assist) return '';
-  const why = g.kinAssistWhy(s), crew = Z2_KIN_BY_KEY[s.kin]?.crew, src = crew ? artUrl(`crew-${crew}-profile`) : '';
+  const why = tx(g.kinAssistWhy(s)), crew = Z2_KIN_BY_KEY[s.kin]?.crew, src = crew ? artUrl(`crew-${crew}-profile`) : '';
   return `<div class="kan-orb kin-orb${why ? ' is-off' : ''}" data-kin-orb>
-    <button type="button" class="kan-orb-btn" data-kin-assist ${why ? 'disabled' : ''} aria-label="${esc(s.assist.label + (why ? ' · ' + why : ''))}" title="${esc(s.assist.label + (why ? '\n' + why : '\nไม่เสียพลังเวท ไม่เสียกรรม'))}">${src ? `<img src="${esc(src)}" alt="" onerror="this.remove()">` : '🔎'}</button>
-    <b class="kan-orb-label">${esc(s.assist.label)}</b>${why ? `<small class="keeper-role-why kan-orb-why">${esc(why)}</small>` : ''}</div>`;
+    <button type="button" class="kan-orb-btn" data-kin-assist ${why ? 'disabled' : ''} aria-label="${esc(tx(s.assist.label) + (why ? ' · ' + why : ''))}" title="${esc(tx(s.assist.label) + (why ? '\n' + why : getLang()==='en' ? '\nNo magic or karma cost' : '\nไม่เสียพลังเวท ไม่เสียกรรม'))}">${src ? `<img src="${esc(src)}" alt="" onerror="this.remove()">` : '🔎'}</button>
+    <b class="kan-orb-label">${esc(tx(s.assist.label))}</b>${why ? `<small class="keeper-role-why kan-orb-why">${esc(why)}</small>` : ''}</div>`;
 }
 function openStoryNotice(id) {
   if (id.startsWith('kin-after-')) { openKinAfter(id.slice('kin-after-'.length)); return; }
@@ -4413,11 +4416,15 @@ function openStoryNotice(id) {
     n = { ...n, text:f(n.text), ...(n.en ? { en:{ ...n.en, text:f(n.en.text) } } : {}) };
   }
   const repeat = id.startsWith('kin-') ? g.kinRepeatLine(id.slice(4)) : '';      // Z2: the same soul a second time (old bandit case)
-  if (repeat) n = { ...n, detail:`${repeat}\n${n.detail}` };
   pauseForDlg();
   let detail = false;
   if (id==='nurse-ledger' && getLang()==='en') n={...n,title:tx(n.title),text:tx(n.text),button:tx(n.button)};
   if (n.en && getLang() === 'en') n = { ...n, ...n.en };   // T4: notices that carry an English block (R1 A / R2 A) show it
+  if (getLang() === 'en' && (id.startsWith('kin-') || id.startsWith('z2-'))) {
+    n = { ...n, title:tx(n.title), text:tx(n.text), button:tx(n.button),
+      detail:n.detail?.split('\n').map(line => tx(line)).join('\n') };
+  }
+  if (repeat) n = { ...n, detail:`${tx(repeat)}\n${n.detail}` };
   if (n.talk) { openNoticeTalk(id, n); return; }
   if (typeof keepRoadBehind === 'function') keepRoadBehind();
   if (id === 'weapon-kusanagi-received') {

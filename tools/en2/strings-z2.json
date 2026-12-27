@@ -332,7 +332,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "The file tells only one side of the story. I dispute the exaggerations."
   },
   {
     "id": "d24fdafa7e602f41e3c2",
@@ -364,7 +365,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I stand by my account."
   },
   {
     "id": "14c34e1e1915ad8e0734",
@@ -396,7 +398,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Judge me without regard to rank, fame or dress."
   },
   {
     "id": "31eaa9207387677bf668",
@@ -411,7 +414,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Weigh the rest of the evidence by its effect on others."
   },
   {
     "id": "6e6b463aa90ec3c53fbb",
@@ -426,7 +430,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Bell Tower Keeper"
   },
   {
     "id": "d9a928f37b3f7d2d5e14",
@@ -441,7 +446,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Former temple pupil"
   },
   {
     "id": "90cc4176683690323bdd",
@@ -456,7 +462,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Quiet and unassuming. Lived at the temple for years without quarrelling with anyone."
   },
   {
     "id": "21f70e0aa61a3027ba18",
@@ -471,7 +478,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Set fire to the temple’s historic storehouse, destroying the entire building."
   },
   {
     "id": "dbe993685ebbcfb62709",
@@ -486,7 +494,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Was ill and felt worthless whenever the temple community praised the building more than him."
   },
   {
     "id": "5160257acc6036e03fac",
@@ -501,7 +510,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Cared for sick people at the temple without asking for payment."
   },
   {
     "id": "a883696adf09080b2ed2",
@@ -516,7 +526,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "“I know I destroyed something everyone loved. But I couldn’t bear being invisible any longer.”"
   },
   {
     "id": "3868032f7d0bbcd5f08e",
@@ -531,7 +542,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "The fire started on its own that night. I never meant to burn anything."
   },
   {
     "id": "aa1a4e28444f0178741d",
@@ -546,7 +558,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Nira’s questions reveal that he was ill and felt inferior every time the temple praised the building more than him."
   },
   {
     "id": "e939d9aeb65e7c5b7165",
@@ -561,7 +574,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I admit it. I set the old storehouse on fire."
   },
   {
     "id": "65248af47f2e1530610a",
@@ -576,7 +590,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I cared for the sick at the temple and expected nothing in return."
   },
   {
     "id": "e047acd243a18deb72db",
@@ -591,7 +606,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I couldn’t bear being invisible any longer."
   },
   {
     "id": "ee53d62af312bbb9a28c",
@@ -606,7 +622,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "The Favoured Minister"
   },
   {
     "id": "0757295136992b94dfe1",
@@ -621,7 +638,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Former court official"
   },
   {
     "id": "5b404b73607d63fbc517",
@@ -636,7 +654,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Reported for duty on time every day and enjoyed the court’s complete trust."
   },
   {
     "id": "8b43825b0ad973e53b95",
@@ -651,7 +670,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Accepted bribes in exchange for government posts."
   },
   {
     "id": "02222df90ac03f4c0776",
@@ -666,7 +686,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Prolonged a border war to secure more funding, costing people their lives needlessly."
   },
   {
     "id": "df0fd06fda33bf8bdf69",
@@ -681,7 +702,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Ran a relief kitchen for disaster victims one winter."
   },
   {
     "id": "55213d08dfcb79ae0443",
@@ -696,7 +718,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "“I served the realm all my life. Those payments were simply the custom of the court.”"
   },
   {
     "id": "9643a225aabc46867456",
@@ -711,7 +734,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Every increase in the border budget was for the security of the realm."
   },
   {
     "id": "39b4f39a0fd370173e33",
@@ -726,7 +750,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Nira’s questions reveal that he prolonged the war solely to secure more funding."
   },
   {
     "id": "0144acfc955f5683ba19",
@@ -741,7 +766,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I took money in exchange for government posts. I won’t deny it."
   },
   {
     "id": "fd8d5acb0af80e942506",
@@ -756,7 +782,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I set up a kitchen to feed disaster victims one winter."
   },
   {
     "id": "67784aa8a1639cebf887",
@@ -771,7 +798,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I regarded those payments as a normal court custom."
   },
   {
     "id": "b0513ce99e639ea21be8",
@@ -786,7 +814,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Lord of the Northern Palace"
   },
   {
     "id": "300e471daadfe94ed9d2",
@@ -801,7 +830,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Former ruler"
   },
   {
     "id": "26d8094b74ff1312eec0",
@@ -816,7 +846,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Insisted every order was meant to win justice for his falsely accused mother."
   },
   {
     "id": "1d2bf53bee53b560bf52",
@@ -831,7 +862,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Purged officials who criticised the court."
   },
   {
     "id": "8816d2d760cefc163cf0",
@@ -846,7 +878,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Forced young women into service and seized a school for his own pleasure."
   },
   {
     "id": "27f7f1fa3b30d229cda2",
@@ -861,7 +894,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Waived taxes during a drought."
   },
   {
     "id": "80cced7cfd181ea97114",
@@ -876,7 +910,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "“Those people ruined my family. I only gave them a taste of what they did to us.”"
   },
   {
     "id": "175ab7d935a1c5700195",
@@ -891,7 +926,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "The purge was necessary to keep peace at court."
   },
   {
     "id": "7ef64def178401099782",
@@ -906,7 +942,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Nira’s questions reveal that he forcibly confined young women in his household."
   },
   {
     "id": "3d2fba4525699ee7dad9",
@@ -921,7 +958,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I admit I purged officials who spoke out against the court."
   },
   {
     "id": "3272317e7895a7d9687c",
@@ -936,7 +974,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "In the year of the great drought, I waived taxes throughout the realm."
   },
   {
     "id": "ded7ae1b48047dabd555",
@@ -951,7 +990,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I did it to avenge my mother. She was falsely accused."
   },
   {
     "id": "5d07206814f9b146b1e3",
@@ -966,7 +1006,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "The Medicine Chest Merchant"
   },
   {
     "id": "e3dfb0e9c1f2e90ac38c",
@@ -981,7 +1022,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Former overseas trader"
   },
   {
     "id": "bd5f257f57acb3925191",
@@ -996,7 +1038,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Began as a ship’s doctor and built a shipping business that employed people in several towns."
   },
   {
     "id": "4432edcec5ea88682587",
@@ -1011,7 +1054,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Sold addictive drugs knowing they devastated communities."
   },
   {
     "id": "3a0aa1f1fdb76703d3a9",
@@ -1026,7 +1070,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Used his influence to secure military protection for his trade."
   },
   {
     "id": "9cf94fdd9e3b4bf54495",
@@ -1041,7 +1086,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Treated poor sailors free of charge."
   },
   {
     "id": "b0a904035144277be1e0",
@@ -1056,7 +1102,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "“I sold what people wanted. I never forced anyone to buy it.”"
   },
   {
     "id": "f296e446e101d6d648ae",
@@ -1071,7 +1118,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I simply supplied what the market demanded."
   },
   {
     "id": "ffbf7f841f1c2986d047",
@@ -1086,7 +1134,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Nira’s questions reveal that he used his influence to get government troops to protect his business."
   },
   {
     "id": "3904f56246543907fd0f",
@@ -1101,7 +1150,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Yes, I sold goods I knew were destroying communities."
   },
   {
     "id": "c3c712a4f37dafd3e1b6",
@@ -1116,7 +1166,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I never charged poor sailors for treatment."
   },
   {
     "id": "9d4123fa695f89d75daf",
@@ -1131,7 +1182,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I never forced anyone to buy my goods."
   },
   {
     "id": "a96ea313eba7d333577c",
@@ -1146,7 +1198,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Field Laboratory Director"
   },
   {
     "id": "aada2392b9b557021a6e",
@@ -1161,7 +1214,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Former epidemic research chief"
   },
   {
     "id": "3737b0519c87d61e854c",
@@ -1176,7 +1230,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Entrusted by the authorities with finding ways to control outbreaks in quarantine areas."
   },
   {
     "id": "a5e969903ae1d4ee680f",
@@ -1191,7 +1246,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Confined patients to a research site without disclosing the true risks."
   },
   {
     "id": "e01c850d7d08c84968d7",
@@ -1206,7 +1262,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Tested dangerous substances on patients who could not refuse and destroyed the evidence to escape blame."
   },
   {
     "id": "c0956b6cad99c66094c1",
@@ -1221,7 +1278,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Helped stop an outbreak in a camp."
   },
   {
     "id": "9f1bb6f5a76796262e31",
@@ -1236,7 +1294,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "“My work would save lives for generations. Will you give me no credit for the lives I saved?”"
   },
   {
     "id": "fa0da628aa5dfe52e562",
@@ -1251,7 +1310,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "All my research followed proper scientific procedures."
   },
   {
     "id": "2c2653f3b01434a0925c",
@@ -1266,7 +1326,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Nira’s questions reveal that he tested dangerous substances on patients who could not refuse, then destroyed the evidence."
   },
   {
     "id": "9aa12229d2f345a722fa",
@@ -1281,7 +1342,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I admit I confined patients to the research site without telling them the true risks."
   },
   {
     "id": "588b24b967a7141c445e",
@@ -1296,7 +1358,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "My intervention saved a camp from an epidemic."
   },
   {
     "id": "a41da507da1357562d69",
@@ -1311,7 +1374,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I did this work to save many lives in the future."
   },
   {
     "id": "38b60f7adc9093c27a49",
@@ -1326,7 +1390,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "The Doomsday Prophet"
   },
   {
     "id": "770197ecf3e4bda23ad1",
@@ -1341,7 +1406,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Former cult leader"
   },
   {
     "id": "0209116e82a8b02b1526",
@@ -1356,7 +1422,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "His followers believed he could foresee disaster and show everyone the way to safety."
   },
   {
     "id": "44ce8e61675d6b9292c2",
@@ -1371,7 +1438,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Persuaded followers to sell their homes and land and give everything to the group in preparation for the end of the world."
   },
   {
     "id": "8e79f53258260c32c27e",
@@ -1386,7 +1454,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "When the prophecy failed, he fled with everything, leaving his followers destitute."
   },
   {
     "id": "ab3f3895439dd10a46c2",
@@ -1401,7 +1470,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Opened a shelter for homeless people."
   },
   {
     "id": "a862797cf7a9998c32c2",
@@ -1416,7 +1486,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "“They chose to follow me because the world outside never listened to them.”"
   },
   {
     "id": "0a585238ecacee04ed71",
@@ -1431,7 +1502,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "My prophecies were only meant to warn people of danger."
   },
   {
     "id": "c6cfb775ccc7ebde87d1",
@@ -1446,7 +1518,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Nira’s questions reveal that when the prophecy failed, he fled with the money and left his followers penniless."
   },
   {
     "id": "2aca33004207ff02727c",
@@ -1461,7 +1534,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I did urge my followers to sell their homes and land and give the proceeds to our group."
   },
   {
     "id": "c6d3d02f66531b5ba04a",
@@ -1476,7 +1550,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I opened a shelter for people who had nowhere to live."
   },
   {
     "id": "bedbed193183a7aebdc1",
@@ -1491,7 +1566,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "People followed me willingly because nobody had ever listened to them."
   },
   {
     "id": "5e951ef92fe1433b6c86",
@@ -1506,7 +1582,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Upstream Factory Manager"
   },
   {
     "id": "08625014de1022d8698c",
@@ -1521,7 +1598,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Former chemical plant executive"
   },
   {
     "id": "6c1e39d105ded1b3567d",
@@ -1536,7 +1614,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Her factory provided jobs for the whole town for decades."
   },
   {
     "id": "209b5a2bc7b3083f1efa",
@@ -1551,7 +1630,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Discharged industrial waste into the community’s drinking and household water supply."
   },
   {
     "id": "389e0d6f0826ffa423a9",
@@ -1566,7 +1646,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Knew the wastewater readings were abnormal. She buried the results and paid sick residents to keep quiet instead of halting production."
   },
   {
     "id": "83934b940238b72a6911",
@@ -1581,7 +1662,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Set up a scholarship fund for workers’ children."
   },
   {
     "id": "b9c18840ab7febba16f5",
@@ -1596,7 +1678,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "“Had I closed the factory that day, the whole town would have gone hungry.”"
   },
   {
     "id": "f1b43d179bd798eb68e1",
@@ -1611,7 +1694,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "The waste levels were still manageable at the time."
   },
   {
     "id": "dc1c5e08edf4d40a8095",
@@ -1626,7 +1710,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Nira’s questions reveal that she knew the readings were abnormal, suppressed the results and paid sick residents for their silence."
   },
   {
     "id": "1aafb11271b9508b0cec",
@@ -1641,7 +1726,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I admit I let waste enter the community’s water supply."
   },
   {
     "id": "d86e4b87701c374a8092",
@@ -1656,7 +1742,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "My fund helped the workers’ children stay in school."
   },
   {
     "id": "744b4c055a31ceae2755",
@@ -1671,7 +1758,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "If I’d stopped production, the whole town would have gone hungry."
   },
   {
     "id": "a5725be7b40743a09cce",
@@ -1686,7 +1774,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Head of a Private Medical Depot"
   },
   {
     "id": "af41f77f3186ca63855b",
@@ -1701,7 +1790,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Former medical supplies executive"
   },
   {
     "id": "ddafa681e7224bb034c1",
@@ -1716,7 +1806,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Supplied affordable antibiotics so remote hospitals never ran short."
   },
   {
     "id": "58735f248161b16749ad",
@@ -1731,7 +1822,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Sold cheap, expired antibiotics to remote hospitals."
   },
   {
     "id": "9dcb6d0e92ddbc51dfee",
@@ -1746,7 +1838,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Knew the medicines were ineffective but kept quiet to protect profits and the company’s reputation."
   },
   {
     "id": "784ec8bc3322187c636a",
@@ -1761,7 +1854,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Donated equipment to several rural hospitals."
   },
   {
     "id": "6686f753696513b4c2f4",
@@ -1776,7 +1870,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "“Even the cheapest medicine is better than none. Would you have me leave them with nothing to treat their patients?”"
   },
   {
     "id": "8522d836a6c796bf15c1",
@@ -1791,7 +1886,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "The manufacturer assured me every shipment met the standards."
   },
   {
     "id": "715b44ce32adb56a6309",
@@ -1806,7 +1902,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Nira’s questions reveal that he knew the medicines were ineffective but kept quiet to protect his profits."
   },
   {
     "id": "994240c3c611e1f3dea8",
@@ -1821,7 +1918,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "It’s true I sold cheap, expired antibiotics to remote hospitals."
   },
   {
     "id": "70e47f12cf7048edf73c",
@@ -1836,7 +1934,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I donated equipment to several rural hospitals."
   },
   {
     "id": "a4539904f63649c7452e",
@@ -1851,7 +1950,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Even the cheapest medicine is better than none. Would you leave those hospitals with nothing?"
   },
   {
     "id": "1e964b3c120eea3d93e0",
@@ -1866,7 +1966,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Chairman of a Longstanding Machinery Firm"
   },
   {
     "id": "2fec8c9bbaf7af494459",
@@ -1881,7 +1982,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Former head of a family business"
   },
   {
     "id": "52305e2b395f2965bc73",
@@ -1896,7 +1998,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Kept the old company afloat and saved thousands of jobs through several crises."
   },
   {
     "id": "51e84b4f697cfdb0ec84",
@@ -1911,7 +2014,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Secretly diverted company and customer funds into overseas accounts for years."
   },
   {
     "id": "a5b9fd10e7afaf9e63d9",
@@ -1926,7 +2030,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Forged sales contracts to cover figures he could not substantiate."
   },
   {
     "id": "5b3f1fe7fa0ac1e07cae",
@@ -1941,7 +2046,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Never cut salaries and regularly helped junior workers."
   },
   {
     "id": "f97690f0f4b0660ee038",
@@ -1956,7 +2062,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "“Had the truth come out that day, the company would have collapsed and innocent people would have lost their jobs.”"
   },
   {
     "id": "9a9db16b46e5a039ce31",
@@ -1971,7 +2078,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "The discrepancies were simply a matter of standard accounting practice."
   },
   {
     "id": "dab1ec2aa70866d3852f",
@@ -1986,7 +2094,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Nira’s questions reveal that he forged sales contracts to conceal figures he could not substantiate."
   },
   {
     "id": "e19b8a74f784c37a4799",
@@ -2001,7 +2110,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I know very little about figures or accounts."
   },
   {
     "id": "aab6ab77b90c20ce229f",
@@ -2016,7 +2126,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I never once cut a junior employee’s pay."
   },
   {
     "id": "29d749f02a73312b7e0f",
@@ -2031,7 +2142,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Had I disclosed it then, thousands of innocent people would have lost their jobs overnight."
   },
   {
     "id": "7423d639484cf8215fa1",
@@ -2046,7 +2158,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Heiress of the Sealed House"
   },
   {
     "id": "24397f4e2265fdd8d8a3",
@@ -2061,7 +2174,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Former carer for her elderly father"
   },
   {
     "id": "9522d9afa9af40312204",
@@ -2076,7 +2190,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Neighbours often saw her running errands for her father."
   },
   {
     "id": "48dbb54d606bafaea5d6",
@@ -2091,7 +2206,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Concealed her father’s death to prevent the house being divided up and sold."
   },
   {
     "id": "51ad854d03c5b3ec8a50",
@@ -2106,7 +2222,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Forged her father’s signature on the property transfer after he died."
   },
   {
     "id": "1d06a93bf78b4b6a665e",
@@ -2121,7 +2238,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Cared for her father alone during his illness."
   },
   {
     "id": "d1886b8afa110ec7826d",
@@ -2136,7 +2254,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "“I was afraid I’d lose the house if my siblings found out he was gone.”"
   },
   {
     "id": "69ab264eb5fe50dc6a80",
@@ -2151,7 +2270,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I couldn’t bring myself to tell anyone Father had really gone."
   },
   {
     "id": "2820dc09495177db48ca",
@@ -2166,7 +2286,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Nira’s questions reveal that she forged her father’s signature on the property transfer after his death."
   },
   {
     "id": "6b91f0cc35a760f95d1b",
@@ -2181,7 +2302,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I admit I kept Father’s death a secret to stop the house being divided up and sold."
   },
   {
     "id": "63c80d0542d901b629fa",
@@ -2196,7 +2318,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "When Father was gravely ill, I cared for him all alone."
   },
   {
     "id": "9335e148bb32c051fb43",
@@ -2211,7 +2334,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I feared losing the house if my siblings learned he’d died."
   },
   {
     "id": "ff150404d306378c3635",
@@ -2226,7 +2350,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Owner of Prosperity Sauce Works"
   },
   {
     "id": "ab18d5eea73f72e8b7ae",
@@ -2241,7 +2366,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Former food industry executive"
   },
   {
     "id": "a4c0d2793abb5e1e171b",
@@ -2256,7 +2382,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Produced affordable food for poor families across several towns."
   },
   {
     "id": "007d50896ceebe746044",
@@ -2271,7 +2398,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Used expired ingredients and falsified production dates to pass inspection."
   },
   {
     "id": "91bebf5438127c33bb20",
@@ -2286,7 +2414,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Withheld illness reports until the entire shipment had gone out."
   },
   {
     "id": "36fe4c3db266d5e6bae0",
@@ -2301,7 +2430,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Distributed food in disaster areas."
   },
   {
     "id": "9609edd45ece977118e0",
@@ -2316,7 +2446,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "“The production team assured me the ingredients were still safe to eat. I believed them.”"
   },
   {
     "id": "3faf800943740ebb524d",
@@ -2331,7 +2462,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "The production team assured me the ingredients were still fit to eat."
   },
   {
     "id": "68be5de55e9dae53b644",
@@ -2346,7 +2478,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Nira’s questions reveal that she withheld illness reports until all the goods had gone out."
   },
   {
     "id": "268fa5c4d3aee504de11",
@@ -2361,7 +2494,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I admit I used expired ingredients and changed the production dates to pass inspection."
   },
   {
     "id": "b4648d490760a69b9a6a",
@@ -2376,7 +2510,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I distributed food to people in disaster areas."
   },
   {
     "id": "eb3a9a94cdaf41b8b8be",
@@ -2391,7 +2526,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I believed the production team when they told me the ingredients were safe."
   },
   {
     "id": "22e9777af8f9e92f7907",
@@ -2406,7 +2542,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Medicine Inspector"
   },
   {
     "id": "8dd545b1ad98480ec91c",
@@ -2421,7 +2558,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Former municipal drug regulator"
   },
   {
     "id": "1f0272f30b6e4cb375b8",
@@ -2436,7 +2574,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Expedited essential medicines so rural patients received treatment sooner."
   },
   {
     "id": "0b4fea5a06bce5920c6f",
@@ -2451,7 +2590,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Accepted gifts from suppliers to move their applications ahead of others."
   },
   {
     "id": "45e51b844a3bebe3120e",
@@ -2466,7 +2606,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Medicines fast-tracked for approval were later found to be substandard and caused deaths."
   },
   {
     "id": "fac2af0fc119391d48cf",
@@ -2481,7 +2622,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Championed a low-cost generic medicines programme."
   },
   {
     "id": "42fc2e5d15d8394d9037",
@@ -2496,7 +2638,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "“I had every document. The experts were the ones who certified them.”"
   },
   {
     "id": "7fd92ff91f86dd213dfe",
@@ -2511,7 +2654,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I merely approved the paperwork the experts submitted."
   },
   {
     "id": "cb832e731cef27e11461",
@@ -2526,7 +2670,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Nira’s questions reveal that the medicines given priority later failed quality checks and caused deaths."
   },
   {
     "id": "e6b8145337acb7036790",
@@ -2541,7 +2686,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Yes, I accepted gifts from suppliers to move their applications up the queue."
   },
   {
     "id": "d2ba04b192e207b41aef",
@@ -2556,7 +2702,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "My efforts got a low-cost generic medicines programme off the ground."
   },
   {
     "id": "5b74a519f4bff29f6623",
@@ -2571,7 +2718,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I had all the paperwork. The experts signed off on it themselves."
   },
   {
     "id": "7ed1ac43d9d7a206c91a",
@@ -2586,7 +2734,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Kingpin of the Shadow Docks"
   },
   {
     "id": "8f8af5361436ea56c2a7",
@@ -2601,7 +2750,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Former transport network owner"
   },
   {
     "id": "64403a424a5ed0d9e7b8",
@@ -2616,7 +2766,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Built docks and warehouses that helped a coastal town flourish."
   },
   {
     "id": "1f45109c49d06370a835",
@@ -2631,7 +2782,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Smuggled untaxed goods through a network of officials."
   },
   {
     "id": "99a6353e9e259b5d360b",
@@ -2646,7 +2798,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Bought off entire agencies and threatened those who refused to cooperate."
   },
   {
     "id": "313e54d41a654457fb15",
@@ -2661,7 +2814,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Paid to repair a wooden bridge so villagers could cross the canal."
   },
   {
     "id": "801355bb81c6b64f6d10",
@@ -2676,7 +2830,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "“I stole nothing. I just got goods through the docks faster.”"
   },
   {
     "id": "a5b338975703439538c2",
@@ -2691,7 +2846,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Goods at my docks received the usual assistance."
   },
   {
     "id": "0a1a9f0b26257a705835",
@@ -2706,7 +2862,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Nira’s questions reveal that he bought off agencies and threatened anyone who refused to cooperate."
   },
   {
     "id": "db7cb60965c0e0fcf7e7",
@@ -2721,7 +2878,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I admit I used a network of officials to smuggle goods past customs."
   },
   {
     "id": "ed0a32f46f1fa923653d",
@@ -2736,7 +2894,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I paid to repair the wooden bridge across the villagers’ canal."
   },
   {
     "id": "98eb309ff696143fb991",
@@ -2751,7 +2910,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I stole nothing. I just sped up the flow of goods."
   },
   {
     "id": "372e83b91ca83f251f6d",
@@ -2766,7 +2926,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "The Rising Professor"
   },
   {
     "id": "cc1040ad3b9c001875ad",
@@ -2781,7 +2942,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Former agricultural researcher"
   },
   {
     "id": "4df9fd7116b7379b1e2d",
@@ -2796,7 +2958,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Celebrated for discovering a crop variety that multiplied yields several times over."
   },
   {
     "id": "6272d82fb5baa48c2303",
@@ -2811,7 +2974,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Published experimental results based on invented data."
   },
   {
     "id": "db004fd2713d0aef56c9",
@@ -2826,7 +2990,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Spent research funds on evidence he knew did not exist."
   },
   {
     "id": "385d46ad510d65f70d65",
@@ -2841,7 +3006,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Tutored students of limited means for free."
   },
   {
     "id": "eb02a5589e8f7bfae830",
@@ -2856,7 +3022,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "“Didn’t my work give a whole country the courage to dream?”"
   },
   {
     "id": "3981cc9671f279ad493a",
@@ -2871,7 +3038,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "My team always confirmed my results."
   },
   {
     "id": "c00975d18b723eec8e37",
@@ -2886,7 +3054,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Nira’s questions reveal that he spent research funds on evidence he knew was false."
   },
   {
     "id": "376a720d4722b57df458",
@@ -2901,7 +3070,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I’ve worked on this experiment since I was a young man."
   },
   {
     "id": "8b4c8f9633139303f049",
@@ -2916,7 +3086,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I tutored students who couldn’t afford lessons for free."
   },
   {
     "id": "457919927fbe77c2fbed",
@@ -2931,7 +3102,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "My work gave people the courage to dream."
   },
   {
     "id": "f7fc643dd291374566f4",
@@ -2946,7 +3118,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "The Unofficial Adviser"
   },
   {
     "id": "c8ffac4debdf0dc7d0a2",
@@ -2961,7 +3134,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Former personal secretary to a business magnate"
   },
   {
     "id": "00d91cbbf5d8f5a2df6a",
@@ -2976,7 +3150,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Held no official position. Her name never appeared in company records."
   },
   {
     "id": "47572e38493b54ac0b0b",
@@ -2991,7 +3166,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Embezzled money donated for disaster relief."
   },
   {
     "id": "236040d28c0f21e7fb8a",
@@ -3006,7 +3182,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Placed friends in influential posts despite having no authority to make appointments."
   },
   {
     "id": "d3e888c100d6a0bed07a",
@@ -3021,7 +3198,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Helped coordinate funding for a disaster relief effort."
   },
   {
     "id": "4c90d894eb2e541b3744",
@@ -3036,7 +3214,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "“If I held no office, how could I give anyone orders?”"
   },
   {
     "id": "93b1e416ba4cedb705e4",
@@ -3051,7 +3230,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I only wanted to help. Nobody ever paid me."
   },
   {
     "id": "3bf08b689b2dffc29104",
@@ -3066,7 +3246,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Nira’s questions reveal that she secured key posts for friends without any authority to make appointments."
   },
   {
     "id": "26a0152466cb093328c2",
@@ -3081,7 +3262,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "It was a terrible disaster, Your Honour."
   },
   {
     "id": "ea10d6eee8375d70fc82",
@@ -3096,7 +3278,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I helped coordinate funds that eased the suffering after one disaster."
   },
   {
     "id": "a6b04d2c6f9b57044227",
@@ -3111,7 +3294,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I really did hold no position in the company."
   },
   {
     "id": "3adff8514794013368c2",
@@ -3126,7 +3310,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "The Entrepreneur Behind the Artist"
   },
   {
     "id": "6286c706fb48453813b7",
@@ -3141,7 +3326,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Former transport company owner"
   },
   {
     "id": "a21e0337190e6ac2b2ee",
@@ -3156,7 +3342,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "A photographer who held major exhibitions and donated to the arts."
   },
   {
     "id": "77c71a681189b9f5facc",
@@ -3171,7 +3358,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Cut transport safety spending so severely that a serious accident occurred."
   },
   {
     "id": "c05535c80567332f332e",
@@ -3186,7 +3374,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Used company funds to assume a new identity and flee abroad."
   },
   {
     "id": "7e50617ae228069da7d3",
@@ -3201,7 +3390,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Funded exhibition space for emerging artists."
   },
   {
     "id": "8ad06d7588a4d1c46826",
@@ -3216,7 +3406,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "“I was only an investor. Someone else was responsible for safety.”"
   },
   {
     "id": "4db4efcdf9a284bf9ace",
@@ -3231,7 +3422,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Art was my only interest. I never managed the transport business."
   },
   {
     "id": "4ebdfd8be647c502f411",
@@ -3246,7 +3438,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Nira’s questions reveal that he paid for a new identity with company funds and fled abroad."
   },
   {
     "id": "09b3a914058caa666b2a",
@@ -3261,7 +3454,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I admit I cut safety spending at the transport company."
   },
   {
     "id": "c9d947e6a1d5bbcf1537",
@@ -3276,7 +3470,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "My support gave new artists a place to exhibit."
   },
   {
     "id": "d1f72ef667884be9a657",
@@ -3291,7 +3486,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I was only an investor. Someone else handled safety."
   },
   {
     "id": "8c02b06fe4eaafd2d0f2",
@@ -3306,7 +3502,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Chairman of an Overseas Factory"
   },
   {
     "id": "5d7340ddd21a6d8bbac2",
@@ -3321,7 +3518,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Former industrial executive"
   },
   {
     "id": "56b434b591b681213aa7",
@@ -3336,7 +3534,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "The factory created jobs and made essential goods for many farmers."
   },
   {
     "id": "3f43cc5328da3ff1da9d",
@@ -3351,7 +3550,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Scaled back safety protections at a factory near a residential area."
   },
   {
     "id": "263e960b59a51378f6f4",
@@ -3366,7 +3566,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Paid victims to keep quiet instead of paying court-ordered compensation."
   },
   {
     "id": "37c5eff2ab25e5f9e45e",
@@ -3381,7 +3582,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Donated water pumps to farming villages during a drought."
   },
   {
     "id": "5ee23c070823e4acd960",
@@ -3396,7 +3598,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "“I wasn’t at the factory that day. I never personally ordered anyone to lower standards.”"
   },
   {
     "id": "8a6564c71e57664473c1",
@@ -3411,7 +3614,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "The factory’s safety systems passed their routine inspections."
   },
   {
     "id": "92e5c92e59d8555a2fb0",
@@ -3426,7 +3630,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Nira’s questions reveal that he paid victims for their silence instead of paying the compensation ordered by the court."
   },
   {
     "id": "747668dac4e72f500edd",
@@ -3441,7 +3646,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I admit I scaled back safety measures at the factory near the community."
   },
   {
     "id": "955c1af80d8b310926f8",
@@ -3456,7 +3662,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I donated pumps to farming villages during a drought."
   },
   {
     "id": "c45b6ab6c0f3c93dc27c",
@@ -3471,7 +3678,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I wasn’t there that day, and I never personally ordered the cuts."
   },
   {
     "id": "b6f8cd8f14a3316c0b54",
@@ -3486,7 +3694,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "The Bull Market Guru"
   },
   {
     "id": "a53ba93bc2d0bcea0fb8",
@@ -3501,7 +3710,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Former stockbroker"
   },
   {
     "id": "a2e5e44e65699e4793c1",
@@ -3516,7 +3726,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "The whole town believed he gave ordinary people a chance to grow wealthy by investing."
   },
   {
     "id": "348268883597d15eddf1",
@@ -3531,7 +3742,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Exploited a banking loophole to fund stock price manipulation."
   },
   {
     "id": "e88fb3d8f805881aad90",
@@ -3546,7 +3758,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Urged people to sell their homes and invest despite knowing prices were artificially inflated."
   },
   {
     "id": "d12383138299655c4e01",
@@ -3561,7 +3774,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Taught financial literacy for free."
   },
   {
     "id": "16cbf6a5b19377500f01",
@@ -3576,7 +3790,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "“I never asked anyone for money. They came to me.”"
   },
   {
     "id": "bea5e11b92cef67772ed",
@@ -3591,7 +3806,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I simply used my financial knowledge where the law allowed."
   },
   {
     "id": "fbe5fb02ddcfe96e9f89",
@@ -3606,7 +3822,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Nira’s questions reveal that he urged people to sell their homes knowing the prices were rigged."
   },
   {
     "id": "79ae29fee6310658b277",
@@ -3621,7 +3838,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I admit I exploited a banking loophole to manipulate stock prices."
   },
   {
     "id": "38f23d6a3c903a9ef7ef",
@@ -3636,7 +3854,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I gave the public free lessons in finance."
   },
   {
     "id": "9dd4bcfd8f9f13500abb",
@@ -3651,7 +3870,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I never asked anyone for money. They came to me of their own accord."
   },
   {
     "id": "8a71f3929399383a02c1",
@@ -3666,7 +3886,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Chairman of One Big Family"
   },
   {
     "id": "3e8f3889072b81f346d1",
@@ -3681,7 +3902,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Former conglomerate owner"
   },
   {
     "id": "b13f7a662ccbefa7088c",
@@ -3696,7 +3918,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Called every employee family and always offered generous benefits."
   },
   {
     "id": "ce69081be23e1325943d",
@@ -3711,7 +3934,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Used company funds to build a mansion and host lavish parties for his relatives."
   },
   {
     "id": "548f5b66e467892a55c4",
@@ -3726,7 +3950,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Let subordinates take the blame when accounting irregularities came to light."
   },
   {
     "id": "94e15dcb96967272de16",
@@ -3741,7 +3966,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Personally covered treatment costs for several seriously ill employees."
   },
   {
     "id": "bf5bb0cef5af3ae9c268",
@@ -3756,7 +3982,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "“This family kept everyone fed. Why should I alone answer for it?”"
   },
   {
     "id": "4958adede21e4362ae2a",
@@ -3771,7 +3998,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Every payment was a customary family expense."
   },
   {
     "id": "b17a5ac51895940a407b",
@@ -3786,7 +4014,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Nira’s questions reveal that he let subordinates take the blame when the discrepancies surfaced."
   },
   {
     "id": "9569a4a283a200b48b8b",
@@ -3801,7 +4030,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I admit I used company money to build a mansion and throw lavish parties for my family."
   },
   {
     "id": "7cb85f5729bfc201d87a",
@@ -3816,7 +4046,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I personally paid for several seriously ill employees’ treatment."
   },
   {
     "id": "9a9149ae9e0b6d0f618a",
@@ -3831,7 +4062,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "This family kept everyone fed. Why must I take all the blame?"
   },
   {
     "id": "712d1776c4d2c56f62c3",
@@ -3846,7 +4078,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Wind Deva"
   },
   {
     "id": "ec85ab7e5460c11d625c",
@@ -3861,7 +4094,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Wukong"
   },
   {
     "id": "fa639b2c1925833c6b73",
@@ -3892,7 +4126,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Frenzied Demons"
   },
   {
     "id": "16326a8a51e1c2224d90",
@@ -3971,7 +4206,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Eastern General of the Chain · Inspector of the Eastern Branch"
   },
   {
     "id": "63b18858d2ccbc57ec0c",
@@ -3986,7 +4222,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "\"This chain tests your discipline. Pass my inspection before you take command here.\""
   },
   {
     "id": "9143cf0933103603240a",
@@ -4001,7 +4238,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "\"Your discipline rivals that of any officer born in the East.\""
   },
   {
     "id": "8eb181c90d7fbfbe12cc",
@@ -4016,7 +4254,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "\"I hand command of this branch over to you.\""
   },
   {
     "id": "fd58cb73f1c0c1716b47",
@@ -4031,7 +4270,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "\"You aren’t ready. Go train, then come back.\""
   },
   {
     "id": "cff7d058b05651af6054",
@@ -4046,7 +4286,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Here the bells speak a language you don’t know. The queue is three times as long as in Suvarnabhumi, "
   },
   {
     "id": "cb01bc60ad176eb9ee58",
@@ -4061,7 +4302,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "and not one reaper at this branch will meet your eyes."
   },
   {
     "id": "392040193ccded98688e",
@@ -4108,7 +4350,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Zone 2 Chief · Keeper of the Eastern Throne"
   },
   {
     "id": "03ff0536bb0566056186",
@@ -4171,7 +4414,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Goku, warden of the East, struggles with writing. One of his team helps him put a letter into your hands."
   },
   {
     "id": "c0ed8aa98efc24b507e8",
@@ -4186,7 +4430,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Letter (Goku): \"To the new warrant bearer. My name is Goku. I’m the warden of the East. Writing is hard for me, so one of my team is helping me. I have one request. My former assistant has just joined your queue. I can’t bring myself to carry out his sentence or tell anyone why. Please judge him yourself. May I stand quietly beside the dais?\""
   },
   {
     "id": "117bce378bebb2135406",
@@ -4201,7 +4446,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Goku: \"You came. Thirty years I forged shackles to order. Never once asked who’d wear them. My assistant was ordered to shackle a man everyone knew was innocent. He knew it too, and kept quiet.\""
   },
   {
     "id": "009d2da03ffca039cefb",
@@ -4216,7 +4462,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Goku: \"I taught him that myself. A smith has hands, no voice.\""
   },
   {
     "id": "dfd4f329b20374d1e9fa",
@@ -4231,7 +4478,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Goku stands silent beside the dais until you finish judging the smith’s assistant."
   },
   {
     "id": "eb2770f469f2116e055a",
@@ -4246,7 +4494,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Goku: \"Now you’ve ruled, I have one question. Can someone like me still forge shackles? If I can, how should I go about it?\""
   },
   {
     "id": "afef78fce9a7e6fe53fd",
@@ -4261,7 +4510,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Goku: \"If you meet other wardens, tell them too much force only teaches hatred. Silence teaches nothing either.\""
   },
   {
     "id": "bb5b9870fbb334412214",
@@ -4308,7 +4558,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Goku: \"I’ve always been able to read. I just never read aloud. From now on, I’ll read out the name on every warrant before I forge the shackles.\""
   },
   {
     "id": "c7b5ac30c5fca650cf87",
@@ -4323,7 +4574,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Goku: \"Easy for you to say. But you have my word. I’ll take a shift burning old warrants instead. See how it goes.\""
   },
   {
     "id": "2a7a1a2a4691b0b53170",
@@ -4354,7 +4606,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Letter (Satori): \"My lord, I am Satori, file reader of the East. I have read a prisoner’s mind and know exactly what he hides. I ask one thing. Please don’t make me tell you. Find the truth in your own way.\""
   },
   {
     "id": "5363f8a13ea5f284be4c",
@@ -4369,7 +4622,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Satori: \"Reading a mind is one thing. Understanding it is another. I thought my gift could help people until I realised some people didn’t want to be read.\""
   },
   {
     "id": "02f4b9573e9239abc0e1",
@@ -4384,7 +4638,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Satori: \"This man hasn’t spoken in eleven years. I know whom his silence protects. If I tell you, you’ll know something he never gave anyone permission to know.\""
   },
   {
     "id": "164d5a97f02a4eab4c92",
@@ -4399,7 +4654,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Satori: \"I’ve already made one mistake. I read his mind without asking. Now the fear he buried for eleven years is awake. I can feel it standing behind him all the time.\""
   },
   {
     "id": "0c3d31b96f0de422ca76",
@@ -4414,7 +4670,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Satori: \"Leave his secret alone and the verdict will be harsh, based only on what you can see. Use the mirror and his fear will grow stronger. I can’t choose for you. I can promise you won’t face it alone.\""
   },
   {
     "id": "09aa55a8f02a818b4402",
@@ -4429,7 +4686,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Satori: \"You’ve ruled. I won’t ask whether you did as I asked. I want to know if you’d like this man to have a voice of his own.\""
   },
   {
     "id": "b46dd625fbbfd0863c0a",
@@ -4444,7 +4702,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Satori: \"Either choice is yours. But his fear is awake. Whether he speaks or stays silent, we must face it first. Let me stand beside you.\""
   },
   {
     "id": "2e7784c89f7a5c95d582",
@@ -4459,7 +4718,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Satori: \"I’ll still read every file twice and ask one more question. Next time, though, I’ll start by asking whether I may read the person’s mind.\""
   },
   {
     "id": "a557d94df775da338a24",
@@ -4506,7 +4766,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Satori writes a statement for the prisoner, leaving out his sister’s name. The prisoner nods."
   },
   {
     "id": "2fa66989e53e4a163433",
@@ -4521,7 +4782,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "The prisoner remains silent, but bows his head to you once."
   },
   {
     "id": "e14638baa22745833b7a",
@@ -4552,7 +4814,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Golden Smoke Merchant: \"You got me out of the celestial prison. I hate owing anyone.\""
   },
   {
     "id": "f49f1f071f89b0843a45",
@@ -4567,7 +4830,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Golden Smoke Merchant: \"Some of the provisions and tea I sold you cost me nothing. They drifted in on smoke from offerings families made to the dead. They belong to someone. I never told you what belonged to whom.\""
   },
   {
     "id": "91c21ac8e4ed5ee3a6f6",
@@ -4582,7 +4846,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Golden Smoke Merchant: \"One of those owners just joined the queue in the East. I daren’t face him alone.\""
   },
   {
     "id": "f0175abd27f566d90f42",
@@ -4597,7 +4862,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Golden Smoke Merchant: \"I’ve always priced things by how badly the buyer needs them. But how can I put a price on someone else’s property? So I looked the other way.\""
   },
   {
     "id": "20503dbe0678f3282fbe",
@@ -4612,7 +4878,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Golden Smoke Merchant: \"The case is closed, but other people’s belongings are still on my stall. What should I do with them?\""
   },
   {
     "id": "ee182d360337c6c94827",
@@ -4627,7 +4894,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Golden Smoke Merchant: \"My prices will stay high, mind you. But from now on, if something belongs to someone, I’ll put a tag on it.\""
   },
   {
     "id": "4494fac246da05ec3f70",
@@ -4674,7 +4942,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Merchant: \"You’re hard on my profits… All right. I’ll return it to its owner for free.\""
   },
   {
     "id": "a22ffd5881ae11a1a7f6",
@@ -4689,7 +4958,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Merchant: \"I’ll take your coins this time and remember why I took them. That item will go back to its owner.\""
   },
   {
     "id": "26147df0a426bdec87ec",
@@ -4720,7 +4990,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Megumi: \"Boon in Suvarnabhumi grew up with me. We fold our hands the same way. I used to offer porridge instead of words until I couldn’t say no to anyone. I don’t want Boon to follow me down that path. Take him this lotus with one message. It’s all right to say no. It isn’t cruel.\""
   },
   {
     "id": "95a9a5bc5e073e661b73",
@@ -4735,7 +5006,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Boon: \"Megumi told me that once. I’ve never dared try… One year, on the day I remember my parents, someone asked for the incense I’d saved. I couldn’t say no. I gave it all away. I’ve never told anyone.\""
   },
   {
     "id": "e128172d3d9f58320e01",
@@ -4750,7 +5022,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "**[Have Boon tell Megumi the truth]** → Boon asks you to say, \"I gave away all the incense I’d saved for my parents because I couldn’t say no. I still remember.\""
   },
   {
     "id": "b5ae90b94519ab3c28f7",
@@ -4765,7 +5038,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "**[Send only his thanks]** → Boon asks you to say, \"Thank you for teaching me… That’s all for now.\""
   },
   {
     "id": "a30b1ad18665cdd62e0e",
@@ -4780,7 +5054,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "(Truth) Megumi: \"I knew. I did the same thing the day I gave away the last of the porridge. He has to live with that memory, but he doesn’t have to do it alone.\""
   },
   {
     "id": "101524d7baf29b4b1c03",
@@ -4795,7 +5070,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "(Thanks) Megumi: \"I heard his thanks. I know there’s something else he hasn’t said. I can wait.\""
   },
   {
     "id": "260dad1526dce02eb154",
@@ -5402,7 +5678,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Former smith’s assistant at the old capital prison"
   },
   {
     "id": "d17819459b9409e730b0",
@@ -5417,7 +5694,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Quiet, diligent, never once reprimanded. Every shackle smith wanted him as an assistant."
   },
   {
     "id": "715354784f19b610009b",
@@ -5432,7 +5710,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "For twenty years he fitted shackles on every warrant without question."
   },
   {
     "id": "4a630639f1fb2741202e",
@@ -5447,7 +5726,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "He knew one prisoner had been framed but kept quiet for fear of losing his job."
   },
   {
     "id": "2c98dac11572c447f697",
@@ -5462,7 +5742,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "The prisoner died in jail before the truth came out. He has kept silent ever since."
   },
   {
     "id": "58b22d36b392417d91b8",
@@ -5477,7 +5758,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Secretly brought the shackled prisoner porridge on many nights."
   },
   {
     "id": "762a223dea1059b352bd",
@@ -5492,7 +5774,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Never missed a day of work in twenty years."
   },
   {
     "id": "7560eb597e5984ca5ef8",
@@ -5507,7 +5790,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "That same diligence ensured every shackle was fastened. No merit credited."
   },
   {
     "id": "b7c0de4f8a13e54cddd8",
@@ -5522,7 +5806,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "\"I only fitted the shackles as ordered. A smith has hands, no voice.\""
   },
   {
     "id": "30e6a111a020e92200d8",
@@ -5537,7 +5822,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I knew nothing of his case. I only saw the name on the warrant."
   },
   {
     "id": "1a0399f72cf88ed0229c",
@@ -5552,7 +5838,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "\"…I could read. I could read every warrant. I just chose to pretend I couldn’t.\""
   },
   {
     "id": "c8d6416780fa665e5b12",
@@ -5567,7 +5854,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I admit it. I kept quiet. Nobody ordered me to."
   },
   {
     "id": "b462ea90e0f88ee091ce",
@@ -5582,7 +5870,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I won’t ask for leniency just because I was an assistant."
   },
   {
     "id": "c9c77774e873abbe6e91",
@@ -5597,7 +5886,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I did sneak him porridge. Porridge never freed anyone from chains."
   },
   {
     "id": "8266f4e86d693a35c76f",
@@ -5628,7 +5918,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "A middle-aged prisoner who never testified"
   },
   {
     "id": "6017c7bddadf2e8b536d",
@@ -5643,7 +5934,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Eleven years without a word in court or in prison. The guards called him mute, though he could speak."
   },
   {
     "id": "c3063c7e7a2fa73c8d03",
@@ -5658,7 +5950,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Gravely injured a workhouse guard and helped two people escape the grounds."
   },
   {
     "id": "79855e700f35bbeaab1d",
@@ -5673,7 +5966,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "He struck because the guard was holding his younger sister and her child to work off his debt."
   },
   {
     "id": "d3581a91671d93858ae8",
@@ -5688,7 +5982,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "He kept silent because naming his sister would let the creditor track her down and take her back."
   },
   {
     "id": "24373d1d3ccb92316287",
@@ -5703,7 +5998,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Never hurt anyone else in eleven years of imprisonment."
   },
   {
     "id": "fd46e57583988b5ecce1",
@@ -5718,7 +6014,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "(He gives no answer. Nira reads the hearing record.) \"The accused makes no statement. Neither denial nor admission.\""
   },
   {
     "id": "a54c207b94aa280f4238",
@@ -5733,7 +6030,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "He looks up at the exit just once, then lowers his head again."
   },
   {
     "id": "efa92708f837b300043b",
@@ -5748,7 +6046,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "(He nods slowly when Nira reads that he did strike the guard.)"
   },
   {
     "id": "0713d02e659fffc4b801",
@@ -5763,7 +6062,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "(He shakes his head when Nira asks if he wants a shorter sentence.)"
   },
   {
     "id": "669bc316e69d9eccc485",
@@ -5778,7 +6078,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "(He traces a name on his palm with one finger, then closes his fist tightly.)"
   },
   {
     "id": "50c95778a22204957e8e",
@@ -5809,7 +6110,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "A rice merchant at the morning market"
   },
   {
     "id": "1aac404d76da12bb6069",
@@ -5824,7 +6126,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "His descendants lit incense and made offerings every year without fail. His neighbours remembered him as a kind man."
   },
   {
     "id": "e75586ba7f25b7749379",
@@ -5839,7 +6142,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Used rigged scales for thirty years."
   },
   {
     "id": "9b1ae6f312694e7956de",
@@ -5854,7 +6158,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Mixed stale rice into the rice he sold to families who owed him money and dared not bargain."
   },
   {
     "id": "0a22af7bd58dcc0ad116",
@@ -5869,7 +6174,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "He knew an elderly woman was buying rice for a sick grandchild, yet refused to lower the price by a single coin."
   },
   {
     "id": "5b42f10b9a1f2da01abb",
@@ -5884,7 +6190,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "His descendants prepared an offering meal every year."
   },
   {
     "id": "212f7aa2082e98b34898",
@@ -5899,7 +6206,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "In this court, offerings reflect the generosity of his descendants. They earn him no merit or reduction in sentence."
   },
   {
     "id": "2fab2464843c19397523",
@@ -5914,7 +6222,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Gave the temple a bag of rice every month."
   },
   {
     "id": "81929f764ba1ae644b8a",
@@ -5929,7 +6238,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "\"My family lights incense for me every year, my lord! How could anyone so loved be a bad man?\""
   },
   {
     "id": "45c081f3b7ad38c41c16",
@@ -5944,7 +6254,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "My scales were accurate to the last grain. They passed every inspection."
   },
   {
     "id": "329289834f38f674ce1d",
@@ -5959,7 +6270,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "\"…Well, I switched scales for inspections. Who would know?\""
   },
   {
     "id": "4c21824330256f75c00c",
@@ -5974,7 +6286,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Look at my merits too. My family never missed a single offering meal."
   },
   {
     "id": "5132a8b6328a47397e5a",
@@ -5989,7 +6302,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "You ask who received those offerings first. His jaw drops. The underworld merchant beside Nira bows his head."
   },
   {
     "id": "4e96ad37bf3d619a9dff",
@@ -6004,7 +6318,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I admit it. I rigged the scales."
   },
   {
     "id": "bc8af566c63aa4b5d852",
@@ -6019,7 +6334,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I know I wasn’t as good as my family thinks."
   },
   {
     "id": "a96643b9e9749903f810",
@@ -6066,7 +6382,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Satori lays his brush on a blank sheet. The prisoner looks up for the first time in eleven years."
   },
   {
     "id": "469feb55b737a807bfb6",
@@ -6081,7 +6398,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "A black shadow as tall as the gate rises behind him, holding a debt ledger in one hand and a long rope in the other."
   },
   {
     "id": "9611981f4a65d14be9a7",
@@ -6096,7 +6414,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Creditor’s Shadow: \"Keep your mouth shut… Speak and she pays your debt.\""
   },
   {
     "id": "03db8f8e500df92e36ad",
@@ -6111,7 +6430,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Satori: \"I can read it, but I won’t read any further without asking him again. Hold it back for me. I’ll show you where it means to strike.\""
   },
   {
     "id": "159dbba76c02822cb39b",
@@ -6126,7 +6446,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "The prisoner sits in silence, both fists clenched in his lap."
   },
   {
     "id": "63d0d3bf9212a2c54a29",
@@ -6141,7 +6462,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "The black shadow bends to his ear, a debt ledger and a long rope in its hands."
   },
   {
     "id": "d13f169dffd12c8eabb8",
@@ -6156,7 +6478,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Creditor’s Shadow: \"Speak and you’re guilty… Stay silent and you’re guilty… Either way, she won’t escape.\""
   },
   {
     "id": "1d2dda8ebff5417b50a2",
@@ -6171,7 +6494,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Satori: \"His silence belongs to him. I won’t let anyone take that choice away. Help me.\""
   },
   {
     "id": "99bdbd8fa5ee0bb85da9",
@@ -6186,7 +6510,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Satori: \"The mirror has made it stronger than I’ve ever seen it. Watch for the smaller shadows too.\""
   },
   {
     "id": "ce5d508ea50bd16230a8",
@@ -6201,7 +6526,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "The creditor’s shadow tears into scraps of ledger paper. Every line is blank. The wind carries them away."
   },
   {
     "id": "3dccd912ca807c2b53ea",
@@ -6216,7 +6542,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "The prisoner picks up the brush himself. He writes a single line and puts it down."
   },
   {
     "id": "15e317ee7da9ee490bb6",
@@ -6231,7 +6558,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Satori: \"I can’t read it anymore… Good. From now on I’ll only read what he hands me himself.\""
   },
   {
     "id": "b0d01e3e1069595baa42",
@@ -6246,7 +6574,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "The creditor’s shadow tears into scraps of ledger paper. Every line is blank. The wind carries them away."
   },
   {
     "id": "b4577ba28f498cc0962a",
@@ -6261,7 +6590,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "The prisoner says nothing, but his shoulders slowly relax after eleven years."
   },
   {
     "id": "d2df6d97f720f1ee4c33",
@@ -6276,7 +6606,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Satori: \"Today he chose silence. He wasn’t afraid. That’s all I can tell you.\""
   },
   {
     "id": "6acd5d8359d56ce10f7d",
@@ -6291,7 +6622,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "The creditor’s shadow retreats behind the prisoner. He is unharmed."
   },
   {
     "id": "dcd2a6849f341a8e580c",
@@ -6306,7 +6638,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Satori: \"It’s still here. Regroup and call me when you’re ready. I’ll wait.\""
   },
   {
     "id": "f47da68b7f47aa24f792",
@@ -6353,7 +6686,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Debt ledger and rope"
   },
   {
     "id": "fe764b63ee987445c883",
@@ -6368,7 +6702,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Debt Collector’s Shade"
   },
   {
     "id": "56ecfc830eaaa6da7fd6",
@@ -6383,7 +6718,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Binding Rope"
   },
   {
     "id": "1ca8f6fd5b66be4d4f2c",
@@ -6430,7 +6766,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "A mass of offering smoke with nowhere to go"
   },
   {
     "id": "570136ad4fdb50504611",
@@ -6445,7 +6782,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Lingering Offering Smoke"
   },
   {
     "id": "31168fe243f5b4cbb101",
@@ -6460,7 +6798,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Keeps asking, \"Who is it for?\""
   },
   {
     "id": "18e1ddd9f932a01f4f14",
@@ -7049,7 +7388,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "A lull in the wind"
   },
   {
     "id": "b8a7a2f1f56466f3b923",
@@ -7398,7 +7738,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Wukong awaits"
   },
   {
     "id": "a7312bbf383645ce9cb9",
@@ -8712,7 +9053,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Lian Gang awaits"
   },
   {
     "id": "1d60925742c74d4d7029",
@@ -8862,7 +9204,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "The giant guardian yields"
   },
   {
     "id": "985b150aa53823cbdff4",
@@ -8908,7 +9251,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "The giant guardian awaits"
   },
   {
     "id": "187297c184d31e412265",
@@ -8969,7 +9313,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Elder of the monkey troop on Mount Huaguo"
   },
   {
     "id": "48052026963a9d978027",
@@ -9128,7 +9473,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Little Yama examines the date of death. The ink is still damp beside the older entries, though the date is long past. There is no certification number from the Karma Registry."
   },
   {
     "id": "6df904910200d211b647",
@@ -9159,7 +9505,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "The mirror shows no grave sin. Only a bundle of dried peaches meant for the villagers below the mountain, and ink in the date of death box that dries more slowly than the rest."
   },
   {
     "id": "d017513b022d3bf801d7",
@@ -9174,7 +9521,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Clutching his dried peaches, the elder heads for Heaven’s Gate. He turns and nods slowly. A gust sweeps through the court beneath a clear sky."
   },
   {
     "id": "9cb80391bfd95ce25d1b",
@@ -9189,7 +9537,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "The elder goes silently to his punishment. His dried peaches lie where they fell before the dais. A fierce wind blows through the court beneath a clear sky."
   },
   {
     "id": "3ad1c29228fc613eb410",
@@ -9204,7 +9553,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Akura, the Raging Club Demon"
   },
   {
     "id": "9bdb49525643edb8c625",
@@ -9219,7 +9569,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Demon general of the eastern frontier"
   },
   {
     "id": "5120a1ab9a69ff1066c6",
@@ -9234,7 +9585,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Tall and broad, with dark green skin, a spiked club over one shoulder and calluses from old shackles on both wrists. He stands straight, though exhausted almost to collapse."
   },
   {
     "id": "bce19cae8bed6df9229d",
@@ -9249,7 +9601,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Led three waves of demons through the eastern checkpoint, destroying its wooden gate and signal tower."
   },
   {
     "id": "b07a64adfcabb56b407d",
@@ -9264,7 +9617,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Injured several guards."
   },
   {
     "id": "0a587a1b4900a0ba342c",
@@ -9279,7 +9633,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Forbade his troops to touch a single house nearby. Had every fallen guard carried to the infirmary and never chained anyone who fell."
   },
   {
     "id": "23b3a5b41366c487da82",
@@ -9294,7 +9649,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Attacked to learn whether the new ledger keeper would put others in chains. His way of finding out hurt innocent people."
   },
   {
     "id": "f25c1a0758d1403f0eee",
@@ -9309,7 +9665,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Never shackled a fallen guard."
   },
   {
     "id": "b7e9ce276ada2a2425fd",
@@ -9324,7 +9681,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Claims he fought for the honour of the eastern warriors."
   },
   {
     "id": "d525fcbb82f89b3b9835",
@@ -9339,7 +9697,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Honour is no good deed. It cannot undo the damage to the checkpoint. No merit awarded."
   },
   {
     "id": "858d8c464046fe303887",
@@ -9354,7 +9713,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "“I came because you challenged me. Chain me if you must. I won’t bow to chains.”"
   },
   {
     "id": "aa5f633c6e69c76e7d33",
@@ -9369,7 +9729,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I never meant to seize the East. I have no use for anyone’s throne."
   },
   {
     "id": "e48af26942eba3fc5ae6",
@@ -9384,7 +9745,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "“…I only wanted to know whether the new ruler would chain me again. The club was the only way I knew to ask.”"
   },
   {
     "id": "7f38e4c78b8c6fe17bbf",
@@ -9399,7 +9761,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I admit it. I broke the wooden gate and the signal tower."
   },
   {
     "id": "b384ffd10f161526df9f",
@@ -9414,7 +9777,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I ask for no leniency. I commanded my own army. I gave the orders. I’ll answer for them."
   },
   {
     "id": "d83a77b6b0477bef48fd",
@@ -9429,7 +9793,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I wore chains for three years. I won’t tell you who gave the order. Read the marks on my wrists yourself."
   },
   {
     "id": "edfea84cc5476832f05e",
@@ -9444,7 +9809,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Elder Treasurer of the Eastern Court"
   },
   {
     "id": "36f2e92505ab295d300c",
@@ -9459,7 +9825,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Former keeper of the royal treasury and Satori’s father"
   },
   {
     "id": "b5bf836a5e09ca695d9b",
@@ -9474,7 +9841,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "In finely tailored robes of an older era, he stands straight, his expression practised to perfection. Only the fingers gripping his hem tremble when he glimpses the young man beside the dais."
   },
   {
     "id": "f60d1fb582cad9f7746c",
@@ -9489,7 +9857,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "The accounts show that he depleted nearly half the royal grain reserves in three seasons."
   },
   {
     "id": "56009eb267deca1fe7df",
@@ -9504,7 +9873,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Sold drought relief rice to merchants, then blamed the loss on damp. Outlying towns had no rice to distribute in the drought. Several families starved to death."
   },
   {
     "id": "af170cbd9c8edabe13d4",
@@ -9519,7 +9889,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Made a young clerk sign the accounts accepting responsibility, then let the court dismiss him."
   },
   {
     "id": "a945bd9a42096ab7fe9c",
@@ -9534,7 +9905,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Paid his son’s way through the school of mind reading from his own salary, without touching a single coin of public money."
   },
   {
     "id": "7bd00445fba95329ea11",
@@ -9549,7 +9921,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Gave out rice at a charity kitchen outside the court once a year."
   },
   {
     "id": "7f7d8249fe4f47296c47",
@@ -9564,7 +9937,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "“I served the court for forty years without missing a day. My son knows better than anyone what sort of man I am.”"
   },
   {
     "id": "aa0252d83f4617fef1e5",
@@ -9579,7 +9953,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Damp and rats depleted the granary, just as the clerk recorded. I never touched a grain."
   },
   {
     "id": "fe6184a6eb71cb03f1b2",
@@ -9594,7 +9969,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "“…Rats in the royal granary? Ask the merchants who bought my rice. I’ve yet to see rats carry off ten cartloads at a time.”"
   },
   {
     "id": "0a5fd10f054b70899e03",
@@ -9609,7 +9985,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Consider my good deeds too. Every year I gave out rice outside the court."
   },
   {
     "id": "233994a48c749d8cade9",
@@ -9624,7 +10001,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "You ask which granary supplied the kitchen. He gives no answer. It was the very granary he sold from. He kept just enough to make a show of giving."
   },
   {
     "id": "6c53e68c03c931a5cdb0",
@@ -9639,7 +10017,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I admit I sold the royal rice. I knew the outlying towns would need it in the drought."
   },
   {
     "id": "1244471f82c6147815b6",
@@ -9654,7 +10033,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "My son can read minds. I know he’s known for a long time. I’ve never once dared look him in the eye."
   },
   {
     "id": "ad7843a1186954ff2a5f",
@@ -9669,7 +10049,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "The Deserter"
   },
   {
     "id": "8de111b40842f7dbf22d",
@@ -9684,7 +10065,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Former comrade who deserted the night before the final battle"
   },
   {
     "id": "636a332db45a38947fc8",
@@ -9699,7 +10081,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Gaunt, with rough hands and the swollen eyelids of a man who has not slept soundly in years. His eyes never leave the door."
   },
   {
     "id": "444de188323e71fa1ac8",
@@ -9714,7 +10097,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Deserted the night before the final battle, leaving his comrades to guard the checkpoint without a word of farewell."
   },
   {
     "id": "29cd9498c5d6f344badb",
@@ -9729,7 +10113,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Hearing his daughter was near death, he ran home all night. She survived. He never dared return to explain himself to his unit."
   },
   {
     "id": "451af5264fcfff186800",
@@ -9744,7 +10129,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Took two days’ rations from the common stores, leaving his comrades short on the morning of battle."
   },
   {
     "id": "2037b2def928d6f2dd58",
@@ -9759,7 +10145,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Anonymously sent money to the families of fallen comrades every year for twenty years."
   },
   {
     "id": "780009601cce78240c8f",
@@ -9774,7 +10161,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Claims he helped recover his comrades’ bodies after the battle."
   },
   {
     "id": "a407d4d2415db28c0e5b",
@@ -9789,7 +10177,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "“I ran, Your Honour. I’ve never denied it. I took the back gate because Lord Guan Yu stood at the front. I was afraid he’d ask where I was going.”"
   },
   {
     "id": "0fb3025c6896a5ff2a3a",
@@ -9804,7 +10193,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I abandoned no one. I went to fetch more supplies for the unit."
   },
   {
     "id": "80192c24dc435c4fed53",
@@ -9819,7 +10209,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "“…The food I took? My sick daughter and I ate it all on the way home. Not a single bag went back to the unit.”"
   },
   {
     "id": "1cd8b46ef1a427a95715",
@@ -9834,7 +10225,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Consider my good deeds too. I helped recover every fallen comrade after the battle."
   },
   {
     "id": "f1856a0380ce2b07afcc",
@@ -9849,7 +10241,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "You ask him to name one comrade he carried back. A long silence follows. He reached the battlefield three days later. Only bare earth remained."
   },
   {
     "id": "068b9b51d7138d628f8c",
@@ -9864,7 +10257,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I admit I deserted. I ran for my daughter, but I know I should have told someone."
   },
   {
     "id": "5901d516b4dabd036026",
@@ -9879,7 +10273,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I sent money to their families every year. I’m not asking you to forgive me for that."
   },
   {
     "id": "b28ba81b6df4bd4b588f",
@@ -9894,7 +10289,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Commander of the Eastern Checkpoint"
   },
   {
     "id": "0d85ff4da7ec144326ba",
@@ -9909,7 +10305,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Former commander who ordered Akura put in chains"
   },
   {
     "id": "53216379d0c6eb5f000c",
@@ -9924,7 +10321,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "His old armour gleams, his moustache neatly groomed. One hand grips a broken pair of iron shackles as though he cannot bear to put them down."
   },
   {
     "id": "00bf04c75bc85ada68b9",
@@ -9939,7 +10337,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Kept a border warrior in iron shackles for three years without a court warrant."
   },
   {
     "id": "2e412c66d29b7947ebd2",
@@ -9954,7 +10353,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "The warrior refused to burn an upstream village’s granary to hide the commander’s theft of army rations. The commander sent others to burn it. The villagers went hungry all winter."
   },
   {
     "id": "ea8dce342e04455d3b49",
@@ -9969,7 +10369,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Removed the order from the checkpoint log and wrote that the warrior had “gone mad and attacked his comrades”."
   },
   {
     "id": "d74c49f4a8fd29c57089",
@@ -9984,7 +10385,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Paid every injured guard’s medical costs out of his salary."
   },
   {
     "id": "c80a97d5ab8d76637ec1",
@@ -9999,7 +10401,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Received a medal from the eastern court for “subduing the raging demon”."
   },
   {
     "id": "054fd97b4cf6f55cdd39",
@@ -10014,7 +10417,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "“I did my duty as commander. That warrior was mad. You weren’t there. What would you know?”"
   },
   {
     "id": "ffdb29b1f21b3bd6dcbd",
@@ -10029,7 +10433,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "He really did go mad and attack his comrades. I chained him to protect the checkpoint."
   },
   {
     "id": "a7a38a0ef1d79d36fde4",
@@ -10044,7 +10449,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "“…The men he ‘attacked’? The ones I sent to burn the granary in his place. He stood in their way for one night. Then I chained him.”"
   },
   {
     "id": "33b5152d8149ef1c421c",
@@ -10059,7 +10465,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Consider my merits too. I won a medal for subduing the raging demon."
   },
   {
     "id": "d1597727d688f9218b41",
@@ -10074,7 +10481,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "You ask who nominated him. He falls silent. The nomination was in his own handwriting."
   },
   {
     "id": "2479b52c0a463269a1c6",
@@ -10089,7 +10497,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I ordered the warrior chained. There was no warrant."
   },
   {
     "id": "b869e852ae6f41fb703e",
@@ -10104,7 +10513,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I know the smith who forged those shackles was blameless. He asked no questions because I forbade him to."
   },
   {
     "id": "736e457a4b0fffdf7ad0",
@@ -10119,7 +10529,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "The Antique Cup Dealer"
   },
   {
     "id": "01d91ed6eb8479084afe",
@@ -10134,7 +10545,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Antiques dealer at the canal market"
   },
   {
     "id": "67ff218109ccc5e9ad26",
@@ -10149,7 +10561,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Neatly dressed and soft-spoken, he cradles a small silk-lined wooden box like a baby."
   },
   {
     "id": "0e8c7a65086f6300c461",
@@ -10164,7 +10577,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Sold supposedly century-old porcelain cups at high prices."
   },
   {
     "id": "1bdaab3e94c1c0c619a4",
@@ -10179,7 +10593,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Bought cracked kiln rejects for pennies, glazed over the cracks and aged the surfaces to look a hundred years old."
   },
   {
     "id": "f196ce2c16201a223769",
@@ -10194,7 +10609,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Told families who had saved all year for an auspicious ancestral offering that the cups came from the royal kiln."
   },
   {
     "id": "6d5ace7000de7fef0bed",
@@ -10209,7 +10625,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Taught market orphans to earn a living cleaning and caring for antiques. Paid every child a full wage."
   },
   {
     "id": "8a693e21b50339bc1681",
@@ -10224,7 +10641,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Donated antique cups to the local temple every year."
   },
   {
     "id": "b50861d2b358c8cf5a16",
@@ -10239,7 +10657,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "“I sell antiques, Your Honour. Antiques have to look old. Who would buy them if I didn’t help them along?”"
   },
   {
     "id": "c5870938f019d5ac793a",
@@ -10254,7 +10673,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Every cup is a genuine antique with its own certificate from the royal kiln."
   },
   {
     "id": "31f719a73f96dfd26c9d",
@@ -10269,7 +10689,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "“…The certificates? I wrote them on old paper. I even carved the seal myself from a potato.”"
   },
   {
     "id": "7589356b8405795349f5",
@@ -10284,7 +10705,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Consider my good deeds too. Every year I gave antique cups to the temple."
   },
   {
     "id": "0ed1bb73b712e3f57f87",
@@ -10299,7 +10721,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "You ask which cup at the temple could hold water. He goes quiet. Every donated cup was cracked under the glaze. None held water for an hour."
   },
   {
     "id": "aaad0af9fb3d32dd0664",
@@ -10314,7 +10737,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I admit I glazed over the cracks. I never told the buyers."
   },
   {
     "id": "d423b50cda628e1862c7",
@@ -10329,7 +10753,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I knew some families had saved all year. I charged them the same price as the rich."
   },
   {
     "id": "c12061038cee6782a3c9",
@@ -10360,7 +10785,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Let Homura examine the pattern and explain"
   },
   {
     "id": "44a3705e7343e4ad5902",
@@ -10375,7 +10801,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Homura: “Let me see the base… Yes. Those three flames are mine. I carved them when the kiln cracked. I lost patience and never finished the third. This is my cup. I threw it away myself.”"
   },
   {
     "id": "2ce30bb8b4d0f5d4bcf6",
@@ -10390,7 +10817,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Homura: “Every cup in this box came from my scrap heap. Someone glazed over the cracks and sold them as antiques. The buyers are blameless. Whoever let the rejects leave the kiln shares the blame.”"
   },
   {
     "id": "242f085049d2e62caf87",
@@ -10405,7 +10833,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "The Old Market Outlaw"
   },
   {
     "id": "fed78ca8ed5f13cd1b44",
@@ -10420,7 +10849,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Legendary bandit chief"
   },
   {
     "id": "acd6fc2f150382502514",
@@ -10435,7 +10865,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Villagers tell how he robbed the rich and shared rice with every poor family in town."
   },
   {
     "id": "eec5085939053dc259f7",
@@ -10450,7 +10881,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Robbed several mansions and warehouses."
   },
   {
     "id": "369d73d6ff998db3be11",
@@ -10465,7 +10897,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Kept most of the loot among his gang. The story of feeding the whole town grew in the telling."
   },
   {
     "id": "45a9095ca403b591a63a",
@@ -10480,7 +10913,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Gave his followers’ families enough rice and firewood to survive the winter."
   },
   {
     "id": "8c691bc8acd2575dc9ea",
@@ -10495,7 +10929,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Shared rice with every poor family in town each winter."
   },
   {
     "id": "ee934521b2b20ed982d8",
@@ -10510,7 +10945,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "“If I’m a thief, what do you call the people who bled this whole town dry?”"
   },
   {
     "id": "f0915934d49546fa57f6",
@@ -10525,7 +10961,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I kept nothing for myself. I gave it all to the poor."
   },
   {
     "id": "04be45b398e10aeffe8a",
@@ -10540,7 +10977,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Nira’s questions reveal that his gang kept most of the loot."
   },
   {
     "id": "1e6775d064a1b89db64e",
@@ -10555,7 +10993,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Consider my good deeds too. I shared rice with every poor family in town each winter."
   },
   {
     "id": "f819f072651a5f0ab6c5",
@@ -10570,7 +11009,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "You ask which winters. He can name only three. Each time, his own men had nothing to eat. The villagers invented the rest."
   },
   {
     "id": "ea7be5953e5bf26ab54e",
@@ -10585,7 +11025,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I admit I robbed several mansions and warehouses."
   },
   {
     "id": "8c5d6988f8f8de866a7c",
@@ -10600,7 +11041,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "My rice and firewood got my men’s families through the winter. That much is true. I never said I fed the whole town. The villagers said it. I just never corrected them."
   },
   {
     "id": "ec618bd9784e17cb9c21",
@@ -10615,7 +11057,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Keeper of the Village Granary"
   },
   {
     "id": "ffe72a167f87fa14436c",
@@ -10630,7 +11073,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "A rice lender who never turned anyone away"
   },
   {
     "id": "5e5838d3dd455ac26f73",
@@ -10645,7 +11089,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "A thin woman in a heavily patched skirt. A lifetime of scooping rice has hardened her hands. Her gentle smile seems an apology to everyone she meets."
   },
   {
     "id": "7afe4be6774de75d530f",
@@ -10660,7 +11105,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Knowingly let one borrower repeatedly take rice to resell. The granary emptied before the flood, leaving village orphans without rice."
   },
   {
     "id": "063b3b959ae23df5b21f",
@@ -10675,7 +11121,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Three months before the flood, the village elder asked her to set rice aside for the orphans. She feared others would feel deprived and did nothing."
   },
   {
     "id": "f7faa606ac1440ff5992",
@@ -10690,7 +11137,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Promised Megumi she would refuse a loan just once, then opened the granary to the same borrower that very night."
   },
   {
     "id": "963602480d562585181a",
@@ -10705,7 +11153,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "In lean years she cut her own share to one bowl of thin porridge a day. Her health gave way before the flood came."
   },
   {
     "id": "146795770b82d72d5052",
@@ -10720,7 +11169,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Fed the village through forty years of droughts without charging a grain of interest."
   },
   {
     "id": "80060ff9bfa6d23505bb",
@@ -10735,7 +11185,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Claims nobody in her village ever went hungry."
   },
   {
     "id": "8ab90b5a419c0434b42c",
@@ -10750,7 +11201,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "“I just didn’t want anyone to go home empty-handed. What was wrong with that?”"
   },
   {
     "id": "ecb4915c4626546da50f",
@@ -10765,7 +11217,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I had no idea he was selling it. He said it was for a sick relative."
   },
   {
     "id": "596e230afbfa8b2c9993",
@@ -10780,7 +11233,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "“…I knew. I saw his cart leave at dawn many times. I was afraid I’d embarrass him if I asked.”"
   },
   {
     "id": "94e7f41e1beb6c29c3a6",
@@ -10795,7 +11249,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Consider my good deeds too. Nobody in my village ever went hungry."
   },
   {
     "id": "3dfe54d86f533c579fb3",
@@ -10810,7 +11265,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "You ask what the orphans in the temple hall ate during the flood. She is silent for a long time. Without a ladleful of rice left, she went door to door begging porridge for them."
   },
   {
     "id": "667d644f8024f8f93876",
@@ -10825,7 +11281,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I lent rice for forty years without charging interest. That’s true, but I’m not proud of it. I just never knew how to say no."
   },
   {
     "id": "31516774a4bad07dc703",
@@ -10840,7 +11297,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "The child at the goddess’s shrine asked me to practise saying no. I promised I would. That night I opened the granary for the same man. That is what shames me most."
   },
   {
     "id": "b3b0c3e125d2ad393284",
@@ -10855,7 +11313,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Little Yama opens the last page of that year’s granary ledger. The same borrower signed for a loan the night Megumi visited. It was the largest loan of the year."
   },
   {
     "id": "21788306cbe362609b11",
@@ -10931,7 +11390,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "A celestial inspector awaits"
   },
   {
     "id": "9695e32679a2efb41d2b",
@@ -10946,7 +11406,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Kuroha, Inspector of the Winds, is waiting in the courtyard to test you. Assemble your team and speak to him."
   },
   {
     "id": "c090837af527a13a5534",
@@ -10977,7 +11438,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "A soul from Mount Huaguo"
   },
   {
     "id": "1d8712deefe4b98f85b3",
@@ -10992,7 +11454,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "An elderly monkey from Mount Huaguo is next for judgment. The ledger calls for punishment, but the ink looks suspicious. Question him carefully."
   },
   {
     "id": "a12dc3bfa7a5e47bc905",
@@ -11007,7 +11470,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Begin questioning"
   },
   {
     "id": "7222f237197843b14015",
@@ -11022,7 +11486,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "The unregistered editor strikes again"
   },
   {
     "id": "8504bb2197f237cae4da",
@@ -11037,7 +11502,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Nira found the same code in the monkey troop’s file as in Sita’s case, [PHANTOM-404]. She has added a journal entry."
   },
   {
     "id": "8c0264005d2b1949564a",
@@ -11052,7 +11518,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Read entry"
   },
   {
     "id": "ba63dbf26d0727f7b957",
@@ -11067,7 +11534,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "PHANTOM-404 (second occurrence): The same hand that altered Sita’s file changed the dates of death for the monkeys of Mount Huaguo. Their time had not come. Nira has restored the ledger and will check the other files."
   },
   {
     "id": "c815be4df80495210d10",
@@ -11082,7 +11550,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "A soul from Satori’s family"
   },
   {
     "id": "737c84c2d59e5e23e834",
@@ -11097,7 +11566,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Next in line is Satori’s father, a court official accused of corruption. Satori asks to speak with you before the hearing."
   },
   {
     "id": "2c03c9b3ee95ba62beb9",
@@ -11112,7 +11582,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Hear Satori out"
   },
   {
     "id": "f218be21f2fd195aebdc",
@@ -11127,7 +11598,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Akura walks to the dais"
   },
   {
     "id": "7b8c7d00490047bd82c0",
@@ -11142,7 +11614,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Defeated, Akura asks to remain unchained and chooses to walk to the judgment dais himself."
   },
   {
     "id": "f5f7c66c64fb8095cca7",
@@ -11157,7 +11630,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Go to the dais"
   },
   {
     "id": "d676b4dd2c614b7ef0ee",
@@ -11172,7 +11646,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "The eastern general has arrived"
   },
   {
     "id": "f2b7cd4e1c97532e55cf",
@@ -11187,7 +11662,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Lian Gang, the eastern general of the chain, has entered through the lower gate. Meet him at the pier."
   },
   {
     "id": "5ce093a789524e50c2f9",
@@ -11202,7 +11678,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Go to the pier"
   },
   {
     "id": "c3b5ff9db565aff68f87",
@@ -11361,7 +11838,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Kuroha’s trial passed"
   },
   {
     "id": "4986e04e00aad5e00aee",
@@ -11376,7 +11854,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "You passed Kuroha’s trial. The wind has died down."
   },
   {
     "id": "f3f1def278edc405d392",
@@ -11391,7 +11870,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "A lull in the wind"
   },
   {
     "id": "f66df14711225a8a0108",
@@ -11406,7 +11886,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Kuroha folds his fan for now. Regroup and try again."
   },
   {
     "id": "217e677955eeed69faf9",
@@ -11501,7 +11982,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Wukong: “Come on! I don’t want you saying later that I held back.”"
   },
   {
     "id": "77a8d476c392b8f24080",
@@ -11516,7 +11998,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Wukong: “You pack a punch! I’ve never seen a ledger keeper last this long.”"
   },
   {
     "id": "d240de41b6b94b24dd4e",
@@ -11531,7 +12014,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Wukong stays his hand"
   },
   {
     "id": "fc187e953cd75f05736d",
@@ -11546,7 +12030,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Wukong lowers his staff. He agrees to hear Nira read the troop’s ledger aloud."
   },
   {
     "id": "ae9d64c5408acee734f2",
@@ -11561,7 +12046,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Wukong awaits"
   },
   {
     "id": "b88134089e1c8d28ad30",
@@ -11576,7 +12062,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Wukong lowers his staff for now. Regroup and try again."
   },
   {
     "id": "8a7dec4c793ea80abf69",
@@ -11639,7 +12126,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Nira: “One wave down, two to go. My lord, someone is driving these demons forward. They didn’t form ranks on their own.”"
   },
   {
     "id": "bb60242ad229b65aae14",
@@ -11654,7 +12142,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Nira: “One last wave. The drums have stopped. Their leader is close.”"
   },
   {
     "id": "4727701cecafb3d46f8b",
@@ -11669,7 +12158,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Akura: “I won’t hold back. I’d hate for anyone to hold back against me.”"
   },
   {
     "id": "486a3722a474980b9bb2",
@@ -11684,7 +12174,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Akura: “Good! Three blows and you still haven’t let go. You can’t be the one who chained me… but I’m not convinced yet.”"
   },
   {
     "id": "d74a6c3e4e066412c65b",
@@ -11699,7 +12190,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Lian Gang: “I’m not here to bind you. I want to see whether you can break free of my chains.”"
   },
   {
     "id": "8d41931dcdf133592145",
@@ -11714,7 +12206,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Lian Gang: “Still standing! I save one move for those who think they’ve won.”"
   },
   {
     "id": "998bffa3672a68463ee3",
@@ -11745,7 +12238,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Lian Gang awaits"
   },
   {
     "id": "5982e5058955a6a31e25",
@@ -11760,7 +12254,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Lian Gang coils his chains for now. Regroup and fight again."
   },
   {
     "id": "824dc072ba43b2e09dcf",
@@ -11855,7 +12350,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "The giant guardian yields"
   },
   {
     "id": "8d1fa00a0ec0b864603f",
@@ -11870,7 +12366,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Trial passed. The giant guardian is ready to join your team."
   },
   {
     "id": "992cdf41d09f3c6f0158",
@@ -11885,7 +12382,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "The giant guardian awaits"
   },
   {
     "id": "988f4b47104c173279f3",
@@ -11900,7 +12398,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "The giant guardian stays his hand for now. Regroup and try again."
   },
   {
     "id": "50c5589ec03978392a96",
@@ -11915,7 +12414,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Satori: “I must sit this case out. I promised I wouldn’t feed you the answers.”"
   },
   {
     "id": "4691dfa23e8b217a53fd",
@@ -12058,7 +12558,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Guan Yu: “The rations really were gone that morning. Three comrades and I held the front gate on water and roots. I’m not asking you to be harsh. I just won’t lie to myself.”"
   },
   {
     "id": "d001486efbcee5ef3cf3",
@@ -12073,7 +12574,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Guan Yu: “I never asked about his daughter. I feared the answer. If he’d told me that night, I might have opened the back gate for him myself.”"
   },
   {
     "id": "c55a7e051af5b0bffd31",
@@ -12264,7 +12766,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "The man who chained Akura"
   },
   {
     "id": "4288ad2ad634071afbf4",
@@ -12279,7 +12782,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "The former eastern commander who ordered Akura chained is next in line. Goku recognises the shackles he carries and asks to see you before the hearing."
   },
   {
     "id": "a5025b0f8ffaa7ed3d67",
@@ -12294,7 +12798,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Hear Goku out"
   },
   {
     "id": "bd55132fe6448005232e",
@@ -12309,7 +12814,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Narration: Goku approaches with the same broken shackles the commander carried. His finger traces a hammer mark on the left cuff."
   },
   {
     "id": "6a645537581b61b319a8",
@@ -12324,7 +12830,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Goku: “I know these chains. I forged them. See that hammer mark on the left cuff? It’s mine. The man who brought them here placed the order.”"
   },
   {
     "id": "e0ac302cb4946d20c17e",
@@ -12339,7 +12846,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Goku: “For thirty years I forged chains to order without asking a name. Only now do I learn that a warrior called Akura wore these for three years.”"
   },
   {
     "id": "3f4142de9f068c1f3ffd",
@@ -12354,7 +12862,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Goku: “Judge me too if you must. But distinguish the one who ordered the chains, the one who made them and the one who wore them. Three people, three different parts.”"
   },
   {
     "id": "e1bba02f3eb47c47caa6",
@@ -12369,7 +12878,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Goku: “Now you’ve ruled, I have one question. Should I melt the chains down or keep them as proof that an innocent man wore them?”"
   },
   {
     "id": "b11c1cb51bdf9c4ecb30",
@@ -12384,7 +12894,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Have Goku forge nails from the shackles to mend the gate"
   },
   {
     "id": "cf1a0b27eb47ad434037",
@@ -12399,7 +12910,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Goku: “Nails for the gate Akura broke… Good. I know he hates the sound of my hammer. I’ll strike as softly as I can.”"
   },
   {
     "id": "26e13a595bd9960d8674",
@@ -12414,7 +12926,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Keep the shackles as evidence in the archive"
   },
   {
     "id": "be279bffab32fe96e8b7",
@@ -12429,7 +12942,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Goku: “I’ll write the tag myself. ‘These chains held an innocent man for three years.’ I’m no writer, but this one is mine to write.”"
   },
   {
     "id": "2d9d67db58ad394af64d",
@@ -12444,7 +12958,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Akura: “I hear you judged the man who chained me. I feel neither joy nor sorrow. My wrists just feel a little lighter.”"
   },
   {
     "id": "4120ca467270882f8bf7",
@@ -12459,7 +12974,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Akura: “Tell the smith I never blamed the hands that forged them. I blamed the hand that gave the order.”"
   },
   {
     "id": "d0cb6e5858b898d3784b",
@@ -12490,7 +13006,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Let Homura examine the pattern and explain"
   },
   {
     "id": "a11fc91581d8579d253a",
@@ -12505,7 +13022,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Homura: “Let me see the base… Yes. Those three flames are mine. I carved them when the kiln cracked. I lost patience and never finished the third. This is my cup. I threw it away myself.”"
   },
   {
     "id": "02153b8e0b11c1d50a3c",
@@ -12520,7 +13038,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Homura: “Every cup in this box came from my scrap heap. Someone glazed over the cracks and sold them as antiques. The buyers are blameless. Whoever let the rejects leave the kiln shares the blame.”"
   },
   {
     "id": "43fc8a6704ce700e3a75",
@@ -12535,7 +13054,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "The counterfeit cup dealer"
   },
   {
     "id": "1e1eb85b1e0f586470ad",
@@ -12550,7 +13070,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "The antique cup dealer is next. Every cup he sold came from Homura’s cracked kiln. Homura asks to see you before the hearing."
   },
   {
     "id": "93995d1d80a2763f456a",
@@ -12565,7 +13086,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Hear Homura out"
   },
   {
     "id": "684a7ceadf9df92085a8",
@@ -12580,7 +13102,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Homura: “I saw the cups in his box. I recognise the little flames underneath. I carved them when the kiln cracked. I meant to smash all the rejects, but I missed some.”"
   },
   {
     "id": "8d9a30b02e06d4ffc6aa",
@@ -12595,7 +13118,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Homura: “I lost patience and let the children collecting scraps take the rest.”"
   },
   {
     "id": "aa844b8423f33de07d41",
@@ -12610,7 +13134,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Homura: “I can tell you if they’re mine by the pattern. No hypnosis needed. But if I do, I’ll have to admit the fakes started with me.”"
   },
   {
     "id": "52d276233c455a7dca05",
@@ -12625,7 +13150,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Homura: “I want to apologise to the buyers, but I can never finish the letter. Will you help me decide?”"
   },
   {
     "id": "416553090e96d8c179cd",
@@ -12640,7 +13166,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Have Homura write a one-line apology"
   },
   {
     "id": "1a0883785ff599c395d6",
@@ -12655,7 +13182,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Homura: “One line is enough? … I’ll write, ‘That cup was my reject. I’m sorry.’ Then I’ll send it before I can think twice.”"
   },
   {
     "id": "87d88482c06c7c921699",
@@ -12670,7 +13198,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Have Homura burn the remaining cracked cups in front of you"
   },
   {
     "id": "06ce3441da5cb8f125b1",
@@ -12685,7 +13214,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Narration: Homura tosses the cracked cups into the kiln one by one. The pale orange flames turn white."
   },
   {
     "id": "d6dec8166281906149cb",
@@ -12700,7 +13230,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Homura: “I won’t leave any half smashed this time… I mean it.”"
   },
   {
     "id": "e3acb4ea0c096a63dd7f",
@@ -12715,7 +13246,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "The Old Market Outlaw"
   },
   {
     "id": "86f92c3ebdfc23b34cc5",
@@ -12730,7 +13262,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "The Old Market Outlaw is next. Rice from his gang once helped Kuro’s family survive the winter. Kuro asks to speak with you before the hearing."
   },
   {
     "id": "1958dc653ed3a38d79d7",
@@ -12745,7 +13278,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Hear Kuro out"
   },
   {
     "id": "b00895532dee5107defa",
@@ -12760,7 +13294,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Kuro: “I haven’t slept well for days because of the man about to appear before you. I know I shouldn’t take sides, but…”"
   },
   {
     "id": "c8a655ab7fad9089cdc5",
@@ -12775,7 +13310,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Kuro: “The winter Father fell ill, we ran out of rice. Every morning someone left rice and firewood at our door. I thought it was a god. I only just learned it was a gang of thieves. They’d robbed a mansion.”"
   },
   {
     "id": "f6254da375146b91e965",
@@ -12790,7 +13326,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Kuro: “They say he fed the whole town. We did get food, but only the families of his men did. I’m telling you because the facts matter. I’m not asking for mercy.”"
   },
   {
     "id": "901754e0d4d365590227",
@@ -12805,7 +13342,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Kuro: “Now that you’ve ruled, may I thank him, even though the rice I ate came from a family he robbed?”"
   },
   {
     "id": "6a42e988ccb18a4431a9",
@@ -12820,7 +13358,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Let Kuro thank him for that winter without mentioning the robbery"
   },
   {
     "id": "e0214d2a6fca81cacade",
@@ -12835,7 +13374,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Kuro: “Thank you for feeding me… (Silence.) I’m not saying it was right. I just don’t want to be ungrateful.”"
   },
   {
     "id": "83b74345a98618b23e96",
@@ -12850,7 +13390,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Outlaw: “The little boy who wouldn’t sleep… I remember you hiding behind the door. I just left the rice and went.”"
   },
   {
     "id": "54e86f4821be5e3ab62f",
@@ -12865,7 +13406,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Light incense for the victims before giving thanks"
   },
   {
     "id": "edbd0087ac985f51a39e",
@@ -12880,7 +13422,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Kuro: “I lit incense for the people he robbed before thanking him. I want each act to have its own place.”"
   },
   {
     "id": "190004918c295cb8d04b",
@@ -12895,7 +13438,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Outlaw: “Nobody has ever shown me those two things separately… You did right.”"
   },
   {
     "id": "d5d3dbefbd0dc174cced",
@@ -12910,7 +13454,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Porridge at Guanyin’s shrine"
   },
   {
     "id": "e8b51dfe3611d704e6a1",
@@ -12925,7 +13470,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "The village granary keeper never refused a loan and left porridge at Guanyin’s shrine every year. Megumi, who tends the shrine, wants to see you before the hearing."
   },
   {
     "id": "f0acf8a0a7c7d7156a70",
@@ -12940,7 +13486,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Hear Megumi out"
   },
   {
     "id": "6cc17d75eb5e60b98944",
@@ -12955,7 +13502,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Megumi: “I’ll be brief. Every year she brought porridge to Guanyin’s shrine at the edge of the village. I tend that shrine. I’ve heard her prayers for years.”"
   },
   {
     "id": "57d9fd7630aef8226381",
@@ -12970,7 +13518,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Megumi: “Everyone in the three realms says I’m too kind. I’ve never told anyone who taught me that kindness.”"
   },
   {
     "id": "e645f1b6ffb091d1e360",
@@ -12985,7 +13534,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Megumi: “But however long I’ve listened to her, please don’t favour her on my account. Judge her fairly. Hold her to account for her wrongs and give her credit for the good she did.”"
   },
   {
     "id": "44841be373d44da78f6a",
@@ -13000,7 +13550,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Megumi: “One evening when she brought the bowl, I showed myself to her. I told her it wasn’t cruel to say no. She nodded and promised me. That very night she opened the granary to the same man. I tell you this because it’s true. I don’t want you to be harsh.”"
   },
   {
     "id": "4013ddc71de3789019d1",
@@ -13015,7 +13566,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Megumi: “She wasn’t weak. She just didn’t know that kindness has limits. I only learned that myself… much later than I should have.”"
   },
   {
     "id": "d56bec1103f6be31e70d",
@@ -13030,7 +13582,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Megumi: “Now that you’ve ruled, may I ask one thing? What should I leave her with before she goes? A lesson or my thanks?”"
   },
   {
     "id": "9b242ae99f9fba684c4b",
@@ -13045,7 +13598,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Have Megumi tell her, “Your story taught me to say no.”"
   },
   {
     "id": "b2592d2ab7bc371e95ff",
@@ -13060,7 +13614,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Megumi: “Your story taught me to say no. I’ll still give people rice, but first I’ll ask myself each time whether I’m giving because they’re hungry or because I’m afraid to say no.”"
   },
   {
     "id": "a4e31638da5b3c4c762d",
@@ -13075,7 +13630,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Granary keeper: “You can say no now? … I practised for forty years and never managed it. I’m glad you can.”"
   },
   {
     "id": "b29efed0be84669ba203",
@@ -13090,7 +13646,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Have Megumi quietly cook a pot of porridge to see her off at the gate"
   },
   {
     "id": "d86517bc08f55b1d21ef",
@@ -13105,7 +13662,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Narration: Without a word, Megumi lights the stove by the gate, cooks a pot of thin rice porridge and offers her a bowl with both hands."
   },
   {
     "id": "e391cf161ead053235f8",
@@ -13120,7 +13678,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Granary keeper: “This porridge… just like the bowl I left at the shrine every year.”"
   },
   {
     "id": "f6e5ab8fb0516ac4b01b",
@@ -13135,7 +13694,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Megumi: “Yes. I learned it from yours. This pot of porridge says it better than I ever could.”"
   },
   {
     "id": "fc28adedf6b16249a4cb",
@@ -13150,7 +13710,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Narration: This soul has stood before you once. Today he returns to the queue because Kuro asked you to hear another side of his story."
   },
   {
     "id": "c9f279f0527af0fd91d5",
@@ -13450,7 +14011,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Guan Yu: \"I won’t pull my blows. I wouldn’t have you think I held back.\""
   },
   {
     "id": "bde460cc04d07d4b3b2e",
@@ -13465,7 +14027,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Guan Yu: \"You’ve lasted longer than I expected. I won’t draw back on the second strike.\""
   },
   {
     "id": "ac83e40b627825a44f42",
@@ -13480,7 +14043,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Yomathat: \"Go on, little brother! I’m right behind you.\""
   },
   {
     "id": "0c396f47f1e917a9e278",
@@ -15348,7 +15912,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "The King and Father"
   },
   {
     "id": "93b910f617881783cd2e",
@@ -15363,7 +15928,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "A former king in Avegee’s telling of the legend. His youngest daughter refused an arranged marriage."
   },
   {
     "id": "2647ff85b37da6b9df35",
@@ -15378,7 +15944,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "An elderly man in faded royal robes. His shoulders sag despite his effort to stand straight. He avoids every gaze, hands clasped tight as though holding something back."
   },
   {
     "id": "7a873f21371cef15a6f7",
@@ -15393,7 +15960,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Ordered his youngest daughter punished for refusing the marriage he chose for her."
   },
   {
     "id": "f976ae1fc655e66fa6fc",
@@ -15408,7 +15976,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Ordered the temple where she lived burned down."
   },
   {
     "id": "aad89b696ad0f60b12b1",
@@ -15423,7 +15992,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "His daughter explained her reasons. He cut her short and acted in anger, ashamed before his court."
   },
   {
     "id": "c499ab7bd599b47a2074",
@@ -15438,7 +16008,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "When even the royal physicians gave up on him, the daughter he punished sacrificed what she had to make his medicine. He recovered and lived with remorse from that day on."
   },
   {
     "id": "3565d8df8c08d5b1b1ca",
@@ -15453,7 +16024,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "After recovering, built temples and charity kitchens in her honour. For the rest of his reign he never again punished anyone simply for disobeying him."
   },
   {
     "id": "ded0dda77334df8e1a46",
@@ -15468,7 +16040,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Ruled all his subjects justly."
   },
   {
     "id": "c70ea0fe8369dc3f1419",
@@ -15483,7 +16056,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "“I was her father. I believed I could decide her life for her. I believed that until the day the child I punished saved my life.”"
   },
   {
     "id": "15d8953f808aa97dcbf0",
@@ -15498,7 +16072,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I never ordered my daughter punished. I merely ordered her to return to the palace."
   },
   {
     "id": "9a1361ec5beaa721fe99",
@@ -15513,7 +16088,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "“…I did order her punishment. I signed it myself. I called it ‘bringing her home’ because I was ashamed to call it what it was.”"
   },
   {
     "id": "1c8964434f835ff94b81",
@@ -15528,7 +16104,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Consider my merits too. I ruled every one of my subjects justly."
   },
   {
     "id": "a852bf0d569d7bfc6b5d",
@@ -15543,7 +16120,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "You ask whether that justice extended to those who disobeyed him. He falls silent. The first person he punished without hearing her out was his own daughter."
   },
   {
     "id": "6d3e2504202e11316dfa",
@@ -15558,7 +16136,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I ordered my daughter punished and the temple burned. I admit to both."
   },
   {
     "id": "23997228fb7a569db33b",
@@ -15573,7 +16152,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Don’t be lenient because she saved my life, or harsh to make a show of it for her. Just record what I did."
   },
   {
     "id": "08f00051040fedfa7498",
@@ -15588,7 +16168,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "The mirror finds no hatred. Only the shame he has carried every day since his recovery, and the answer he never let his daughter finish."
   },
   {
     "id": "64dd985ace6451f46a93",
@@ -15603,7 +16184,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "The king bows and accepts the warrant with both hands. He follows the keeper without asking anyone to acknowledge his rank."
   },
   {
     "id": "6c473df81a4bf11965d5",
@@ -15618,7 +16200,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "The king bows to the verdict without a word. His tightly clasped hands slowly relax. Somewhere in the distance, water drips softly, though there are no pipes."
   },
   {
     "id": "f62ed314be0a970f4c05",
@@ -16944,7 +17527,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "The Ferryman of the Foothill Village"
   },
   {
@@ -16960,7 +17543,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "The ferryman of the village crossing, named \"Yasokichi\" in the file"
   },
   {
@@ -16976,7 +17559,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "A middle-aged man in an old indigo robe that is always damp. Water drips from his hair though it is not raining. His collar lies in overlapping layers like scales. His eyes are faintly red, like lamplight on water. His right hand grips an oar that is not there and will not let go."
   },
   {
@@ -16992,7 +17575,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "By the file, he was found standing at the crossing on all seven nights a young woman vanished, and was the last to see each of them alive."
   },
   {
@@ -17008,7 +17591,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "By the file, at least five hairpins and hair ornaments belonging to the women were found in the hut by the crossing where he lived."
   },
   {
@@ -17024,7 +17607,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "Drag marks as wide as a boat split into eight trails from the crossing down into the river. They are neither footprints nor keel marks."
   },
   {
@@ -17040,7 +17623,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "Seven witnesses agree: on every night someone vanished, when they called out at the crossing, many voices answered at once, though only one man stood there."
   },
   {
@@ -17056,7 +17639,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "A dark green scale the size of a palm is caught on the pier rail, beside an old gash in the wood cut by a blade with divine power."
   },
   {
@@ -17072,7 +17655,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "Every flood season, ferried villagers across the river without ever charging a fare."
   },
   {
@@ -17088,7 +17671,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "Claims to have guarded the crossing all along to protect the village from the dangers of the river."
   },
   {
@@ -17104,7 +17687,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "\"I am only a ferryman. How would hands that held an oar all their lives know how to hurt anyone?\""
   },
   {
@@ -17120,7 +17703,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "I never met the last young woman. I did not know her."
   },
   {
@@ -17136,7 +17719,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "Yama lays the silver hairpin from the hut on the file and asks why the hairpin of a woman he never knew lay so close to where he slept. The ferryman falls silent. The hand that grips the unseen oar trembles faintly."
   },
   {
@@ -17152,7 +17735,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "The witnesses say they heard many voices answer. They imagined it. I have only the one voice."
   },
   {
@@ -17168,7 +17751,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "\"...But we— I mean, I. Just me. I alone. Only I.\""
   },
   {
@@ -17184,7 +17767,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "Count my merit too: I carried people across every year and never took a coin."
   },
   {
@@ -17200,7 +17783,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "You ask how many of the countless people he ferried were the seven young women who stepped into his boat and never reached the far bank. He does not answer. The water at the crossing grows loud, as if something beneath the surface has shifted."
   },
   {
@@ -17216,7 +17799,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "The smell of sake makes me ill every time. Please do not ask me why."
   },
   {
@@ -17232,7 +17815,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "Nira lights a stick of rice-wine incense, the kind used to mask the damp at the judgment dais. He turns his face away at once and holds his breath. Yama notes that this is the only claim he made without looking away."
   },
   {
@@ -17248,7 +17831,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "In the mirror there is no ferryman's reflection. There is only still black water. Something coils beneath its surface, far too large to be a man, and many young women can be heard weeping softly inside it."
   },
   {
@@ -17264,7 +17847,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "The ferryman accepts the verdict without a word of argument. He smiles faintly and looks down at his own shadow on the stone floor of the dais. It is longer than it should be."
   },
   {
@@ -17280,7 +17863,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "The ferryman accepts the verdict without a word of argument. He smiles faintly and looks down at his own shadow on the stone floor of the dais. It is longer than it should be."
   },
   {

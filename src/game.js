@@ -739,9 +739,9 @@ const API = {
     if (row.reward.badge && !(this.journalNotes ||= []).includes(row.reward.badge.th)) this.journalNotes.push(row.reward.badge.th);
     this.save(); return true;
   },
-  kinRewardText(k, en = false) {
+  kinRewardText(k, en = false, label = null) {
     const r = Z2_KIN_BY_KEY[k]?.reward; if (!r) return '';
-    const items = Object.entries(r.items || {}).map(([i, n]) => `${ITEMS[i]?.name || i} ×${n}`).join(' · ');
+    const items = Object.entries(r.items || {}).map(([i, n]) => `${label?.(i) || ITEMS[i]?.name || i} ×${n}`).join(' · ');
     return `${en ? 'Received' : 'ได้รับ'}: ${r.coin} ${en ? 'karma coins' : 'เบี้ยกรรม'}${items ? ' · ' + items : ''}${r.badge ? ' · ' + (en ? r.badge.en : r.badge.th) : ''}`;
   },
   /** T7c/6 (Rae 5.3 B, 7.1): what a relative's closing choice sets going. Sibyl's second choice sends her to serve a penalty beside the spirit (she cannot work until she is back: the crew's tea-house recovery, then NH back-window);

@@ -1,0 +1,472 @@
+[
+  {
+    "id": "5bdb436ff908dfbd27d7",
+    "th": "เทวดาผู้ตรวจรอท่านอยู่",
+    "en": "A celestial inspector awaits"
+  },
+  {
+    "id": "9695e32679a2efb41d2b",
+    "th": "คุโรฮะ ผู้ตรวจแห่งวายุ รออยู่ที่ลานหน้าศาลเพื่อทดสอบท่าน เตรียมทีมให้พร้อมแล้วเดินไปคุยกับเขา",
+    "en": "Kuroha, Inspector of the Winds, is waiting in the courtyard to test you. Assemble your team and speak to him."
+  },
+  {
+    "id": "c090837af527a13a5534",
+    "th": "รับทราบ",
+    "en": "Understood"
+  },
+  {
+    "id": "7318520438f4436d92c0",
+    "th": "วิญญาณจากเขาฮวยก๊วย",
+    "en": "A soul from Mount Huaguo"
+  },
+  {
+    "id": "1d8712deefe4b98f85b3",
+    "th": "วิญญาณลิงเฒ่าจากเขาฮวยก๊วยมาถึงคิวพิจารณา ตามบัญชีระบุว่าต้องรับโทษ แต่รอยหมึกในแฟ้มดูไม่น่าไว้ใจ โปรดไต่สวนอย่างรอบคอบ",
+    "en": "An elderly monkey from Mount Huaguo is next for judgment. The ledger calls for punishment, but the ink looks suspicious. Question him carefully."
+  },
+  {
+    "id": "a12dc3bfa7a5e47bc905",
+    "th": "เริ่มไต่สวน",
+    "en": "Begin questioning"
+  },
+  {
+    "id": "7222f237197843b14015",
+    "th": "พบรหัสผู้แก้ที่ไม่มีในทะเบียนอีกครั้ง",
+    "en": "The unregistered editor strikes again"
+  },
+  {
+    "id": "8504bb2197f237cae4da",
+    "th": "นิราพบว่าแฟ้มฝูงลิงเขาฮวยก๊วยถูกแก้ด้วยรหัสเดียวกับแฟ้มนางสีดา คือ [PHANTOM-404] เพิ่มบันทึกลงสมุดแล้ว",
+    "en": "Nira found the same code in the monkey troop’s file as in Sita’s case, [PHANTOM-404]. She has added a journal entry."
+  },
+  {
+    "id": "8c0264005d2b1949564a",
+    "th": "ดูบันทึก",
+    "en": "Read entry"
+  },
+  {
+    "id": "ba63dbf26d0727f7b957",
+    "th": "PHANTOM-404 (ครั้งที่ 2): ช่องวันตายในแฟ้มฝูงลิงเขาฮวยก๊วยถูกแก้ด้วยมือเดียวกับแฟ้มนางสีดา วิญญาณยังไม่ถึงกำหนด นิราแก้บัญชีคืนแล้วและจะตรวจแฟ้มอื่นต่อ",
+    "en": "PHANTOM-404 (second occurrence): The same hand that altered Sita’s file changed the dates of death for the monkeys of Mount Huaguo. Their time had not come. Nira has restored the ledger and will check the other files."
+  },
+  {
+    "id": "c815be4df80495210d10",
+    "th": "วิญญาณจากตระกูลของซาโตริ",
+    "en": "A soul from Satori’s family"
+  },
+  {
+    "id": "737c84c2d59e5e23e834",
+    "th": "วิญญาณที่ถึงคิวคือบิดาของซาโตริ ขุนนางผู้ถูกกล่าวหาว่าโกงกินบ้านเมือง ซาโตริขอพบท่านก่อนเริ่มคดี",
+    "en": "Next in line is Satori’s father, a court official accused of corruption. Satori asks to speak with you before the hearing."
+  },
+  {
+    "id": "2c03c9b3ee95ba62beb9",
+    "th": "ฟังซาโตริ",
+    "en": "Hear Satori out"
+  },
+  {
+    "id": "f218be21f2fd195aebdc",
+    "th": "อากุระยอมเดินไปแท่น",
+    "en": "Akura walks to the dais"
+  },
+  {
+    "id": "7b8c7d00490047bd82c0",
+    "th": "อากุระพ่ายแล้ว เขาไม่ขอให้ใครล่าม และเลือกเดินไปที่แท่นตัดสินด้วยตัวเอง",
+    "en": "Defeated, Akura asks to remain unchained and chooses to walk to the judgment dais himself."
+  },
+  {
+    "id": "f5f7c66c64fb8095cca7",
+    "th": "ไปที่แท่น",
+    "en": "Go to the dais"
+  },
+  {
+    "id": "d676b4dd2c614b7ef0ee",
+    "th": "แม่ทัพแห่งบูรพามาถึงแล้ว",
+    "en": "The eastern general has arrived"
+  },
+  {
+    "id": "f2b7cd4e1c97532e55cf",
+    "th": "เหลียนกัง แม่ทัพตรวนบูรพา เดินเข้าประตูชายแดนด้านล่างมุ่งหน้าสู่ท่าเรือ ไปคุยกับเขาที่ท่าเรือ",
+    "en": "Lian Gang, the eastern general of the chain, has entered through the lower gate. Meet him at the pier."
+  },
+  {
+    "id": "5ce093a789524e50c2f9",
+    "th": "ไปที่ท่าเรือ",
+    "en": "Go to the pier"
+  },
+  {
+    "id": "f97ce341e14dd693aef3",
+    "th": "ผ่านการทดสอบของคุโรฮะ",
+    "en": "Kuroha’s trial passed"
+  },
+  {
+    "id": "4986e04e00aad5e00aee",
+    "th": "ท่านผ่านการทดสอบของคุโรฮะ ลมสงบลงแล้ว",
+    "en": "You passed Kuroha’s trial. The wind has died down."
+  },
+  {
+    "id": "f66df14711225a8a0108",
+    "th": "คุโรฮะเก็บพัดไว้ก่อน ท่านตั้งหลักแล้วลองอีกครั้งได้",
+    "en": "Kuroha folds his fan for now. Regroup and try again."
+  },
+  {
+    "id": "b0631c1ac27d5a7928c9",
+    "th": "หงอคง: \"ลงมือเลย ข้าไม่อยากให้เจ้าบอกทีหลังว่าข้ายังไม่ได้ใช้แรง\"",
+    "en": "Wukong: “Come on! I don’t want you saying later that I held back.”"
+  },
+  {
+    "id": "77a8d476c392b8f24080",
+    "th": "หงอคง: \"มือเจ้าไม่เบา! ข้ายังไม่เคยเจอผู้ถือบัญชีที่ยืนได้นานเท่านี้\"",
+    "en": "Wukong: “You pack a punch! I’ve never seen a ledger keeper last this long.”"
+  },
+  {
+    "id": "d240de41b6b94b24dd4e",
+    "th": "หงอคงหยุดมือ",
+    "en": "Wukong stays his hand"
+  },
+  {
+    "id": "fc187e953cd75f05736d",
+    "th": "หงอคงวางไม้เท้าลงแล้ว เขายอมฟังนิราอ่านบัญชีของฝูงลิงต่อหน้า",
+    "en": "Wukong lowers his staff. He agrees to hear Nira read the troop’s ledger aloud."
+  },
+  {
+    "id": "b88134089e1c8d28ad30",
+    "th": "หงอคงหยุดไม้เท้าไว้ก่อน ท่านตั้งหลักแล้วลองอีกครั้งได้",
+    "en": "Wukong lowers his staff for now. Regroup and try again."
+  },
+  {
+    "id": "f6f816be85d38a3cb5d4",
+    "th": "นิรา: \"ระลอกที่หนึ่งผ่านแล้วค่ะ เหลืออีกสองระลอก ท่านคะ ปีศาจพวกนี้ถูกต้อนมาข้างหน้าอย่างมีทิศทาง ไม่ได้ตั้งแถวเอง\"",
+    "en": "Nira: “One wave down, two to go. My lord, someone is driving these demons forward. They didn’t form ranks on their own.”"
+  },
+  {
+    "id": "bb60242ad229b65aae14",
+    "th": "นิรา: \"อีกระลอกเดียวค่ะ เสียงกลองหยุดแล้ว ผู้นำอยู่ใกล้\"",
+    "en": "Nira: “One last wave. The drums have stopped. Their leader is close.”"
+  },
+  {
+    "id": "4727701cecafb3d46f8b",
+    "th": "อากุระ: \"ข้าไม่ออมแรง เพราะข้าไม่อยากให้ใครออมแรงให้ข้า\"",
+    "en": "Akura: “I won’t hold back. I’d hate for anyone to hold back against me.”"
+  },
+  {
+    "id": "486a3722a474980b9bb2",
+    "th": "อากุระ: \"ดี! ข้าฟาดไปสามทีแล้ว เจ้ายังไม่ปล่อยมือ เจ้าไม่ใช่ผู้ล่ามแน่ แต่ข้ายังไม่เชื่อ\"",
+    "en": "Akura: “Good! Three blows and you still haven’t let go. You can’t be the one who chained me… but I’m not convinced yet.”"
+  },
+  {
+    "id": "d74a6c3e4e066412c65b",
+    "th": "เหลียนกัง: \"ข้าไม่ได้จะล่ามเจ้า ข้าจะดูว่าเจ้าหลุดจากตรวนข้าได้หรือไม่\"",
+    "en": "Lian Gang: “I’m not here to bind you. I want to see whether you can break free of my chains.”"
+  },
+  {
+    "id": "8d41931dcdf133592145",
+    "th": "เหลียนกัง: \"ท่านยังยืน! ข้ายังเหลือหนึ่งท่าไว้ใช้ตอนที่ใครคิดว่าชนะแล้ว\"",
+    "en": "Lian Gang: “Still standing! I save one move for those who think they’ve won.”"
+  },
+  {
+    "id": "5982e5058955a6a31e25",
+    "th": "เหลียนกังม้วนตรวนเก็บไว้ก่อน ท่านตั้งหลักแล้วสู้อีกครั้งได้",
+    "en": "Lian Gang coils his chains for now. Regroup and fight again."
+  },
+  {
+    "id": "8d1fa00a0ec0b864603f",
+    "th": "ท่านผ่านการทดสอบ ยักษ์ทวารบาลพร้อมเข้าร่วมทีม",
+    "en": "Trial passed. The giant guardian is ready to join your team."
+  },
+  {
+    "id": "988f4b47104c173279f3",
+    "th": "ยักษ์ทวารบาลหยุดมือไว้ก่อน ท่านตั้งหลักแล้วลองอีกครั้งได้",
+    "en": "The giant guardian stays his hand for now. Regroup and try again."
+  },
+  {
+    "id": "50c5589ec03978392a96",
+    "th": "ซาโตริ: \"ข้าขอไม่ร่วมในคดีนี้ครับ ข้ารับปากท่านไว้แล้วว่าจะไม่ป้อนคำตอบ\"",
+    "en": "Satori: “I must sit this case out. I promised I wouldn’t feed you the answers.”"
+  },
+  {
+    "id": "b71a29df342c18213e05",
+    "th": "กวนอู: \"เสบียงเช้าวันนั้นหายไปจริง ข้ากับเพื่อนอีกสามคนกินน้ำเปล่ากับรากไม้เฝ้าประตูหน้า ข้าไม่ได้พูดเพื่อให้ท่านหนักมือ ข้าพูดเพราะข้าไม่อยากโกหกตัวเอง\"",
+    "en": "Guan Yu: “The rations really were gone that morning. Three comrades and I held the front gate on water and roots. I’m not asking you to be harsh. I just won’t lie to myself.”"
+  },
+  {
+    "id": "d001486efbcee5ef3cf3",
+    "th": "กวนอู: \"เรื่องลูกสาวเขา ข้าไม่เคยถาม เพราะข้ากลัวคำตอบ ถ้าเขามาบอกข้าคืนนั้น ข้าอาจเปิดประตูหลังให้เขาเองก็ได้\"",
+    "en": "Guan Yu: “I never asked about his daughter. I feared the answer. If he’d told me that night, I might have opened the back gate for him myself.”"
+  },
+  {
+    "id": "0170d624e634cd0f403b",
+    "th": "ผู้สั่งล่ามอากุระมาถึงแท่น",
+    "en": "The man who chained Akura"
+  },
+  {
+    "id": "4288ad2ad634071afbf4",
+    "th": "วิญญาณอดีตผู้บังคับการด่านบูรพามาถึงคิว เขาเคยสั่งล่ามนักรบอากุระ โกคุจำตรวนที่เขาถือติดตัวมาได้ และขอพบท่านก่อนเริ่มคดี",
+    "en": "The former eastern commander who ordered Akura chained is next in line. Goku recognises the shackles he carries and asks to see you before the hearing."
+  },
+  {
+    "id": "a5025b0f8ffaa7ed3d67",
+    "th": "ฟังโกคุ",
+    "en": "Hear Goku out"
+  },
+  {
+    "id": "bd55132fe6448005232e",
+    "th": "บรรยาย: โกคุเดินมาพร้อมตรวนเหล็กขาดคู่เดียวกับที่ผู้บังคับการถือ ปลายนิ้วลูบรอยค้อนที่ข้างห่วงด้านซ้าย",
+    "en": "Narration: Goku approaches with the same broken shackles the commander carried. His finger traces a hammer mark on the left cuff."
+  },
+  {
+    "id": "6a645537581b61b319a8",
+    "th": "โกคุ: \"ท่าน ข้ารู้จักตรวนอันนี้ ข้าตีมันเอง ข้าจำรอยค้อนของข้าได้ รอยที่ข้างห่วงซ้ายนี่ ผู้ที่ถือมันมาถึงแท่นคือคนที่สั่งให้ข้าตีมัน\"",
+    "en": "Goku: “I know these chains. I forged them. See that hammer mark on the left cuff? It’s mine. The man who brought them here placed the order.”"
+  },
+  {
+    "id": "e0ac302cb4946d20c17e",
+    "th": "โกคุ: \"ข้าตีตรวนตามหมายสามสิบปีไม่เคยถามชื่อ เพิ่งมารู้ว่า มันถูกใส่ที่ข้อมือนักรบชื่ออากุระสามปี\"",
+    "en": "Goku: “For thirty years I forged chains to order without asking a name. Only now do I learn that a warrior called Akura wore these for three years.”"
+  },
+  {
+    "id": "3f4142de9f068c1f3ffd",
+    "th": "โกคุ: \"ท่านจะตัดสินข้าด้วยก็ได้ ข้ารับ แต่ขอให้ท่านเรียงลำดับให้ถูก คนสั่ง คนตี คนใส่ สามชั้น ไม่ใช่ก้อนเดียวกัน\"",
+    "en": "Goku: “Judge me too if you must. But distinguish the one who ordered the chains, the one who made them and the one who wore them. Three people, three different parts.”"
+  },
+  {
+    "id": "e1bba02f3eb47c47caa6",
+    "th": "โกคุ: \"ท่านตัดสินแล้ว ข้าขอถามข้อเดียว ตรวนคู่นี้ควรหลอมใหม่เป็นอะไร หรือควรเก็บไว้ให้คนเห็นว่ามันเคยล่ามคนที่ไม่ผิด\"",
+    "en": "Goku: “Now you’ve ruled, I have one question. Should I melt the chains down or keep them as proof that an innocent man wore them?”"
+  },
+  {
+    "id": "b11c1cb51bdf9c4ecb30",
+    "th": "ให้โกคุหลอมตรวนคู่นั้นเป็นตะปูซ่อมประตูชายแดน",
+    "en": "Have Goku forge nails from the shackles to mend the gate"
+  },
+  {
+    "id": "cf1a0b27eb47ad434037",
+    "th": "โกคุ: \"ตะปูซ่อมประตูที่อากุระเคยพัง ... ดีแล้ว ข้ารู้ว่าเขาไม่ชอบเสียงค้อนข้า แต่ข้าจะตีให้เบาที่สุดเท่าที่ข้าตีเป็น\"",
+    "en": "Goku: “Nails for the gate Akura broke… Good. I know he hates the sound of my hammer. I’ll strike as softly as I can.”"
+  },
+  {
+    "id": "26e13a595bd9960d8674",
+    "th": "ให้โกคุเก็บตรวนไว้ที่หอทะเบียนเป็นหลักฐาน",
+    "en": "Keep the shackles as evidence in the archive"
+  },
+  {
+    "id": "be279bffab32fe96e8b7",
+    "th": "โกคุ: \"ข้าจะเขียนป้ายแขวนไว้เอง 'ตรวนคู่นี้ล่ามคนที่ไม่ผิดสามปี' ข้าเขียนหนังสือไม่เก่ง แต่ป้ายนี้ข้าจะเขียนเอง\"",
+    "en": "Goku: “I’ll write the tag myself. ‘These chains held an innocent man for three years.’ I’m no writer, but this one is mine to write.”"
+  },
+  {
+    "id": "2d9d67db58ad394af64d",
+    "th": "อากุระ: \"ได้ยินว่าคนที่สั่งล่ามข้าถูกตัดสินแล้ว ข้าไม่ดีใจ ข้าไม่เสียใจ ข้าแค่รู้สึกข้อมือเบาขึ้นอีกนิด\"",
+    "en": "Akura: “I hear you judged the man who chained me. I feel neither joy nor sorrow. My wrists just feel a little lighter.”"
+  },
+  {
+    "id": "4120ca467270882f8bf7",
+    "th": "อากุระ: \"บอกช่างตรวนคนนั้นว่า ข้าไม่เคยโกรธมือที่ตี ข้าโกรธมือที่สั่ง\"",
+    "en": "Akura: “Tell the smith I never blamed the hands that forged them. I blamed the hand that gave the order.”"
+  },
+  {
+    "id": "43fc8a6704ce700e3a75",
+    "th": "พ่อค้าถ้วยโบราณปลอม",
+    "en": "The counterfeit cup dealer"
+  },
+  {
+    "id": "1e1eb85b1e0f586470ad",
+    "th": "วิญญาณพ่อค้าถ้วยโบราณถึงคิว ถ้วยที่เขาขายล้วนมาจากเตาร้าวของโฮมุระ โฮมุระขอพบท่านก่อนเริ่มคดี",
+    "en": "The antique cup dealer is next. Every cup he sold came from Homura’s cracked kiln. Homura asks to see you before the hearing."
+  },
+  {
+    "id": "93995d1d80a2763f456a",
+    "th": "ฟังโฮมุระ",
+    "en": "Hear Homura out"
+  },
+  {
+    "id": "684a7ceadf9df92085a8",
+    "th": "โฮมุระ: \"ท่านครับ ผมเห็นถ้วยในกล่องของเขาแล้ว ลายเปลวไฟเล็ก ๆ ใต้ก้นถ้วย ผมจำได้ เพราะเป็นลายที่ผมแกะตอนเตาร้าว ของเสียที่ผมตั้งใจทุบทิ้ง แต่ทุบไม่หมด\"",
+    "en": "Homura: “I saw the cups in his box. I recognise the little flames underneath. I carved them when the kiln cracked. I meant to smash all the rejects, but I missed some.”"
+  },
+  {
+    "id": "8d9a30b02e06d4ffc6aa",
+    "th": "โฮมุระ: \"ผมใจร้อนครับ ทุบไม่หมดก็ปล่อยให้เด็กเก็บขยะเอาไป\"",
+    "en": "Homura: “I lost patience and let the children collecting scraps take the rest.”"
+  },
+  {
+    "id": "aa844b8423f33de07d41",
+    "th": "โฮมุระ: \"ผมช่วยได้ครับ ถ้าท่านอยากรู้ว่าถ้วยพวกนี้ใช่ของผมไหม ผมดูลายแล้วเฉลยให้ได้ ไม่ต้องใช้พลังสะกดจิตของท่านเลย แต่ถ้าผมเฉลย ผมต้องยอมรับว่าผมเป็นต้นทางของของปลอมพวกนี้\"",
+    "en": "Homura: “I can tell you if they’re mine by the pattern. No hypnosis needed. But if I do, I’ll have to admit the fakes started with me.”"
+  },
+  {
+    "id": "52d276233c455a7dca05",
+    "th": "โฮมุระ: \"ท่านครับ ผมอยากเขียนขอโทษผู้ซื้อถ้วยสักฉบับ แต่ผมเขียนไม่เคยจบ ท่านช่วยเลือกให้ผมที\"",
+    "en": "Homura: “I want to apologise to the buyers, but I can never finish the letter. Will you help me decide?”"
+  },
+  {
+    "id": "416553090e96d8c179cd",
+    "th": "ให้โฮมุระเขียนขอโทษบรรทัดเดียวถึงผู้ซื้อ",
+    "en": "Have Homura write a one-line apology"
+  },
+  {
+    "id": "1a0883785ff599c395d6",
+    "th": "โฮมุระ: \"บรรทัดเดียวพอเหรอครับ ... ผมจะลองเขียนว่า 'ถ้วยนั้นเป็นของเสียของผม ขออภัยครับ' แล้วส่งก่อนจะคิดซ้ำ\"",
+    "en": "Homura: “One line is enough? … I’ll write, ‘That cup was my reject. I’m sorry.’ Then I’ll send it before I can think twice.”"
+  },
+  {
+    "id": "87d88482c06c7c921699",
+    "th": "ให้โฮมุระเผาถ้วยร้าวที่เหลือในเตาให้หมดต่อหน้าท่าน",
+    "en": "Have Homura burn the remaining cracked cups in front of you"
+  },
+  {
+    "id": "06ce3441da5cb8f125b1",
+    "th": "บรรยาย: โฮมุระโยนถ้วยร้าวที่เหลือเข้าเตาทีละใบ ไฟลุกสีส้มอ่อนก่อนกลายเป็นขาว",
+    "en": "Narration: Homura tosses the cracked cups into the kiln one by one. The pale orange flames turn white."
+  },
+  {
+    "id": "d6dec8166281906149cb",
+    "th": "โฮมุระ: \"ครั้งนี้ผมไม่ทุบไม่หมดแล้วครับ ... ไม่ใช่ล้อเล่นนะครับ\"",
+    "en": "Homura: “I won’t leave any half smashed this time… I mean it.”"
+  },
+  {
+    "id": "86f92c3ebdfc23b34cc5",
+    "th": "จอมโจรแห่งตลาดเก่ามาถึงคิวพิจารณา ครอบครัวของคุโรเคยรอดหนาวด้วยข้าวที่แก๊งของเขาแบ่งให้ คุโรขอพบท่านก่อนเริ่มคดี",
+    "en": "The Old Market Outlaw is next. Rice from his gang once helped Kuro’s family survive the winter. Kuro asks to speak with you before the hearing."
+  },
+  {
+    "id": "1958dc653ed3a38d79d7",
+    "th": "ฟังคุโร",
+    "en": "Hear Kuro out"
+  },
+  {
+    "id": "b00895532dee5107defa",
+    "th": "คุโร: \"ท่านครับ ผมไม่ได้หลับสนิทมาหลายคืน เพราะลุงที่กำลังจะขึ้นแท่นคนนี้ ผมก็รู้ว่าไม่ควรลำเอียง แต่…\"",
+    "en": "Kuro: “I haven’t slept well for days because of the man about to appear before you. I know I shouldn’t take sides, but…”"
+  },
+  {
+    "id": "c8a655ab7fad9089cdc5",
+    "th": "คุโร: \"ตอนผมเด็ก หน้าหนาวปีที่พ่อป่วย ข้าวสารหมดบ้าน มีคนวางถุงข้าวกับฟืนไว้หน้าประตูทุกเช้า ผมนึกว่าเทวดา เพิ่งรู้ว่าเป็นแก๊งโจร ของพวกนั้นมาจากคฤหาสน์ที่เขาปล้นมา\"",
+    "en": "Kuro: “The winter Father fell ill, we ran out of rice. Every morning someone left rice and firewood at our door. I thought it was a god. I only just learned it was a gang of thieves. They’d robbed a mansion.”"
+  },
+  {
+    "id": "f6254da375146b91e965",
+    "th": "คุโร: \"ชาวบ้านเล่าว่าเขาแบ่งให้คนจนทั้งเมือง ผมอยู่ในกลุ่มที่ได้จริงครับ แต่ผมรู้ว่าไม่ได้ทั้งเมือง มีแค่บ้านของลูกน้องเขา ผมไม่ได้บอกเพราะอยากให้ท่านเบาหรอกครับ ผมบอกเพราะข้อมูลที่ถูกต้อง\"",
+    "en": "Kuro: “They say he fed the whole town. We did get food, but only the families of his men did. I’m telling you because the facts matter. I’m not asking for mercy.”"
+  },
+  {
+    "id": "901754e0d4d365590227",
+    "th": "คุโร: \"ท่านตัดสินแล้ว ผมขอถามข้อเดียวครับ ผมขอบคุณเขาได้ไหม ทั้งที่ข้าวที่ผมกินมาจากบ้านของคนที่ถูกปล้น\"",
+    "en": "Kuro: “Now that you’ve ruled, may I thank him, even though the rice I ate came from a family he robbed?”"
+  },
+  {
+    "id": "6a42e988ccb18a4431a9",
+    "th": "ให้คุโรขอบคุณเรื่องฤดูหนาวต่อหน้า โดยไม่พูดถึงเรื่องปล้น",
+    "en": "Let Kuro thank him for that winter without mentioning the robbery"
+  },
+  {
+    "id": "e0214d2a6fca81cacade",
+    "th": "คุโร: \"ขอบคุณที่ให้ข้าวผมกินครับ ... (เงียบ) ผมไม่ได้บอกว่ามันถูกนะครับ ผมแค่ไม่อยากเป็นคนเนรคุณ\"",
+    "en": "Kuro: “Thank you for feeding me… (Silence.) I’m not saying it was right. I just don’t want to be ungrateful.”"
+  },
+  {
+    "id": "83b74345a98618b23e96",
+    "th": "จอมโจร: \"เด็กน้อยที่ไม่ยอมหลับ ... ข้าจำเจ้าได้ เจ้าตัวเล็กที่ยืนหลบหลังประตู ข้าแค่วางข้าวแล้วไป\"",
+    "en": "Outlaw: “The little boy who wouldn’t sleep… I remember you hiding behind the door. I just left the rice and went.”"
+  },
+  {
+    "id": "54e86f4821be5e3ab62f",
+    "th": "ให้คุโรจุดธูปให้เจ้าของคฤหาสน์ที่ถูกปล้นก่อน แล้วค่อยขอบคุณ",
+    "en": "Light incense for the victims before giving thanks"
+  },
+  {
+    "id": "edbd0087ac985f51a39e",
+    "th": "คุโร: \"ผมจุดธูปให้เจ้าของบ้านที่ถูกปล้นก่อนครับ แล้วถึงขอบคุณ ผมอยากให้ทั้งสองอย่างมีที่ของมันเอง\"",
+    "en": "Kuro: “I lit incense for the people he robbed before thanking him. I want each act to have its own place.”"
+  },
+  {
+    "id": "190004918c295cb8d04b",
+    "th": "จอมโจร: \"ข้าเกิดมาไม่เคยมีใครแยกสองอย่างนี้ให้ข้าดู ... เจ้าทำถูกแล้ว\"",
+    "en": "Outlaw: “Nobody has ever shown me those two things separately… You did right.”"
+  },
+  {
+    "id": "d5d3dbefbd0dc174cced",
+    "th": "ข้าวต้มที่ศาลเจ้าแม่",
+    "en": "Porridge at Guanyin’s shrine"
+  },
+  {
+    "id": "e8b51dfe3611d704e6a1",
+    "th": "วิญญาณเจ้าของยุ้งข้าวหมู่บ้านถึงคิว เธอให้ยืมข้าวทุกคนที่ขอโดยไม่เคยปฏิเสธ และวางข้าวต้มที่ศาลเจ้าแม่กวนอิมทุกปี เมกุมิผู้ดูแลศาลนั้นขอพบท่านก่อนเริ่มคดี",
+    "en": "The village granary keeper never refused a loan and left porridge at Guanyin’s shrine every year. Megumi, who tends the shrine, wants to see you before the hearing."
+  },
+  {
+    "id": "f0acf8a0a7c7d7156a70",
+    "th": "ฟังเมกุมิ",
+    "en": "Hear Megumi out"
+  },
+  {
+    "id": "6cc17d75eb5e60b98944",
+    "th": "เมกุมิ: \"ท่านครับ ผมขอพูดสั้น ๆ คนที่กำลังจะขึ้นแท่นวางข้าวต้มที่ศาลเจ้าแม่กวนอิมท้ายหมู่บ้านทุกปี ผมดูแลศาลนั้นอยู่ เลยได้ยินคำขอของเธอมาหลายปีครับ\"",
+    "en": "Megumi: “I’ll be brief. Every year she brought porridge to Guanyin’s shrine at the edge of the village. I tend that shrine. I’ve heard her prayers for years.”"
+  },
+  {
+    "id": "57d9fd7630aef8226381",
+    "th": "เมกุมิ: \"ใคร ๆ ในสามภพเรียกผมว่าใจดีเกินไป ผมไม่เคยบอกใครเลยว่าผมเอาแบบมาจากใคร\"",
+    "en": "Megumi: “Everyone in the three realms says I’m too kind. I’ve never told anyone who taught me that kindness.”"
+  },
+  {
+    "id": "e645f1b6ffb091d1e360",
+    "th": "เมกุมิ: \"แต่ถึงผมจะได้ยินเสียงเธอมานานแค่ไหน ผมก็ไม่ขอให้ท่านเห็นแก่ผม อยากให้ตัดสินตามความถูกต้องได้เลยครับ ผิดก็ว่าไปตามผิด ถ้ามีความดีความชอบก็ตัดสินไปตามนั้นครับ\"",
+    "en": "Megumi: “But however long I’ve listened to her, please don’t favour her on my account. Judge her fairly. Hold her to account for her wrongs and give her credit for the good she did.”"
+  },
+  {
+    "id": "44841be373d44da78f6a",
+    "th": "เมกุมิ: \"เย็นวันหนึ่งตอนเธอมาวางถ้วย ผมออกไปให้เธอเห็นตัว แล้วบอกว่าปฏิเสธได้ ไม่ใช่ความใจร้าย เธอพยักหน้ารับปากผมเลย แล้วคืนนั้นก็ยังเปิดยุ้งให้คนเดิม ผมไม่ได้บอกเพื่อให้ท่านหนักมือ ผมบอกเพราะมันเป็นความจริง\"",
+    "en": "Megumi: “One evening when she brought the bowl, I showed myself to her. I told her it wasn’t cruel to say no. She nodded and promised me. That very night she opened the granary to the same man. I tell you this because it’s true. I don’t want you to be harsh.”"
+  },
+  {
+    "id": "4013ddc71de3789019d1",
+    "th": "เมกุมิ: \"เธอไม่ได้อ่อนแอครับ เธอแค่ไม่รู้ว่าความใจดีมีที่สิ้นสุด ผมเองก็เพิ่งเรียนรู้เรื่องนี้ ... ช้ากว่าที่ควรมาก\"",
+    "en": "Megumi: “She wasn’t weak. She just didn’t know that kindness has limits. I only learned that myself… much later than I should have.”"
+  },
+  {
+    "id": "d56bec1103f6be31e70d",
+    "th": "เมกุมิ: \"ท่านตัดสินแล้ว ผมขอถามข้อเดียวครับ ก่อนเธอไปผมควรพูดอะไรกับเธอ คำสอน หรือคำขอบคุณ\"",
+    "en": "Megumi: “Now that you’ve ruled, may I ask one thing? What should I leave her with before she goes? A lesson or my thanks?”"
+  },
+  {
+    "id": "9b242ae99f9fba684c4b",
+    "th": "ให้เมกุมิบอกเธอว่า \"ผมเรียนที่จะปฏิเสธจากเรื่องของคุณ\"",
+    "en": "Have Megumi tell her, “Your story taught me to say no.”"
+  },
+  {
+    "id": "b2592d2ab7bc371e95ff",
+    "th": "เมกุมิ: \"คุณครับ ผมเรียนที่จะปฏิเสธจากเรื่องของคุณ ผมจะยังให้ข้าวต่อ แต่ผมจะถามตัวเองก่อนทุกครั้งว่า ให้เพราะเขาหิว หรือให้เพราะผมไม่กล้าพูดว่าไม่\"",
+    "en": "Megumi: “Your story taught me to say no. I’ll still give people rice, but first I’ll ask myself each time whether I’m giving because they’re hungry or because I’m afraid to say no.”"
+  },
+  {
+    "id": "a4e31638da5b3c4c762d",
+    "th": "เจ้าของยุ้ง: \"เจ้าพูดคำว่าไม่ได้แล้วหรือ ... ข้าฝึกมาสี่สิบปียังไม่เคยพูดสำเร็จ เจ้าพูดได้ก็ดีแล้ว\"",
+    "en": "Granary keeper: “You can say no now? … I practised for forty years and never managed it. I’m glad you can.”"
+  },
+  {
+    "id": "b29efed0be84669ba203",
+    "th": "ให้เมกุมิเงียบ แล้วต้มข้าวต้มหนึ่งหม้อส่งเธอไปที่ประตู",
+    "en": "Have Megumi quietly cook a pot of porridge to see her off at the gate"
+  },
+  {
+    "id": "d86517bc08f55b1d21ef",
+    "th": "บรรยาย: เมกุมิจุดเตาข้างประตู ต้มข้าวต้มใสหนึ่งหม้อโดยไม่พูดสักคำ แล้วยกถ้วยส่งให้เธอด้วยสองมือ",
+    "en": "Narration: Without a word, Megumi lights the stove by the gate, cooks a pot of thin rice porridge and offers her a bowl with both hands."
+  },
+  {
+    "id": "e391cf161ead053235f8",
+    "th": "เจ้าของยุ้ง: \"ข้าวต้มใสถ้วยนี้ ... เหมือนถ้วยที่ข้าวางไว้ที่ศาลทุกปีเลย\"",
+    "en": "Granary keeper: “This porridge… just like the bowl I left at the shrine every year.”"
+  },
+  {
+    "id": "f6e5ab8fb0516ac4b01b",
+    "th": "เมกุมิ: \"ครับ ผมจำมาจากถ้วยของคุณ ผมพูดไม่เก่งเท่าข้าวต้มหม้อนี้หรอกครับ\"",
+    "en": "Megumi: “Yes. I learned it from yours. This pot of porridge says it better than I ever could.”"
+  },
+  {
+    "id": "fc28adedf6b16249a4cb",
+    "th": "บรรยาย: วิญญาณดวงนี้เคยขึ้นแท่นของท่านมาแล้วครั้งหนึ่ง วันนี้เขากลับมาที่คิวอีกครั้งเพราะคุโรขอให้ท่านฟังเรื่องของเขาอีกด้าน",
+    "en": "Narration: This soul has stood before you once. Today he returns to the queue because Kuro asked you to hear another side of his story."
+  }
+]

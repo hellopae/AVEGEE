@@ -1,3 +1,4 @@
+import {tx,verdictText} from '../src/story-en.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -72,7 +73,7 @@ function court(t, zone='th', lang='th') {
   });
   const noop = () => {};
   const pick = {st:'krata',cr:'taan',inten:3};
-  const deps = {g,dlg,s,STATIONS,LOKI,verdictArt,pick,archivedFile:null,runVerdictCut,playYamaVoice,afterThumbUp,
+  const deps = {tx,verdictText,HEAD_NAME_EN:{th:"Lord Yama",asia:"Zhao Wen",west:"Halvar",cyberhell:"Nexar"},g,dlg,s,STATIONS,LOKI,verdictArt,pick,archivedFile:null,runVerdictCut,playYamaVoice,afterThumbUp,
     dlgGen:1, storyOf:()=>({}), storyTalkLines:()=>null, Z4G_KEYS:{restored:{}},
     renderStoryComic:()=>log.push('story'), zoneEventTried:new Set(), zoneEventAlertSeen:new Set(),
     openBattle:()=>log.push('fight'), afterBreachBattle:noop,

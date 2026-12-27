@@ -1,0 +1,577 @@
+[
+  {
+    "id": "d243850c64b97713a18f",
+    "th": "ผู้อาวุโสแห่งฝูงลิง เขาฮวยก๊วย",
+    "en": "Elder of the monkey troop on Mount Huaguo"
+  },
+  {
+    "id": "a188b949a142c752de6b",
+    "th": "ยมบาทน้อยพลิกดูช่อง \"วันตาย\" ในแฟ้ม หมึกตรงนั้นยังชื้นกว่าบรรทัดอื่น ทั้งที่วันตายที่เขียนไว้ควรผ่านมานานแล้ว และไม่มีเลขรับรองของฝ่ายคัดกรรมกำกับ",
+    "en": "Little Yama examines the date of death. The ink is still damp beside the older entries, though the date is long past. There is no certification number from the Karma Registry."
+  },
+  {
+    "id": "aa7d68008e410d1eca52",
+    "th": "ส่องกระจกแล้ว ไม่พบบาปใหญ่เลย พบเพียงห่อผลท้อแห้งที่เขาตั้งใจนำไปคืนชาวบ้านใต้เขา กับรอยหมึกบนช่อง \"วันตาย\" ที่แห้งช้ากว่าส่วนอื่นของแฟ้ม",
+    "en": "The mirror shows no grave sin. Only a bundle of dried peaches meant for the villagers below the mountain, and ink in the date of death box that dries more slowly than the rest."
+  },
+  {
+    "id": "d017513b022d3bf801d7",
+    "th": "ลิงเฒ่ากอดห่อผลท้อแห้งเดินไปทางประตูสวรรค์ แล้วหันมาพยักหน้าให้ช้า ๆ ลมแรงพัดผ่านลานศาลทั้งที่ฟ้าสงบ",
+    "en": "Clutching his dried peaches, the elder heads for Heaven’s Gate. He turns and nods slowly. A gust sweeps through the court beneath a clear sky."
+  },
+  {
+    "id": "9cb80391bfd95ce25d1b",
+    "th": "ลิงเฒ่าเดินไปรับทัณฑ์โดยไม่ร้องสักคำ ห่อผลท้อแห้งหล่นอยู่หน้าแท่น ลมแรงพัดเข้ามาในลานทั้งที่ฟ้าสงบ",
+    "en": "The elder goes silently to his punishment. His dried peaches lie where they fell before the dais. A fierce wind blows through the court beneath a clear sky."
+  },
+  {
+    "id": "3ad1c29228fc613eb410",
+    "th": "อากุระ — อสูรกระบองคลั่ง",
+    "en": "Akura, the Raging Club Demon"
+  },
+  {
+    "id": "9bdb49525643edb8c625",
+    "th": "นายทัพปีศาจชายแดนบูรพา",
+    "en": "Demon general of the eastern frontier"
+  },
+  {
+    "id": "5120a1ab9a69ff1066c6",
+    "th": "ร่างสูงใหญ่ ผิวเขียวคล้ำ กระบองหนามพาดบ่า ข้อมือสองข้างมีรอยด้านของตรวนเก่า ยืนตัวตรงทั้งที่เหนื่อยจนแทบทรุด",
+    "en": "Tall and broad, with dark green skin, a spiked club over one shoulder and calluses from old shackles on both wrists. He stands straight, though exhausted almost to collapse."
+  },
+  {
+    "id": "bce19cae8bed6df9229d",
+    "th": "นำปีศาจสามระลอกฝ่าด่านบูรพา พังประตูไม้ชายแดนและหอสัญญาณ",
+    "en": "Led three waves of demons through the eastern checkpoint, destroying its wooden gate and signal tower."
+  },
+  {
+    "id": "b07a64adfcabb56b407d",
+    "th": "ทำร้ายผู้เฝ้าด่านจนบาดเจ็บหลายนาย",
+    "en": "Injured several guards."
+  },
+  {
+    "id": "0a587a1b4900a0ba342c",
+    "th": "สั่งลูกน้องห้ามแตะหมู่บ้านข้างด่านแม้หลังเดียว และให้หามผู้เฝ้าด่านที่ล้มลงไปส่งศาลาหมอทุกคน ไม่เคยใช้ตรวนล่ามผู้ใดที่ล้ม",
+    "en": "Forbade his troops to touch a single house nearby. Had every fallen guard carried to the infirmary and never chained anyone who fell."
+  },
+  {
+    "id": "23b3a5b41366c487da82",
+    "th": "บุกเพื่อทดสอบว่าผู้ถือบัญชีคนใหม่จะเป็นคนล่ามผู้อื่นหรือไม่ แต่เลือกวิธีทดสอบที่ทำให้คนเดือดร้อน",
+    "en": "Attacked to learn whether the new ledger keeper would put others in chains. His way of finding out hurt innocent people."
+  },
+  {
+    "id": "f25c1a0758d1403f0eee",
+    "th": "ไม่เคยใช้ตรวนล่ามผู้เฝ้าด่านที่ล้มลงแม้แต่คนเดียว",
+    "en": "Never shackled a fallen guard."
+  },
+  {
+    "id": "b7e9ce276ada2a2425fd",
+    "th": "อ้างว่าสู้เพื่อศักดิ์ศรีของนักรบบูรพา",
+    "en": "Claims he fought for the honour of the eastern warriors."
+  },
+  {
+    "id": "d525fcbb82f89b3b9835",
+    "th": "ศักดิ์ศรีไม่ใช่บุญ และไม่ได้ลบความเสียหายของด่าน — บุญไม่นับให้",
+    "en": "Honour is no good deed. It cannot undo the damage to the checkpoint. No merit awarded."
+  },
+  {
+    "id": "858d8c464046fe303887",
+    "th": "\"ข้ามาตามที่เจ้าท้า เจ้าจะล่ามข้าก็ล่ามเถิด แต่ข้าจะไม่ก้มหัวให้ตรวน\"",
+    "en": "“I came because you challenged me. Chain me if you must. I won’t bow to chains.”"
+  },
+  {
+    "id": "aa5f633c6e69c76e7d33",
+    "th": "ข้าไม่ได้ตั้งใจยึดบูรพา ข้าไม่อยากได้บัลลังก์ของใคร",
+    "en": "I never meant to seize the East. I have no use for anyone’s throne."
+  },
+  {
+    "id": "e48af26942eba3fc5ae6",
+    "th": "\"...ข้าแค่อยากรู้ว่าคนที่มานั่งแทนจะล่ามข้าอีกหรือไม่ ข้าไม่รู้จะถามด้วยวิธีไหนนอกจากกระบอง\"",
+    "en": "“…I only wanted to know whether the new ruler would chain me again. The club was the only way I knew to ask.”"
+  },
+  {
+    "id": "7f38e4c78b8c6fe17bbf",
+    "th": "เรื่องพังประตูไม้และหอสัญญาณ ข้ายอมรับ ข้าทำ",
+    "en": "I admit it. I broke the wooden gate and the signal tower."
+  },
+  {
+    "id": "b384ffd10f161526df9f",
+    "th": "ข้าไม่ขอให้เบา เพราะข้าเป็นแม่ทัพของข้าเอง ข้าสั่งเอง ข้ารับเอง",
+    "en": "I ask for no leniency. I commanded my own army. I gave the orders. I’ll answer for them."
+  },
+  {
+    "id": "d83a77b6b0477bef48fd",
+    "th": "ข้อมือข้าเคยถูกล่ามมาสามปี ข้าไม่เล่าว่าใครสั่ง เจ้าอ่านรอยที่ข้อมือข้าเองเถิด",
+    "en": "I wore chains for three years. I won’t tell you who gave the order. Read the marks on my wrists yourself."
+  },
+  {
+    "id": "edfea84cc5476832f05e",
+    "th": "ขุนคลังเฒ่าแห่งราชสำนักบูรพา",
+    "en": "Elder Treasurer of the Eastern Court"
+  },
+  {
+    "id": "36f2e92505ab295d300c",
+    "th": "อดีตขุนนางผู้คุมคลังหลวง บิดาของซาโตริ",
+    "en": "Former keeper of the royal treasury and Satori’s father"
+  },
+  {
+    "id": "b5bf836a5e09ca695d9b",
+    "th": "สวมชุดขุนนางเก่าตัดเย็บประณีต หลังตรง สีหน้าเรียบเฉยเหมือนผู้ที่ซ้อมสีหน้ามาทั้งชีวิต แต่ปลายนิ้วที่จับชายเสื้อสั่นเมื่อเหลือบเห็นชายหนุ่มข้างแท่น",
+    "en": "In finely tailored robes of an older era, he stands straight, his expression practised to perfection. Only the fingers gripping his hem tremble when he glimpses the young man beside the dais."
+  },
+  {
+    "id": "f60d1fb582cad9f7746c",
+    "th": "ตามบัญชี ระบุว่าทำให้ข้าวในยุ้งฉางหลวงพร่องไปเกือบครึ่งในช่วงสามฤดู",
+    "en": "The accounts show that he depleted nearly half the royal grain reserves in three seasons."
+  },
+  {
+    "id": "56009eb267deca1fe7df",
+    "th": "ขายข้าวหลวงที่เก็บไว้แจกยามแล้งให้พ่อค้า แล้วทำบัญชีว่าข้าวเสียเพราะความชื้น เมืองรอบนอกจึงไม่มีข้าวแจกในฤดูแล้ง มีหลายครอบครัวอดตาย",
+    "en": "Sold drought relief rice to merchants, then blamed the loss on damp. Outlying towns had no rice to distribute in the drought. Several families starved to death."
+  },
+  {
+    "id": "af170cbd9c8edabe13d4",
+    "th": "ให้เสมียนหนุ่มคนหนึ่งลงชื่อรับผิดแทนในบัญชี แล้วปล่อยให้เขาถูกขับออกจากราชสำนัก",
+    "en": "Made a young clerk sign the accounts accepting responsibility, then let the court dismiss him."
+  },
+  {
+    "id": "a945bd9a42096ab7fe9c",
+    "th": "ส่งลูกชายเรียนจนจบสำนักอ่านใจด้วยเงินเดือนของตัวเอง ไม่แตะเงินหลวงแม้ตำลึงเดียว",
+    "en": "Paid his son’s way through the school of mind reading from his own salary, without touching a single coin of public money."
+  },
+  {
+    "id": "7bd00445fba95329ea11",
+    "th": "จัดโรงทานแจกข้าวหน้าราชสำนักปีละครั้ง",
+    "en": "Gave out rice at a charity kitchen outside the court once a year."
+  },
+  {
+    "id": "7f7d8249fe4f47296c47",
+    "th": "\"ข้ารับราชการมาสี่สิบปี ไม่เคยขาดงานสักวัน ลูกข้ารู้ดีกว่าใครว่าข้าเป็นคนอย่างไร\"",
+    "en": "“I served the court for forty years without missing a day. My son knows better than anyone what sort of man I am.”"
+  },
+  {
+    "id": "aa0252d83f4617fef1e5",
+    "th": "ยุ้งฉางหลวงพร่องเพราะความชื้นกับหนูตามที่เสมียนบันทึกไว้ ข้าไม่เคยแตะข้าวสักเมล็ด",
+    "en": "Damp and rats depleted the granary, just as the clerk recorded. I never touched a grain."
+  },
+  {
+    "id": "fe6184a6eb71cb03f1b2",
+    "th": "\"...หนูในยุ้งหลวงน่ะหรือ ท่านลองถามพ่อค้าที่ซื้อข้าวจากข้าดู ข้ายังไม่เคยเห็นหนูที่ขนข้าวได้ครั้งละสิบเกวียน\"",
+    "en": "“…Rats in the royal granary? Ask the merchants who bought my rice. I’ve yet to see rats carry off ten cartloads at a time.”"
+  },
+  {
+    "id": "0a5fd10f054b70899e03",
+    "th": "ท่านดูบุญของข้าด้วย ข้าจัดโรงทานแจกข้าวหน้าราชสำนักทุกปี",
+    "en": "Consider my good deeds too. Every year I gave out rice outside the court."
+  },
+  {
+    "id": "233994a48c749d8cade9",
+    "th": "ท่านถามว่าข้าวโรงทานมาจากยุ้งไหน เขาไม่ตอบ — มาจากยุ้งเดียวกับที่ถูกขายออกไป เหลือไว้แจกเพียงพอให้คนเห็น",
+    "en": "You ask which granary supplied the kitchen. He gives no answer. It was the very granary he sold from. He kept just enough to make a show of giving."
+  },
+  {
+    "id": "6c53e68c03c931a5cdb0",
+    "th": "เรื่องขายข้าวหลวงข้ายอมรับ ข้าทำจริง ทั้งที่รู้ว่าเมืองรอบนอกต้องใช้ข้าวนั้นยามแล้ง",
+    "en": "I admit I sold the royal rice. I knew the outlying towns would need it in the drought."
+  },
+  {
+    "id": "1244471f82c6147815b6",
+    "th": "ลูกข้าอ่านใจคนออก ข้ารู้ว่าเขารู้มานานแล้ว ข้าไม่เคยกล้ามองตาเขาตรง ๆ เลยสักครั้ง",
+    "en": "My son can read minds. I know he’s known for a long time. I’ve never once dared look him in the eye."
+  },
+  {
+    "id": "ad7843a1186954ff2a5f",
+    "th": "ทหารผู้หนีทัพ",
+    "en": "The Deserter"
+  },
+  {
+    "id": "8de111b40842f7dbf22d",
+    "th": "อดีตทหารร่วมกองที่หนีทัพคืนก่อนศึกสุดท้าย",
+    "en": "Former comrade who deserted the night before the final battle"
+  },
+  {
+    "id": "636a332db45a38947fc8",
+    "th": "ผอมแห้ง มือหยาบ เปลือกตาบวมเหมือนคนที่ไม่เคยนอนเต็มอิ่มมาหลายปี มองไปทางประตูห้องไม่ละสายตา",
+    "en": "Gaunt, with rough hands and the swollen eyelids of a man who has not slept soundly in years. His eyes never leave the door."
+  },
+  {
+    "id": "444de188323e71fa1ac8",
+    "th": "หนีทัพในคืนก่อนศึกสุดท้าย ทิ้งเพื่อนร่วมกองไว้เฝ้าด่านโดยไม่บอกลาสักคำ",
+    "en": "Deserted the night before the final battle, leaving his comrades to guard the checkpoint without a word of farewell."
+  },
+  {
+    "id": "29cd9498c5d6f344badb",
+    "th": "ได้ข่าวว่าลูกสาวป่วยหนักใกล้สิ้นใจ จึงวิ่งกลับบ้านทั้งคืน ลูกรอดชีวิต แต่เขาไม่เคยกล้ากลับไปบอกใครในกอง",
+    "en": "Hearing his daughter was near death, he ran home all night. She survived. He never dared return to explain himself to his unit."
+  },
+  {
+    "id": "451af5264fcfff186800",
+    "th": "ก่อนหนี หยิบเสบียงกองกลางติดตัวไปสองวัน ทำให้เพื่อนร่วมกองขาดเสบียงเช้าวันศึก",
+    "en": "Took two days’ rations from the common stores, leaving his comrades short on the morning of battle."
+  },
+  {
+    "id": "2037b2def928d6f2dd58",
+    "th": "ส่งเงินให้ครอบครัวของเพื่อนร่วมกองที่เสียชีวิตทุกปีตลอดยี่สิบปี โดยไม่ออกนาม",
+    "en": "Anonymously sent money to the families of fallen comrades every year for twenty years."
+  },
+  {
+    "id": "780009601cce78240c8f",
+    "th": "อ้างว่าไปช่วยกู้ศพเพื่อนหลังศึก",
+    "en": "Claims he helped recover his comrades’ bodies after the battle."
+  },
+  {
+    "id": "a407d4d2415db28c0e5b",
+    "th": "\"ข้าหนีจริงท่าน ข้าไม่เคยเถียง แต่ข้าวิ่งออกทางประตูหลัง เพราะข้ากลัวเจอท่านกวนอูที่ยืนเฝ้าประตูหน้า กลัวเขาถามว่าจะไปไหน\"",
+    "en": "“I ran, Your Honour. I’ve never denied it. I took the back gate because Lord Guan Yu stood at the front. I was afraid he’d ask where I was going.”"
+  },
+  {
+    "id": "0fb3025c6896a5ff2a3a",
+    "th": "ข้าไม่ได้ทิ้งใคร ข้าไปเอาเสบียงเพิ่มมาให้กอง",
+    "en": "I abandoned no one. I went to fetch more supplies for the unit."
+  },
+  {
+    "id": "80192c24dc435c4fed53",
+    "th": "\"...เสบียงที่ข้าถือติดตัวไป ข้ากินกับลูกสาวที่ป่วยบนทางกลับบ้านหมดแล้ว ไม่เหลือสักถุงกลับมาที่กอง\"",
+    "en": "“…The food I took? My sick daughter and I ate it all on the way home. Not a single bag went back to the unit.”"
+  },
+  {
+    "id": "1cd8b46ef1a427a95715",
+    "th": "ท่านดูบุญของข้าด้วย ข้าไปช่วยกู้ศพเพื่อนหลังศึกทุกคน",
+    "en": "Consider my good deeds too. I helped recover every fallen comrade after the battle."
+  },
+  {
+    "id": "f1856a0380ce2b07afcc",
+    "th": "ท่านถามว่าเขาช่วยหามศพเพื่อนชื่อใดกลับมาบ้าง เขานิ่งไปนาน — เขาไปถึงสนามรบหลังศึกผ่านไปสามวัน เหลือเพียงแผ่นดินเปล่า",
+    "en": "You ask him to name one comrade he carried back. A long silence follows. He reached the battlefield three days later. Only bare earth remained."
+  },
+  {
+    "id": "068b9b51d7138d628f8c",
+    "th": "เรื่องหนีทัพข้ายอมรับ ข้าหนีเพราะลูกสาว แต่ข้ารู้ว่าข้าไม่ควรหนีเงียบ ๆ",
+    "en": "I admit I deserted. I ran for my daughter, but I know I should have told someone."
+  },
+  {
+    "id": "5901d516b4dabd036026",
+    "th": "ข้าส่งเงินให้บ้านเพื่อนทุกปี ข้าไม่ได้ขอให้ท่านยกโทษเพราะเรื่องนั้น",
+    "en": "I sent money to their families every year. I’m not asking you to forgive me for that."
+  },
+  {
+    "id": "b28ba81b6df4bd4b588f",
+    "th": "ผู้บังคับการด่านบูรพา",
+    "en": "Commander of the Eastern Checkpoint"
+  },
+  {
+    "id": "0d85ff4da7ec144326ba",
+    "th": "อดีตผู้บังคับการด่านผู้สั่งล่ามนักรบอากุระ",
+    "en": "Former commander who ordered Akura put in chains"
+  },
+  {
+    "id": "53216379d0c6eb5f000c",
+    "th": "เกราะเก่าขัดเงา หนวดเรียบ มือข้างหนึ่งกำตรวนเหล็กขาดคู่หนึ่งแน่น เหมือนไม่ยอมวาง",
+    "en": "His old armour gleams, his moustache neatly groomed. One hand grips a broken pair of iron shackles as though he cannot bear to put them down."
+  },
+  {
+    "id": "00bf04c75bc85ada68b9",
+    "th": "สั่งล่ามนักรบประจำด่านด้วยตรวนเหล็กนานสามปีโดยไม่มีหมายจากศาล",
+    "en": "Kept a border warrior in iron shackles for three years without a court warrant."
+  },
+  {
+    "id": "2e412c66d29b7947ebd2",
+    "th": "ที่นักรบถูกล่ามเพราะปฏิเสธคำสั่งเผาโกดังข้าวของหมู่บ้านต้นน้ำเพื่อกลบรอยที่ตนโกงเสบียงกองทัพ เขาจึงสั่งคนอื่นเผาแทน ชาวบ้านอดข้าวทั้งฤดูหนาว",
+    "en": "The warrior refused to burn an upstream village’s granary to hide the commander’s theft of army rations. The commander sent others to burn it. The villagers went hungry all winter."
+  },
+  {
+    "id": "ea8dce342e04455d3b49",
+    "th": "ตัดบันทึกคำสั่งนั้นออกจากสมุดด่าน แล้วเขียนใหม่ว่านักรบ \"คลั่งและทำร้ายพวกพ้อง\"",
+    "en": "Removed the order from the checkpoint log and wrote that the warrior had “gone mad and attacked his comrades”."
+  },
+  {
+    "id": "d74c49f4a8fd29c57089",
+    "th": "จ่ายค่ารักษาผู้เฝ้าด่านที่บาดเจ็บทุกนายจากเงินเดือนของตัวเอง",
+    "en": "Paid every injured guard’s medical costs out of his salary."
+  },
+  {
+    "id": "c80a97d5ab8d76637ec1",
+    "th": "ได้รับเหรียญเกียรติยศจากราชสำนักบูรพาในฐานะ \"ผู้ปราบอสูรคลั่ง\"",
+    "en": "Received a medal from the eastern court for “subduing the raging demon”."
+  },
+  {
+    "id": "054fd97b4cf6f55cdd39",
+    "th": "\"ข้าทำตามหน้าที่ของผู้บังคับการ นักรบคนนั้นคลั่ง ท่านไม่ได้อยู่ตรงนั้นจะไปรู้อะไร\"",
+    "en": "“I did my duty as commander. That warrior was mad. You weren’t there. What would you know?”"
+  },
+  {
+    "id": "ffdb29b1f21b3bd6dcbd",
+    "th": "นักรบคนนั้นคลั่งและทำร้ายพวกพ้องจริง ข้าล่ามเพื่อความปลอดภัยของด่าน",
+    "en": "He really did go mad and attack his comrades. I chained him to protect the checkpoint."
+  },
+  {
+    "id": "a7a38a0ef1d79d36fde4",
+    "th": "\"...คนที่เขา 'ทำร้าย' น่ะหรือ คือลูกน้องที่ข้าสั่งให้ไปเผาโกดังแทนเขา เขาเข้าขวางอยู่คืนเดียว แล้วข้าก็ล่ามเขา\"",
+    "en": "“…The men he ‘attacked’? The ones I sent to burn the granary in his place. He stood in their way for one night. Then I chained him.”"
+  },
+  {
+    "id": "33b5152d8149ef1c421c",
+    "th": "ท่านดูบุญของข้าด้วย ข้าได้เหรียญเกียรติยศในฐานะผู้ปราบอสูรคลั่ง",
+    "en": "Consider my merits too. I won a medal for subduing the raging demon."
+  },
+  {
+    "id": "d1597727d688f9218b41",
+    "th": "ท่านถามว่าใครเป็นผู้เสนอชื่อเข้ารับเหรียญ เขานิ่งไป — เขาเขียนใบเสนอชื่อด้วยลายมือตัวเอง",
+    "en": "You ask who nominated him. He falls silent. The nomination was in his own handwriting."
+  },
+  {
+    "id": "2479b52c0a463269a1c6",
+    "th": "เรื่องล่ามนักรบ ข้ายอมรับ ข้าสั่งเอง ไม่มีหมายศาล",
+    "en": "I ordered the warrior chained. There was no warrant."
+  },
+  {
+    "id": "b869e852ae6f41fb703e",
+    "th": "ข้ารู้ว่าตรวนคู่นั้นไม่ใช่ความผิดของช่างที่ตี ช่างไม่ถามเพราะข้าไม่ให้เขาถาม",
+    "en": "I know the smith who forged those shackles was blameless. He asked no questions because I forbade him to."
+  },
+  {
+    "id": "736e457a4b0fffdf7ad0",
+    "th": "พ่อค้าถ้วยโบราณ",
+    "en": "The Antique Cup Dealer"
+  },
+  {
+    "id": "01d91ed6eb8479084afe",
+    "th": "พ่อค้าของเก่าประจำตลาดริมคลอง",
+    "en": "Antiques dealer at the canal market"
+  },
+  {
+    "id": "67ff218109ccc5e9ad26",
+    "th": "แต่งตัวเรียบร้อย พูดจานุ่มนวล ถือกล่องไม้ใบเล็กบุผ้าไหมไว้ในอ้อมแขนเหมือนกอดทารก",
+    "en": "Neatly dressed and soft-spoken, he cradles a small silk-lined wooden box like a baby."
+  },
+  {
+    "id": "0e8c7a65086f6300c461",
+    "th": "ขายถ้วยกระเบื้อง \"อายุร้อยปี\" ให้ลูกค้าในราคาแพง",
+    "en": "Sold supposedly century-old porcelain cups at high prices."
+  },
+  {
+    "id": "1bdaab3e94c1c0c619a4",
+    "th": "ถ้วยทั้งหมดซื้อมาจากกองเศษเตาที่ร้าวในราคาเศษ แล้วเคลือบทับรอยร้าวและแต่งผิวให้ดูเก่าร้อยปี",
+    "en": "Bought cracked kiln rejects for pennies, glazed over the cracks and aged the surfaces to look a hundred years old."
+  },
+  {
+    "id": "f196ce2c16201a223769",
+    "th": "ขายให้ครอบครัวที่เก็บเงินมาทั้งปีเพื่อซื้อของมงคลไหว้บรรพบุรุษ โดยบอกว่าตกทอดมาจากเตาหลวง",
+    "en": "Told families who had saved all year for an auspicious ancestral offering that the cups came from the royal kiln."
+  },
+  {
+    "id": "6d5ace7000de7fef0bed",
+    "th": "สอนเด็กกำพร้าในตลาดให้ดูแลและเช็ดล้างของเก่าเป็นอาชีพ จ่ายค่าแรงเต็มทุกคน",
+    "en": "Taught market orphans to earn a living cleaning and caring for antiques. Paid every child a full wage."
+  },
+  {
+    "id": "8a693e21b50339bc1681",
+    "th": "บริจาคถ้วยโบราณให้วัดประจำตำบลทุกปี",
+    "en": "Donated antique cups to the local temple every year."
+  },
+  {
+    "id": "b50861d2b358c8cf5a16",
+    "th": "\"ข้าขายของเก่านะท่าน ของเก่ามันต้องดูเก่า ถ้าข้าไม่ช่วยแต่งให้ดู ใครจะซื้อ\"",
+    "en": "“I sell antiques, Your Honour. Antiques have to look old. Who would buy them if I didn’t help them along?”"
+  },
+  {
+    "id": "c5870938f019d5ac793a",
+    "th": "ถ้วยของข้าเป็นของเก่าแท้ทุกใบ มีใบรับรองจากเตาหลวงติดมาทุกใบ",
+    "en": "Every cup is a genuine antique with its own certificate from the royal kiln."
+  },
+  {
+    "id": "31f719a73f96dfd26c9d",
+    "th": "\"...ใบรับรองน่ะหรือ ข้าเขียนเองบนกระดาษเก่า ตราประทับนั่นข้าก็แกะเองจากหัวมัน\"",
+    "en": "“…The certificates? I wrote them on old paper. I even carved the seal myself from a potato.”"
+  },
+  {
+    "id": "7589356b8405795349f5",
+    "th": "ท่านดูบุญของข้าด้วย ข้าบริจาคถ้วยโบราณให้วัดทุกปี",
+    "en": "Consider my good deeds too. Every year I gave antique cups to the temple."
+  },
+  {
+    "id": "0ed1bb73b712e3f57f87",
+    "th": "ท่านถามว่าถ้วยที่วัดได้รับใบไหนใส่น้ำได้ เขานิ่งไป — ถ้วยที่บริจาคทุกใบมีรอยร้าวใต้เคลือบ ใส่น้ำได้ไม่ถึงชั่วโมง",
+    "en": "You ask which cup at the temple could hold water. He goes quiet. Every donated cup was cracked under the glaze. None held water for an hour."
+  },
+  {
+    "id": "aaad0af9fb3d32dd0664",
+    "th": "เรื่องเคลือบทับรอยร้าวข้ายอมรับ ข้าทำจริง และข้าไม่เคยบอกคนซื้อ",
+    "en": "I admit I glazed over the cracks. I never told the buyers."
+  },
+  {
+    "id": "d423b50cda628e1862c7",
+    "th": "ข้ารู้ว่าบางครอบครัวเก็บเงินมาทั้งปี ข้าก็ขายให้เขาในราคาเดียวกับคนรวย",
+    "en": "I knew some families had saved all year. I charged them the same price as the rich."
+  },
+  {
+    "id": "242c26781b737b614bf7",
+    "th": "ให้โฮมุระดูลายถ้วยและเฉลยเอง",
+    "en": "Let Homura examine the pattern and explain"
+  },
+  {
+    "id": "44a3705e7343e4ad5902",
+    "th": "โฮมุระ: \"ขอผมดูใต้ก้นถ้วยหน่อยครับ ... ใช่ครับ ลายเปลวไฟสามเส้นที่ผมแกะตอนเตาร้าว เส้นที่สามผมแกะไม่จบเพราะหมดความอดทน ถ้วยใบนี้เป็นของผม เป็นของเสียที่ผมทิ้งเอง\"",
+    "en": "Homura: “Let me see the base… Yes. Those three flames are mine. I carved them when the kiln cracked. I lost patience and never finished the third. This is my cup. I threw it away myself.”"
+  },
+  {
+    "id": "2ce30bb8b4d0f5d4bcf6",
+    "th": "โฮมุระ: \"ถ้วยทุกใบในกล่องนี้มาจากกองเศษเตาผม เคลือบทับรอยร้าวแล้วขายเป็นของเก่า คนซื้อไม่ผิดครับ คนที่ปล่อยให้ของเสียรั่วออกไปก็มีส่วนผิดด้วย\"",
+    "en": "Homura: “Every cup in this box came from my scrap heap. Someone glazed over the cracks and sold them as antiques. The buyers are blameless. Whoever let the rejects leave the kiln shares the blame.”"
+  },
+  {
+    "id": "242f085049d2e62caf87",
+    "th": "จอมโจรแห่งตลาดเก่า",
+    "en": "The Old Market Outlaw"
+  },
+  {
+    "id": "fed78ca8ed5f13cd1b44",
+    "th": "หัวหน้าโจรในตำนาน",
+    "en": "Legendary bandit chief"
+  },
+  {
+    "id": "acd6fc2f150382502514",
+    "th": "ชาวบ้านเล่าสืบกันมาว่าเขาปล้นคนมั่งมีแล้วแบ่งข้าวให้ผู้ยากไร้ทั้งเมือง",
+    "en": "Villagers tell how he robbed the rich and shared rice with every poor family in town."
+  },
+  {
+    "id": "eec5085939053dc259f7",
+    "th": "ปล้นคฤหาสน์และคลังสินค้าหลายแห่ง",
+    "en": "Robbed several mansions and warehouses."
+  },
+  {
+    "id": "369d73d6ff998db3be11",
+    "th": "เก็บทรัพย์ส่วนใหญ่ไว้กับพวกพ้องของตน เรื่องแบ่งให้คนจนทั้งเมืองเป็นเรื่องที่คนเล่าแต่งเติมกันภายหลัง",
+    "en": "Kept most of the loot among his gang. The story of feeding the whole town grew in the telling."
+  },
+  {
+    "id": "45a9095ca403b591a63a",
+    "th": "ช่วยครอบครัวของลูกน้องในแก๊ง ให้ผ่านฤดูหนาวมาได้จริง ด้วยข้าวและฟืนที่ตนแบ่งให้",
+    "en": "Gave his followers’ families enough rice and firewood to survive the winter."
+  },
+  {
+    "id": "8c691bc8acd2575dc9ea",
+    "th": "แบ่งข้าวให้คนจนทั้งเมืองทุกฤดูหนาว",
+    "en": "Shared rice with every poor family in town each winter."
+  },
+  {
+    "id": "ee934521b2b20ed982d8",
+    "th": "\"ถ้าข้าเป็นโจร แล้วคนที่กอบโกยจากทั้งเมืองเรียกว่าอะไร\"",
+    "en": "“If I’m a thief, what do you call the people who bled this whole town dry?”"
+  },
+  {
+    "id": "f0915934d49546fa57f6",
+    "th": "ข้าไม่เคยเก็บทรัพย์ไว้เองเลย ทุกอย่างข้าแบ่งให้คนจนหมด",
+    "en": "I kept nothing for myself. I gave it all to the poor."
+  },
+  {
+    "id": "04be45b398e10aeffe8a",
+    "th": "เมื่อนิราถามต่อจึงพบว่า — ทรัพย์ส่วนใหญ่ยังอยู่กับพวกพ้องเขาเอง",
+    "en": "Nira’s questions reveal that his gang kept most of the loot."
+  },
+  {
+    "id": "1e6775d064a1b89db64e",
+    "th": "ท่านดูบุญของข้าด้วย ข้าแบ่งข้าวให้คนจนทั้งเมืองทุกฤดูหนาว",
+    "en": "Consider my good deeds too. I shared rice with every poor family in town each winter."
+  },
+  {
+    "id": "f819f072651a5f0ab6c5",
+    "th": "ท่านถามว่าฤดูหนาวปีไหนบ้าง เขานับได้เพียงสามปี และทุกปีเป็นปีที่ลูกน้องของเขาเองไม่มีจะกิน — ที่เหลือคือเรื่องที่ชาวบ้านแต่งต่อเอง",
+    "en": "You ask which winters. He can name only three. Each time, his own men had nothing to eat. The villagers invented the rest."
+  },
+  {
+    "id": "ea7be5953e5bf26ab54e",
+    "th": "ข้ายอมรับว่าปล้นคฤหาสน์และคลังสินค้ามาหลายแห่งจริง",
+    "en": "I admit I robbed several mansions and warehouses."
+  },
+  {
+    "id": "8c5d6988f8f8de866a7c",
+    "th": "ครอบครัวลูกน้องของข้าผ่านหนาวมาได้เพราะข้าแบ่งข้าวกับฟืนให้ นั่นข้าทำจริง ส่วนเรื่องทั้งเมือง ข้าไม่เคยบอกใครว่าข้าทำ ชาวบ้านเล่าเอง ข้าแค่ไม่เคยแก้",
+    "en": "My rice and firewood got my men’s families through the winter. That much is true. I never said I fed the whole town. The villagers said it. I just never corrected them."
+  },
+  {
+    "id": "ec618bd9784e17cb9c21",
+    "th": "เจ้าของยุ้งข้าวหมู่บ้าน",
+    "en": "Keeper of the Village Granary"
+  },
+  {
+    "id": "ffe72a167f87fa14436c",
+    "th": "ผู้ให้ยืมข้าวโดยไม่เคยปฏิเสธใคร",
+    "en": "A rice lender who never turned anyone away"
+  },
+  {
+    "id": "5e5838d3dd455ac26f73",
+    "th": "ร่างผอมบาง ผ้าซิ่นเก่าปะหลายชั้น มือหยาบด้านจากการตักข้าวมาทั้งชีวิต ยิ้มอ่อนจนเหมือนกำลังขอโทษทุกคนที่มอง",
+    "en": "A thin woman in a heavily patched skirt. A lifetime of scooping rice has hardened her hands. Her gentle smile seems an apology to everyone she meets."
+  },
+  {
+    "id": "7afe4be6774de75d530f",
+    "th": "ปล่อยให้ผู้ยืมรายหนึ่งขนข้าวจากยุ้งไปขายต่อซ้ำ ๆ ทั้งที่รู้ จนข้าวหมดยุ้งก่อนปีน้ำท่วม เด็กกำพร้าในหมู่บ้านจึงขาดข้าว",
+    "en": "Knowingly let one borrower repeatedly take rice to resell. The granary emptied before the flood, leaving village orphans without rice."
+  },
+  {
+    "id": "063b3b959ae23df5b21f",
+    "th": "ผู้เฒ่าประจำหมู่บ้านเตือนสามเดือนล่วงหน้าว่าปีนี้น้ำจะท่วม ให้กันข้าวไว้ส่วนหนึ่งสำหรับเด็กกำพร้า แต่เธอไม่กล้ากัน เพราะกลัวคนอื่นรู้สึกว่าถูกจำกัดสิทธิ์",
+    "en": "Three months before the flood, the village elder asked her to set rice aside for the orphans. She feared others would feel deprived and did nothing."
+  },
+  {
+    "id": "f7faa606ac1440ff5992",
+    "th": "เมกุมิเคยขอให้หยุดให้ยืมสักครั้ง เธอรับปากแล้วเปิดยุ้งให้ผู้ยืมรายเดิมในคืนเดียวกัน",
+    "en": "Promised Megumi she would refuse a loan just once, then opened the granary to the same borrower that very night."
+  },
+  {
+    "id": "963602480d562585181a",
+    "th": "ทุกปีที่ข้าวขาด ลดส่วนของตัวเองลงเหลือข้าวต้มใสวันละมื้อ จนร่างกายทรุดก่อนน้ำท่วมมาถึง",
+    "en": "In lean years she cut her own share to one bowl of thin porridge a day. Her health gave way before the flood came."
+  },
+  {
+    "id": "146795770b82d72d5052",
+    "th": "เลี้ยงข้าวคนทั้งหมู่บ้านผ่านปีแล้งมาสี่สิบปี ไม่คิดดอกเบี้ยแม้เมล็ดเดียว",
+    "en": "Fed the village through forty years of droughts without charging a grain of interest."
+  },
+  {
+    "id": "80060ff9bfa6d23505bb",
+    "th": "อ้างว่าไม่เคยมีใครในหมู่บ้านอดข้าวสักคน",
+    "en": "Claims nobody in her village ever went hungry."
+  },
+  {
+    "id": "8ab90b5a419c0434b42c",
+    "th": "\"ข้าแค่ไม่อยากเห็นใครต้องเดินกลับบ้านมือเปล่า ท่านว่ามันผิดตรงไหน\"",
+    "en": "“I just didn’t want anyone to go home empty-handed. What was wrong with that?”"
+  },
+  {
+    "id": "ecb4915c4626546da50f",
+    "th": "ข้าไม่รู้เลยว่าเขาขนข้าวไปขาย เขาบอกข้าว่าเอาไปให้ญาติที่ป่วย",
+    "en": "I had no idea he was selling it. He said it was for a sick relative."
+  },
+  {
+    "id": "596e230afbfa8b2c9993",
+    "th": "\"...ข้ารู้ ข้าเห็นเกวียนเขาออกจากยุ้งตอนฟ้าสางหลายหน ข้าไม่กล้าถาม เพราะกลัวเขาจะอาย\"",
+    "en": "“…I knew. I saw his cart leave at dawn many times. I was afraid I’d embarrass him if I asked.”"
+  },
+  {
+    "id": "94e7f41e1beb6c29c3a6",
+    "th": "ท่านดูบุญของข้าด้วย ในหมู่บ้านข้าไม่เคยมีใครอดข้าวสักคน",
+    "en": "Consider my good deeds too. Nobody in my village ever went hungry."
+  },
+  {
+    "id": "3dfe54d86f533c579fb3",
+    "th": "ท่านถามว่าปีน้ำท่วมเด็กกำพร้าหลายคนที่ศาลาวัดกินอะไร เธอเงียบไปนาน — เธอไม่เหลือข้าวแม้ทัพพีเดียว ต้องเดินขอข้าวต้มจากบ้านอื่นไปให้เด็กเอง",
+    "en": "You ask what the orphans in the temple hall ate during the flood. She is silent for a long time. Without a ladleful of rice left, she went door to door begging porridge for them."
+  },
+  {
+    "id": "667d644f8024f8f93876",
+    "th": "ข้าให้ยืมข้าวมาสี่สิบปี ไม่เคยคิดดอกเบี้ย ข้าทำจริง แต่ข้าไม่ได้ภูมิใจเรื่องนั้น ข้าแค่ไม่เคยรู้ว่าจะพูดคำว่าไม่อย่างไร",
+    "en": "I lent rice for forty years without charging interest. That’s true, but I’m not proud of it. I just never knew how to say no."
+  },
+  {
+    "id": "31516774a4bad07dc703",
+    "th": "เด็กที่ศาลเจ้าแม่เคยบอกให้ข้าหัดปฏิเสธ ข้ารับปากเขาแล้ว คืนนั้นข้าก็เปิดยุ้งให้คนเดิม ข้าละอายข้อนี้ที่สุด",
+    "en": "The child at the goddess’s shrine asked me to practise saying no. I promised I would. That night I opened the granary for the same man. That is what shames me most."
+  },
+  {
+    "id": "b3b0c3e125d2ad393284",
+    "th": "ยมบาทน้อยเปิดสมุดยุ้งหน้าท้ายของปีนั้น พบรอยบันทึกยืมข้าวลายมือผู้ยืมรายเดิมในคืนเดียวกับที่เมกุมิมาเยี่ยม เป็นจำนวนมากที่สุดของทั้งปี",
+    "en": "Little Yama opens the last page of that year’s granary ledger. The same borrower signed for a loan the night Megumi visited. It was the largest loan of the year."
+  }
+]

@@ -34,12 +34,12 @@ const paint=Function(...Object.keys(deps),`
   ${section('const kv = arr =>','\n')}
   ${section('function deedLine(', '/** รูปหน้าเล็ก')}
   ${section('function verdictCard(', 'function drawSide(')}
-  return (g,s,r)=>{
+  return (g,s,r,closed=true)=>{
     const dlg={querySelector:()=>null}, pick={}, archivedFile=null, initialError='',baseSoulSrc='';
     ${section("let trialError = initialError", '  const baseSoulSrc = trialSoulImage')}
     ${section('const traitLessonHtml =', '  // FB8-T2')}
     ${section("const scrollAt = dlg.querySelector('.hud')", "const lesson = dlg.querySelector('.trial-first-lesson')")}
-    return [dlg.innerHTML,publicDossier(s),verdictCard(s,r,'krata',null,3,true)];
+    return [dlg.innerHTML,publicDossier(s),verdictCard(s,r,'krata',null,3,closed)];
   };`)(...Object.values(deps));
 
 test('Thai trial, dossier and closed verdict bytes and language-independent judgments',async t=>{
@@ -117,4 +117,31 @@ test('an admission or a clue shows the translated fact without writing it into t
   }
   assert.equal(rules.soulTestimonyLine(soul,soul.lines[0]),raw);
   assert.equal(deed.t,th);
+});
+
+test('Eastern case review only discloses hidden deeds on closure and leaves the Thai record intact',async t=>{
+  t.after(()=>setLang('th'));
+  const g=createGame();
+  Object.assign(g,{zone:'asia',casesDone:23,has:()=>true,save:()=>true,onChange:()=>{}});
+  t.mock.method(Math,'random',()=>0.29);
+  const seen=new Set();
+  for(let i=0;i<20;i++){
+    await setLang('th');
+    const s=g.nextNamedCase([]);
+    seen.add(s.case);
+    g.queue=[s];
+    const verdict=g.judge({crewK:g.crew[0].k,def:data.STATIONS.find(d=>d.k==='krata')},{soul:s,intensity:3});
+    const saved=JSON.stringify(s);
+    await setLang('en');
+    const [trial,dossier,open]=paint(g,s,verdict,false);
+    const closed=paint(g,s,verdict)[2];
+    for(const block of [trial,dossier,open,closed])assert.doesNotMatch(block.replace(/<[^>]*>/g,''),/[ก-๛]/);
+    for(const deed of s.deeds.filter(d=>!d.known)){
+      const fact=story.tx(deed.t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+      assert.ok(!open.includes(fact));
+      assert.ok(closed.includes(fact));
+    }
+    assert.equal(JSON.stringify(s),saved);
+  }
+  assert.equal(seen.size,20);
 });

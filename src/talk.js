@@ -1,3 +1,4 @@
+import { tx, txName } from './story-en.js';
 import { mapBodyDrawn } from './crew-presence.js';
 import { escortCrewPosition } from './escort.js';
 import { bossJusticeCase } from './boss-justice.js';
@@ -91,8 +92,8 @@ function pickFresh(list, recent, rng) {
 }
 /** เติมตัวแปรของ Rae (§4.4) แล้วผ่าน voice() เติมสรรพนามวิญญาณ/คนงาน — ตัวแปรที่ไม่รู้จักถูกตัดทิ้ง ไม่โผล่ "{…}" บนจอ */
 export function fillTalk(text, vars, sex = 'm') {
-  const filled = String(text).replace(/\{(name|me|title|zone|soul|station|sentence|sentenceN|progress|queueRank|queueLen|wait|back|hunger|morale|food)\}/g,
-    (_, k) => vars[k] ?? '');
+  const filled = String(tx(text)).replace(/\{(name|me|title|zone|soul|station|sentence|sentenceN|progress|queueRank|queueLen|wait|back|hunger|morale|food)\}/g,
+    (_, k) => (['name','me','soul'].includes(k) ? txName(vars[k]) : tx(vars[k])) ?? '');
   return voice(filled, sex).replace(/\{[a-zA-Z]+\}/g, '');
 }
 
@@ -140,7 +141,7 @@ export function pickTalk(g, target, { rng = Math.random, heroName = 'ยาม�
   // T8c (Rae R2 D 7.2): the reapers of a seized zone are controlled - touched, each says only the one short line (Nira and the Gate Guard are not controlled and talk as usual)
   if (target.kind === 'crew' && target.key !== 'nira' && zoneSeized(g)) { const c = g.crewOf(target.key); if (c) return { who:c.name, text:getLang() === 'en' ? RAW_Z4G_CONTROLLED_TAP.en : RAW_Z4G_CONTROLLED_TAP.th, group:'controlled', first:false }; }
   const regional=crossZoneTalk(g,target.kind==='crew'?target.key:target.kind);
-  if(regional)return {who,text:regional,group:'cross-zone',first:true};
+  if(regional)return {who,text:tx(regional),group:'cross-zone',first:true};
   if (target.kind === 'crew') {
     const c = g.crewOf(target.key); if (!c) return null;
     const state = crewTalkState(g, c);

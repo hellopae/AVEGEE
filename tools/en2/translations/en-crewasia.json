@@ -1,0 +1,352 @@
+[
+  {
+    "id": "712d1776c4d2c56f62c3",
+    "th": "เทวดาพัดสายลม",
+    "en": "Wind Deva"
+  },
+  {
+    "id": "ec85ab7e5460c11d625c",
+    "th": "หงอคง",
+    "en": "Wukong"
+  },
+  {
+    "id": "b97cc6ee5342dda848a6",
+    "th": "ปีศาจคลุ้มคลั่ง",
+    "en": "Frenzied Demons"
+  },
+  {
+    "id": "3b44e381f64911af6173",
+    "th": "แม่ทัพตรวนบูรพา · ผู้ตรวจการท้องถิ่นประจำสาขาบูรพา",
+    "en": "Eastern General of the Chain · Inspector of the Eastern Branch"
+  },
+  {
+    "id": "63b18858d2ccbc57ec0c",
+    "th": "\"โซ่เส้นนี้คือระเบียบตรวจแถว เจ้าต้องผ่านให้ได้ก่อนจะบังคับบัญชาที่นี่\"",
+    "en": "\"This chain tests your discipline. Pass my inspection before you take command here.\""
+  },
+  {
+    "id": "9143cf0933103603240a",
+    "th": "\"วินัยเจ้าไม่แพ้นายทหารที่เกิดในบูรพาเลยสักคน\"",
+    "en": "\"Your discipline rivals that of any officer born in the East.\""
+  },
+  {
+    "id": "8eb181c90d7fbfbe12cc",
+    "th": "\"ข้าส่งมอบการบังคับบัญชาสาขานี้ให้เจ้าแล้ว\"",
+    "en": "\"I hand command of this branch over to you.\""
+  },
+  {
+    "id": "fd58cb73f1c0c1716b47",
+    "th": "\"เจ้ายังไม่คู่ควร ไปฝึกมาใหม่แล้วค่อยกลับมา\"",
+    "en": "\"You aren’t ready. Go train, then come back.\""
+  },
+  {
+    "id": "cff7d058b05651af6054",
+    "th": "ที่นี่ตีระฆังเป็นภาษาที่ท่านไม่รู้จัก คิวยาวกว่าสุวรรณภูมิสามเท่า ",
+    "en": "Here the bells speak a language you don’t know. The queue is three times as long as in Suvarnabhumi, "
+  },
+  {
+    "id": "cb01bc60ad176eb9ee58",
+    "th": "และยมทูตประจำสาขาไม่มีใครยอมมองหน้าท่านเลยสักคน",
+    "en": "and not one reaper at this branch will meet your eyes."
+  },
+  {
+    "id": "0155d77ae73badd79b18",
+    "th": "หัวหน้าโซน 2 · ผู้ดูแลบัลลังก์บูรพา",
+    "en": "Zone 2 Chief · Keeper of the Eastern Throne"
+  },
+  {
+    "id": "ea70cd84a5045bd3a419",
+    "th": "โกคุ ผู้คุมทัณฑ์ประจำบูรพา เขียนหนังสือไม่คล่อง จึงให้ลูกทีมช่วยเขียนจดหมายยื่นให้ท่าน",
+    "en": "Goku, warden of the East, struggles with writing. One of his team helps him put a letter into your hands."
+  },
+  {
+    "id": "c0ed8aa98efc24b507e8",
+    "th": "จดหมาย (โกคุ): \"ถึงท่านผู้ถือหมายคนใหม่ ข้าชื่อโกคุ เป็นผู้คุมทัณฑ์ประจำบูรพา ข้าเขียนหนังสือไม่เก่ง จึงให้ลูกทีมช่วยเขียน ข้ามีเรื่องขอเรื่องเดียว ลูกมือเก่าของข้าเพิ่งมาถึงคิวพิจารณาของท่าน ข้าไม่กล้าเป็นผู้คุมทัณฑ์ให้เขา และไม่กล้าบอกใครว่าเพราะอะไร ขอให้ท่านตัดสินเอง ส่วนข้าขอยืนเงียบ ๆ ข้างแท่นได้ไหม\"",
+    "en": "Letter (Goku): \"To the new warrant bearer. My name is Goku. I’m the warden of the East. Writing is hard for me, so one of my team is helping me. I have one request. My former assistant has just joined your queue. I can’t bring myself to carry out his sentence or tell anyone why. Please judge him yourself. May I stand quietly beside the dais?\""
+  },
+  {
+    "id": "117bce378bebb2135406",
+    "th": "โกคุ: \"ท่านมาจริง ๆ ข้าตีตรวนตามหมายมาสามสิบปี ไม่เคยถามชื่อคนที่ถูกล่าม ลูกมือของข้าเคยถูกสั่งให้ตีตรวนใส่คนที่ใคร ๆ ก็รู้ว่าไม่ผิด เขารู้ว่าคนนั้นไม่ผิด แต่ก็เงียบ\"",
+    "en": "Goku: \"You came. Thirty years I forged shackles to order. Never once asked who’d wear them. My assistant was ordered to shackle a man everyone knew was innocent. He knew it too, and kept quiet.\""
+  },
+  {
+    "id": "009d2da03ffca039cefb",
+    "th": "โกคุ: \"ข้านั่นแหละที่สอนเขาเอง ว่าช่างไม่มีปาก มีแต่มือ\"",
+    "en": "Goku: \"I taught him that myself. A smith has hands, no voice.\""
+  },
+  {
+    "id": "dfd4f329b20374d1e9fa",
+    "th": "โกคุยืนเงียบอยู่ข้างแท่น ไม่พูดอะไรจนกว่าท่านจะตัดสินสำนวน “ลูกมือช่างตรวน” เสร็จ",
+    "en": "Goku stands silent beside the dais until you finish judging the smith’s assistant."
+  },
+  {
+    "id": "eb2770f469f2116e055a",
+    "th": "โกคุ: \"ท่านตัดสินแล้ว ข้าขอถามข้อเดียว คนอย่างข้ายังตีตรวนต่อได้ไหม ถ้าได้ ข้าควรทำอย่างไร\"",
+    "en": "Goku: \"Now you’ve ruled, I have one question. Can someone like me still forge shackles? If I can, how should I go about it?\""
+  },
+  {
+    "id": "afef78fce9a7e6fe53fd",
+    "th": "โกคุ: \"ถ้าท่านเจอผู้คุมทัณฑ์คนอื่น ฝากบอกเขาว่า ใส่แรงเกินแล้วมันไม่จำ มันแค่เกลียด แต่ถ้าเอาแต่เงียบ มันก็ไม่จำเหมือนกัน\"",
+    "en": "Goku: \"If you meet other wardens, tell them too much force only teaches hatred. Silence teaches nothing either.\""
+  },
+  {
+    "id": "3d45ebb4b4eba91972c8",
+    "th": "โกคุ: \"ข้าอ่านหนังสือออกอยู่แล้ว แต่ไม่เคยอ่านออกเสียง จากนี้ไปข้าจะอ่านชื่อบนหมายให้ได้ยินทุกฉบับก่อนตีตรวน\"",
+    "en": "Goku: \"I’ve always been able to read. I just never read aloud. From now on, I’ll read out the name on every warrant before I forge the shackles.\""
+  },
+  {
+    "id": "c7b5ac30c5fca650cf87",
+    "th": "โกคุ: \"ท่านพูดง่ายนะ แต่ข้ารับคำ ข้าจะย้ายไปทำเวรเผากระดาษหมายแทน ลองดูก่อน\"",
+    "en": "Goku: \"Easy for you to say. But you have my word. I’ll take a shift burning old warrants instead. See how it goes.\""
+  },
+  {
+    "id": "c39f67c91f10f71bebd0",
+    "th": "จดหมาย (ซาโตริ): \"ถึงท่าน ข้าซาโตริ ผู้อ่านสำนวนประจำบูรพา ข้าอ่านใจผู้ต้องหาคนหนึ่งออกหมดแล้วว่าเขาปิดบังอะไรไว้ แต่ข้ามีเรื่องขอเรื่องเดียว คืออย่าให้ข้าเป็นคนบอกท่าน ข้าอยากให้ท่านหาความจริงเองด้วยวิธีของท่าน\"",
+    "en": "Letter (Satori): \"My lord, I am Satori, file reader of the East. I have read a prisoner’s mind and know exactly what he hides. I ask one thing. Please don’t make me tell you. Find the truth in your own way.\""
+  },
+  {
+    "id": "5363f8a13ea5f284be4c",
+    "th": "ซาโตริ: \"อ่านใจออกไม่เท่ากับเข้าใจครับ ข้าเคยคิดว่าอ่านใจคนได้แล้วจะช่วยคนได้ จนวันที่เห็นว่าบางคนไม่อยากให้ใครอ่าน\"",
+    "en": "Satori: \"Reading a mind is one thing. Understanding it is another. I thought my gift could help people until I realised some people didn’t want to be read.\""
+  },
+  {
+    "id": "02f4b9573e9239abc0e1",
+    "th": "ซาโตริ: \"ผู้ต้องหาคนนี้ไม่พูดมาสิบเอ็ดปีแล้ว ข้ารู้ว่าเขาปิดปากเพื่อใคร แต่ถ้าข้าบอกท่าน ท่านจะรู้เรื่องที่เขาไม่เคยอนุญาตให้ใครรู้\"",
+    "en": "Satori: \"This man hasn’t spoken in eleven years. I know whom his silence protects. If I tell you, you’ll know something he never gave anyone permission to know.\""
+  },
+  {
+    "id": "164d5a97f02a4eab4c92",
+    "th": "ซาโตริ: \"ข้าผิดไปข้อหนึ่งแล้วครับ ข้าอ่านใจเขาก่อนจะถามว่าเขาอนุญาตหรือเปล่า ความกลัวที่เขาซ่อนมาสิบเอ็ดปีเลยตื่นขึ้นมา ข้ารู้สึกว่ามันยืนอยู่ข้างหลังเขาตลอดเวลา\"",
+    "en": "Satori: \"I’ve already made one mistake. I read his mind without asking. Now the fear he buried for eleven years is awake. I can feel it standing behind him all the time.\""
+  },
+  {
+    "id": "0c3d31b96f0de422ca76",
+    "th": "ซาโตริ: \"ถ้าท่านไม่เปิดเรื่องที่เขาปิดไว้ คำตัดสินจะหนักตามสิ่งที่ตาเห็นเท่านั้น แต่ถ้าท่านใช้กระจกส่อง ความกลัวนั้นจะแรงขึ้นอีก ข้าบอกไม่ได้ว่าท่านควรเลือกทางไหน บอกได้แค่ว่าท่านจะไม่ต้องสู้กับมันคนเดียว\"",
+    "en": "Satori: \"Leave his secret alone and the verdict will be harsh, based only on what you can see. Use the mirror and his fear will grow stronger. I can’t choose for you. I can promise you won’t face it alone.\""
+  },
+  {
+    "id": "09aa55a8f02a818b4402",
+    "th": "ซาโตริ: \"ท่านตัดสินแล้ว ข้าไม่ถามว่าท่านทำตามที่ข้าขอหรือเปล่าครับ แต่ข้าอยากรู้ว่า ท่านอยากให้ผู้ต้องหาคนนี้มีเสียงของตัวเองไหม\"",
+    "en": "Satori: \"You’ve ruled. I won’t ask whether you did as I asked. I want to know if you’d like this man to have a voice of his own.\""
+  },
+  {
+    "id": "b46dd625fbbfd0863c0a",
+    "th": "ซาโตริ: \"ท่านเลือกได้ทั้งสองทางครับ แต่ความกลัวของเขาตื่นแล้ว ไม่ว่าเขาจะพูดหรือไม่พูด มันต้องถูกเผชิญก่อน ข้าขออยู่ข้างท่านตอนนั้น\"",
+    "en": "Satori: \"Either choice is yours. But his fear is awake. Whether he speaks or stays silent, we must face it first. Let me stand beside you.\""
+  },
+  {
+    "id": "2e7784c89f7a5c95d582",
+    "th": "ซาโตริ: \"ข้าจะอ่านทุกสำนวนสองรอบเหมือนเดิมครับ แล้วถามต่ออีกหนึ่งข้อ แต่คราวหน้าข้าจะถามเจ้าของเรื่องก่อนว่า เขาอยากให้ข้าอ่านใจหรือเปล่า\"",
+    "en": "Satori: \"I’ll still read every file twice and ask one more question. Next time, though, I’ll start by asking whether I may read the person’s mind.\""
+  },
+  {
+    "id": "494a9e6d9ef918696472",
+    "th": "ซาโตริเขียนบันทึกแทนผู้ต้องหา โดยไม่ใส่ชื่อน้องสาว ผู้ต้องหาพยักหน้ารับ",
+    "en": "Satori writes a statement for the prisoner, leaving out his sister’s name. The prisoner nods."
+  },
+  {
+    "id": "2fa66989e53e4a163433",
+    "th": "ผู้ต้องหายังคงเงียบเหมือนเดิม แต่เขาก้มศีรษะให้ท่านหนึ่งครั้ง",
+    "en": "The prisoner remains silent, but bows his head to you once."
+  },
+  {
+    "id": "6d582cc8f326fa0c0088",
+    "th": "พ่อค้าควันทอง: \"ท่านช่วยข้าออกจากคุกเทวดา ข้าไม่ชอบติดหนี้ใคร\"",
+    "en": "Golden Smoke Merchant: \"You got me out of the celestial prison. I hate owing anyone.\""
+  },
+  {
+    "id": "f49f1f071f89b0843a45",
+    "th": "พ่อค้าควันทอง: \"ของที่ข้าขายท่านมา ทั้งห่อเสบียงและน้ำชา บางชิ้นไม่ได้มาจากทุนของข้า มันลอยมากับควันของเซ่นที่ญาติจุดให้คนตาย จึงมีเจ้าของอยู่ แต่ข้าไม่เคยบอกท่านว่าชิ้นไหนเป็นของใคร\"",
+    "en": "Golden Smoke Merchant: \"Some of the provisions and tea I sold you cost me nothing. They drifted in on smoke from offerings families made to the dead. They belong to someone. I never told you what belonged to whom.\""
+  },
+  {
+    "id": "91c21ac8e4ed5ee3a6f6",
+    "th": "พ่อค้าควันทอง: \"เจ้าของของพวกนั้นคนหนึ่งเพิ่งมาถึงคิวพิจารณาที่บูรพา ข้าไม่กล้าไปหาเขาคนเดียว\"",
+    "en": "Golden Smoke Merchant: \"One of those owners just joined the queue in the East. I daren’t face him alone.\""
+  },
+  {
+    "id": "f0175abd27f566d90f42",
+    "th": "พ่อค้าควันทอง: \"ข้าตั้งราคาตามความจำเป็นของคนซื้อมาตลอด แต่ของที่มีเจ้าของข้าตั้งราคาไม่ได้ เพราะมันไม่ใช่ของข้า ข้าเลยแกล้งทำเป็นไม่เห็นมาตลอด\"",
+    "en": "Golden Smoke Merchant: \"I’ve always priced things by how badly the buyer needs them. But how can I put a price on someone else’s property? So I looked the other way.\""
+  },
+  {
+    "id": "20503dbe0678f3282fbe",
+    "th": "พ่อค้าควันทอง: \"สำนวนตัดสินแล้ว แต่ของที่มีเจ้าของยังเหลืออยู่บนแผงข้า ท่านอยากให้ข้าจัดการอย่างไร\"",
+    "en": "Golden Smoke Merchant: \"The case is closed, but other people’s belongings are still on my stall. What should I do with them?\""
+  },
+  {
+    "id": "ee182d360337c6c94827",
+    "th": "พ่อค้าควันทอง: \"ข้ายังขายของราคาแพงเหมือนเดิมนะ แต่จากนี้ชิ้นไหนมีเจ้าของ ข้าจะติดป้ายบอกให้ท่านรู้\"",
+    "en": "Golden Smoke Merchant: \"My prices will stay high, mind you. But from now on, if something belongs to someone, I’ll put a tag on it.\""
+  },
+  {
+    "id": "f43c8462c41c0cca9dc2",
+    "th": "พ่อค้า: \"ท่านใจร้ายกับกำไรข้านะ ... ก็ได้ ข้าจะเอาของไปคืนเจ้าของโดยไม่รับเงิน\"",
+    "en": "Merchant: \"You’re hard on my profits… All right. I’ll return it to its owner for free.\""
+  },
+  {
+    "id": "a22ffd5881ae11a1a7f6",
+    "th": "พ่อค้า: \"ข้ารับเบี้ยกรรมของท่านครั้งนี้ และจะจำไว้ว่ารับเพราะอะไร ของชิ้นนั้นจะถูกส่งคืนเจ้าของ\"",
+    "en": "Merchant: \"I’ll take your coins this time and remember why I took them. That item will go back to its owner.\""
+  },
+  {
+    "id": "5905d620cf94a7fb7b76",
+    "th": "เมกุมิ: \"บุญที่สุวรรณภูมิโตมากับผมครับ ท่าพนมมือเหมือนผม ผมเคยให้ข้าวต้มแทนคำพูดจนไม่กล้าปฏิเสธใคร ผมไม่อยากให้บุญเดินตามรอยนี้ ฝากดอกบัวดอกนี้ไปให้เขา พร้อมคำเดียวว่า ปฏิเสธได้ ไม่ใช่ความใจร้าย\"",
+    "en": "Megumi: \"Boon in Suvarnabhumi grew up with me. We fold our hands the same way. I used to offer porridge instead of words until I couldn’t say no to anyone. I don’t want Boon to follow me down that path. Take him this lotus with one message. It’s all right to say no. It isn’t cruel.\""
+  },
+  {
+    "id": "95a9a5bc5e073e661b73",
+    "th": "บุญ: \"เมกุมิเคยบอกผมแล้วครับ แต่ผมยังไม่เคยกล้าทำตาม ... วันรำลึกถึงพ่อแม่ปีหนึ่ง มีคนขอธูปที่ผมเก็บไว้ ผมไม่ได้พูดคำว่าไม่ ให้ไปจนหมด ผมไม่เคยบอกใครเรื่องนี้\"",
+    "en": "Boon: \"Megumi told me that once. I’ve never dared try… One year, on the day I remember my parents, someone asked for the incense I’d saved. I couldn’t say no. I gave it all away. I’ve never told anyone.\""
+  },
+  {
+    "id": "e128172d3d9f58320e01",
+    "th": "**[ให้บุญฝากบอกเมกุมิตามตรง]** → บุญฝากท่านไปบอกเมกุมิตามตรงว่า \"ผมเคยให้ธูปสำหรับพ่อแม่ไปจนหมดเพราะไม่กล้าปฏิเสธ และผมยังจำเรื่องนั้นอยู่\"",
+    "en": "**[Have Boon tell Megumi the truth]** → Boon asks you to say, \"I gave away all the incense I’d saved for my parents because I couldn’t say no. I still remember.\""
+  },
+  {
+    "id": "b5ae90b94519ab3c28f7",
+    "th": "**[ให้ฝากแค่คำขอบคุณ]** → บุญฝากแค่คำขอบคุณไปว่า \"ขอบคุณที่สอนผมครับ ... เท่านี้ก่อน\"",
+    "en": "**[Send only his thanks]** → Boon asks you to say, \"Thank you for teaching me… That’s all for now.\""
+  },
+  {
+    "id": "a30b1ad18665cdd62e0e",
+    "th": "(ตามตรง) เมกุมิ: \"ผมรู้อยู่แล้วครับ วันที่ผมให้ข้าวต้มจนหมดหม้อ ผมก็พลาดแบบเดียวกัน เรื่องนี้เขาต้องรับไว้เอง แต่ไม่ต้องรับคนเดียว\"",
+    "en": "(Truth) Megumi: \"I knew. I did the same thing the day I gave away the last of the porridge. He has to live with that memory, but he doesn’t have to do it alone.\""
+  },
+  {
+    "id": "101524d7baf29b4b1c03",
+    "th": "(ขอบคุณ) เมกุมิ: \"ผมได้ยินคำขอบคุณแล้วครับ และผมรู้ว่ายังมีอีกคำที่เขายังไม่พูด ผมรอได้\"",
+    "en": "(Thanks) Megumi: \"I heard his thanks. I know there’s something else he hasn’t said. I can wait.\""
+  },
+  {
+    "id": "333fbe799ab0cef8b3b2",
+    "th": "ซาโตริวางพู่กันลงบนกระดาษเปล่า ผู้ต้องหาเงยหน้าขึ้นเป็นครั้งแรกในรอบสิบเอ็ดปี",
+    "en": "Satori lays his brush on a blank sheet. The prisoner looks up for the first time in eleven years."
+  },
+  {
+    "id": "469feb55b737a807bfb6",
+    "th": "เงาสีดำสูงเท่าประตูผุดขึ้นด้านหลังเขา มือหนึ่งถือสมุดบัญชีหนี้ อีกมือถือเชือกเส้นยาว",
+    "en": "A black shadow as tall as the gate rises behind him, holding a debt ledger in one hand and a long rope in the other."
+  },
+  {
+    "id": "9611981f4a65d14be9a7",
+    "th": "เงาเจ้าหนี้: \"ปิดปากไว้ ... ถ้าพูดออกมา เธอต้องใช้หนี้แทน\"",
+    "en": "Creditor’s Shadow: \"Keep your mouth shut… Speak and she pays your debt.\""
+  },
+  {
+    "id": "03db8f8e500df92e36ad",
+    "th": "ซาโตริ: \"ข้าอ่านมันได้ แต่ข้าไม่อยากอ่านต่อโดยไม่ถามเขาอีกแล้ว ท่านช่วยกันมันไว้ที ข้าจะส่องให้เห็นว่ามันจะลงมือตรงไหน\"",
+    "en": "Satori: \"I can read it, but I won’t read any further without asking him again. Hold it back for me. I’ll show you where it means to strike.\""
+  },
+  {
+    "id": "159dbba76c02822cb39b",
+    "th": "ผู้ต้องหายังคงเงียบ มือสองข้างกำแน่นบนตัก",
+    "en": "The prisoner sits in silence, both fists clenched in his lap."
+  },
+  {
+    "id": "63d0d3bf9212a2c54a29",
+    "th": "เงาสีดำก้มลงมาข้างหูเขา ถือสมุดบัญชีหนี้กับเชือกเส้นยาว",
+    "en": "The black shadow bends to his ear, a debt ledger and a long rope in its hands."
+  },
+  {
+    "id": "d13f169dffd12c8eabb8",
+    "th": "เงาเจ้าหนี้: \"พูดก็ผิด ... ไม่พูดก็ผิด ... ไม่ว่าทางไหน เธอก็ไม่พ้น\"",
+    "en": "Creditor’s Shadow: \"Speak and you’re guilty… Stay silent and you’re guilty… Either way, she won’t escape.\""
+  },
+  {
+    "id": "1d2dda8ebff5417b50a2",
+    "th": "ซาโตริ: \"ความเงียบของเขาเป็นของเขา ข้าไม่ยอมให้ใครแย่งไปทั้งสองทาง ท่านช่วยข้าที\"",
+    "en": "Satori: \"His silence belongs to him. I won’t let anyone take that choice away. Help me.\""
+  },
+  {
+    "id": "99bdbd8fa5ee0bb85da9",
+    "th": "ซาโตริ: \"เรื่องที่ถูกเปิดด้วยกระจก มันแรงกว่าที่ข้าเคยเห็น ระวังเงาลูกของมันด้วย\"",
+    "en": "Satori: \"The mirror has made it stronger than I’ve ever seen it. Watch for the smaller shadows too.\""
+  },
+  {
+    "id": "ce5d508ea50bd16230a8",
+    "th": "เงาเจ้าหนี้ฉีกเป็นเศษกระดาษบัญชีที่ไม่มีตัวเลขสักบรรทัด ปลิวหายไปกับลม",
+    "en": "The creditor’s shadow tears into scraps of ledger paper. Every line is blank. The wind carries them away."
+  },
+  {
+    "id": "3dccd912ca807c2b53ea",
+    "th": "ผู้ต้องหาหยิบพู่กันเอง เขียนได้บรรทัดเดียว แล้ววางลง",
+    "en": "The prisoner picks up the brush himself. He writes a single line and puts it down."
+  },
+  {
+    "id": "15e317ee7da9ee490bb6",
+    "th": "ซาโตริ: \"ข้าอ่านมันไม่ได้แล้วครับ ... ก็ดี ต่อจากนี้ข้าจะไม่เปิดอ่านอะไรของเขา ถ้าเขาไม่ได้ยื่นให้เอง\"",
+    "en": "Satori: \"I can’t read it anymore… Good. From now on I’ll only read what he hands me himself.\""
+  },
+  {
+    "id": "b0d01e3e1069595baa42",
+    "th": "เงาเจ้าหนี้ฉีกเป็นเศษกระดาษบัญชีที่ไม่มีตัวเลขสักบรรทัด ปลิวหายไปกับลม",
+    "en": "The creditor’s shadow tears into scraps of ledger paper. Every line is blank. The wind carries them away."
+  },
+  {
+    "id": "b4577ba28f498cc0962a",
+    "th": "ผู้ต้องหาไม่พูดสักคำ แต่ไหล่ที่เกร็งมาสิบเอ็ดปีตกลงช้า ๆ",
+    "en": "The prisoner says nothing, but his shoulders slowly relax after eleven years."
+  },
+  {
+    "id": "d2df6d97f720f1ee4c33",
+    "th": "ซาโตริ: \"วันนี้เขาเงียบเพราะเขาเลือก ไม่ใช่เพราะเขากลัว ข้าบอกได้เท่านี้ครับ\"",
+    "en": "Satori: \"Today he chose silence. He wasn’t afraid. That’s all I can tell you.\""
+  },
+  {
+    "id": "6acd5d8359d56ce10f7d",
+    "th": "เงาเจ้าหนี้ถอยกลับไปยืนหลังผู้ต้องหาอีกครั้ง ผู้ต้องหาไม่ได้รับอันตราย",
+    "en": "The creditor’s shadow retreats behind the prisoner. He is unharmed."
+  },
+  {
+    "id": "dcd2a6849f341a8e580c",
+    "th": "ซาโตริ: \"มันยังอยู่ครับ ท่านตั้งหลักก่อน แล้วค่อยเรียกข้า ข้าจะรอ\"",
+    "en": "Satori: \"It’s still here. Regroup and call me when you’re ready. I’ll wait.\""
+  },
+  {
+    "id": "56bd731b7ec5f837e7fd",
+    "th": "สมุดบัญชีหนี้กับเชือก",
+    "en": "Debt ledger and rope"
+  },
+  {
+    "id": "fe764b63ee987445c883",
+    "th": "เงาลูกทวงหนี้",
+    "en": "Debt Collector’s Shade"
+  },
+  {
+    "id": "56ecfc830eaaa6da7fd6",
+    "th": "เชือกจับตัว",
+    "en": "Binding Rope"
+  },
+  {
+    "id": "756db5f1518e6b606e32",
+    "th": "ควันเซ่นก้อนใหญ่ที่ไม่มีปลายทาง",
+    "en": "A mass of offering smoke with nowhere to go"
+  },
+  {
+    "id": "570136ad4fdb50504611",
+    "th": "ควันเซ่นตกค้าง",
+    "en": "Lingering Offering Smoke"
+  },
+  {
+    "id": "31168fe243f5b4cbb101",
+    "th": "ถามซ้ำ ๆ ว่า \"ถึงใคร\"",
+    "en": "Keeps asking, \"Who is it for?\""
+  },
+  {
+    "id": "9c06901f41b26311bb07",
+    "th": "กวนอู: \"ข้าไม่ลดมือ เพราะข้าไม่อยากให้ท่านคิดว่าข้าออมแรง\"",
+    "en": "Guan Yu: \"I won’t pull my blows. I wouldn’t have you think I held back.\""
+  },
+  {
+    "id": "bde460cc04d07d4b3b2e",
+    "th": "กวนอู: \"ท่านยืนได้นานกว่าที่ข้านึก ฟันที่สองข้าไม่ถอยแล้ว\"",
+    "en": "Guan Yu: \"You’ve lasted longer than I expected. I won’t draw back on the second strike.\""
+  },
+  {
+    "id": "ac83e40b627825a44f42",
+    "th": "ยมทัต: \"ลุยเลยน้อง พี่อยู่ข้างหลัง\"",
+    "en": "Yomathat: \"Go on, little brother! I’m right behind you.\""
+  }
+]

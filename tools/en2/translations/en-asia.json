@@ -1,0 +1,1162 @@
+[
+  {
+    "id": "fa12159e0d6095abd549",
+    "th": "เรื่องในสำนวนมีเพียงด้านเดียว ข้าขอปฏิเสธส่วนที่กล่าวเกินจริง",
+    "en": "The file tells only one side of the story. I dispute the exaggerations."
+  },
+  {
+    "id": "cad1e3b98c406325e757",
+    "th": "เขายืนยันคำเดิมโดยไม่มีหลักฐานใหม่",
+    "en": "I stand by my account."
+  },
+  {
+    "id": "d26e834ece3713320492",
+    "th": "ข้าจะไม่ขอให้ท่านตัดสินจากยศ ชื่อเสียง หรือเครื่องแต่งกาย",
+    "en": "Judge me without regard to rank, fame or dress."
+  },
+  {
+    "id": "31eaa9207387677bf668",
+    "th": "สิ่งที่เหลืออยู่ในแฟ้ม ให้ท่านชั่งตามผลที่เกิดกับผู้อื่นเถิด",
+    "en": "Weigh the rest of the evidence by its effect on others."
+  },
+  {
+    "id": "6e6b463aa90ec3c53fbb",
+    "th": "ผู้เฝ้าหอระฆัง",
+    "en": "Bell Tower Keeper"
+  },
+  {
+    "id": "d9a928f37b3f7d2d5e14",
+    "th": "อดีตศิษย์วัด",
+    "en": "Former temple pupil"
+  },
+  {
+    "id": "90cc4176683690323bdd",
+    "th": "สงบเสงี่ยม อยู่กับวัดมาหลายปีและไม่เคยมีเรื่องกับใคร",
+    "en": "Quiet and unassuming. Lived at the temple for years without quarrelling with anyone."
+  },
+  {
+    "id": "21f70e0aa61a3027ba18",
+    "th": "จุดไฟเผาศาลาเก็บของเก่าแก่ของวัดจนเสียหายทั้งหลัง",
+    "en": "Set fire to the temple’s historic storehouse, destroying the entire building."
+  },
+  {
+    "id": "dbe993685ebbcfb62709",
+    "th": "ป่วยและรู้สึกว่าตนเองด้อยค่าลงทุกครั้งที่คนทั้งวัดยกย่องสิ่งนั้นมากกว่าตน",
+    "en": "Was ill and felt worthless whenever the temple community praised the building more than him."
+  },
+  {
+    "id": "5160257acc6036e03fac",
+    "th": "เคยดูแลคนป่วยในวัดโดยไม่รับสิ่งตอบแทน",
+    "en": "Cared for sick people at the temple without asking for payment."
+  },
+  {
+    "id": "a883696adf09080b2ed2",
+    "th": "\"ข้ารู้ว่าข้าทำลายของที่ทุกคนรัก แต่ตอนนั้นข้าทนไม่ไหวที่ไม่มีใครเห็นข้าเลย\"",
+    "en": "“I know I destroyed something everyone loved. But I couldn’t bear being invisible any longer.”"
+  },
+  {
+    "id": "3868032f7d0bbcd5f08e",
+    "th": "ไฟคืนนั้นเกิดขึ้นเอง ข้าไม่มีเจตนาเผาทำลายสิ่งใด",
+    "en": "The fire started on its own that night. I never meant to burn anything."
+  },
+  {
+    "id": "aa1a4e28444f0178741d",
+    "th": "เมื่อนิราถามต่อจึงพบว่า — เขาป่วยและรู้สึกด้อยค่าทุกครั้งที่คนทั้งวัดยกย่องสิ่งนั้นมากกว่าตน",
+    "en": "Nira’s questions reveal that he was ill and felt inferior every time the temple praised the building more than him."
+  },
+  {
+    "id": "e939d9aeb65e7c5b7165",
+    "th": "ข้ายอมรับว่าไฟที่ไหม้ศาลาเก็บของเก่าแก่มาจากมือข้าเอง",
+    "en": "I admit it. I set the old storehouse on fire."
+  },
+  {
+    "id": "65248af47f2e1530610a",
+    "th": "ข้าเคยดูแลคนป่วยในวัดโดยไม่หวังสิ่งตอบแทน",
+    "en": "I cared for the sick at the temple and expected nothing in return."
+  },
+  {
+    "id": "e047acd243a18deb72db",
+    "th": "ตอนนั้นข้าทนไม่ไหวที่ไม่มีใครเห็นข้าเลย",
+    "en": "I couldn’t bear being invisible any longer."
+  },
+  {
+    "id": "ee53d62af312bbb9a28c",
+    "th": "เสนาบดีคนโปรด",
+    "en": "The Favoured Minister"
+  },
+  {
+    "id": "0757295136992b94dfe1",
+    "th": "อดีตขุนนางในราชสำนัก",
+    "en": "Former court official"
+  },
+  {
+    "id": "5b404b73607d63fbc517",
+    "th": "รับราชการตรงเวลาทุกวันและเป็นที่ไว้วางใจสูงสุดของราชสำนัก",
+    "en": "Reported for duty on time every day and enjoyed the court’s complete trust."
+  },
+  {
+    "id": "8b43825b0ad973e53b95",
+    "th": "รับสินบนแลกตำแหน่งข้าราชการ",
+    "en": "Accepted bribes in exchange for government posts."
+  },
+  {
+    "id": "02222df90ac03f4c0776",
+    "th": "ยืดสงครามชายแดนเพื่อเบิกงบเพิ่ม ทำให้ผู้คนตายโดยไม่จำเป็น",
+    "en": "Prolonged a border war to secure more funding, costing people their lives needlessly."
+  },
+  {
+    "id": "df0fd06fda33bf8bdf69",
+    "th": "ตั้งโรงครัวเลี้ยงผู้ประสบภัยหนึ่งฤดูหนาว",
+    "en": "Ran a relief kitchen for disaster victims one winter."
+  },
+  {
+    "id": "55213d08dfcb79ae0443",
+    "th": "\"ข้ารับใช้แผ่นดินมาตลอดชีวิต เงินที่ได้มาก็เป็นธรรมเนียมของราชการ\"",
+    "en": "“I served the realm all my life. Those payments were simply the custom of the court.”"
+  },
+  {
+    "id": "9643a225aabc46867456",
+    "th": "งบประมาณชายแดนที่เพิ่มขึ้นล้วนเพื่อความมั่นคงของแผ่นดิน",
+    "en": "Every increase in the border budget was for the security of the realm."
+  },
+  {
+    "id": "39b4f39a0fd370173e33",
+    "th": "เมื่อนิราถามต่อจึงพบว่า — เขายืดสงครามไว้เพียงเพื่อเบิกงบเพิ่ม",
+    "en": "Nira’s questions reveal that he prolonged the war solely to secure more funding."
+  },
+  {
+    "id": "0144acfc955f5683ba19",
+    "th": "ข้าไม่ปฏิเสธว่าเคยรับทรัพย์แลกตำแหน่งราชการ",
+    "en": "I took money in exchange for government posts. I won’t deny it."
+  },
+  {
+    "id": "fd8d5acb0af80e942506",
+    "th": "ข้าเคยตั้งโรงครัวเลี้ยงผู้ประสบภัยหนึ่งฤดูหนาว",
+    "en": "I set up a kitchen to feed disaster victims one winter."
+  },
+  {
+    "id": "67784aa8a1639cebf887",
+    "th": "เงินที่ได้มาข้าถือว่าเป็นธรรมเนียมปกติของราชสำนัก",
+    "en": "I regarded those payments as a normal court custom."
+  },
+  {
+    "id": "b0513ce99e639ea21be8",
+    "th": "เจ้าผู้ครองวังเหนือ",
+    "en": "Lord of the Northern Palace"
+  },
+  {
+    "id": "300e471daadfe94ed9d2",
+    "th": "อดีตผู้ครองนคร",
+    "en": "Former ruler"
+  },
+  {
+    "id": "26d8094b74ff1312eec0",
+    "th": "อ้างว่าทุกคำสั่งมีไว้ทวงความยุติธรรมให้มารดาผู้ถูกใส่ร้าย",
+    "en": "Insisted every order was meant to win justice for his falsely accused mother."
+  },
+  {
+    "id": "1d2bf53bee53b560bf52",
+    "th": "กวาดล้างขุนนางที่วิจารณ์ราชสำนัก",
+    "en": "Purged officials who criticised the court."
+  },
+  {
+    "id": "8816d2d760cefc163cf0",
+    "th": "กวาดต้อนหญิงสาวมาเป็นข้ารับใช้และยึดสำนักศึกษาเป็นที่เสพสุข",
+    "en": "Forced young women into service and seized a school for his own pleasure."
+  },
+  {
+    "id": "27f7f1fa3b30d229cda2",
+    "th": "ยกเลิกภาษีในปีที่เกิดภัยแล้ง",
+    "en": "Waived taxes during a drought."
+  },
+  {
+    "id": "80cced7cfd181ea97114",
+    "th": "\"คนเหล่านั้นเคยทำให้ครอบครัวข้าพัง ข้าเพียงคืนสิ่งที่เขาทำ\"",
+    "en": "“Those people ruined my family. I only gave them a taste of what they did to us.”"
+  },
+  {
+    "id": "175ab7d935a1c5700195",
+    "th": "การกวาดล้างครั้งนั้นเป็นไปเพื่อความสงบของราชสำนัก",
+    "en": "The purge was necessary to keep peace at court."
+  },
+  {
+    "id": "7ef64def178401099782",
+    "th": "เมื่อนิราถามต่อจึงพบว่า — เขากวาดต้อนหญิงสาวไว้ในสำนักของตน",
+    "en": "Nira’s questions reveal that he forcibly confined young women in his household."
+  },
+  {
+    "id": "3d2fba4525699ee7dad9",
+    "th": "ข้ายอมรับว่ากวาดล้างขุนนางที่ออกปากวิจารณ์ราชสำนัก",
+    "en": "I admit I purged officials who spoke out against the court."
+  },
+  {
+    "id": "3272317e7895a7d9687c",
+    "th": "ในปีที่แล้งหนัก ข้ายกเลิกภาษีให้ราษฎรทั้งแผ่นดิน",
+    "en": "In the year of the great drought, I waived taxes throughout the realm."
+  },
+  {
+    "id": "ded7ae1b48047dabd555",
+    "th": "ข้าทำเช่นนี้เพื่อล้างแค้นให้มารดาที่ถูกใส่ร้าย",
+    "en": "I did it to avenge my mother. She was falsely accused."
+  },
+  {
+    "id": "5d07206814f9b146b1e3",
+    "th": "พ่อค้าหีบยา",
+    "en": "The Medicine Chest Merchant"
+  },
+  {
+    "id": "e3dfb0e9c1f2e90ac38c",
+    "th": "อดีตพ่อค้าต่างแดน",
+    "en": "Former overseas trader"
+  },
+  {
+    "id": "bd5f257f57acb3925191",
+    "th": "เริ่มชีวิตเป็นหมอเรือ ก่อนสร้างกิจการขนส่งที่จ้างคนหลายเมือง",
+    "en": "Began as a ship’s doctor and built a shipping business that employed people in several towns."
+  },
+  {
+    "id": "4432edcec5ea88682587",
+    "th": "ขายสารเสพติดโดยรู้อยู่แล้วว่าทำลายชุมชน",
+    "en": "Sold addictive drugs knowing they devastated communities."
+  },
+  {
+    "id": "3a0aa1f1fdb76703d3a9",
+    "th": "ใช้อิทธิพลผลักให้รัฐส่งกองกำลังมาคุ้มครองการค้าของตน",
+    "en": "Used his influence to secure military protection for his trade."
+  },
+  {
+    "id": "9cf94fdd9e3b4bf54495",
+    "th": "เคยรักษาลูกเรือยากจนโดยไม่คิดเงิน",
+    "en": "Treated poor sailors free of charge."
+  },
+  {
+    "id": "b0a904035144277be1e0",
+    "th": "\"ข้าขายของที่มีคนต้องการ ไม่ได้บังคับให้ใครซื้อ\"",
+    "en": "“I sold what people wanted. I never forced anyone to buy it.”"
+  },
+  {
+    "id": "f296e446e101d6d648ae",
+    "th": "สินค้าของข้าเป็นเพียงสินค้าตามความต้องการของตลาด",
+    "en": "I simply supplied what the market demanded."
+  },
+  {
+    "id": "ffbf7f841f1c2986d047",
+    "th": "เมื่อนิราถามต่อจึงพบว่า — เขาใช้อิทธิพลดึงกองกำลังรัฐมาคุ้มกิจการ",
+    "en": "Nira’s questions reveal that he used his influence to get government troops to protect his business."
+  },
+  {
+    "id": "3904f56246543907fd0f",
+    "th": "ใช่ ข้าขายของที่รู้อยู่แล้วว่าทำลายชุมชนจริง",
+    "en": "Yes, I sold goods I knew were destroying communities."
+  },
+  {
+    "id": "c3c712a4f37dafd3e1b6",
+    "th": "ข้าเคยรักษาลูกเรือยากจนโดยไม่เคยคิดค่ารักษา",
+    "en": "I never charged poor sailors for treatment."
+  },
+  {
+    "id": "9d4123fa695f89d75daf",
+    "th": "ข้าไม่เคยบังคับใครให้มาซื้อของจากข้า",
+    "en": "I never forced anyone to buy my goods."
+  },
+  {
+    "id": "a96ea313eba7d333577c",
+    "th": "ผู้อำนวยการห้องทดลองสนาม",
+    "en": "Field Laboratory Director"
+  },
+  {
+    "id": "aada2392b9b557021a6e",
+    "th": "อดีตหัวหน้าคณะวิจัยโรคระบาด",
+    "en": "Former epidemic research chief"
+  },
+  {
+    "id": "3737b0519c87d61e854c",
+    "th": "ได้รับความไว้วางใจจากทางการให้พัฒนาวิธีควบคุมโรคระบาดในพื้นที่กักกัน",
+    "en": "Entrusted by the authorities with finding ways to control outbreaks in quarantine areas."
+  },
+  {
+    "id": "a5e969903ae1d4ee680f",
+    "th": "กักคนไข้ไว้ในเขตทดลองโดยไม่แจ้งความเสี่ยงที่แท้จริง",
+    "en": "Confined patients to a research site without disclosing the true risks."
+  },
+  {
+    "id": "e01c850d7d08c84968d7",
+    "th": "ทดลองสารอันตรายกับคนไข้ที่ปฏิเสธไม่ได้ แล้วทำลายหลักฐานหนีความผิด",
+    "en": "Tested dangerous substances on patients who could not refuse and destroyed the evidence to escape blame."
+  },
+  {
+    "id": "c0956b6cad99c66094c1",
+    "th": "ช่วยหยุดโรคระบาดในค่ายหนึ่งครั้ง",
+    "en": "Helped stop an outbreak in a camp."
+  },
+  {
+    "id": "9f1bb6f5a76796262e31",
+    "th": "\"งานของข้าช่วยคนในอนาคต ท่านจะไม่นับชีวิตที่รักษาไว้เลยหรือ\"",
+    "en": "“My work would save lives for generations. Will you give me no credit for the lives I saved?”"
+  },
+  {
+    "id": "fa0da628aa5dfe52e562",
+    "th": "งานวิจัยของข้าล้วนผ่านขั้นตอนตามหลักวิชาการทั้งสิ้น",
+    "en": "All my research followed proper scientific procedures."
+  },
+  {
+    "id": "2c2653f3b01434a0925c",
+    "th": "เมื่อนิราถามต่อจึงพบว่า — เขาทดลองสารอันตรายกับคนไข้ที่ปฏิเสธไม่ได้ แล้วทำลายหลักฐานหนีความผิด",
+    "en": "Nira’s questions reveal that he tested dangerous substances on patients who could not refuse, then destroyed the evidence."
+  },
+  {
+    "id": "9aa12229d2f345a722fa",
+    "th": "ข้ายอมรับว่ากักคนไข้ไว้ในเขตทดลองโดยไม่แจ้งความเสี่ยงที่แท้จริง",
+    "en": "I admit I confined patients to the research site without telling them the true risks."
+  },
+  {
+    "id": "588b24b967a7141c445e",
+    "th": "ค่ายหนึ่งเคยรอดจากโรคระบาดเพราะข้าลงมือช่วยไว้",
+    "en": "My intervention saved a camp from an epidemic."
+  },
+  {
+    "id": "a41da507da1357562d69",
+    "th": "งานของข้าทำเพื่อช่วยคนจำนวนมากในวันข้างหน้า",
+    "en": "I did this work to save many lives in the future."
+  },
+  {
+    "id": "38b60f7adc9093c27a49",
+    "th": "ผู้นำคณะวันสิ้นยุค",
+    "en": "The Doomsday Prophet"
+  },
+  {
+    "id": "770197ecf3e4bda23ad1",
+    "th": "อดีตผู้นำลัทธิ",
+    "en": "Former cult leader"
+  },
+  {
+    "id": "0209116e82a8b02b1526",
+    "th": "สาวกเชื่อว่าเขามองเห็นภัยล่วงหน้าและชี้ทางรอดให้ทุกคน",
+    "en": "His followers believed he could foresee disaster and show everyone the way to safety."
+  },
+  {
+    "id": "44ce8e61675d6b9292c2",
+    "th": "ชักชวนสาวกขายบ้านขายที่ดิน ยกทรัพย์ให้คณะเพื่อรอวันสิ้นยุค",
+    "en": "Persuaded followers to sell their homes and land and give everything to the group in preparation for the end of the world."
+  },
+  {
+    "id": "8e79f53258260c32c27e",
+    "th": "พอคำทำนายไม่เป็นจริง เขาก็หนีพร้อมทรัพย์สินทั้งหมด ทิ้งสาวกให้สิ้นเนื้อประดาตัว",
+    "en": "When the prophecy failed, he fled with everything, leaving his followers destitute."
+  },
+  {
+    "id": "ab3f3895439dd10a46c2",
+    "th": "เคยเปิดที่พักพิงให้คนไร้บ้าน",
+    "en": "Opened a shelter for homeless people."
+  },
+  {
+    "id": "a862797cf7a9998c32c2",
+    "th": "\"ผู้คนเดินตามข้าเอง เพราะโลกภายนอกไม่เคยฟังพวกเขา\"",
+    "en": "“They chose to follow me because the world outside never listened to them.”"
+  },
+  {
+    "id": "0a585238ecacee04ed71",
+    "th": "ทุกคำทำนายของข้ามีไว้เตือนภัยล่วงหน้าเท่านั้น",
+    "en": "My prophecies were only meant to warn people of danger."
+  },
+  {
+    "id": "c6cfb775ccc7ebde87d1",
+    "th": "เมื่อนิราถามต่อจึงพบว่า — พอคำทำนายไม่เป็นจริง เขาก็หนีพร้อมทรัพย์ ทิ้งสาวกให้สิ้นเนื้อประดาตัว",
+    "en": "Nira’s questions reveal that when the prophecy failed, he fled with the money and left his followers penniless."
+  },
+  {
+    "id": "2aca33004207ff02727c",
+    "th": "ข้าไม่ปฏิเสธว่าชวนสาวกขายบ้านขายที่ดินมอบทรัพย์ให้คณะ",
+    "en": "I did urge my followers to sell their homes and land and give the proceeds to our group."
+  },
+  {
+    "id": "c6d3d02f66531b5ba04a",
+    "th": "ข้าเคยเปิดที่พักพิงให้คนไร้บ้านเข้าอาศัย",
+    "en": "I opened a shelter for people who had nowhere to live."
+  },
+  {
+    "id": "bedbed193183a7aebdc1",
+    "th": "ผู้คนเดินตามข้าเองเพราะไม่มีใครฟังพวกเขามาก่อน",
+    "en": "People followed me willingly because nobody had ever listened to them."
+  },
+  {
+    "id": "5e951ef92fe1433b6c86",
+    "th": "ผู้จัดการโรงงานต้นน้ำ",
+    "en": "Upstream Factory Manager"
+  },
+  {
+    "id": "08625014de1022d8698c",
+    "th": "อดีตผู้บริหารโรงงานเคมี",
+    "en": "Former chemical plant executive"
+  },
+  {
+    "id": "6c1e39d105ded1b3567d",
+    "th": "โรงงานของเธอสร้างงานให้คนทั้งเมืองต่อเนื่องหลายสิบปี",
+    "en": "Her factory provided jobs for the whole town for decades."
+  },
+  {
+    "id": "209b5a2bc7b3083f1efa",
+    "th": "ปล่อยของเสียจากโรงงานลงแหล่งน้ำที่ชุมชนใช้อุปโภคบริโภค",
+    "en": "Discharged industrial waste into the community’s drinking and household water supply."
+  },
+  {
+    "id": "389e0d6f0826ffa423a9",
+    "th": "รู้อยู่แล้วว่าน้ำเสียผิดปกติ แต่ปิดผลตรวจและจ่ายเงินให้ผู้ป่วยเงียบแทนการหยุดโรงงาน",
+    "en": "Knew the wastewater readings were abnormal. She buried the results and paid sick residents to keep quiet instead of halting production."
+  },
+  {
+    "id": "83934b940238b72a6911",
+    "th": "ตั้งกองทุนการศึกษาให้ลูกคนงาน",
+    "en": "Set up a scholarship fund for workers’ children."
+  },
+  {
+    "id": "b9c18840ab7febba16f5",
+    "th": "\"ถ้าปิดโรงงานวันนั้น คนทั้งเมืองก็ไม่มีข้าวกิน\"",
+    "en": "“Had I closed the factory that day, the whole town would have gone hungry.”"
+  },
+  {
+    "id": "f1b43d179bd798eb68e1",
+    "th": "ของเสียที่พบยังอยู่ในเกณฑ์ที่ควบคุมได้ตอนนั้น",
+    "en": "The waste levels were still manageable at the time."
+  },
+  {
+    "id": "dc1c5e08edf4d40a8095",
+    "th": "เมื่อนิราถามต่อจึงพบว่า — เธอรู้อยู่แล้วว่าน้ำเสียผิดปกติ แต่ปิดผลตรวจและจ่ายเงินให้ผู้ป่วยเงียบ",
+    "en": "Nira’s questions reveal that she knew the readings were abnormal, suppressed the results and paid sick residents for their silence."
+  },
+  {
+    "id": "1aafb11271b9508b0cec",
+    "th": "ข้ายอมรับว่าปล่อยของเสียลงแหล่งน้ำที่ชุมชนใช้อุปโภคบริโภคจริง",
+    "en": "I admit I let waste enter the community’s water supply."
+  },
+  {
+    "id": "d86e4b87701c374a8092",
+    "th": "ลูกของคนงานในโรงงานได้เรียนต่อด้วยกองทุนที่ข้าตั้งไว้",
+    "en": "My fund helped the workers’ children stay in school."
+  },
+  {
+    "id": "744b4c055a31ceae2755",
+    "th": "ถ้าหยุดโรงงานตอนนั้น คนทั้งเมืองจะไม่มีข้าวกิน",
+    "en": "If I’d stopped production, the whole town would have gone hungry."
+  },
+  {
+    "id": "a5725be7b40743a09cce",
+    "th": "ประธานคลังเวชภัณฑ์เอกชน",
+    "en": "Head of a Private Medical Depot"
+  },
+  {
+    "id": "af41f77f3186ca63855b",
+    "th": "อดีตผู้บริหารเวชภัณฑ์",
+    "en": "Former medical supplies executive"
+  },
+  {
+    "id": "ddafa681e7224bb034c1",
+    "th": "จัดหายาปฏิชีวนะราคาถูกจนโรงพยาบาลห่างไกลไม่เคยขาดแคลน",
+    "en": "Supplied affordable antibiotics so remote hospitals never ran short."
+  },
+  {
+    "id": "58735f248161b16749ad",
+    "th": "จำหน่ายยาปฏิชีวนะราคาถูกที่หมดอายุแล้วให้โรงพยาบาลห่างไกล",
+    "en": "Sold cheap, expired antibiotics to remote hospitals."
+  },
+  {
+    "id": "9dcb6d0e92ddbc51dfee",
+    "th": "รู้อยู่แล้วว่ายาที่ขายออกไปใช้ไม่ได้ผลจริง แต่ปิดเงียบไว้เพื่อรักษากำไรและชื่อบริษัท",
+    "en": "Knew the medicines were ineffective but kept quiet to protect profits and the company’s reputation."
+  },
+  {
+    "id": "784ec8bc3322187c636a",
+    "th": "บริจาคอุปกรณ์ให้โรงพยาบาลชนบทหลายแห่ง",
+    "en": "Donated equipment to several rural hospitals."
+  },
+  {
+    "id": "6686f753696513b4c2f4",
+    "th": "\"ยาถูกที่สุดก็ยังดีกว่าไม่มียาเลย ท่านจะให้ข้าปล่อยให้พวกเขาไม่มีอะไรรักษาหรือ\"",
+    "en": "“Even the cheapest medicine is better than none. Would you have me leave them with nothing to treat their patients?”"
+  },
+  {
+    "id": "8522d836a6c796bf15c1",
+    "th": "ยาที่ข้าจัดส่งไปทุกล็อตผ่านมาตรฐานตามที่โรงงานยืนยันมาแล้ว",
+    "en": "The manufacturer assured me every shipment met the standards."
+  },
+  {
+    "id": "715b44ce32adb56a6309",
+    "th": "เมื่อนิราถามต่อจึงพบว่า — เขารู้อยู่แล้วว่ายาที่ขายออกไปใช้ไม่ได้ผลจริง แต่ปิดเงียบไว้เพื่อรักษากำไร",
+    "en": "Nira’s questions reveal that he knew the medicines were ineffective but kept quiet to protect his profits."
+  },
+  {
+    "id": "994240c3c611e1f3dea8",
+    "th": "จริงอยู่ที่ข้าจำหน่ายยาปฏิชีวนะราคาถูกที่หมดอายุแล้วให้โรงพยาบาลห่างไกล",
+    "en": "It’s true I sold cheap, expired antibiotics to remote hospitals."
+  },
+  {
+    "id": "70e47f12cf7048edf73c",
+    "th": "ข้าเคยบริจาคอุปกรณ์ให้โรงพยาบาลในชนบทหลายแห่ง",
+    "en": "I donated equipment to several rural hospitals."
+  },
+  {
+    "id": "a4539904f63649c7452e",
+    "th": "ยาถูกที่สุดก็ยังดีกว่าไม่มียาเลย จะให้ข้าปล่อยให้พวกเขาไม่มีอะไรรักษาเลยหรือ",
+    "en": "Even the cheapest medicine is better than none. Would you leave those hospitals with nothing?"
+  },
+  {
+    "id": "1e964b3c120eea3d93e0",
+    "th": "ประธานบริษัทเครื่องจักรเก่า",
+    "en": "Chairman of a Longstanding Machinery Firm"
+  },
+  {
+    "id": "2fec8c9bbaf7af494459",
+    "th": "อดีตประธานบริษัทครอบครัว",
+    "en": "Former head of a family business"
+  },
+  {
+    "id": "52305e2b395f2965bc73",
+    "th": "รักษาบริษัทเก่าแก่และงานของพนักงานนับพันไว้ผ่านวิกฤตหลายครั้ง",
+    "en": "Kept the old company afloat and saved thousands of jobs through several crises."
+  },
+  {
+    "id": "51e84b4f697cfdb0ec84",
+    "th": "แอบโกงเงินบริษัทและลูกค้าไว้ในบัญชีต่างประเทศนานหลายปี",
+    "en": "Secretly diverted company and customer funds into overseas accounts for years."
+  },
+  {
+    "id": "a5b9fd10e7afaf9e63d9",
+    "th": "ปลอมสัญญาซื้อขายเพื่อกลบตัวเลขที่ตรวจสอบไม่ได้",
+    "en": "Forged sales contracts to cover figures he could not substantiate."
+  },
+  {
+    "id": "5b3f1fe7fa0ac1e07cae",
+    "th": "ไม่เคยลดเงินเดือนและคอยช่วยเหลือพนักงานชั้นล่างตลอด",
+    "en": "Never cut salaries and regularly helped junior workers."
+  },
+  {
+    "id": "f97690f0f4b0660ee038",
+    "th": "\"ถ้าเปิดความจริงวันนั้น บริษัทจะล้มและคนบริสุทธิ์จะตกงาน\"",
+    "en": "“Had the truth come out that day, the company would have collapsed and innocent people would have lost their jobs.”"
+  },
+  {
+    "id": "9a9db16b46e5a039ce31",
+    "th": "ตัวเลขที่ต่างไปเป็นเพียงเทคนิคทางบัญชีตามปกติ",
+    "en": "The discrepancies were simply a matter of standard accounting practice."
+  },
+  {
+    "id": "dab1ec2aa70866d3852f",
+    "th": "เมื่อนิราถามต่อจึงพบว่า — เขาปลอมสัญญาซื้อขายเพื่อกลบตัวเลขที่ตรวจสอบไม่ได้",
+    "en": "Nira’s questions reveal that he forged sales contracts to conceal figures he could not substantiate."
+  },
+  {
+    "id": "e19b8a74f784c37a4799",
+    "th": "ข้าไม่ค่อยรู้เรื่องตัวเลข บัญชีต่าง ๆ เท่าไหร่",
+    "en": "I know very little about figures or accounts."
+  },
+  {
+    "id": "aab6ab77b90c20ce229f",
+    "th": "ข้าไม่เคยลดเงินเดือนพนักงานชั้นล่างเลยสักครั้ง",
+    "en": "I never once cut a junior employee’s pay."
+  },
+  {
+    "id": "29d749f02a73312b7e0f",
+    "th": "ถ้าเปิดเผยวันนั้น คนบริสุทธิ์นับพันจะตกงานทันที",
+    "en": "Had I disclosed it then, thousands of innocent people would have lost their jobs overnight."
+  },
+  {
+    "id": "7423d639484cf8215fa1",
+    "th": "ทายาทบ้านปิดตาย",
+    "en": "Heiress of the Sealed House"
+  },
+  {
+    "id": "24397f4e2265fdd8d8a3",
+    "th": "อดีตผู้ดูแลบิดาชรา",
+    "en": "Former carer for her elderly father"
+  },
+  {
+    "id": "9522d9afa9af40312204",
+    "th": "เพื่อนบ้านเห็นว่าเธอออกไปทำธุระแทนบิดาเป็นประจำ",
+    "en": "Neighbours often saw her running errands for her father."
+  },
+  {
+    "id": "48dbb54d606bafaea5d6",
+    "th": "ปกปิดการเสียชีวิตของบิดาเพื่อไม่ให้บ้านถูกแบ่งขาย",
+    "en": "Concealed her father’s death to prevent the house being divided up and sold."
+  },
+  {
+    "id": "51ad854d03c5b3ec8a50",
+    "th": "ปลอมลายเซ็นบิดาในเอกสารโอนบ้านหลังท่านสิ้น",
+    "en": "Forged her father’s signature on the property transfer after he died."
+  },
+  {
+    "id": "1d06a93bf78b4b6a665e",
+    "th": "เคยดูแลบิดาช่วงเจ็บป่วยโดยลำพัง",
+    "en": "Cared for her father alone during his illness."
+  },
+  {
+    "id": "d1886b8afa110ec7826d",
+    "th": "\"ข้ากลัวเสียบ้านไป หากพี่น้องรู้ว่าท่านล่วงลับแล้ว\"",
+    "en": "“I was afraid I’d lose the house if my siblings found out he was gone.”"
+  },
+  {
+    "id": "69ab264eb5fe50dc6a80",
+    "th": "ข้ายังไม่กล้าบอกใครว่าบิดาจากไปแล้วจริงๆ",
+    "en": "I couldn’t bring myself to tell anyone Father had really gone."
+  },
+  {
+    "id": "2820dc09495177db48ca",
+    "th": "เมื่อนิราถามต่อจึงพบว่า — เธอปลอมลายเซ็นบิดาในเอกสารโอนบ้านหลังท่านสิ้น",
+    "en": "Nira’s questions reveal that she forged her father’s signature on the property transfer after his death."
+  },
+  {
+    "id": "6b91f0cc35a760f95d1b",
+    "th": "ข้ายอมรับว่าปกปิดการเสียชีวิตของบิดาเพื่อไม่ให้บ้านถูกแบ่งขาย",
+    "en": "I admit I kept Father’s death a secret to stop the house being divided up and sold."
+  },
+  {
+    "id": "63c80d0542d901b629fa",
+    "th": "บิดาป่วยหนัก ข้าเฝ้าดูแลท่านอยู่เพียงลำพัง",
+    "en": "When Father was gravely ill, I cared for him all alone."
+  },
+  {
+    "id": "9335e148bb32c051fb43",
+    "th": "ข้ากลัวเสียบ้านไป หากพี่น้องรู้ว่าท่านล่วงลับแล้ว",
+    "en": "I feared losing the house if my siblings learned he’d died."
+  },
+  {
+    "id": "ff150404d306378c3635",
+    "th": "เจ้าของโรงงานซอสปรุงรสรุ่งเรือง",
+    "en": "Owner of Prosperity Sauce Works"
+  },
+  {
+    "id": "ab18d5eea73f72e8b7ae",
+    "th": "อดีตผู้บริหารอาหาร",
+    "en": "Former food industry executive"
+  },
+  {
+    "id": "a4c0d2793abb5e1e171b",
+    "th": "ผลิตอาหารราคาถูกส่งถึงครอบครัวยากจนทั่วหลายเมือง",
+    "en": "Produced affordable food for poor families across several towns."
+  },
+  {
+    "id": "007d50896ceebe746044",
+    "th": "ใช้วัตถุดิบเก่าเกินอายุแล้วปลอมวันผลิตใหม่เพื่อให้ผ่านการตรวจ",
+    "en": "Used expired ingredients and falsified production dates to pass inspection."
+  },
+  {
+    "id": "91bebf5438127c33bb20",
+    "th": "เก็บรายงานผู้ป่วยไว้จนสินค้ากระจายออกไปหมดแล้ว",
+    "en": "Withheld illness reports until the entire shipment had gone out."
+  },
+  {
+    "id": "36fe4c3db266d5e6bae0",
+    "th": "เคยแจกอาหารในพื้นที่ประสบภัย",
+    "en": "Distributed food in disaster areas."
+  },
+  {
+    "id": "9609edd45ece977118e0",
+    "th": "\"ข้าเชื่อว่าวัตถุดิบที่ใช้ยังพอกินได้ตามที่ฝ่ายผลิตยืนยัน\"",
+    "en": "“The production team assured me the ingredients were still safe to eat. I believed them.”"
+  },
+  {
+    "id": "3faf800943740ebb524d",
+    "th": "วัตถุดิบที่ใช้ฝ่ายผลิตยืนยันว่ายังอยู่ในเกณฑ์ที่กินได้",
+    "en": "The production team assured me the ingredients were still fit to eat."
+  },
+  {
+    "id": "68be5de55e9dae53b644",
+    "th": "เมื่อนิราถามต่อจึงพบว่า — เธอเก็บรายงานผู้ป่วยไว้จนสินค้ากระจายออกไปหมดแล้ว",
+    "en": "Nira’s questions reveal that she withheld illness reports until all the goods had gone out."
+  },
+  {
+    "id": "268fa5c4d3aee504de11",
+    "th": "ข้ายอมรับว่าใช้วัตถุดิบเก่าเกินอายุแล้วปลอมวันผลิตใหม่ให้ผ่านตรวจ",
+    "en": "I admit I used expired ingredients and changed the production dates to pass inspection."
+  },
+  {
+    "id": "b4648d490760a69b9a6a",
+    "th": "ข้าเคยแจกอาหารช่วยเหลือผู้คนในพื้นที่ประสบภัย",
+    "en": "I distributed food to people in disaster areas."
+  },
+  {
+    "id": "eb3a9a94cdaf41b8b8be",
+    "th": "ข้าเชื่อว่าวัตถุดิบที่ใช้ยังพอกินได้ตามที่ฝ่ายผลิตยืนยัน",
+    "en": "I believed the production team when they told me the ingredients were safe."
+  },
+  {
+    "id": "22e9777af8f9e92f7907",
+    "th": "เจ้าหน้าที่ตรวจสอบสินค้ายา",
+    "en": "Medicine Inspector"
+  },
+  {
+    "id": "8dd545b1ad98480ec91c",
+    "th": "อดีตเจ้าหน้าที่กำกับดูแลยาประจำเมือง",
+    "en": "Former municipal drug regulator"
+  },
+  {
+    "id": "1f0272f30b6e4cb375b8",
+    "th": "เร่งอนุมัติยาจำเป็นจนผู้ป่วยในชนบทเข้าถึงการรักษาเร็วขึ้น",
+    "en": "Expedited essential medicines so rural patients received treatment sooner."
+  },
+  {
+    "id": "0b4fea5a06bce5920c6f",
+    "th": "รับของกำนัลจากพ่อค้ายาเพื่อเร่งอนุมัติเอกสารให้ก่อนคิว",
+    "en": "Accepted gifts from suppliers to move their applications ahead of others."
+  },
+  {
+    "id": "45e51b844a3bebe3120e",
+    "th": "ยาที่อนุมัติให้ก่อนคิวนั้น ภายหลังพบว่าไม่ผ่านมาตรฐานจนมีผู้เสียชีวิต",
+    "en": "Medicines fast-tracked for approval were later found to be substandard and caused deaths."
+  },
+  {
+    "id": "fac2af0fc119391d48cf",
+    "th": "ผลักดันยาสามัญราคาถูกหนึ่งโครงการ",
+    "en": "Championed a low-cost generic medicines programme."
+  },
+  {
+    "id": "42fc2e5d15d8394d9037",
+    "th": "\"ข้ามีเอกสารครบทุกฉบับ ผู้เชี่ยวชาญต่างหากที่รับรองมา\"",
+    "en": "“I had every document. The experts were the ones who certified them.”"
+  },
+  {
+    "id": "7fd92ff91f86dd213dfe",
+    "th": "ข้าอนุมัติตามเอกสารที่ผู้เชี่ยวชาญเสนอมาเท่านั้น",
+    "en": "I merely approved the paperwork the experts submitted."
+  },
+  {
+    "id": "cb832e731cef27e11461",
+    "th": "เมื่อนิราถามต่อจึงพบว่า — ยาที่อนุมัติให้ก่อนคิวนั้น ภายหลังพบว่าไม่ผ่านมาตรฐานจนมีผู้เสียชีวิต",
+    "en": "Nira’s questions reveal that the medicines given priority later failed quality checks and caused deaths."
+  },
+  {
+    "id": "e6b8145337acb7036790",
+    "th": "ใช่ ข้ารับของกำนัลจากพ่อค้ายาเพื่อเร่งอนุมัติเอกสารให้ก่อนคิว",
+    "en": "Yes, I accepted gifts from suppliers to move their applications up the queue."
+  },
+  {
+    "id": "d2ba04b192e207b41aef",
+    "th": "ยาสามัญราคาถูกโครงการหนึ่งเกิดขึ้นเพราะข้าผลักดัน",
+    "en": "My efforts got a low-cost generic medicines programme off the ground."
+  },
+  {
+    "id": "5b74a519f4bff29f6623",
+    "th": "ข้ามีเอกสารครบ ผู้เชี่ยวชาญเป็นผู้รับรองมาเอง",
+    "en": "I had all the paperwork. The experts signed off on it themselves."
+  },
+  {
+    "id": "7ed1ac43d9d7a206c91a",
+    "th": "เจ้าพ่อท่าเรือเงา",
+    "en": "Kingpin of the Shadow Docks"
+  },
+  {
+    "id": "8f8af5361436ea56c2a7",
+    "th": "อดีตเจ้าของเครือข่ายขนส่ง",
+    "en": "Former transport network owner"
+  },
+  {
+    "id": "64403a424a5ed0d9e7b8",
+    "th": "สร้างท่าเรือและโกดังจนเมืองชายฝั่งเติบโตอย่างรวดเร็ว",
+    "en": "Built docks and warehouses that helped a coastal town flourish."
+  },
+  {
+    "id": "1f45109c49d06370a835",
+    "th": "ลักลอบสินค้าหนีภาษีผ่านเครือข่ายเจ้าหน้าที่",
+    "en": "Smuggled untaxed goods through a network of officials."
+  },
+  {
+    "id": "99a6353e9e259b5d360b",
+    "th": "ซื้อทั้งหน่วยงานและข่มขู่ผู้ที่ไม่ยอมร่วมมือ",
+    "en": "Bought off entire agencies and threatened those who refused to cooperate."
+  },
+  {
+    "id": "313e54d41a654457fb15",
+    "th": "ออกเงินซ่อมสะพานไม้ให้ชาวบ้านข้ามคลอง",
+    "en": "Paid to repair a wooden bridge so villagers could cross the canal."
+  },
+  {
+    "id": "801355bb81c6b64f6d10",
+    "th": "\"ข้าไม่ได้ขโมยของใคร แค่ทำให้สินค้าผ่านท่าได้เร็วขึ้น\"",
+    "en": "“I stole nothing. I just got goods through the docks faster.”"
+  },
+  {
+    "id": "a5b338975703439538c2",
+    "th": "สินค้าที่ผ่านท่าของข้าล้วนได้รับความสะดวกตามปกติ",
+    "en": "Goods at my docks received the usual assistance."
+  },
+  {
+    "id": "0a1a9f0b26257a705835",
+    "th": "เมื่อนิราถามต่อจึงพบว่า — เขาซื้อหน่วยงานและข่มขู่คนที่ไม่ร่วมมือ",
+    "en": "Nira’s questions reveal that he bought off agencies and threatened anyone who refused to cooperate."
+  },
+  {
+    "id": "db7cb60965c0e0fcf7e7",
+    "th": "ข้ายอมรับว่าลักลอบสินค้าหนีภาษีผ่านเครือข่ายเจ้าหน้าที่",
+    "en": "I admit I used a network of officials to smuggle goods past customs."
+  },
+  {
+    "id": "ed0a32f46f1fa923653d",
+    "th": "ข้าเคยออกเงินซ่อมสะพานไม้ให้ชาวบ้านข้ามคลอง",
+    "en": "I paid to repair the wooden bridge across the villagers’ canal."
+  },
+  {
+    "id": "98eb309ff696143fb991",
+    "th": "ข้าไม่ได้ขโมยของใคร เพียงทำให้สินค้าผ่านท่าเร็วขึ้น",
+    "en": "I stole nothing. I just sped up the flow of goods."
+  },
+  {
+    "id": "372e83b91ca83f251f6d",
+    "th": "ศาสตราจารย์ดาวรุ่ง",
+    "en": "The Rising Professor"
+  },
+  {
+    "id": "cc1040ad3b9c001875ad",
+    "th": "อดีตนักวิจัยด้านการเกษตร",
+    "en": "Former agricultural researcher"
+  },
+  {
+    "id": "4df9fd7116b7379b1e2d",
+    "th": "ได้รับยกย่องว่าค้นพบพันธุ์พืชที่ให้ผลผลิตสูงกว่าเดิมหลายเท่า",
+    "en": "Celebrated for discovering a crop variety that multiplied yields several times over."
+  },
+  {
+    "id": "6272d82fb5baa48c2303",
+    "th": "ตีพิมพ์ผลทดลองที่สร้างข้อมูลขึ้นเอง",
+    "en": "Published experimental results based on invented data."
+  },
+  {
+    "id": "db004fd2713d0aef56c9",
+    "th": "ใช้เงินทุนวิจัยกับหลักฐานที่รู้ว่าไม่มีอยู่จริง",
+    "en": "Spent research funds on evidence he knew did not exist."
+  },
+  {
+    "id": "385d46ad510d65f70d65",
+    "th": "ติวหนังสือให้นักเรียนทุนน้อยโดยไม่คิดเงิน",
+    "en": "Tutored students of limited means for free."
+  },
+  {
+    "id": "eb02a5589e8f7bfae830",
+    "th": "\"ผลงานชิ้นนี้ทำให้ทั้งประเทศกล้าฝันไม่ใช่หรือ\"",
+    "en": "“Didn’t my work give a whole country the courage to dream?”"
+  },
+  {
+    "id": "3981cc9671f279ad493a",
+    "th": "ผลการทดลองของข้าได้รับการยืนยันจากทีมงานเสมอ",
+    "en": "My team always confirmed my results."
+  },
+  {
+    "id": "c00975d18b723eec8e37",
+    "th": "เมื่อนิราถามต่อจึงพบว่า — เขาใช้ทุนวิจัยกับหลักฐานที่รู้ว่าไม่จริง",
+    "en": "Nira’s questions reveal that he spent research funds on evidence he knew was false."
+  },
+  {
+    "id": "376a720d4722b57df458",
+    "th": "ข้าทำการทดลองนี้มานานมาก ตั้งแต่ยังหนุ่ม",
+    "en": "I’ve worked on this experiment since I was a young man."
+  },
+  {
+    "id": "8b4c8f9633139303f049",
+    "th": "ข้าเคยติวหนังสือให้นักเรียนทุนน้อยโดยไม่คิดเงิน",
+    "en": "I tutored students who couldn’t afford lessons for free."
+  },
+  {
+    "id": "457919927fbe77c2fbed",
+    "th": "ผลงานชิ้นนี้ทำให้คนกล้าฝันมากขึ้น",
+    "en": "My work gave people the courage to dream."
+  },
+  {
+    "id": "f7fc643dd291374566f4",
+    "th": "ที่ปรึกษาไร้ตำแหน่ง",
+    "en": "The Unofficial Adviser"
+  },
+  {
+    "id": "c8ffac4debdf0dc7d0a2",
+    "th": "อดีตเลขาคนสนิทของเจ้าของกิจการใหญ่",
+    "en": "Former personal secretary to a business magnate"
+  },
+  {
+    "id": "00d91cbbf5d8f5a2df6a",
+    "th": "ที่ปรึกษาไม่มีตำแหน่งและไม่เคยปรากฏชื่อในเอกสารบริษัทฉบับใด",
+    "en": "Held no official position. Her name never appeared in company records."
+  },
+  {
+    "id": "47572e38493b54ac0b0b",
+    "th": "แอบยักยอกเงินที่ผู้คนบริจาคมาเพื่อบรรเทาภัยพิบัติ",
+    "en": "Embezzled money donated for disaster relief."
+  },
+  {
+    "id": "236040d28c0f21e7fb8a",
+    "th": "ฝากพวกพ้องของตนเข้ารับตำแหน่งสำคัญในกิจการ ทั้งที่ไม่มีสิทธิ์ตัดสินใจใดๆ",
+    "en": "Placed friends in influential posts despite having no authority to make appointments."
+  },
+  {
+    "id": "d3e888c100d6a0bed07a",
+    "th": "ช่วยประสานเงินบรรเทาภัยพิบัติครั้งหนึ่ง",
+    "en": "Helped coordinate funding for a disaster relief effort."
+  },
+  {
+    "id": "4c90d894eb2e541b3744",
+    "th": "\"ในเมื่อข้าไม่มีตำแหน่ง ข้าจะออกคำสั่งใครได้อย่างไร\"",
+    "en": "“If I held no office, how could I give anyone orders?”"
+  },
+  {
+    "id": "93b1e416ba4cedb705e4",
+    "th": "ข้าเพียงอยากช่วยเหลือ ไม่เคยรับผลตอบแทนจากใคร",
+    "en": "I only wanted to help. Nobody ever paid me."
+  },
+  {
+    "id": "3bf08b689b2dffc29104",
+    "th": "เมื่อนิราถามต่อจึงพบว่า — เธอฝากพวกพ้องของตนเข้ารับตำแหน่งสำคัญในกิจการ ทั้งที่ไม่มีสิทธิ์ตัดสินใจใดๆ",
+    "en": "Nira’s questions reveal that she secured key posts for friends without any authority to make appointments."
+  },
+  {
+    "id": "26a0152466cb093328c2",
+    "th": "ภัยพิบัติครั้งนั้นหนักหนาจริง ๆ ค่ะท่าน",
+    "en": "It was a terrible disaster, Your Honour."
+  },
+  {
+    "id": "ea10d6eee8375d70fc82",
+    "th": "ภัยพิบัติครั้งหนึ่งบรรเทาลงเพราะข้าช่วยประสานเงิน",
+    "en": "I helped coordinate funds that eased the suffering after one disaster."
+  },
+  {
+    "id": "a6b04d2c6f9b57044227",
+    "th": "ข้าไม่มีตำแหน่งใดในบริษัทเลยจริง ๆ",
+    "en": "I really did hold no position in the company."
+  },
+  {
+    "id": "3adff8514794013368c2",
+    "th": "เจ้าของกิจการในนามศิลปิน",
+    "en": "The Entrepreneur Behind the Artist"
+  },
+  {
+    "id": "6286c706fb48453813b7",
+    "th": "อดีตเจ้าของกิจการขนส่ง",
+    "en": "Former transport company owner"
+  },
+  {
+    "id": "a21e0337190e6ac2b2ee",
+    "th": "เป็นช่างภาพที่จัดนิทรรศการใหญ่และบริจาคเงินให้งานศิลปะ",
+    "en": "A photographer who held major exhibitions and donated to the arts."
+  },
+  {
+    "id": "77c71a681189b9f5facc",
+    "th": "ลดต้นทุนความปลอดภัยของกิจการขนส่งจนเกิดอุบัติเหตุร้ายแรง",
+    "en": "Cut transport safety spending so severely that a serious accident occurred."
+  },
+  {
+    "id": "c05535c80567332f332e",
+    "th": "ใช้เงินบริษัทสร้างตัวตนใหม่แล้วหลบหนีไปใช้ชีวิตในต่างแดน",
+    "en": "Used company funds to assume a new identity and flee abroad."
+  },
+  {
+    "id": "7e50617ae228069da7d3",
+    "th": "สนับสนุนพื้นที่จัดแสดงให้ศิลปินหน้าใหม่",
+    "en": "Funded exhibition space for emerging artists."
+  },
+  {
+    "id": "8ad06d7588a4d1c46826",
+    "th": "\"ข้าเป็นเพียงนักลงทุน เรื่องความปลอดภัยมีคนรับผิดชอบอยู่แล้ว\"",
+    "en": "“I was only an investor. Someone else was responsible for safety.”"
+  },
+  {
+    "id": "4db4efcdf9a284bf9ace",
+    "th": "ข้าสนใจแต่งานศิลปะ ไม่เคยยุ่งเรื่องบริหารขนส่งเลย",
+    "en": "Art was my only interest. I never managed the transport business."
+  },
+  {
+    "id": "4ebdfd8be647c502f411",
+    "th": "เมื่อนิราถามต่อจึงพบว่า — เขาใช้เงินบริษัทสร้างตัวตนใหม่แล้วหลบหนีไปใช้ชีวิตในต่างแดน",
+    "en": "Nira’s questions reveal that he paid for a new identity with company funds and fled abroad."
+  },
+  {
+    "id": "09b3a914058caa666b2a",
+    "th": "ข้ายอมรับว่าลดต้นทุนความปลอดภัยของกิจการขนส่ง",
+    "en": "I admit I cut safety spending at the transport company."
+  },
+  {
+    "id": "c9d947e6a1d5bbcf1537",
+    "th": "พื้นที่จัดแสดงให้ศิลปินหน้าใหม่เกิดขึ้นเพราะข้าสนับสนุน",
+    "en": "My support gave new artists a place to exhibit."
+  },
+  {
+    "id": "d1f72ef667884be9a657",
+    "th": "ข้าเป็นเพียงนักลงทุน เรื่องความปลอดภัยมีคนอื่นดูแล",
+    "en": "I was only an investor. Someone else handled safety."
+  },
+  {
+    "id": "8c02b06fe4eaafd2d0f2",
+    "th": "ประธานโรงงานต่างแดน",
+    "en": "Chairman of an Overseas Factory"
+  },
+  {
+    "id": "5d7340ddd21a6d8bbac2",
+    "th": "อดีตผู้บริหารอุตสาหกรรม",
+    "en": "Former industrial executive"
+  },
+  {
+    "id": "56b434b591b681213aa7",
+    "th": "โรงงานสร้างงานและผลิตของจำเป็นให้เกษตรกรจำนวนมาก",
+    "en": "The factory created jobs and made essential goods for many farmers."
+  },
+  {
+    "id": "3f43cc5328da3ff1da9d",
+    "th": "ลดระบบความปลอดภัยของโรงงานใกล้ชุมชน",
+    "en": "Scaled back safety protections at a factory near a residential area."
+  },
+  {
+    "id": "263e960b59a51378f6f4",
+    "th": "จ่ายเงินปิดปากผู้เสียหายแทนค่าชดเชยตามคำสั่งศาล",
+    "en": "Paid victims to keep quiet instead of paying court-ordered compensation."
+  },
+  {
+    "id": "37c5eff2ab25e5f9e45e",
+    "th": "บริจาคเครื่องสูบน้ำให้หมู่บ้านเกษตรกรช่วงแล้ง",
+    "en": "Donated water pumps to farming villages during a drought."
+  },
+  {
+    "id": "5ee23c070823e4acd960",
+    "th": "\"ข้าไม่ได้อยู่ในโรงงานวันนั้น และไม่ได้สั่งลดมาตรฐานด้วยมือข้าเอง\"",
+    "en": "“I wasn’t at the factory that day. I never personally ordered anyone to lower standards.”"
+  },
+  {
+    "id": "8a6564c71e57664473c1",
+    "th": "ระบบความปลอดภัยของโรงงานผ่านการตรวจสอบตามรอบปกติ",
+    "en": "The factory’s safety systems passed their routine inspections."
+  },
+  {
+    "id": "92e5c92e59d8555a2fb0",
+    "th": "เมื่อนิราถามต่อจึงพบว่า — เขาจ่ายเงินปิดปากผู้เสียหายแทนค่าชดเชยตามคำสั่งศาล",
+    "en": "Nira’s questions reveal that he paid victims for their silence instead of paying the compensation ordered by the court."
+  },
+  {
+    "id": "747668dac4e72f500edd",
+    "th": "ข้ายอมรับว่าลดระบบความปลอดภัยของโรงงานใกล้ชุมชนจริง",
+    "en": "I admit I scaled back safety measures at the factory near the community."
+  },
+  {
+    "id": "955c1af80d8b310926f8",
+    "th": "ข้าเคยบริจาคเครื่องสูบน้ำให้หมู่บ้านเกษตรกรช่วงแล้ง",
+    "en": "I donated pumps to farming villages during a drought."
+  },
+  {
+    "id": "c45b6ab6c0f3c93dc27c",
+    "th": "ข้าไม่ได้อยู่ในโรงงานวันนั้นและไม่ได้สั่งลดมาตรฐานด้วยมือข้าเอง",
+    "en": "I wasn’t there that day, and I never personally ordered the cuts."
+  },
+  {
+    "id": "b6f8cd8f14a3316c0b54",
+    "th": "กูรูตลาดกระทิง",
+    "en": "The Bull Market Guru"
+  },
+  {
+    "id": "a53ba93bc2d0bcea0fb8",
+    "th": "อดีตนายหน้าการเงิน",
+    "en": "Former stockbroker"
+  },
+  {
+    "id": "a2e5e44e65699e4793c1",
+    "th": "คนทั้งเมืองเชื่อว่าเขาทำให้คนธรรมดามีโอกาสมั่งคั่งจากการลงทุน",
+    "en": "The whole town believed he gave ordinary people a chance to grow wealthy by investing."
+  },
+  {
+    "id": "348268883597d15eddf1",
+    "th": "ใช้ช่องโหว่ธนาคารนำเงินไปปั่นราคาหลักทรัพย์",
+    "en": "Exploited a banking loophole to fund stock price manipulation."
+  },
+  {
+    "id": "e88fb3d8f805881aad90",
+    "th": "ปลุกคนให้ขายบ้านมาลงทุนทั้งที่รู้ว่าราคาถูกสร้างขึ้น",
+    "en": "Urged people to sell their homes and invest despite knowing prices were artificially inflated."
+  },
+  {
+    "id": "d12383138299655c4e01",
+    "th": "เคยสอนความรู้การเงินโดยไม่เก็บค่าเรียน",
+    "en": "Taught financial literacy for free."
+  },
+  {
+    "id": "16cbf6a5b19377500f01",
+    "th": "\"ข้าไม่เคยขอเงินจากใคร พวกเขาเดินมาหาข้าเอง\"",
+    "en": "“I never asked anyone for money. They came to me.”"
+  },
+  {
+    "id": "bea5e11b92cef67772ed",
+    "th": "ข้าเพียงใช้ความรู้ด้านการเงินตามที่กฎหมายเปิดช่องไว้",
+    "en": "I simply used my financial knowledge where the law allowed."
+  },
+  {
+    "id": "fbe5fb02ddcfe96e9f89",
+    "th": "เมื่อนิราถามต่อจึงพบว่า — เขาปลุกคนขายบ้านทั้งที่รู้ว่าราคาปั้นขึ้น",
+    "en": "Nira’s questions reveal that he urged people to sell their homes knowing the prices were rigged."
+  },
+  {
+    "id": "79ae29fee6310658b277",
+    "th": "ข้ายอมรับว่าใช้ช่องโหว่ธนาคารปั่นราคาหลักทรัพย์",
+    "en": "I admit I exploited a banking loophole to manipulate stock prices."
+  },
+  {
+    "id": "38f23d6a3c903a9ef7ef",
+    "th": "ข้าเคยสอนความรู้การเงินให้คนทั่วไปโดยไม่เก็บค่าเรียน",
+    "en": "I gave the public free lessons in finance."
+  },
+  {
+    "id": "9dd4bcfd8f9f13500abb",
+    "th": "ข้าไม่เคยขอเงินจากใคร พวกเขาเดินเข้ามาหาข้าเอง",
+    "en": "I never asked anyone for money. They came to me of their own accord."
+  },
+  {
+    "id": "8a71f3929399383a02c1",
+    "th": "ประธานแห่งครอบครัวใหญ่",
+    "en": "Chairman of One Big Family"
+  },
+  {
+    "id": "3e8f3889072b81f346d1",
+    "th": "อดีตเจ้าของกลุ่มธุรกิจ",
+    "en": "Former conglomerate owner"
+  },
+  {
+    "id": "b13f7a662ccbefa7088c",
+    "th": "เรียกพนักงานทุกคนว่าครอบครัวและจัดสวัสดิการใหญ่โตให้เสมอ",
+    "en": "Called every employee family and always offered generous benefits."
+  },
+  {
+    "id": "ce69081be23e1325943d",
+    "th": "นำเงินบริษัทไปสร้างคฤหาสน์หรูและจัดงานเลี้ยงใหญ่ให้ตระกูลของตน",
+    "en": "Used company funds to build a mansion and host lavish parties for his relatives."
+  },
+  {
+    "id": "548f5b66e467892a55c4",
+    "th": "ปล่อยให้ลูกน้องรับผิดแทนตนเมื่อถูกตรวจพบความผิดปกติทางบัญชี",
+    "en": "Let subordinates take the blame when accounting irregularities came to light."
+  },
+  {
+    "id": "94e15dcb96967272de16",
+    "th": "ออกค่ารักษาพนักงานที่ป่วยหนักเองหลายราย",
+    "en": "Personally covered treatment costs for several seriously ill employees."
+  },
+  {
+    "id": "bf5bb0cef5af3ae9c268",
+    "th": "\"ทุกคนกินอิ่มเพราะครอบครัวนี้ แล้วเหตุใดมีแต่ข้าที่ต้องรับผิด\"",
+    "en": "“This family kept everyone fed. Why should I alone answer for it?”"
+  },
+  {
+    "id": "4958adede21e4362ae2a",
+    "th": "เงินที่ใช้ไปล้วนเป็นค่าใช้จ่ายตามธรรมเนียมของตระกูลเท่านั้น",
+    "en": "Every payment was a customary family expense."
+  },
+  {
+    "id": "b17a5ac51895940a407b",
+    "th": "เมื่อนิราถามต่อจึงพบว่า — เขาปล่อยให้ลูกน้องรับผิดแทนตนเมื่อถูกตรวจพบความผิดปกติ",
+    "en": "Nira’s questions reveal that he let subordinates take the blame when the discrepancies surfaced."
+  },
+  {
+    "id": "9569a4a283a200b48b8b",
+    "th": "ข้ายอมรับว่านำเงินบริษัทไปสร้างคฤหาสน์และจัดงานเลี้ยงใหญ่ให้ตระกูล",
+    "en": "I admit I used company money to build a mansion and throw lavish parties for my family."
+  },
+  {
+    "id": "7cb85f5729bfc201d87a",
+    "th": "ข้าเคยออกค่ารักษาพนักงานที่ป่วยหนักเองหลายราย",
+    "en": "I personally paid for several seriously ill employees’ treatment."
+  },
+  {
+    "id": "9a9149ae9e0b6d0f618a",
+    "th": "ทุกคนกินอิ่มเพราะครอบครัวนี้ แล้วเหตุใดข้าต้องรับผิดคนเดียว",
+    "en": "This family kept everyone fed. Why must I take all the blame?"
+  }
+]

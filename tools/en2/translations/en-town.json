@@ -1,0 +1,887 @@
+[
+  {
+    "id": "e5132b872899f006d468",
+    "th": "วันนี้เงียบดี… เงียบจนข้าอยากหาอะไรทุบเล่น",
+    "en": "Quiet today… Quiet enough to make me want to smash something."
+  },
+  {
+    "id": "e8014e002b25d2c8dc7a",
+    "th": "ว่างก็ดี ข้าจะได้ขัดกระบองเสียที",
+    "en": "Good. A moment to polish my club at last."
+  },
+  {
+    "id": "c3b1fe6e42bdf39c8c84",
+    "th": "ท่านมองอะไร ข้าไม่ได้นั่งเฉย ๆ นะ กำลังพักตา",
+    "en": "What are you looking at? I’m resting my eyes."
+  },
+  {
+    "id": "a0a068d96b5a4f0c068b",
+    "th": "{soul} ยังไม่ครบวาระนะท่าน ตอนนี้ {progress}% อย่ามาเร่งข้า",
+    "en": "{soul} still has time to serve. Only {progress}% done. Don’t rush me."
+  },
+  {
+    "id": "7cda125624a5ec74e8b4",
+    "th": "ทัณฑ์ระดับ{sentence} ข้าลงให้พอดี ไม่เกินไม่ขาดสักนิด",
+    "en": "The warrant says {sentence}. That’s exactly what I’ll give them."
+  },
+  {
+    "id": "a5c03cf92133d910f719",
+    "th": "ที่{station}ไม่ต้องห่วง ข้าไม่ปล่อยใครหลับในเวรแน่",
+    "en": "Leave {station} to me. Nobody sleeps on my watch."
+  },
+  {
+    "id": "a4896c32ef2787947814",
+    "th": "อย่ายืนบังแสงข้า ไม้คานต้องตรง ไม่งั้นพังก่อนใครได้ใช้",
+    "en": "Out of my light. Get this beam crooked and the place will fall down before anyone uses it."
+  },
+  {
+    "id": "e8e6e94dcda9eeb296a2",
+    "th": "ค้อนด้ามนี้เก่ากว่าท่านอีก แต่ตอกตรงกว่าของใหม่เยอะ",
+    "en": "This hammer’s older than you. Still drives a nail straighter than the new ones."
+  },
+  {
+    "id": "dbc9af3071e9c9a9cfed",
+    "th": "เดินตามข้ามา ทางนี้ข้าจำได้ทุกก้อนหิน",
+    "en": "Follow me. I know every stone on this road."
+  },
+  {
+    "id": "6a77f5ef9fb5f4e24361",
+    "th": "ส่งดวงนี้เสร็จ ข้าก็กลับไปคุมกระทะทัน ถ้าไม่มีใครแซงคิว",
+    "en": "I’ll be back at the cauldron in time once I deliver this soul. Unless somebody cuts in line."
+  },
+  {
+    "id": "1df6a62b106a278e58ad",
+    "th": "ท้องข้าร้องดังกว่ากระทะเดือดแล้ว",
+    "en": "My stomach’s louder than the boiling cauldron."
+  },
+  {
+    "id": "52d199b387648dbc66f7",
+    "th": "หิวจนอยากเคี้ยวกระบอง ท่านมีข้าวปั้นไหม",
+    "en": "I’m hungry enough to chew my club. Got a rice ball?"
+  },
+  {
+    "id": "899820fd9c2393bec3ce",
+    "th": "ข้อเข่าข้าไม่เหมือนเดิมแล้ว… ขอนั่งสักพักนะท่าน",
+    "en": "These knees aren’t what they used to be… Let me sit a spell."
+  },
+  {
+    "id": "da9922ea736ca7f7feb2",
+    "th": "กำลังใจข้าเหลือ {morale} แล้ว ไม่ได้บ่น แค่บอกให้รู้",
+    "en": "My morale’s down to {morale}. Just so you know. I’m not complaining."
+  },
+  {
+    "id": "49c6424744146e69c0d8",
+    "th": "ข้า{name} คุมทัณฑ์หนักที่นี่มานาน อย่าเพิ่งมาสอนข้า",
+    "en": "I’m {name}. I’ve handled the heavy sentences here for years. Spare me the lesson."
+  },
+  {
+    "id": "34a64cc41d6fb6a582c0",
+    "th": "ว่างอีกแล้ว… ผมนั่งดูไฟเล่นจนตาลายแล้วครับ",
+    "en": "Idle again… I’ve stared at the fire so long I’m seeing spots."
+  },
+  {
+    "id": "537fca8aa88cd77d5379",
+    "th": "ส่งดวงมาเถอะครับท่าน ไฟผมรออยู่ ไม่ได้อุ่นเล่น ๆ นะ",
+    "en": "Send a soul my way. I’m not keeping this fire hot for fun."
+  },
+  {
+    "id": "97f5c601092c6de3f1fb",
+    "th": "ผมไม่ได้ใจร้อนนะครับ แค่ไฟมันใจร้อนแทนผม",
+    "en": "Impatient? Me? It’s the fire that can’t wait."
+  },
+  {
+    "id": "9251ef95d34db13535b6",
+    "th": "{soul} อยู่ในมือผมแล้ว ตามหมายเป๊ะ {progress}% ครับ",
+    "en": "I’ve got {soul}. Exactly as ordered, {progress}% done."
+  },
+  {
+    "id": "6e08376efb64cdf93a50",
+    "th": "ที่{station}ผมคุมอยู่ ท่านไม่ต้องเข้ามาดูก็ได้ครับ",
+    "en": "I’m watching over {station}. No need to check on me."
+  },
+  {
+    "id": "550d1a1161f1a8e3530f",
+    "th": "ระดับ{sentence}ก็ตามหมายเท่านั้น ผมไม่เร่งเกินสักนิด… จริง ๆ",
+    "en": "The warrant says {sentence}. I haven’t sped things up one bit… Really."
+  },
+  {
+    "id": "ce48cb89de32a556f3ba",
+    "th": "ค้อนก็ตอกได้ไม่ต่างจากฟืนครับ แค่ไม่มีเปลวไฟ",
+    "en": "I can swing a hammer as well as I can stack firewood. Pity about the lack of flames."
+  },
+  {
+    "id": "3b2e5040d6d592e61b7c",
+    "th": "งานสร้างช้าจังครับ… ผมจุดไฟไล่ให้ไวขึ้นไหม ล้อเล่นครับ",
+    "en": "Building takes ages… Shall I light a fire under them? Just kidding."
+  },
+  {
+    "id": "a799fc8d39953ad5a669",
+    "th": "ตามมาครับ ผมเดินเร็วไปไหม ขอโทษที เคยตัว",
+    "en": "Follow me. Too fast? Sorry, force of habit."
+  },
+  {
+    "id": "f252c824e1ffcb343969",
+    "th": "ส่งเสร็จแล้วผมกลับไปดูไฟต่อได้ใช่ไหมครับ",
+    "en": "Once I drop them off, I can go back to the fire, right?"
+  },
+  {
+    "id": "c4ebec33eda59e05e746",
+    "th": "ไฟยังแรง แต่ท้องผมไหม้ก่อนแล้วครับ ขอข้าวปั้นหน่อย",
+    "en": "Fire’s still going strong, but my stomach’s burning too. One rice ball, please."
+  },
+  {
+    "id": "25703d3bd9276ab838d4",
+    "th": "หิวแล้วผมอารมณ์เสียง่ายนะครับ เตือนไว้ก่อน",
+    "en": "I get short-tempered when I’m hungry. Fair warning."
+  },
+  {
+    "id": "5d1deef71268467ffd4b",
+    "th": "ไฟผมยังแรง แต่คนจุดไฟเริ่มมอดแล้วครับ",
+    "en": "The fire’s going strong. The one tending it is burning out."
+  },
+  {
+    "id": "06e5c3f526d040359d00",
+    "th": "ขอพักหน่อยครับ กำลังใจผมเหลือ {morale} เอง",
+    "en": "Can I rest a minute? My morale’s down to {morale}."
+  },
+  {
+    "id": "be1ec2c70e32cb4b6c69",
+    "th": "ผม{name} ครับ ไฟผมพร้อมเสมอ ท่านสั่งมาได้เลย",
+    "en": "I’m {name}. My fire’s always ready. Just say the word."
+  },
+  {
+    "id": "2fb65a182192f2b0d249",
+    "th": "ผมนั่งดูคนเดินผ่านทั้งวัน เดาได้ว่าใครกำลังกังวล",
+    "en": "I watch people walk by all day. I can tell who’s worried."
+  },
+  {
+    "id": "6f48f6a776caa234b36f",
+    "th": "เงียบแบบนี้ ได้ยินเสียงใจตัวเองชัดดีนะครับ",
+    "en": "When it’s this quiet, I can hear my own thoughts clearly."
+  },
+  {
+    "id": "b1d846591f1d680f0427",
+    "th": "ท่านเคยสังเกตไหมครับ คนรอคิวชอบมองเท้าตัวเอง",
+    "en": "Ever notice how people in line stare at their feet?"
+  },
+  {
+    "id": "ab88aa61027191ea9c48",
+    "th": "ผมนั่งเฝ้า{soul}เงียบ ๆ ครับ ตอนนี้ {progress}% แล้ว",
+    "en": "I’m sitting quietly beside {soul}. We’re at {progress}% now."
+  },
+  {
+    "id": "569408c4dad1b1cd81c3",
+    "th": "ที่{station}เสียงมันบอกอะไรหลายอย่าง ถ้าตั้งใจฟัง",
+    "en": "The sounds at {station} tell you quite a bit if you listen."
+  },
+  {
+    "id": "d5f5f0ef885e32c53aab",
+    "th": "ผมไม่เร่งนะครับ ทัณฑ์ระดับ{sentence}ต้องให้เวลามัน",
+    "en": "I won’t rush it. A sentence of {sentence} takes time."
+  },
+  {
+    "id": "3ea3a845e5cd1ba20e29",
+    "th": "ผมช่วยถือไม้วัดครับ อะไรที่สร้างต้องวัดก่อนตอก",
+    "en": "I’ll hold the measuring stick. Measure first, hammer second."
+  },
+  {
+    "id": "c220f69f0b975af18143",
+    "th": "ซ่อมเสร็จแล้วเดินตรวจอีกรอบนะครับ รอยร้าวชอบซ่อนตัว",
+    "en": "Walk around once more after the repairs. Cracks are good at hiding."
+  },
+  {
+    "id": "d3c45574447a44b128f4",
+    "th": "ผมพาเดินไปเฉย ๆ ครับ ไม่ต้องคุยก็ได้ บางทีเงียบก็ช่วยคน",
+    "en": "I’ll walk with you. We don’t have to talk. Sometimes silence helps."
+  },
+  {
+    "id": "b5f077933d090511b3bb",
+    "th": "ทางไปไม่ไกลหรอกครับ แต่ทุกคนเดินช้าลงตรงกลางทาง",
+    "en": "It’s a short walk, but everyone slows down halfway."
+  },
+  {
+    "id": "4beefa29e41c45016bc2",
+    "th": "ท้องว่างทำให้อ่านคนผิดได้ครับ ขอข้าวปั้นสักห่อ",
+    "en": "An empty stomach makes me misread people. Could I have a rice ball?"
+  },
+  {
+    "id": "2f9f997d819f193ee42f",
+    "th": "หิวแล้วสมาธิหายไปครึ่ง ท่านไม่ต้องรีบนะครับ แต่ผมรีบ",
+    "en": "Hunger cuts my concentration in half. Take your time… though I’m in a hurry."
+  },
+  {
+    "id": "b42403385e396ed42651",
+    "th": "ตาผมเริ่มอ่านตัวหนังสือซ้อนกันแล้วครับ ขอพักหน่อย",
+    "en": "I’m seeing double when I read. May I rest a moment?"
+  },
+  {
+    "id": "3edd51de73b0ea3557ae",
+    "th": "คนเหนื่อยมักมองไม่เห็นสิ่งตรงหน้า ผมก็เหมือนกัน",
+    "en": "When people are tired they miss what’s right in front of them. So do I."
+  },
+  {
+    "id": "71d54ab833889e240d8e",
+    "th": "ผม{name} ครับ ผมไม่ค่อยพูด แต่ได้ยินทุกคำที่ท่านพูด",
+    "en": "I’m {name}. I say very little, but I hear every word you say."
+  },
+  {
+    "id": "0e306b6ffc919a22b8d9",
+    "th": "วันนี้ท่านพักบ้างหรือยังครับ ผมชงชาไว้ให้แล้ว",
+    "en": "Have you taken a break today? I’ve made tea for you."
+  },
+  {
+    "id": "3c4f368ebb7f2153ba30",
+    "th": "ผมนั่งอยู่ตรงนี้ ถ้าท่านอยากคุยก็เรียกได้ครับ",
+    "en": "I’ll be right here if you feel like talking."
+  },
+  {
+    "id": "09cfc7503a7b58b25908",
+    "th": "ลมวันนี้เย็นดีนะครับ แม้จะอยู่ในที่แบบนี้",
+    "en": "Lovely cool breeze today, even in a place like this."
+  },
+  {
+    "id": "dddb56734a1138459fea",
+    "th": "{soul} กำลังรับอยู่ ผมนั่งอยู่ใกล้ ๆ ครับ {progress}% แล้ว",
+    "en": "I’m staying close while {soul} serves the sentence. {progress}% done."
+  },
+  {
+    "id": "d12d8f1b169f21d0935b",
+    "th": "ที่{station}ผมไม่ได้ตัดสินอะไร แค่ดูให้ราบรื่นครับ",
+    "en": "At {station}, I leave judgment to you. I just keep things running smoothly."
+  },
+  {
+    "id": "b823caeb1488f6d61598",
+    "th": "ระดับ{sentence}ไม่ใช่เรื่องเล็ก ผมอยากให้ผ่านไปอย่างสงบ",
+    "en": "A sentence of {sentence} is no small matter. I hope it passes peacefully."
+  },
+  {
+    "id": "240183834d9c49237e31",
+    "th": "ผมช่วยยกไม้ครับ ไม่เก่ง แต่ไม่บ่น",
+    "en": "I’ll help carry timber. I’m no expert, but I won’t complain."
+  },
+  {
+    "id": "961327602e6c1565c186",
+    "th": "ซ่อมให้ดีเถอะครับ ของที่ดูแลคน ก็ควรได้รับการดูแลกลับ",
+    "en": "Let’s mend it properly. Anything that looks after people deserves care in return."
+  },
+  {
+    "id": "6d0944de04fa9b190fab",
+    "th": "ไม่ต้องรีบนะครับ ผมเดินช้า ๆ ตามจังหวะคุณเอง",
+    "en": "No hurry. I’ll match your pace."
+  },
+  {
+    "id": "ac6429e385e8353c4615",
+    "th": "ทางนี้ไม่น่ากลัวเท่าที่คิดหรอกครับ ผมเดินไปด้วย",
+    "en": "The road is less frightening than it looks. I’ll walk with you."
+  },
+  {
+    "id": "286f0688ef89965b5c21",
+    "th": "ผมไม่ได้บ่นนะครับ แค่ท้องมันร้องแทนผม",
+    "en": "I’m not complaining. My stomach’s doing it for me."
+  },
+  {
+    "id": "bee2092d388ce648fee4",
+    "th": "มีข้าวเหลือสักห่อไหมครับ ท้องว่างแล้วใจก็พลอยว่าง",
+    "en": "Any rice left? When my stomach’s empty, my heart feels empty too."
+  },
+  {
+    "id": "7a4ed9c5501633b46621",
+    "th": "ผมเหนื่อยนิดหน่อยครับ ขอนั่งหายใจสักพัก",
+    "en": "I’m a little tired. Let me sit and catch my breath."
+  },
+  {
+    "id": "e379203afc04e266745a",
+    "th": "ท่านเองก็พักด้วยนะครับ ผมพูดกับตัวเองด้วยเหมือนกัน",
+    "en": "Remember to rest, too. I’m saying that to myself as well."
+  },
+  {
+    "id": "5eeb45e8e29424f0f1d3",
+    "th": "ผม{name} ครับ ใครเหนื่อยใจแวะมาคุยได้ ผมมีเวลาเสมอ",
+    "en": "I’m {name}. If something weighs on your heart, stop by. I always have time."
+  },
+  {
+    "id": "367521a5b68686d15985",
+    "th": "ว่างแล้วใช่ไหมครับ งั้นผมขอหลับตาแป๊บเดียว",
+    "en": "We’re free now, right? I’ll just close my eyes a second."
+  },
+  {
+    "id": "793e9f1bf9f2d5799432",
+    "th": "ผมไม่ได้ว่างนะครับ แค่ยืนหลับเป็น",
+    "en": "I’m busy. I happen to be able to sleep standing up."
+  },
+  {
+    "id": "7ed45e6a5567d5adb475",
+    "th": "มีงานค่อยเรียกนะครับ ผมวิ่งไวเวลาโดนเรียก",
+    "en": "Call if there’s work. I’m quick when somebody calls."
+  },
+  {
+    "id": "eac1e4303c9caa0f4c71",
+    "th": "{soul} อยู่ที่{station}นะครับ ผมแค่ยืนดู ไม่ได้ยืนหลับ",
+    "en": "{soul} is at {station}. I’m standing watch, not sleeping on my feet."
+  },
+  {
+    "id": "3d3ab39905c746b49705",
+    "th": "{progress}% แล้วครับ ผมนับเอง… เอ่อ นับไม่ผิดนะ",
+    "en": "{progress}% done. Counted it myself… I’m sure I counted right."
+  },
+  {
+    "id": "07959b1fd9876d81e6c5",
+    "th": "ระดับ{sentence} ผมแค่ถือเสบียงมาเติม ที่เหลือท่านจัดการ",
+    "en": "Intensity: {sentence}. I just brought supplies. The rest is yours."
+  },
+  {
+    "id": "6b58a7dfb5c5ecb6c717",
+    "th": "ยกไม้ทั้งวัน ผมขอเรียกตัวเองว่าเสาเดินได้",
+    "en": "After carrying timber all day I’m practically a walking pillar."
+  },
+  {
+    "id": "0ba7a98cfd910f56b5bb",
+    "th": "ซ่อมเสร็จแล้วอย่าให้พังอีกนะครับ ผมไม่อยากซ่อมซ้ำ",
+    "en": "Once it’s fixed, please keep it that way. I hate doing repairs twice."
+  },
+  {
+    "id": "e254d8d346ed276b71a1",
+    "th": "ผมพาเดินเองครับ ทางนี้ผมเดินจนหลับตาก็ไปถึง",
+    "en": "I’ll lead. I know this road well enough to walk it in my sleep."
+  },
+  {
+    "id": "74b7fb84a3998bf43f09",
+    "th": "ตามมาเถอะครับ ถ้าผมเดินช้าอย่าเพิ่งโกรธ ผมง่วง",
+    "en": "Follow me. Forgive the slow pace. I’m sleepy."
+  },
+  {
+    "id": "4f23ac6a6c03dcdc478b",
+    "th": "เสบียงหมดอีกแล้ว… ไม่ได้โทษใครนะครับ บอกเฉย ๆ",
+    "en": "Out of supplies again… Just saying. Nobody’s fault."
+  },
+  {
+    "id": "1d629a61f00afdc9aa8b",
+    "th": "ท้องผมร้องจนผีที่เดินผ่านยังเกรงใจเลยครับ",
+    "en": "My stomach’s so loud even passing ghosts look embarrassed for me."
+  },
+  {
+    "id": "0f3c39ca1a7bea840ae2",
+    "th": "ผมไม่เป็นไรครับ… (หาว) ผมสบายดี",
+    "en": "I’m fine… (yawns) Perfectly fine."
+  },
+  {
+    "id": "64beef82f83772b20851",
+    "th": "ขอพักสิบนาทีเถอะครับ สัญญาว่าจะตื่นก่อนคิวเดิน",
+    "en": "Ten minutes, please. I promise I’ll wake up before the line moves."
+  },
+  {
+    "id": "acfa7d6ea0d80f9554f7",
+    "th": "ผม{name} ครับ สั่งอะไรก็ทำ ขอแค่ได้นอนบ้างก็พอ",
+    "en": "I’m {name}. I’ll do anything you ask as long as I get some sleep."
+  },
+  {
+    "id": "87b1f7b0ec9c509ce6d3",
+    "th": "คิวว่างแล้วค่ะท่าน ดิฉันจัดแฟ้มรอไว้ล่วงหน้าแล้ว",
+    "en": "The queue is empty. I’ve prepared the files in advance."
+  },
+  {
+    "id": "38b61a3b9755b63b190d",
+    "th": "ตอนนี้ไม่มีใครรอ ท่านพักสายตาได้ค่ะ ดิฉันเฝ้าให้",
+    "en": "Nobody’s waiting. Rest your eyes. I’ll keep watch."
+  },
+  {
+    "id": "d2fb5720191002fb7fa9",
+    "th": "คิวตอนนี้ {queueLen} ดวงแล้วค่ะ อย่าลืมหายใจด้วยนะคะ",
+    "en": "There are {queueLen} souls waiting now. Remember to breathe."
+  },
+  {
+    "id": "ca16d4ccc9793e7cae81",
+    "th": "ดิฉันไม่ได้เร่งนะคะ แค่คิวมัน {queueLen} ดวงแล้วค่ะ",
+    "en": "I don’t mean to rush you. It’s just that we have {queueLen} souls waiting."
+  },
+  {
+    "id": "2c60c243aec1aba9eb25",
+    "th": "บัญชีกรรมของท่านเริ่มสูงแล้วค่ะ ดิฉันแค่บันทึก ไม่ได้ตำหนิ",
+    "en": "Your karma is rising. I’m only recording it, not passing judgment."
+  },
+  {
+    "id": "20db9d55da8066334216",
+    "th": "บัญชีท่านเริ่มหนักค่ะ ขอให้ใจเย็นลงอีกนิดนะคะ",
+    "en": "Your ledger is getting heavy. Take a moment to cool down."
+  },
+  {
+    "id": "2819a9448d1b212df71c",
+    "th": "{title}คะ ระเบียบโซนนี้เริ่มรวนแล้ว ดิฉันไม่ชอบเลยค่ะ",
+    "en": "{title}, order is slipping in this zone. I don’t like it one bit."
+  },
+  {
+    "id": "69151e358007c6d28d54",
+    "th": "แฟ้มกองแบบนี้ ดิฉันออกหมายไม่ทันนะคะ ขออภัยล่วงหน้า",
+    "en": "With files piling up like this, I’ll fall behind on warrants. My apologies in advance."
+  },
+  {
+    "id": "08e3accc8b1fbe452a3d",
+    "th": "ประตูนี้ข้าเฝ้ามานานแล้ว ยังไม่เคยเบื่อสักวัน",
+    "en": "I’ve guarded this gate a long time. Never been bored a day."
+  },
+  {
+    "id": "419a5d25d04eec462880",
+    "th": "ยืนเฝ้าเฉย ๆ ก็เหนื่อยนะท่าน แต่ข้าไม่บ่น",
+    "en": "Even standing guard wears you out. You won’t hear me complain."
+  },
+  {
+    "id": "ba0fb709846a3c76b8d9",
+    "th": "ท่านเดินผ่านบ่อยจังเลย คิดถึงข้าหรือ",
+    "en": "You pass this way often. Miss me?"
+  },
+  {
+    "id": "507cf7640a323899e8ea",
+    "th": "เปรตตัวนั้นหนีไม่พ้นหรอก ข้ามีกระบอง มันมีแค่ความหิว",
+    "en": "That hungry ghost won’t escape. I’ve got a club. All it’s got is hunger."
+  },
+  {
+    "id": "ffe69a6aa874c42193a6",
+    "th": "อยู่ตรงนี้ ข้าจัดการเอง ท่านอย่าเข้าไปใกล้",
+    "en": "Stay here. I’ll handle it. Don’t get too close."
+  },
+  {
+    "id": "8736945cd1d81b6244d4",
+    "th": "ท้องข้าเสียงดังพอ ๆ กับกลอง ท่านมีข้าวไหม",
+    "en": "My stomach’s as loud as a drum. Any rice?"
+  },
+  {
+    "id": "e6a001ea23bd2ca555ca",
+    "th": "ข้าล้าแล้ว แต่ยังยืนได้ ยักษ์ไม่นั่งต่อหน้าผู้ใหญ่",
+    "en": "I’m tired but still standing. A giant never sits before a superior."
+  },
+  {
+    "id": "7e699e67d556051bc7ef",
+    "th": "วันนี้เปรตไม่มา ข้าเหงา… ล้อเล่น ข้าเฝ้าอยู่ดี",
+    "en": "No hungry ghosts today. I’m lonely… Just kidding. I’m still on watch."
+  },
+  {
+    "id": "f161a19afc62982879d7",
+    "th": "ไม่มีเปรตเลยสักตัว สงสัยพวกมันรู้ว่าข้าตื่นอยู่",
+    "en": "Not one hungry ghost. They must know I’m awake."
+  },
+  {
+    "id": "4f6dbf9d783d929a8853",
+    "th": "{i}เพิ่งมาถึงเอง{p} ตอนนี้คิวที่ {queueRank} ใช่ไหม{na}",
+    "en": "I just got here. I’m number {queueRank} in line, right?"
+  },
+  {
+    "id": "da3196936fb60eb9dbbe",
+    "th": "ที่นี่ใหญ่กว่าที่{i}คิดไว้เยอะเลย{p}",
+    "en": "This place is much bigger than I imagined."
+  },
+  {
+    "id": "2951844ffd07b8c29c4a",
+    "th": "ขอโทษ{p} ที่นี่ต่อคิวถูกที่แล้วใช่ไหม{na}",
+    "en": "Excuse me. Is this the right line?"
+  },
+  {
+    "id": "44b0611559686f8af079",
+    "th": "รอมาตั้ง {wait} วาระ{p} {i}จำเพื่อนหน้าคิวได้หมดแล้ว",
+    "en": "I’ve waited {wait} turns. I know every face at the front by now."
+  },
+  {
+    "id": "c812f64f04132641d89b",
+    "th": "{i}ยืนจนขาชาแล้ว{p} วิญญาณยังขาชาได้ด้วยเหรอ{na}",
+    "en": "My legs have gone numb. Can a soul even get numb legs?"
+  },
+  {
+    "id": "2c89e436a72ea3831e96",
+    "th": "ผ่านมา {wait} วาระแล้ว{p} ท่านคงไม่ลืมคิว{my}หรอก{na}",
+    "en": "It’s been {wait} turns. You haven’t forgotten me, have you?"
+  },
+  {
+    "id": "0a566ce33cf67eeb1694",
+    "th": "{i}กลับมาอีกแล้ว{p} คราวก่อนโดนระดับ{back} ใช่ไหม{na}",
+    "en": "I’m back again. Last time I got {back}, didn’t I?"
+  },
+  {
+    "id": "2d7c1614a43eca7b1fc5",
+    "th": "เจอกันอีกแล้ว{p} ทางมาแท่นนี้{i}จำได้ขึ้นใจเลย",
+    "en": "We meet again. I know the way to this dais by heart."
+  },
+  {
+    "id": "7bff466ab16839ee9c13",
+    "th": "ครั้งนี้{i}จะตั้งใจฟังให้มากกว่าเดิม{na}",
+    "en": "I’ll listen more carefully this time."
+  },
+  {
+    "id": "75686a87d58c82520449",
+    "th": "คิวยาว {queueLen} ดวงเลย{p} ที่นี่มีวิญญาณเยอะกว่าที่คิดไว้",
+    "en": "{queueLen} souls in line! I didn’t expect so many here."
+  },
+  {
+    "id": "982b4048b41f7c70765b",
+    "th": "ข้างหลังดันมาเรื่อย ๆ{p} {i}ยืนไม่ค่อยถนัดเลย",
+    "en": "They keep pushing from behind. I can barely stand."
+  },
+  {
+    "id": "8b843491362227f3b2cf",
+    "th": "คนเยอะจนเหมือนตลาดนัด{p} แต่ไม่มีใครขายอะไรสักอย่าง",
+    "en": "Crowded as a market, and nobody’s selling a thing."
+  },
+  {
+    "id": "d3dd9df73e00e6118a7c",
+    "th": "ครบวาระแล้ว{p} เหลือรอนิราตรวจว่า{i}เป็นอย่างไรบ้าง",
+    "en": "I’ve served my sentence. Now I’m waiting for Nira to see how I’ve done."
+  },
+  {
+    "id": "5f812b00a54781401b70",
+    "th": "ในตะรางเงียบดี{p} เงียบจนได้ยินความคิดตัวเอง",
+    "en": "The cells are quiet. So quiet I can hear myself think."
+  },
+  {
+    "id": "91130f4c7409d1e893a7",
+    "th": "{i}ไม่รู้ว่าผลจะออกมาทางไหน{p} ได้แต่รอไปก่อน",
+    "en": "I have no idea which way it’ll go. All I can do is wait."
+  },
+  {
+    "id": "11cee697e939fb119b05",
+    "th": "{i}เข็ดแล้ว{p} ไม่อยากกลับมาที่นี่อีกเลย",
+    "en": "I’ve learned my lesson. I never want to come back here."
+  },
+  {
+    "id": "043af89e3cb7e62f17d1",
+    "th": "ตอนนี้{i}เข้าใจอะไรหลายอย่างมากขึ้นแล้ว{p}",
+    "en": "I understand a great deal more now."
+  },
+  {
+    "id": "4be6f2b534c6ab07dab7",
+    "th": "{i}จะจำวันนี้ไปตลอด{p} ไม่ว่าจะไปที่ไหนต่อ",
+    "en": "Wherever I go next, I’ll always remember today."
+  },
+  {
+    "id": "89c4eeadd8e133c7adc7",
+    "th": "{i}ยังไม่เข้าใจทั้งหมด{p} ถ้าต้องฟังใหม่ ก็ยินดี",
+    "en": "I don’t quite understand yet. I’m willing to hear it again."
+  },
+  {
+    "id": "9919ac20a08e33a455b0",
+    "th": "ยังไม่ผ่านสินะ{p}… {i}พอเดาได้ แต่ยังไม่อยากยอมรับ",
+    "en": "I didn’t pass, did I? I suspected as much. I just hate to admit it."
+  },
+  {
+    "id": "231ee3f84125de91556e",
+    "th": "{i}ขอเวลาคิดอีกหน่อย{p} ถ้าต้องกลับไปรอคิวก็ไป",
+    "en": "Give me a little time to think. I’ll go back to the queue if I must."
+  },
+  {
+    "id": "7b60cdee13ceb67ca8a9",
+    "th": "ถึงแล้ว{p}… แสงตรงหน้าอุ่นกว่าที่{i}คิดไว้เยอะ",
+    "en": "Here at last… The light is so much warmer than I imagined."
+  },
+  {
+    "id": "538ef3e5fb7a9ee80e44",
+    "th": "ขอบคุณที่ส่ง{i}มาทางนี้{p} {i}จะไม่ลืมเลย",
+    "en": "Thank you for sending me this way. I’ll never forget it."
+  },
+  {
+    "id": "5ca684857a7646f3e092",
+    "th": "ในที่สุดก็วางของที่แบกมาได้{p} เบาจังเลย",
+    "en": "At last I can put down what I’ve been carrying. I feel so light."
+  },
+  {
+    "id": "7997b471e781ee261fdc",
+    "th": "{i}ยังเหลืออะไรให้ชดใช้อีกนิด{p} ขอไปเริ่มใหม่ให้ดีกว่านี้",
+    "en": "I still have a little to make up for. Let me start again and do better."
+  },
+  {
+    "id": "b88f12c51cb293857b15",
+    "th": "ไปเกิดใหม่ก็ไม่เป็นไร{p} ขอแค่ได้เริ่มต้นอีกครั้ง",
+    "en": "I don’t mind being reborn. Just give me another chance."
+  },
+  {
+    "id": "2493ca5903940ebed5a5",
+    "th": "ถ้าเริ่มใหม่ได้ {i}จะเลือกทางอื่นแน่{na}",
+    "en": "If I get another start, I’ll choose a different path."
+  },
+  {
+    "id": "0dfd693f519af2fdfc15",
+    "th": "{i}ไม่มีอะไรต้องชดใช้{p} แต่ขอบคุณที่ท่านใช้เวลาฟัง",
+    "en": "I have nothing to atone for. Thank you for taking the time to listen."
+  },
+  {
+    "id": "181e53292e3760479150",
+    "th": "ท่านไม่ต้องห่วง{p} {i}สบายดี ที่นี่ก็ไม่แย่เท่าที่คิด",
+    "en": "Don’t worry about me. I’m fine. It’s better here than I feared."
+  },
+  {
+    "id": "b8bddc88cebfac8d15af",
+    "th": "ข้าจะปั้นข้าวให้ทุกคนเอง",
+    "en": "I’ll make rice balls for everyone."
+  },
+  {
+    "id": "eb2f9c7b1a1043891488",
+    "th": "ข้ารับอาหารจากโรงอาหาร แล้วจะนำไปให้ทุกคนถึงที่เลย",
+    "en": "I’ll pick up the food at the canteen and deliver it to each of you."
+  },
+  {
+    "id": "93d9b52cb5bcce3dcabd",
+    "th": "พ่อครัวเตรียมข้าวปั้นไว้แล้ว ข้ากำลังนำไปแจก",
+    "en": "The cook has the rice balls ready. I’m handing them out now."
+  },
+  {
+    "id": "6dd6b86be2dda4832511",
+    "th": "{i}แบกไม้ไปขายรอบนี้แล้ว{p} ท่านไม่ต้องห่วง",
+    "en": "I’ve already taken this load of wood to sell. Don’t worry."
+  },
+  {
+    "id": "50b80b68c0be846908da",
+    "th": "เศษดาบนี่คมจริง{p} ถือทีไรมือแทบขาดทุกที",
+    "en": "These sword shards are sharp! Nearly lose a hand every time I carry them."
+  },
+  {
+    "id": "5017a942f6d8b61eadf7",
+    "th": "พ่อค้าควันทองให้ราคาดี{p} ถ้าไม่ต่อรองมากนัก",
+    "en": "The Golden Smoke Merchant pays well if you don’t haggle too much."
+  },
+  {
+    "id": "77a55fcce5f2272c6d9a",
+    "th": "{i}ช่วยยืนดูงานให้{p} พี่ยมทูตจะได้ไม่ต้องดูคนเดียว",
+    "en": "I’ll help keep watch so the reaper doesn’t have to do it alone."
+  },
+  {
+    "id": "dd2fd910f56bc33d34b4",
+    "th": "ที่{station}มีคนช่วยอีกแรง งานก็ไวขึ้นนิดหน่อย{na}",
+    "en": "An extra pair of hands at {station} speeds things up a little."
+  },
+  {
+    "id": "7c39ebe6c6514cda60a9",
+    "th": "{i}ไม่ได้ตัดสินใคร ไม่ได้ลงทัณฑ์ใคร{p} แค่ช่วยให้งานเดิน",
+    "en": "I don’t judge or punish anyone. I just keep things moving."
+  },
+  {
+    "id": "34d3a6f824a0e481bdcb",
+    "th": "ตอกไปสิบกว่าตัวแล้ว{p} มือเริ่มจำจังหวะได้เอง",
+    "en": "A dozen nails in and my hands have found the rhythm."
+  },
+  {
+    "id": "92997aa0805588e33b65",
+    "th": "ซ่อมที่{station}อยู่{p} ถ้าเสียงดัง อย่าตกใจ{na}",
+    "en": "I’m fixing {station}. Don’t mind the noise."
+  },
+  {
+    "id": "c60938e82de5b93743c0",
+    "th": "{i}พาเดินไปเอง{p} ทางลัดมี แต่ไม่ควรลัด",
+    "en": "I’ll lead the way. There’s a shortcut, but we shouldn’t take it."
+  },
+  {
+    "id": "590e9b40c90bde98528c",
+    "th": "ตามมาห่าง ๆ ก็ได้{p} {i}ไม่หายไปไหนหรอก",
+    "en": "You can follow at a distance. I’m not going anywhere."
+  },
+  {
+    "id": "0fa6c59a06f85ef75f43",
+    "th": "พักงานอยู่{p} ท่านสั่งให้พัก {i}ก็พักเต็มที่เลย{na}",
+    "en": "You told me to rest. I’m giving it my all."
+  },
+  {
+    "id": "42e3b6c2b1049c5b9d00",
+    "th": "นั่งพักแล้วสบายดี{p} แต่ใจยังแอบคิดถึงงานนิดหน่อย",
+    "en": "Feels good to sit down, though I’m still thinking about work a little."
+  },
+  {
+    "id": "617ca5bb5c1a212bdf79",
+    "th": "ค่าจ้างยังไม่มา{p} {i}ไม่ได้ทวงนะ แค่ถามเฉย ๆ",
+    "en": "My wages haven’t arrived. Just asking, no pressure."
+  },
+  {
+    "id": "2b6c0e7c4b33b7fcc3e2",
+    "th": "เสบียงหมดแล้ว{p} คนท้องว่างทำงานได้ แต่ได้ไม่นาน",
+    "en": "We’re out of food. You can work on an empty stomach, but not for long."
+  },
+  {
+    "id": "229e95244736e29d06ec",
+    "th": "แรงหมดแล้ว{p}… ขอหมอบสักแป๊บ",
+    "en": "I’m spent… Let me lie down a moment."
+  },
+  {
+    "id": "bf5d81799d5dbcc661ff",
+    "th": "ขาไม่ไหวแล้ว{p} ยืนอยู่ยังเอนเลย",
+    "en": "My legs are giving out. I’m swaying just standing here."
+  },
+  {
+    "id": "93c71366b573514d1ad1",
+    "th": "ที่นี่เหมือนบ้านเก่า{p} ยกเว้นลาวาเยอะกว่าหน่อย",
+    "en": "Reminds me of home. A bit more lava, though."
+  },
+  {
+    "id": "1a1117b0ce744a69e11a",
+    "th": "ที่{zone}นี่เงียบดี{p} {i}ชอบความเงียบแบบนี้",
+    "en": "It’s quiet here in {zone}. Just the way I like it."
+  },
+  {
+    "id": "fc088f91d4fb2eeb1d70",
+    "th": "อิมป์ตัวเล็กอย่าง{i} แรงไม่เบาหรอก{p} ลองยกกล่องดูก็ได้",
+    "en": "A little imp like me can be strong. Give me a crate to lift."
+  },
+  {
+    "id": "f40130aca1da0bfb8502",
+    "th": "{i}ถูกสร้างมาให้ทำงาน{p} แต่ไม่ได้ถูกสร้างมาให้ได้นอน",
+    "en": "I was made to work. Nobody thought to make me sleep."
+  },
+  {
+    "id": "4a37d8b9fad1c9b99777",
+    "th": "มาแล้วหรือท่าน นั่งพักก่อน ควันทองยังไม่หมด",
+    "en": "There you are. Sit a while. There’s still golden smoke to spare."
+  },
+  {
+    "id": "277fed261521a1492e5b",
+    "th": "ข้าซื้อของที่ไม่มีใครอยากเก็บ ขายของที่ทุกคนอยากได้",
+    "en": "I buy what nobody wants to keep and sell what everyone wants."
+  },
+  {
+    "id": "4d8e8e54391a92b5aae7",
+    "th": "ชาร้อน ยาแรง เสบียงอุ่น ท่านเลือกตามใจ ข้าไม่เร่ง",
+    "en": "Hot tea, strong medicine, warm food. Take your pick. No hurry."
+  },
+  {
+    "id": "3338e22fd1373cf878d6",
+    "th": "ของดีมีไม่มาก ใครมาก่อนได้ก่อน วันนี้ท่านมาก่อน",
+    "en": "Good stock is scarce. First come, first served. Today you’re first."
+  },
+  {
+    "id": "71a14cc560d26ef2cf23",
+    "th": "เบี้ยกรรมไม่พอหรือ ไม่เป็นไร ข้ายังอยู่ตรงนี้ ไปหามาใหม่",
+    "en": "Short on karma coins? Go earn a few more. I’ll be right here."
+  },
+  {
+    "id": "53f122c3f6a3abdc4be5",
+    "th": "ชิ้นนี้ยังเร็วไปสำหรับท่าน เลื่อนขั้นก่อนค่อยมาใหม่",
+    "en": "A little soon for this one. Come back when you’ve risen a rank."
+  },
+  {
+    "id": "1e616b551cf3b549557b",
+    "th": "ถึงฝั่งแล้วสินะ{p} ขา{my}ยังสั่นอยู่เลย",
+    "en": "We’ve landed, haven’t we? My legs are still shaking."
+  },
+  {
+    "id": "f33e031239d055566b52",
+    "th": "ที่นี่ร้อนกว่าที่ได้ยินมา{p} แต่ก็สงบกว่าด้วย",
+    "en": "Hotter than I heard. More peaceful, too."
+  },
+  {
+    "id": "7938970227437751915e",
+    "th": "ไป{station}สินะ{p} ระดับ{sentence}ก็ต้องรับให้ได้",
+    "en": "So it’s {station}. I’ll have to face a sentence of {sentence}."
+  },
+  {
+    "id": "e803c5407740dc63a7e6",
+    "th": "{i}เดินเองได้{p} ไม่ต้องจูง แค่ขอเวลาสูดหายใจ",
+    "en": "I can walk on my own. Let me catch my breath."
+  },
+  {
+    "id": "13409c76798d1010d671",
+    "th": "{station}ฟังชื่อก็ขนลุก{p} แต่{i}ไม่หนีหรอก",
+    "en": "Just hearing the name {station} gives me chills. I won’t run."
+  },
+  {
+    "id": "84ea42abf0f847e33cfb",
+    "th": "ตะรางสินะ{p}… ก็ได้ ขอแค่มีที่นั่ง",
+    "en": "The cells, then… All right. Just give me somewhere to sit."
+  },
+  {
+    "id": "ac701fd038975f51f31b",
+    "th": "ได้เวลาเข้าไปรอแล้ว{p} {i}ขอให้ผลออกมาดี{na}",
+    "en": "Time to go in and wait. I hope it goes well."
+  },
+  {
+    "id": "5f46303612c60f50ac9f",
+    "th": "ได้ยินว่าข้างบนสว่างจนแสบตา… {i}ไม่แน่ใจว่าจะทนไหว{p}",
+    "en": "They say the light up there hurts your eyes… I wonder if I can bear it."
+  },
+  {
+    "id": "7bf44561bef9edcdad9b",
+    "th": "ประตูสวรรค์อยู่ตรงหน้าแล้ว{p} ขาก้าวไม่ออกเลย",
+    "en": "Heaven’s Gate is right ahead. My feet won’t move."
+  },
+  {
+    "id": "ee61d4d500b1bb155a07",
+    "th": "กลับไปต่อคิวใหม่อีกแล้ว{p} คราวนี้{i}รู้ทางแล้ว",
+    "en": "Back to the queue again. At least I know the way this time."
+  },
+  {
+    "id": "8e8158f213aa08e15834",
+    "th": "ถูกส่งกลับมาก็ไม่แปลกใจ{p} แค่ยังไม่รู้จะพูดอะไร",
+    "en": "I’m not surprised they sent me back. I just don’t know what to say."
+  },
+  {
+    "id": "c5e130a7d2567dd84ab8",
+    "th": "คิวเดิม ท่านเดิม ขอลองอีกรอบก็แล้วกัน{na}",
+    "en": "Same line, same judge. Let’s try again."
+  },
+  {
+    "id": "49879f1a5e8550067b22",
+    "th": "ร้อนจริง ๆ{p} นี่เพิ่ง {progress}% เอง ยังอีกไกลเลย",
+    "en": "So hot… Only {progress}% done. A long way to go."
+  },
+  {
+    "id": "5b42ad17e515b9bbd6ee",
+    "th": "{progress}% แล้ว{p} ร้อนจนเริ่มชิน… ชินแล้วไม่น่าดีเลย",
+    "en": "{progress}% done. I’m getting used to the heat… That can’t be good."
+  },
+  {
+    "id": "fee5f5d198e095889f63",
+    "th": "ใกล้เสร็จแล้ว{p} {progress}% แล้ว{na} ขอทนอีกนิด",
+    "en": "Nearly there. {progress}% done. Just a little longer."
+  },
+  {
+    "id": "874277f3137a2e8edb53",
+    "th": "ใบไม้ทุกใบเป็นดาบจริงด้วย{p} ไม่น่าเชื่อเลย",
+    "en": "Every leaf really is a sword! I can hardly believe it."
+  },
+  {
+    "id": "837f0491c4f231b48354",
+    "th": "{progress}% แล้ว{p} ยิ่งเจ็บ ยิ่งนึกถึงเรื่องที่ผ่านมา",
+    "en": "{progress}% done. The more it hurts, the more I remember."
+  },
+  {
+    "id": "c29160ce8a5d36077ed0",
+    "th": "ใบดาบเริ่มคุ้นกับ{i}แล้ว{p} ขอให้จบเสียที",
+    "en": "Even the blades are getting used to me. Please let it end."
+  },
+  {
+    "id": "619985377cfb7b110275",
+    "th": "หนาวจนฟันกระทบกัน{p} นี่ยังแค่ {progress}% เอง",
+    "en": "My teeth are chattering. Only {progress}% done."
+  },
+  {
+    "id": "1d54e6358774f06b3735",
+    "th": "ยิ่งหนาวยิ่งคิดถึงที่อุ่น ๆ{p} บ้านเก่าบ้าง ข้าวร้อน ๆ บ้าง",
+    "en": "The colder it gets, the more I think of warm things. My old home. A bowl of hot rice."
+  },
+  {
+    "id": "48db7dc5035aa5364bb5",
+    "th": "นิ้วเริ่มรู้สึกอีกแล้ว{p} น่าจะใกล้ครบ {progress}% แล้ว",
+    "en": "I can feel my fingers again. I must be close. {progress}% done."
+  },
+  {
+    "id": "bd4d8031c54d75313b54",
+    "th": "หนามเยอะจัง{p} ขอไต่ช้า ๆ หน่อย{na}",
+    "en": "So many thorns. Let me climb slowly, please."
+  },
+  {
+    "id": "bd51bff225069f13bbec",
+    "th": "{progress}% แล้ว{p} ปีนมาไกลเหมือนกัน ไม่กล้ามองลงไปเลย",
+    "en": "{progress}% done. I’ve climbed a long way. I daren’t look down."
+  },
+  {
+    "id": "4964c4d6b405e1a9d035",
+    "th": "ใกล้ถึงยอดแล้ว{p} ลมที่นี่ไม่เย็น แต่ก็ยังดีกว่าไม่มีลม",
+    "en": "Almost at the top. The wind isn’t cool, but it’s better than nothing."
+  },
+  {
+    "id": "9166e00355d432bc3ea2",
+    "th": "หินก้อนแรกหนักใช่เล่น{p} แต่ยังเดินไหว",
+    "en": "That first stone is heavy. I can still walk, though."
+  },
+  {
+    "id": "ef3c04e0a62014ca8f49",
+    "th": "{progress}% แล้ว{p} เริ่มรู้แล้วว่าคนแบกหินเหนื่อยแค่ไหน",
+    "en": "{progress}% done. Now I know how exhausting it is to carry stones."
+  },
+  {
+    "id": "ef1d33a782180c0d15c1",
+    "th": "แขนจะหลุดอยู่แล้ว{p} แต่ใกล้จบแล้ว {progress}%",
+    "en": "My arms are about to fall off. Almost there. {progress}% done."
+  }
+]

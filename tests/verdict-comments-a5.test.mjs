@@ -1,3 +1,4 @@
+import {tx,verdictText} from '../src/story-en.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
@@ -48,7 +49,7 @@ test('A5 real scene consumes and skips once, leaving red warning effects untouch
  const g=fixture();g.reds=DAD.warnFireballAt-1;assign(g,30);const before={coin:g.coin,hp:g.hp,karma:g.karma,cases:g.casesDone,reds:g.reds},warning=structuredClone(g.pendingWarn);
  let saved,done,closed=0,changed=0;const dlg={innerHTML:'',querySelector:()=>({set onclick(fn){done=fn;}}),close(){closed++;}};
  g.save=()=>{saved=JSON.parse(JSON.stringify(g.snapshot()));return true;};g.onChange=()=>changed++;
- const ctx=vm.createContext({g,dlg,pauseForDlg(){},openDlg(){},prepareComicImages(){},esc:v=>String(v??''),verdictSceneImage,artUrl:()=>'',onDlgClose:fn=>{ctx.closeHandler=fn;}});
+ const ctx=vm.createContext({tx,verdictText,getLang:()=>"th",g,dlg,pauseForDlg(){},openDlg(){},prepareComicImages(){},esc:v=>String(v??''),verdictSceneImage,artUrl:()=>'',onDlgClose:fn=>{ctx.closeHandler=fn;}});
  vm.runInContext(ui.slice(ui.indexOf('function openVerdictScene()'),ui.indexOf('\nfunction openDadPunish')),ctx);
  ctx.openVerdictScene();assert.equal(g.pendingVerdictScene,null);assert.equal(g.pendingVerdict,null);assert.equal(saved.pendingVerdictScene,null);assert.match(dlg.innerHTML,/verdict-reason/);assert.match(dlg.innerHTML,/style="color:var\(--destructive\)"/);assert.match(dlg.innerHTML,/data-verdict-scene-done/);
  done();ctx.closeHandler();ctx.openVerdictScene();assert.equal(closed,1);assert.equal(changed,1);assert.deepEqual(g.pendingWarn,warning);

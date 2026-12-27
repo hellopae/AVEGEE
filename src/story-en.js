@@ -2,7 +2,7 @@
 // Display only. Call tx() / txName() where a string is DRAWN (DOM or canvas), never on game data or saves.
 // In Thai both return their argument untouched, so the Thai game is the same character for character.
 import { getLang, lookupEnglish } from './i18n.js';
-import {ADMIT_TPL, PRON, voice} from './data.js';
+import {VERDICT_LINES, ADMIT_TPL, PRON, voice} from './data.js';
 import {clueFact,clueMerit} from './interrogation.js';
 import * as z3d from './z3d-raw.js';
 import * as z4c from './z4c-raw.js';
@@ -566,6 +566,13 @@ const TAIL = '(?:ครับ|ค่ะ|เจ้าค่ะ)?';
 
 /** Sentences the game puts together. Each returns null when a piece has no English, so a line is never half translated. */
 const PATTERNS = [
+  [/^([\d.]+) วินาที$/, ([, n]) => n + ' sec'],
+  [/^([\d.]+) นาที$/, ([, n]) => n + ' min'],
+  ...Object.values(VERDICT_LINES).flatMap(lines => [...lines.praise, ...lines.blame.flat()])
+    .filter(line => line.includes('{soul}')).map(line => {
+      const pattern = line.split(/\{(?:soul|station)\}/).map(part => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('(.+?)');
+      return [new RegExp('^' + pattern + '$'), ([, soul, station]) => txf(line, {soul:txName(soul), station:tx(station)})];
+    }),
   [/^บารมีสูงสุดขึ้นเป็น (\d+)$/, ([,n]) => `Maximum authority increased to ${n}`],
   [/^พลังเวทสูงสุดขึ้นเป็น (\d+)$/, ([,n]) => `Maximum MP increased to ${n}`],
   [/^เบี้ยกรรม \+(\d+)$/, ([,n]) => `Karma coins +${n}`],
@@ -699,4 +706,16 @@ export function txf(th, vars, context) {
   const template = tx(th, context);
   if (!vars || typeof template !== 'string') return template;
   return template.replace(/\{([\w.]+)\}/g, (slot, key) => Object.hasOwn(vars, key) ? vars[key] : slot);
+}
+
+// Verdict scenes persist the rendered Thai line. Match its original frame so
+// changing languages never rerolls the choice or re-applies a reward.
+export function verdictText(text) {
+  if (getLang() !== 'en' || !text) return text;
+  const direct = tx(text);
+  if (direct !== text) return direct;
+  if (text.includes(' · ')) return text.split(' · ').map(verdictText).join(' · ');
+  return text.replace(/^ได้รับ (.+)$/, (_, item) => 'Received ' + tx(item))
+    .replace(/^กรรมท่าน (.+)$/, 'Karma $1').replace(/^บารมี (.+)$/, 'Prestige $1')
+    .replace(/^เบี้ยพิเศษ (.+)$/, 'Bonus coins $1');
 }
