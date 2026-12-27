@@ -94,6 +94,7 @@ test('SFX2 playback: booked for the blow, the lead-in ahead of it, one sound for
     const [a] = book('blade', .5);
     assert.ok(near(a.when + S.BATTLE_FX_HIT[a.name], ac.currentTime + .5), 'the cut lands on the blow');
     assert.equal(book('blade', .5).length, 0, 'struck together = one sound');
+    for (const time of [.590,.645,.700,.755]) assert.equal(book('club',time).length,1,'separate Wukong contacts');
     const cuts = [a.name];
     for (const t of [1, 2, 3, 4, 5]) cuts.push(book('blade', t)[0].name);
     assert.deepEqual(cuts, ['s1', 's2', 's3', 's1', 's2', 's3'], 'in turn, never the same twice running');
@@ -118,7 +119,7 @@ test('SFX2 wiring: loaded on battle entry, booked by the drawing\'s own hit, the
   assert.ok(ui.includes('finally { if (blow && !sounded) playBlow(blow); }'), 'nothing drawn = it still plays');
   assert.equal((fx.match(/spec\.onImpact\?\.\(/g) || []).length, 2);
   assert.match(read('src/sfx.js'), /if \(rule\.prio >= 2\) duckBattleFx\(el\);/);
-  assert.match(read('index.html'), /"\.\/src\/battle-sound\.js": "\.\/src\/battle-sound\.js\?v=20261225-sfx2b1(-hit1fx)?"/);
+  assert.match(read('index.html'), /"\.\/src\/battle-sound\.js": "\.\/src\/battle-sound\.js\?v=20261225-sfx2b1-hit1fx-contact27"/);
   // every module this round changed has a new cache id (a cached old sfx.js would not have the names ui.js now imports)
   for (const m of ['sfx', 'ui', 'battle-fx']) assert.match(read('index.html'), new RegExp(`"\\./src/${m}\\.js": "[^"]*-sfx2b1[-"]`), m);
 });

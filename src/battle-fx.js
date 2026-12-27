@@ -360,6 +360,16 @@ R.slash = (X, cross) => {
   return cross ? 900 : 620;
 };
 
+// Share the flurry clock with the sound callback. A dash already sounded
+// the initial physical strike, so only its follow-throughs need booking.
+const LOG_HITS = [130,270,415];
+export function recipeContacts(recipe,hit,opts={},targets=1) {
+  if (recipe==='bash_multi') return LOG_HITS;
+  if (recipe==='slash_multi') return opts.weapon==='lokishade' ? [130,225] : [130,225,320,415];
+  if (['fire_s','fire_m','fire_l'].includes(recipe)) return Array.from({length:targets},(_,i)=>hit+i*40);
+  return [hit];
+}
+
 R.slash_multi = X => {
   const shadow = X.opts.weapon === 'lokishade';
   const arc = `fx-slash-arc-${slashColorOf(X.opts.weapon)}`;
@@ -460,7 +470,8 @@ R.bash = (X, heavy) => {
 /** Dam's three quick blows (hammer / log), the last one the heaviest, landing where the flurry's last cut landed */
 R.bash_multi = X => {
   X.tg.forEach(t => {
-    [[130, -.16, -.12, .65], [270, .17, .08, .75], [415, 0, 0, 1.1]].forEach(([d, ox, oy, m], i) => {
+    [[-.16, -.12, .65], [.17, .08, .75], [0, 0, 1.1]].forEach(([ox, oy, m], i) => {
+      const d = LOG_HITS[i];
       thud(t, t.x + ox * t.h, t.y + oy * t.h, d, m, i === 2);
       spr('fx-punch-shock', { x:t.x + ox * t.h, y:t.y + oy * t.h, w:t.h * 1.05 * m, h:t.h * 1.05 * m, flip:X.dir < 0, dur:190, delay:d, sx:[.45, 1.05, 'out'], sy:[.45, 1.05, 'out'], a:kf([[0, 0], [.1, 1], [1, 0]]) });
       at(d, () => cam.shake(2, 110));
@@ -1026,7 +1037,8 @@ export function playBattleFx(spec) {
     if (special) return blowFor(playSpecial(special,X,spec));
     const dur = run(X);
     blowFor(dur);
-    spec.onImpact?.(X.hit ?? RECIPE_META[recipe]?.hit ?? 0);   // SFX2: ms from now to this recipe's own hit
+    const contacts = recipeContacts(recipe, X.hit ?? RECIPE_META[recipe]?.hit ?? 0, X.opts, tg.length);
+    for (const ms of contacts.slice(spec.firstHitBooked ? 1 : 0)) spec.onImpact?.(ms);
     if (E.stage._battleLight) at(X.hit ?? RECIPE_META[recipe]?.hit ?? 0,
       () => E.stage?._battleLight?.hit(X.opts.skill || recipe, tg));
     // HIT1: the team strike's burst is a fiery sword crescent - only a runner who cuts carries it, the others keep their own mark

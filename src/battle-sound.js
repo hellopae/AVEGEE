@@ -97,3 +97,18 @@ export function blowSound({ move = null, recipe = null, sheet = null, ours = tru
   else if (recipe === 'foe_ult') fx = 'boom';
   return { fx, synth:SYNTH[recipe] || hit };
 }
+
+/** At damage contact keep a distinct percussive transient even for magic that
+ * already has a cast sound. Healing and protection have no hostile contact. */
+export function impactSound(options = {}) {
+  const sound = blowSound(options);
+  const {move, action, recipe, ours = true} = options;
+  if (sound.synth === 'restore' || ['heal','shield','rage','clock','mirror'].includes(recipe)) return sound;
+  if (move === 'wukong') return {fx:'club', synth:'hit'};
+  if (action === 'crew:plerng') return {fx:'burst', synth:'bigfire'};
+  if (sound.fx) return sound;
+  const magic = ['fire','bigfire','charge','ice','wind','hypno','spear'].includes(sound.synth);
+  if (!move && !magic && !action?.startsWith('crew:') && !recipe?.startsWith('foe_')) return sound;
+  return {fx:magic || move ? 'burst' : 'boom', synth:ours ? 'hit' : 'hurt',
+    ...(magic ? {element:sound.synth} : {})};
+}

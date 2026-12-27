@@ -576,7 +576,8 @@ export const BATTLE_FX_VER = 'sfx2';
 export const BATTLE_FX_HIT = Object.freeze({ s1:.218, s2:.271, s3:.386, b1:0, b2:0, b3:.351, l1:.241, l3:.015, t1:0, t2:0, metal:0 });
 export const battleFxUrl = f => `audio/sfx/fx-${f}.mp3?v=${BATTLE_FX_VER}`;
 export const BATTLE_FX_GAIN = .9, BATTLE_FX_UNDER_VOICE = .55;
-const FX_TOGETHER_S = .07, FX_TAIL_UNDER_NEXT = .35;
+// Wukong lands 55 ms apart. Coalesce only near-simultaneous targets.
+const FX_TOGETHER_S = .025, FX_TAIL_UNDER_NEXT = .35;
 const fxBuf = new Map(), fxAsked = new Set();
 let fxBus = null, fxRinging = [], fxLastHit = -9, slashTurn = 0, fxDuckSeq = 0;
 function fxOut() {

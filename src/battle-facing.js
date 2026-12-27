@@ -86,7 +86,7 @@ export const ATLAS_IDLE_DRAWN_FACING_RIGHT = new Set(['boss:th:zone-boss', 'boss
  *  Judged one by one from the drawing (sheet Output/Review/2026-12-04-b1/BT3a-crew-idle-facing.png). Listed here = drawn facing left -> mirrored on our side.
  *  Pictures that stand square to the camera are NOT listed (a mirror would change nothing). A redrawn standing picture that faces right -> delete its line. */
 export const CREW_IDLE_ATLAS_DRAWN_FACING_LEFT = new Set([
-  'crew:asia:dam', 'crew:asia:taan', 'crew:asia:plerng', 'crew:asia:boon', 'crew:asia:kan', 'crew:asia:guard',
+  'crew:asia:taan', 'crew:asia:plerng', 'crew:asia:boon', 'crew:asia:kan', 'crew:asia:guard',
 ]);
 // The crew thrust is squeezed in cell 3 itself. Reuse Guan Yu's intact six-frame attack
 // at its own 640x512 aspect and anchor. It has the same contact and frame timings.

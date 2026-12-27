@@ -137,7 +137,7 @@ import { AUDIO, saveAudio, unlock, sfx, powerSfx, isUltimatePower, playUltimate,
 import { songAudio, dropSong, holdBgm } from './sfx.js';   // BS1
 import { warmBattleFx, playBattleSound, battleSoundLead } from './sfx.js';
 import { bgmFor, isZoneBgm, isStoryBgm, nextBattleBgm } from './bgm-pick.js';   // MUS1
-import { blowSound, weaponSound } from './battle-sound.js';
+import { impactSound, weaponSound } from './battle-sound.js';
 import { preloadZone, prewarmZone, coverScene } from './preload.js?v=h1-g5-h4-h5b-cane-trojan-zoom-intro-v3-sword-schools-skillatk-minigame-review-20261011-m2-layered-battle9-20261015-r1-k3m';
 import { createGame, loadSave, clearSave, sameLabel } from './game.js?v=minigame-review-20261011-j-k1d-l3-l1-l2-l5';
 import { GRAPHICS_MODES, getGraphicsMode, setGraphicsMode, frameDue } from './graphics-setting.js';   // GFX-1110
@@ -3324,10 +3324,15 @@ function bookBlowSound(k, ms, blow = null) {
     playUltimate(k, ms / 1000 - ULTIMATE_BOOM_S);
     if (blow) playBlow(blow, ms + BLOW_PAINT_MS);
   }
-  else if (!(blow?.fx && playBattleSound(blow.fx, (ms + BLOW_PAINT_MS) / 1000))) sfx(powerSfx(k, g.abilities), ms / 1000);
+  else if (blow) playBlow(blow, ms + BLOW_PAINT_MS);
+  else sfx(powerSfx(k, g.abilities), ms / 1000);
 }
 /** SFX2 (owner 25 Dec): a blow sounds like what is drawn for it (battle-sound.js blowSound). The synthesised sound stands in when the kind keeps it or the file is not there. */
-const playBlow = (blow, ms = 0) => { if (!(blow.fx && playBattleSound(blow.fx, ms / 1000))) sfx(blow.synth, ms / 1000); };
+const playBlow = (blow, ms = 0) => {
+  const seconds = Math.max(0, ms) / 1000;
+  if (blow.element) sfx(blow.element, seconds);
+  if (!blow.fx || !playBattleSound(blow.fx, seconds)) sfx(blow.synth, seconds);
+};
 let battleCutscenes = createCutsceneReadiness();
 function cutsceneSource(k, ultimate = null) {
   if (k === 'musashiStrike') return null;   // T6/5: the strike was shown by the scene itself (z2-ryujin-musashi-strike)
@@ -5154,6 +5159,7 @@ function openBattle(after) {
     devaThrown = b.foes.filter(f => f.hp > 0).map(f => f.id);
     const rects = devaThrown.map(id => ({ id, rect:fxRectSync(foeImg(id)) })).filter(t => t.rect);
     devaKnock.clear();
+    if (devaThrown.length) playBlow({fx:'burst',synth:'hit'});
     if (!reduced) for (const { id, rect } of rects) devaKnock.set(id, knockBack({ width:stage.offsetWidth, height:stage.offsetHeight, spot, foe:rect }));
     paint();   // the arena now shows them down (drawn fall / lying pose, as any knocked-out foe)
     if (!reduced && rects.length) {
@@ -5429,32 +5435,29 @@ function openBattle(after) {
   const allySheet = actor => actor ? actor.summoned ? summonAttack(actor.summonKey)?.sheet : allyPoseKey(actor, 'attack') : null;
   /** SFX2: our blow on the run-up path (melee, trained strikes, the combined strike) */
   const dashBlow = ({ side, key, action, visualSkill, closing }) => {
-    if (side === 'foe') return blowSound({ recipe:'foe_claw_s', sheet:foeSheets(key), ours:false });
+    if (side === 'foe') return impactSound({ recipe:'foe_claw_s', sheet:foeSheets(key), ours:false });
     const actor = g.battleActors().find(a => keyOfActor(a.id) === key);
-    if (closing) return blowSound({ move:visualSkill, sheet:allySheet(actor) });
-    return blowSound({ move:visualSkill === 'teamJudgment' ? null : visualSkill, sheet:allySheet(actor),
+    if (closing) return impactSound({ move:visualSkill, sheet:allySheet(actor) });
+    return impactSound({ move:visualSkill === 'teamJudgment' ? null : visualSkill, sheet:allySheet(actor),
       recipe:recipeFor(visualSkill === 'teamJudgment' ? visualSkill : action, { zone:actor?.homeZone || g.zone, sheet:allySheet(actor) }) });   // HIT1: each runner's blow sounds as it is drawn
   };
-  /** SFX2: a blow from where we stand (casts, lamp helpers' moves). null = no recorded kind: the command keeps the sound it had */
+  /** SFX2: a blow from where we stand (casts, lamp helpers' moves). non-damaging actions keep their own cue */
   const castBlow = (k, helper) => {
     const b = g.battle;
-    if (!(b?.dmg?.foe > 0)) return null;
+    if (!(b?.dmg?.foe > 0 || b?.dmg?.foeHits?.some(h => h.damage > 0))) return null;
     const actor = helper || g.battleActors().find(a => a.id === (b.actorId || 'you'));
-    const blow = helper && k === 'helper:move' ? blowSound({ move:helper.summonKey, sheet:allySheet(helper) })
-      : blowSound({ recipe:recipeFor(k, { dmg:b.dmg.foe, crit:b.dmg.crit, zone:g.guard?.homeZone || g.zone, sheet:allySheet(actor) }), sheet:allySheet(actor) });
-    if (helper?.summonKey === 'wukong' && k === 'helper:move') return {fx:'club', synth:'hit'};
-    if (k === 'crew:plerng') return {fx:'burst', synth:blow.synth};
-    return blow;
+    return helper && k === 'helper:move' ? impactSound({ move:helper.summonKey, sheet:allySheet(helper) })
+      : impactSound({ action:k, recipe:recipeFor(k, { dmg:b.dmg.foe, crit:b.dmg.crit, zone:g.guard?.homeZone || g.zone, sheet:allySheet(actor) }), sheet:allySheet(actor) });
   };
   /** SFX2: the enemy's blow on us, by the move it is using (else its claw / weapon) */
   const foeBlow = () => {
     const b = g.battle;
     if (!b?.dmg) return null;
-    return blowSound({ move:b.skillNotice?.phase === 'use' ? b.skillNotice.skillId : null, sheet:foeSheets(b.dmg.counterFoeId), ours:false,
+    return impactSound({ move:b.skillNotice?.phase === 'use' ? b.skillNotice.skillId : null, sheet:foeSheets(b.dmg.counterFoeId), ours:false,
       recipe:b.ultimate ? b.ultimate.noCard ? 'foe_wail' : 'foe_ult' : 'foe_claw_s' });
   };
-  const startMoveFx = async (phaseKind, k, extraDelay = 0, cutMs = 0, blow = null) => {
-    let sounded = false;   // SFX2: `blow` is booked by the effect for its own hit moment; not drawn = it still plays
+  const startMoveFx = async (phaseKind, k, extraDelay = 0, cutMs = 0, blow = null, firstHitBooked = false) => {
+    let sounded = firstHitBooked;   // SFX2: `blow` is booked by the effect for its own hit moment; not drawn = it still plays
     // TF1: did the attacker run up to the foe? No dash (a fight without turns) or reduced motion = he strikes from where he stands, far from the foe
     const standing = dash?.side !== 'you' || !!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
     const camHit = cueImpactAtMs;   // read before any await: the cue just started by startActionCue (null = no cue / camera parked)
@@ -5516,6 +5519,7 @@ function openBattle(after) {
       }
       if (!plays.length) { stopFxHandled(); return; }
       for (const p of plays) {
+        if (firstHitBooked) p.firstHitBooked = true;
         if (blow) p.onImpact = ms => playBlow(blow, ms);
         if (playBattleFx(p) && blow) sounded = true;
       }
@@ -6005,7 +6009,7 @@ function openBattle(after) {
         // fit back the runner clear of the wider SD fall during recovery.
         if (ally && !displayOnly && ['boss-tester-west','zone-boss-asia','char-lupin'].includes(spriteKey(ally.targetSrc)))
           ally.falls = b.foes.some(f => String(f.id) === tgtFoeId && f.hp <= 0);
-        if (!blowBooked && blow?.fx && playBattleSound(blow.fx, .05)) blowBooked = true;   // not booked ahead (finale card): the repaint below comes first
+        if (!blowBooked && blow) { playBlow(blow, 50); blowBooked = true; }   // not booked ahead (finale card): the repaint below comes first
         if (!blowBooked) powerSound(side === 'you' ? action : 'foe');
         if (side === 'foe') yamaHurtVoice();   // VO1
         else if (!displayOnly && b.dmg?.foe > 0) foeSfx('hurt', b.dmg.foeId ?? b.dmg.foeHits?.[0]?.id ?? tgtFoeId);   // SF2: the blow lands on the monster (same instant as the number)
@@ -6016,7 +6020,8 @@ function openBattle(after) {
         if (!closingHit && !skillHit) {
           if (!charge && moveName && b.dmg?.foe > 0) camera.flash({alpha:.3});
           if (visualSkill && camera.motion) { camera.shake(2); camera.flash({alpha:.19}); }
-          startMoveFx(side, visualSkill || action, 0, 0);
+          const followThrough = side === 'you' && (action === 'crew:dam' || (action === 'atk' && b.weaponNote?.k === 'replay'));
+          startMoveFx(side, visualSkill || action, 0, 0, followThrough ? blow : null, true);
         }
       },
       onReturn:() => { if (dash) { dash.returning = true; applyDashPosition(); } },
@@ -6925,7 +6930,7 @@ function openBattle(after) {
         } else {
           const heal = COMBAT_SKILLS[action].heal, flight = !reduced && contactMs[action];
           if (COMBAT_SKILLS[action].heal) sfx('restore');
-          const blow = heal || typeof dashBlow !== 'function' ? null : blowSound({ move:ultimateStyles[action] ? action : null, sheet:allySheet(who), recipe:recipeFor(action, { zone:who.homeZone || g.zone }) });   // SFX2: never silent
+          const blow = heal || typeof dashBlow !== 'function' ? null : impactSound({ move:ultimateStyles[action] ? action : null, sheet:allySheet(who), recipe:recipeFor(action, { zone:who.homeZone || g.zone }) });   // SFX2: never silent
           phase = 'you'; phaseAt = Date.now();
           fxNow = {key:heal ? 'health' : 'atk', action, side:heal ? 'you' : 'foe',crew:who.id === 'you' ? null : who.k,recipient};
           if (flight) {
@@ -7049,7 +7054,7 @@ function openBattle(after) {
       else if (k === 'atk' && (g.battle.actorId || 'you') === 'you') yamaVoice('attack');   // FB5-BV1a: a plain swing outside the melee path (fights without a turn queue) used to be silent
       if (g.battle?.dmg?.foe > 0) { const hit = g.battle.dmg; setTimeout(() => foeSfx('hurt', hit.foeId ?? hit.foeHits?.[0]?.id), 380); }   // SF2: a cast / item / team move that hurts the monster - the sound follows the hit (the dash path above does its own)
       const blow = typeof castBlow === 'function' ? castBlow(k, helperNow) : null;   // SFX2: a recorded kind waits for the hit (the effect books it)
-      if (!blow) powerSound(k);                            // ท่าไม้ตายทุกท่ามีเสียงของตัวเอง (28C) · ท่าอื่น = 'hit' · F2: ท่าไม้ตายที่มีคัตซีน = เสียงชาร์จ→ระเบิด ~1.3 วิ
+      if (!blow || (isUltimatePower(k) && actionCutsceneSrc(k))) powerSound(k);                            // ท่าไม้ตายทุกท่ามีเสียงของตัวเอง (28C) · ท่าอื่น = 'hit' · F2: ท่าไม้ตายที่มีคัตซีน = เสียงชาร์จ→ระเบิด ~1.3 วิ
       if (k.startsWith('crew:')) refresh();     // กำลังใจของเขาลด แผงข้างล่างต้องอัปเดตด้วย
       const nb = g.battle;
       if (nb.storyFinale) { if (blow) playBlow(blow); sfx('win'); finishAfterKo(nb); return; }

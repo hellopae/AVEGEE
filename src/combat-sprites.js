@@ -7,6 +7,85 @@ import {foeAtlasFace} from './battle-facing.js';
 import {withNiraFoePoses} from './nira-foe-pose.js';
 import {heldPicture} from './battle-bitmaps.js';
 
+// The original continuous drawings were packed into 346px windows at x=19.
+// At full extension a boot, hand or weapon can be in the next window. Keep the
+// source strips intact and place their parts at the original foot anchor.
+// Parts: [source cell, x, y, width, height, vertical offset, optional clip polygon].
+const strips = {
+  'th-taan': {frames:[0,1,1,3,4,5], parts:{3:[[2,310,267,55,92,-1],[2,270,359,95,130,-1]]}},
+  'th-plerng': {parts:{3:[[2,328,407,37,78,3]]}, trim:{2:[0,328],5:[51,384]}},
+  'asia-dam': {frames:[0,1,1,3,4,0], parts:{3:[[2,260,268,105,142,0],[2,237,410,128,78,0]],4:[[5,19,230,70,94,2]]}},
+  'asia-taan': {frames:[0,1,1,3,3,5], parts:{3:[[2,337,312,28,50,-2],[2,279,362,86,126,-2]]}},
+  'west-dam': {frames:[0,1,1,3,4,5], parts:{3:[[2,332,352,33,136,-1]]}},
+  'west-taan': {frames:[0,1,1,3,4,0], trim:{1:[0,302]}, parts:{
+    3:[[2,220,212,145,276,-2,[[308,212],[365,212],[365,447],[300,447],[280,396],[284,369],[310,330]]],[4,52,359,123,129,0,[[52,429],[110,397],[148,368],[175,368],[175,488],[52,488]],-178]],
+    4:[[5,19,300,90,105,-1,[[19,300],[68,332],[108,389],[90,405],[19,365]]]]
+  }},
+  'west-plerng': {frames:[0,1,1,3,3,0], trim:{1:[0,317]}, parts:{3:[[2,334,301,31,47,2],[2,310,348,55,19,2],[2,265,367,100,122,2]]}},
+  'west-kan': {frames:[0,1,1,3,3,5], trim:{1:[0,319],5:[62,384]}, parts:{3:[[2,338,209,27,88,-1],[2,293,307,72,183,-2]]}},
+  'cyberhell-kan': {frames:[0,1,2,3,4,5], trim:{1:[0,322],2:[0,325,403]}, parts:{2:[[1,322,404,43,82,0]],3:[[2,325,406,40,83,0]]}},
+  'cyberhell-taan': {frames:[0,1,1,3,4,5], parts:{3:[[2,336,368,29,45,0],[2,296,413,69,75,0],[2,19,260,49,68,14]]}}
+};
+const stripFor = src => src.startsWith('img/attack-strips/') && strips[src.split('/').pop().split('.')[0]];
+function attackTexture(image, layout) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 3*640; canvas.height = 2*512;
+  const ctx = canvas.getContext('2d');
+  for (const frame of new Set(layout.frames || [0,1,2,3,4,5])) {
+    const origin = frame%3*640+128, top = Math.floor(frame/3)*512;
+    const paint = (cell,x,y,w,h,dy=0,polygon,offset=(cell-frame)*346) => {
+      ctx.save();
+      ctx.translate(origin+offset,top+dy);
+      if (polygon) {
+        ctx.beginPath();
+        for (const [px,py] of polygon) ctx.lineTo(px,py);
+        ctx.closePath(); ctx.clip();
+      }
+      ctx.drawImage(image,cell%4*384+x,Math.floor(cell/4)*512+y,w,h,x,y,w,h);
+      ctx.restore();
+    };
+    const [left,right,start=0] = layout.trim?.[frame] || [0,384];
+    if (start) paint(frame,0,0,384,start);
+    paint(frame,left,start,right-left,512-start);
+    for (const part of layout.parts[frame] || []) paint(...part);
+  }
+  return canvas;
+}
+
+export function prepareAttacks(poses) {
+  // Only the attack variant changes. Hurt, idle and KO keep their own geometry.
+  for (const [name,layout] of Object.entries(strips)) {
+    const key = 'crew:'+name.replace('-',':'), base = poses[key];
+    if (!base?.modes.attack) continue;
+    const attack = {...base.modes.attack, frames:layout.frames || base.modes.attack.frames};
+    poses[key+':attack'] = {...base,src:'img/attack-strips/'+name+'.webp',frameWidth:640,cols:3,rows:2,
+      anchor:[320,base.anchor[1]],modes:{attack}};
+  }
+  // A complete recovery pose takes the place of cropped transitional cells.
+  for (const [name,frames] of Object.entries({
+    'th:dam':[0,1,1,3,4,5], 'th:boon':[0,1,2,3,3,5], 'th:kan':[0,1,2,4,4,5],
+    'asia:plerng':[0,1,1,3,4,5], 'west:boon':[0,1,2,4,4,5],
+    'cyberhell:boon':[0,1,1,4,4,5], 'cyberhell:dam':[0,1,2,3,4,0]
+  })) {
+    const base=poses['crew:'+name];
+    if (base) base.modes.attack={...base.modes.attack,frames};
+  }
+  const kuro = poses['crew:asia:dam'];
+  if (kuro) poses['crew:asia:dam:idle'] = {...kuro,modes:{idle:{frames:[0],durations:[1500],loop:true}}};
+  // Keep the six original timing slots, using the complete swing of the same boss.
+  for (const [key,base] of Object.entries(poses)) {
+    if (!key.startsWith('boss:') || !base.modes.attack || base.frameWidth >= 512 ||
+        ['boss:th:zone-boss','boss:asia:zone-boss','boss:west:boss-tester','boss:cyberhell:boss-frontier'].includes(key)) continue;
+    const mode = poses[key+':heavy'] ? 'heavy' : 'group';
+    const wide = poses[key+':'+mode], source = wide?.modes[mode];
+    if (!source || wide.frameWidth < 512) continue;
+    const frames = source.frames.length === 8 ? [0,2,3,4,5,7].map(i=>source.frames[i]) : source.frames;
+    if (frames.length !== 6) continue;
+    poses[key+':attack'] = {...wide,face:wide.face || 1,modes:{attack:{...base.modes.attack,frames,contact:3}}};
+  }
+  return poses;
+}
+
 /** Share one pose catalog between contact timing, KO selection and drawing. */
 let poseCatalog = null, poseRequest = null, poseFailedAt = -Infinity;
 export function whenPoseCatalogReady() {
@@ -16,16 +95,7 @@ export function whenPoseCatalogReady() {
         if (!r.ok) throw new Error(`Pose catalog HTTP ${r.status}`);
         return r.json();
       })
-      .then(j => {
-        const poses = withNiraFoePoses(j.sprites);
-        // Kuro holds the log with both hands. Skip the clipped step, keeping contact at 290 ms.
-        const kuro = poses['crew:asia:dam'];
-        if (kuro) {
-          poses['crew:asia:dam:idle'] = {...kuro, modes:{idle:{frames:[0,5], durations:[1150,350], loop:true}}};
-          poses['crew:asia:dam'] = {...kuro, modes:{...kuro.modes, attack:{frames:[0,1,3,4,5], durations:[100,190,120,100,140]}}};
-        }
-        return poseCatalog = poses;
-      })
+      .then(j => (poseCatalog = prepareAttacks(withNiraFoePoses(j.sprites))))
       .catch(() => {
         poseRequest = null;
         poseFailedAt = Date.now();
@@ -44,7 +114,11 @@ function imageRecord(src){
  let r=images.get(src);if(!r||r.failed&&Date.now()-r.failed>10000){
   const image=new Image();r={image,ready:false};images.set(src,r);
   r.loaded=new Promise(resolve=>{
-   image.onload=()=>{r.ready=true;resolve(true);};
+   image.onload=()=>{
+    const layout=stripFor(src);
+    if(layout) r.image=attackTexture(image,layout);
+    r.ready=true;resolve(true);
+   };
    image.onerror=()=>{r.failed=Date.now();resolve(false);};
   });
   image.src=revisedImageUrl(src);
@@ -160,10 +234,7 @@ export async function mountCombatSprites(stage,entries,afterDraw){
    const atlasFrame=a.memo&&!anim.loop?steppedFrame(a.memo,elapsed,anim,now):poseFrame(elapsed,anim.frames,anim.durations,!!anim.loop);
    // A held pose keeps its pixels and placement until the pose or geometry changes.
    if(!isYamaHurt && a.lastFrame===atlasFrame && a.lastFoot===a.foot)continue;
-   // Sysop's thrust is already cut at x=19 inside cell 3. Restore the rear
-   // cable and boot from the preceding stance, leaving the blade and feet anchored.
-   const pad=a.key==='crew:cyberhell:taan' && a.mode==='attack' && atlasFrame===3 ? 48 : 0;
-   const width=rec.frameWidth+2*pad;
+   const width=rec.frameWidth;
    const s=a.foot.h/(a.frameHeights?.[atlasFrame]||a.bodyHeights?.[a.mode]||rec.bodyHeight),w=width*s,h=rec.frameHeight*s;
    const c=a.canvas.getContext('2d');
    if(a.canvas.width!==width||a.canvas.height!==rec.frameHeight){a.canvas.width=width;a.canvas.height=rec.frameHeight;}
@@ -177,15 +248,10 @@ export async function mountCombatSprites(stage,entries,afterDraw){
     // Re-evaluate after settling to idle and for sheets with mixed directions.
     const face=a.root.dataset.foeId && rec.face==null ? foeAtlasFace(a.key,a.mode,frame) : a.face;
     if(face===-1){c.save();c.translate(width,0);c.scale(-1,1);}
-    if(pad){
-     const prev=2*rec.frameWidth;
-     c.drawImage(im,prev,260,64,58,pad-39,270,64,58);
-     c.drawImage(im,prev,366,74,124,pad-46,363,74,124);
-    }
-    c.drawImage(im,frame%rec.cols*rec.frameWidth,Math.floor(frame/rec.cols)*rec.frameHeight,rec.frameWidth,rec.frameHeight,pad,0,rec.frameWidth,rec.frameHeight);
+    c.drawImage(im,frame%rec.cols*rec.frameWidth,Math.floor(frame/rec.cols)*rec.frameHeight,rec.frameWidth,rec.frameHeight,0,0,rec.frameWidth,rec.frameHeight);
     if(face===-1)c.restore();
    }
-   Object.assign(a.canvas.style,{left:`${a.foot.x-(rec.anchor[0]+pad)*s}px`,top:`${a.foot.y-rec.anchor[1]*s}px`,width:`${w}px`,height:`${h}px`});
+   Object.assign(a.canvas.style,{left:`${a.foot.x-rec.anchor[0]*s}px`,top:`${a.foot.y-rec.anchor[1]*s}px`,width:`${w}px`,height:`${h}px`});
    a.lastFrame=frame;a.lastFoot=a.foot;
    a.image.style.opacity='0';for(const old of a.root.querySelectorAll('canvas:not(.combat-pose-atlas)'))old.style.opacity='0';a.root.dataset.poseMode=a.mode;a.root.dataset.poseFrame=String(frame);a.root.dataset.poseKey=a.key;
   }
