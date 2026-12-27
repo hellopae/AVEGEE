@@ -10456,8 +10456,6 @@ function startPlay(fresh) {
 /** โลโก้หน้าปกมีสองไฟล์แยกภาษา (ข้อ A.1) — สลับ src ตรงๆ ไม่ต้องวาดใหม่ทั้งหน้า */
 const titleLogoUrl = lang => lang === 'en' ? 'img/ui/logo-eng.webp' : 'img/ui/logo-th.webp';
 function applyTitleLang() {
-  for (const button of titleEl.querySelectorAll('[data-home-lang]'))
-    button.setAttribute('aria-pressed', String(button.dataset.homeLang === getLang()));
   const logo = $('#title-logo');
   const src = titleLogoUrl(getLang());
   if (logo) logo.src = src;
@@ -10473,14 +10471,14 @@ onLangChange(() => {
   if (dlg.open) dlg.firstElementChild?.repaintLanguage?.();
   if (dlg.open && dlg.classList.contains('bag')) renderBag();
 });
-function bindHomeLanguage() {
+function bindHomeLanguage(d) {
   const loading = $('#home-language-load');
   const status = $('#home-language-status');
   const spinner = loading.querySelector('.language-spinner');
   const close = loading.querySelector('button');
   close.onclick = () => loading.close();
   loading.oncancel = event => { if (close.hidden) event.preventDefault(); };
-  for (const button of titleEl.querySelectorAll('[data-home-lang]')) {
+  for (const button of d.querySelectorAll('[data-home-lang]')) {
     button.onclick = async () => {
       const next = button.dataset.homeLang;
       if (started || loading.open || next === getLang()) return;
@@ -10533,7 +10531,6 @@ function buildTitle() {
     probe.src = url;
   })(['img/cover-v4.webp', 'img/cover-v3.webp', 'img/cover.webp']);   // v4 = ยมฯ หันหลัง ตรงกับเฟรมสุดท้ายของ intro-opening-v3 (cover-v5 ยมฯ หันหน้า ไม่ใช้แล้ว)
 
-  bindHomeLanguage();
   applyTitleLang();
   applyI18n(titleEl);
 
@@ -10593,12 +10590,14 @@ function openSaveSlots(message='') {
 /** ปุ่มบันทึกมีภาพแยกไทย/อังกฤษ (ข้อ B) — เรียกทุกครั้งที่เปิดกล่องตั้งค่า
  *  และทุกครั้งที่ภาษาเปลี่ยนระหว่างกล่องเปิดอยู่ (ผูกกับ onLangChange ด้านล่าง) */
 function paintSettingsLangAssets(d) {
+  for (const button of d.querySelectorAll('[data-home-lang]'))
+    button.setAttribute('aria-pressed', String(button.dataset.homeLang === getLang()));
   const en = getLang() === 'en';
   const save = d.querySelector('#s-save-img'); if (save) save.src = en ? 'img/ui/icon-save-eng.webp?v=dr1b1-icons' : 'img/ui/icon-save-th.webp?v=dr1b1-icons';
 }
 
 /** ข้อ B ชุด 15 — กล่องมืดขอบทอง ตามม็อกอัป UI3-menu-*.jpg
- *  เปิดจากหน้าเมนูแรก (ยังไม่ started) = ปุ่มเดียวคือบันทึก · เปิดระหว่างเล่น = บ้าน/เริ่มใหม่/บันทึก (B.4) */
+ *  เปิดจากหน้าเมนูแรก (ยังไม่ started) = เลือกภาษาได้ · เปิดระหว่างเล่น = บ้าน/เริ่มใหม่/บันทึก (B.4) */
 function openSettings() {
   const inGame = started;
   modal(`<div class="settings-head">
@@ -10607,6 +10606,13 @@ function openSettings() {
       <button class="settings-close" data-close aria-label="close">${CLOSE_IMG}</button>
     </div>
 
+    ${!inGame ? `<div id="home-language" role="group" aria-labelledby="s-language-label">
+      <span id="s-language-label" data-t="settings.language"></span>
+      <div class="settings-gfx-options">
+        <button type="button" class="settings-gfx-opt" lang="th" data-home-lang="th">ไทย</button>
+        <button type="button" class="settings-gfx-opt" lang="en" data-home-lang="en">English</button>
+      </div>
+    </div>` : ''}
     <div class="settings-row" data-off="${AUDIO.bgmOn === false}">
       <button type="button" id="s-bgm-toggle" class="settings-row-icon settings-row-toggle" aria-pressed="${AUDIO.bgmOn === false}"
         data-t-title="settings.musicToggle" data-t-aria="settings.musicToggle" aria-label="${esc(t('settings.musicToggle'))}" title="${esc(t('settings.musicToggle'))}"><img src="img/ui/${AUDIO.bgmOn === false ? 'icon-music-close' : 'icon-music'}.webp?v=dr1b1-icons" alt=""></button>
@@ -10657,6 +10663,7 @@ function openSettings() {
     d => {
       applyI18n(d);
       paintSettingsLangAssets(d);
+      if (!inGame) bindHomeLanguage(d);
 
       const bind = (id, key) => {
         const r = d.querySelector(id);
