@@ -24,8 +24,8 @@ export function breachApproachActors(zone, key) {
  *  CHALLENGE_STAND: each side lists its three places in the rank (the fourth is one of the two old adds) and then spares for a court whose picture has a prop
  *  on one of them; the first three the zone's floor allows are used. The middle of the court stays open for Yama, the gate and the exit. */
 export const BREACH_CROWD_POINTS = {
-  left:[[.32,.36], [.325,.445], [.335,.615], [.31,.40], [.31,.49], [.31,.57], [.29,.53], [.345,.31]],
-  right:[[.67,.36], [.665,.445], [.645,.615], [.68,.40], [.68,.49], [.68,.57], [.70,.53], [.64,.31]],
+  left:[[.32,.36], [.325,.445], [.335,.615], [.31,.40], [.31,.49], [.31,.57], [.29,.53], [.345,.31], [.255,.45], [.255,.57]],
+  right:[[.67,.36], [.665,.445], [.645,.615], [.68,.40], [.68,.49], [.68,.57], [.70,.53], [.64,.31], [.73,.45], [.73,.57]],
 };
 const CROWD_APART = [.06, .05];   // [x, y] distance kept between two figures
 export function breachCrowdActors(zone, key, walkable = () => true) {
