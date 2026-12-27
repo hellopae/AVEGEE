@@ -1,3 +1,4 @@
+import { t as tr } from '../i18n.js';
 // src/minigames/lan.js — ลานตรากตรำ: "แบกหิน" (ชุดที่ 9 คุณเป้ 24 ก.ย. 2569)
 // ที่มา: Minnie 6A (Output/Minnie/2026-09-18-avegee-station-minigames.md)
 //
@@ -28,11 +29,11 @@ export default {
     const flag = el('div', 'mg-lan-flag', '🚩');
     track.append(rock, flag);
     const timeBar = el('div', 'mg-bar'); const timeFill = el('div', 'mg-bar-fill'); timeBar.appendChild(timeFill);
-    const power = makePowerControl('แรงสะสม');
+    const power = makePowerControl(tr('play.strength'));
     const tapBtn = power.button;
     tapBtn.classList.add('mg-lan-tap');
-    tapBtn.textContent = 'กด';
-    tapBtn.setAttribute('aria-label','กดแบกหิน');
+    tapBtn.textContent = tr('play.tap');
+    tapBtn.setAttribute('aria-label',tr('play.carry'));
     const stand = el('div', 'mg-lan-stand');   // FB12-MG1: the floor shadow is the stand's, the sprite sheet slides inside it
     stand.append(lifter);
     wrap.append(stand, track, timeBar, power.element);

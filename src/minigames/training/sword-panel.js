@@ -1,3 +1,5 @@
+import { t as tr } from '../../i18n.js';
+import { tx } from '../../story-en.js';
 import { drawYamaSword, drawYamaSwordIdle, SWORD_DURATION_MS } from '../../yama-sword.js';
 import { sfx, unlock, AUDIO } from '../../sfx.js';
 import { drawContactShadow } from '../../scene-style.js';
@@ -28,7 +30,7 @@ export function mount(host,engine,ctx) {
   host.style.setProperty('--sword-edge',theme.edge);host.style.setProperty('--sword-text',theme.text);
   const backdrop=new Image();backdrop.src=new URL(`../../../img/rooms-wide/${zone}-${slicing?'ngiw':'dab'}.webp`,import.meta.url).href;
   board.style.backgroundImage=`linear-gradient(#190d1670,#190d1640),url("img/rooms-wide/${zone}-${slicing?'ngiw':'dab'}.webp")`;
-  const canvas=document.createElement('canvas');canvas.width=1000;canvas.height=560;canvas.setAttribute('aria-label',slicing?'ลากฟันท่อนไม้':'โน้ตดาบ 5 ช่อง');board.append(canvas);
+  const canvas=document.createElement('canvas');canvas.width=1000;canvas.height=560;canvas.setAttribute('aria-label',slicing?tr('play.slice'):tr('play.lanes'));board.append(canvas);
   const controls=document.createElement('div');controls.className='sword-keys';
   const status=document.createElement('div');status.className='sword-feedback';status.setAttribute('role','status');
   host.append(hud,board,controls,status);
@@ -37,11 +39,11 @@ export function mount(host,engine,ctx) {
   const swing=()=>{if(ctx.frozen())return;slashAt=engine.view().time;ctx.onSword?.();sfx('hit');};
   function note(lane){if(ctx.frozen())return;ctx.input({type:'note',lane});swing();}
   if(!slicing)for(let lane=0;lane<5;lane++) {
-    const b=document.createElement('button');b.type='button';b.style.setProperty('--lane',COLORS[lane]);b.textContent=LABELS[lane];b.setAttribute('aria-label',`ฟันช่อง ${lane+1} ${LABELS[lane]}`);controls.append(b);
+    const b=document.createElement('button');b.type='button';b.style.setProperty('--lane',COLORS[lane]);b.textContent=LABELS[lane];b.setAttribute('aria-label',tr('play.lane', {n:lane+1, key:LABELS[lane]}));controls.append(b);
     ctx.listen(b,'pointerdown',e=>{if(e.button!==0)return;e.preventDefault();unlock();note(lane);});
     ctx.listen(b,'click',e=>{if(e.detail===0)note(lane);});
   }
-  else {controls.textContent='กดค้างแล้วลากเมาส์ / ลากนิ้วผ่านท่อนไม้ · ฟันให้ครบ 10 ชิ้น';}
+  else {controls.textContent=tr('play.swipe');}
   const xy=e=>{const r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height};};
   ctx.listen(canvas,'pointerdown',e=>{if(ctx.frozen()||e.button!==0||pointer!==null)return;
     if(!slicing){e.preventDefault();unlock();const p=xy(e),y=Math.max(30,Math.min(500,p.y*560));for(let lane=0;lane<5;lane++)if(p.x*1000>=laneX(lane,y)&&p.x*1000<laneX(lane+1,y)){note(lane);break;}return;}e.preventDefault();unlock();canvas.setPointerCapture(e.pointerId);pointer=e.pointerId;point=xy(e);});
@@ -58,8 +60,8 @@ export function mount(host,engine,ctx) {
   return {
     update(v,paused){
       if(paused)release();
-      hud.textContent=`⚔ ${v.hits}/10   ·   พลาด ${v.misses}/10   ·   ${Math.ceil((slicing?30:34)-v.time)} วิ`;
-      const msg=paused?'พักอยู่':v.feedback;if(msg!==lastMessage){status.textContent=msg;lastMessage=msg;}
+      hud.textContent=tr('play.score', {hits:v.hits, miss:v.misses, sec:Math.ceil((slicing?30:34)-v.time)});
+      const msg=paused?tr('play.rest'):v.feedback;if(msg!==lastMessage){status.textContent=tx(msg);lastMessage=msg;}
       for(const b of controls.querySelectorAll('button'))b.disabled=paused;
       c.clearRect(0,0,1000,560);
       if(backdrop.complete&&backdrop.naturalWidth){
@@ -103,7 +105,7 @@ export function mount(host,engine,ctx) {
         c.beginPath();c.moveTo(ax,ay);c.quadraticCurveTo(mx+nx*bend,my+ny*bend,bx,by);c.quadraticCurveTo(mx+nx*(bend-18),my+ny*(bend-18),ax,ay);c.closePath();c.fillStyle='#fff5c4';c.fill();
         c.strokeStyle='#ffc365';c.lineWidth=2;c.stroke();c.restore();
       }
-      if(paused){c.fillStyle='#100b18aa';c.fillRect(0,0,1000,560);c.fillStyle='#ffe7a1';c.font='700 36px Trirong, Georgia, serif';c.textAlign='center';c.fillText('พัก',500,280);}
+      if(paused){c.fillStyle='#100b18aa';c.fillRect(0,0,1000,560);c.fillStyle='#ffe7a1';c.font='700 36px Trirong, Georgia, serif';c.textAlign='center';c.fillText(tr('play.pause'),500,280);}
     },
     destroy(){release();audio?.close().catch(()=>{});host.classList.remove('sword-practice');}
   };

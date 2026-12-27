@@ -1641,6 +1641,62 @@ export default new Map([
     "Ready to fight"
   ],
   [
+    "เตรียมพร้อม",
+    "Get ready"
+  ],
+  [
+    "พลาด",
+    "Miss"
+  ],
+  [
+    "แม่นยำ!",
+    "Perfect!"
+  ],
+  [
+    "โดน!",
+    "Hit!"
+  ],
+  [
+    "ยังไม่ตรงจังหวะ",
+    "Off beat"
+  ],
+  [
+    "ลากผ่านท่อนไม้ที่ลอยขึ้นมา",
+    "Swipe through the rising logs"
+  ],
+  [
+    "ท่อนไม้หลุดไป",
+    "Missed a log"
+  ],
+  [
+    "ฟันโดน!",
+    "Slice!"
+  ],
+  [
+    "บันทึกไม่สำเร็จ · กรุณาลองอีกครั้ง / Could not save reward",
+    "Could not save your reward. Please try again."
+  ],
+  [
+    "เชือกเกี่ยวเท้า! / TRIPPED",
+    "TRIPPED!"
+  ],
+  [
+    "นับลมหายใจ",
+    "Count your breaths"
+  ],
+  [
+    "วงแสงทองขยายและหดช้า ๆ — วงจะเรืองเขียวเองตอนถึงจังหวะขยายสุด ให้แตะ \"แตะจังหวะ\" ตอนนั้น ให้ตรงจังหวะ 3 ครั้ง",
+    "Tap in rhythm when the expanding golden ring turns green. Hit the beat three times."
+  ],
+  [
+    "คุมไฟ",
+    "Fire control"
+  ],
+  [
+    "หัวไฟแกว่งซ้าย-ขวาตลอดเวลา — โซนจะเรืองเขียวเองตอนหัวไฟแกว่งเข้ามาพอดี ให้แตะ \"พัดไฟ\" ตอนนั้น ติดกันให้ครบตามจำนวนก่อนหมดเวลา",
+    "Tap Fan the fire when the flame enters the green zone. Complete the streak before time runs out."
+  ],
+  [
     "อ่านชื่อบนหมายทุกฉบับก่อนลงมือ",
     "Read the name on every warrant before acting"
   ],
@@ -1891,6 +1947,110 @@ export default new Map([
   [
     "ได้รับ",
     "Received"
+  ],
+  [
+    "คิวว่าง — โซนนี้สงบผิดปกติ",
+    "Queue empty — this zone is unusually quiet."
+  ],
+  [
+    "คิว {count}/{cap} ดวง",
+    "Queue {count}/{cap}"
+  ],
+  [
+    "ล้น {count} ดวง ระเบียบกำลังตก",
+    "Over capacity by {count}. Order is falling."
+  ],
+  [
+    " · เกินความจุแล้วระเบียบจะเริ่มตก",
+    " · Order falls when the queue exceeds capacity."
+  ],
+  [
+    " · 🔒 ตะราง {count}/{cap}",
+    " · 🔒 Holding Cells {count}/{cap}"
+  ],
+  [
+    "รอ {terms} วาระ",
+    "Turns waiting: {terms}"
+  ],
+  [
+    "↩️ ยังไม่สำนึก · กลับเข้าคิวก่อนเกิดใหม่",
+    "↩️ Unrepentant · Back in the queue before rebirth"
+  ],
+  [
+    "🔒 อยู่ในตะราง — ค่าข้าว {cost} เบี้ยต่อวาระ",
+    "🔒 In custody — Food costs {cost} coins per turn"
+  ],
+  [
+    "ขังมา {terms} วาระ",
+    "Turns in custody: {terms}"
+  ],
+  [
+    "🔓 เบิกตัวขึ้นแท่น",
+    "🔓 Bring to court"
+  ],
+  [
+    "🔒 หลังรับทัณฑ์ — {count} ดวง",
+    "🔒 Awaiting review after punishment · {count}"
+  ],
+  [
+    "นิราตรวจแล้ว: เข็ดแล้ว · รอส่งไปประตูสวรรค์",
+    "Nira’s review: Repentant · Awaiting transfer to Heaven’s Gate"
+  ],
+  [
+    "นิราตรวจแล้ว: ยังไม่เข็ด · รอส่งกลับคิว",
+    "Nira’s review: Unrepentant · Awaiting return to the queue"
+  ],
+  [
+    "อยู่ในตะราง · ตรวจได้อีก {terms} วาระ",
+    "In custody · Turns until review: {terms}"
+  ],
+  [
+    "อยู่ในตะราง · รอนิราตรวจ",
+    "In custody · Awaiting Nira’s review"
+  ],
+  [
+    "บุญตรวจแล้ว: กรรมคงเหลือ {karma} · รอส่ง{dest}",
+    "Boon’s review: {karma} karma remaining · Awaiting {dest}"
+  ],
+  [
+    "ไปเกิดใหม่",
+    "rebirth"
+  ],
+  [
+    "ขึ้นสวรรค์",
+    "ascent to Heaven"
+  ],
+  [
+    "อยู่ที่ประตูสวรรค์ · รอบุญตรวจ",
+    "At Heaven’s Gate · Awaiting Boon’s review"
+  ],
+  [
+    "\"บารมีเหลือเท่านี้ ถ้าหมดพ่อคงลงมาจัดการข้าเอง\"",
+    "“My authority is running low. If I lose it all, Father will come down here himself.”"
+  ],
+  [
+    "\"บัญชีของข้าหนาขึ้นทุกคดี... ทัณฑ์ที่เกินกรรมมันมาอยู่ที่ข้าจริง ๆ\"",
+    "“My ledger gets thicker with every case. Every punishment I overdo adds to my own karma…”"
+  ],
+  [
+    "\"คิวล้นขนาดนี้ ระเบียบไม่มีทางขึ้น ต้องรีบปิดคดี\"",
+    "“Order will never recover with a queue this long. I have to settle these cases quickly.”"
+  ],
+  [
+    "\"เปรตขึ้นมาอีกแล้ว ปล่อยไว้ระเบียบตกไปเรื่อย ๆ\"",
+    "“More hungry ghosts! If I ignore them, Order will keep falling.”"
+  ],
+  [
+    "\"เสบียงใกล้หมด ยมทูตที่กำลังทำงานอยู่จะเริ่มช้าลง\"",
+    "“We’re running low on food. The reapers on duty will start slowing down.”"
+  ],
+  [
+    "\"ห้าดาวมาสามครั้งแล้ว ตัดสินให้ตรงกรรมต่อไป EXP ถึงเกณฑ์ก็เลื่อนขั้นเอง\"",
+    "“Three five-star judgments already. Keep matching sentences to karma and I’ll rank up once I have enough EXP.”"
+  ],
+  [
+    "\"พิพากษาให้ตรงกรรม ไม่ใช่ให้แรงที่สุด — พ่อพูดไว้แบบนั้น\"",
+    "“Father always said, “Let the punishment fit the karma. Don’t just choose the harshest one.””"
   ],
   [
     "โซนนี้เดินเองได้",

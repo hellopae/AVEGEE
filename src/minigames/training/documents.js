@@ -1,3 +1,4 @@
+import { t as tr } from '../../i18n.js';
 // B8 sala → นิรา — Document sorting. Tap two neighbouring documents to swap them. Two sets in 45 s:
 //   set 1 = by number (1 → 6), set 2 = by category (● → ▲ → ■) and then by number inside a category.
 // Boards are made by scrambling the sorted order with a few adjacent swaps, so every board is solvable
@@ -78,20 +79,20 @@ export function mount(host, engine, ctx) {
     row.append(b);
     return { b, num, cat };
   });
-  const hint = el('p', { cls: 'tr-label', text: 'แตะเอกสารสองใบที่อยู่ติดกันเพื่อสลับ · Tap two neighbouring documents to swap them' });
+  const hint = el('p', { cls: 'tr-label', text: tr('play.swap') });
   host.replaceChildren(info, rule, row, hint);
   return {
     update(v, pause) {
-      info.textContent = pause ? 'หยุดพัก / Paused' : clockText(`ชุด / Set ${v.set}/${v.sets} · สลับ / Swaps ${v.swaps} (${v.minSwaps})`, v.seconds, v.time);
+      info.textContent = pause ? tr('play.paused') : clockText(tr('play.set', {n:v.set, total:v.sets, count:v.swaps, min:v.minSwaps}), v.seconds, v.time);
       rule.textContent = v.mode === 'number'
-        ? 'เรียงเลข น้อย → มาก / Sort by number, low → high'
-        : `เรียงหมวด ${CATEGORIES.join(' → ')} แล้วเลขน้อย → มาก / By category ${CATEGORIES.join(' → ')}, then number`;
+        ? tr('play.numbers')
+        : tr('play.category', {order:CATEGORIES.join(' → ')});
       v.docs.forEach((d, i) => {
         const x = buttons[i];
         x.num.textContent = String(d.n);
         x.cat.textContent = v.mode === 'category' ? CATEGORIES[d.c] : '';
         x.b.setAttribute('class', `tr-doc c${v.mode === 'category' ? d.c : 'x'}${i === v.selected ? ' sel' : ''}${d.right ? ' right' : ''}`);
-        x.b.setAttribute('aria-label', `เอกสาร ${d.n}${v.mode === 'category' ? ` หมวด ${CATEGORIES[d.c]}` : ''} / Document ${d.n}`);
+        x.b.setAttribute('aria-label', tr('play.doc', {n:d.n, group:v.mode === 'category' ? tr('play.group',{symbol:CATEGORIES[d.c]}) : ''}));
         x.b.setAttribute('aria-pressed', String(i === v.selected));
         x.b.disabled = pause;
       });

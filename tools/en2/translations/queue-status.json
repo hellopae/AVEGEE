@@ -1,0 +1,132 @@
+[
+  {
+    "id": "daf3d5c03e98a2659db5",
+    "th": "คิวว่าง — โซนนี้สงบผิดปกติ",
+    "en": "Queue empty — this zone is unusually quiet."
+  },
+  {
+    "id": "442868801a6f69204815",
+    "th": "คิว {count}/{cap} ดวง",
+    "en": "Queue {count}/{cap}"
+  },
+  {
+    "id": "a18822598e3e1175a859",
+    "th": "ล้น {count} ดวง ระเบียบกำลังตก",
+    "en": "Over capacity by {count}. Order is falling."
+  },
+  {
+    "id": "244b424738cea80eba03",
+    "th": " · เกินความจุแล้วระเบียบจะเริ่มตก",
+    "en": " · Order falls when the queue exceeds capacity."
+  },
+  {
+    "id": "7ca45e040b5f4963758d",
+    "th": " · 🔒 ตะราง {count}/{cap}",
+    "en": " · 🔒 Holding Cells {count}/{cap}"
+  },
+  {
+    "id": "74b28b8c41584f9837c2",
+    "th": "รอ {terms} วาระ",
+    "en": "Turns waiting: {terms}"
+  },
+  {
+    "id": "32a1d0c8ec66deed8181",
+    "th": "↩️ ยังไม่สำนึก · กลับเข้าคิวก่อนเกิดใหม่",
+    "en": "↩️ Unrepentant · Back in the queue before rebirth"
+  },
+  {
+    "id": "6c5ac56b0edb94b8867e",
+    "th": "🔒 อยู่ในตะราง — ค่าข้าว {cost} เบี้ยต่อวาระ",
+    "en": "🔒 In custody — Food costs {cost} coins per turn"
+  },
+  {
+    "id": "329cf5374b98f49b1d1e",
+    "th": "ขังมา {terms} วาระ",
+    "en": "Turns in custody: {terms}"
+  },
+  {
+    "id": "12c75d727bd75ce4f01c",
+    "th": "🔓 เบิกตัวขึ้นแท่น",
+    "en": "🔓 Bring to court"
+  },
+  {
+    "id": "41d02a093b3c62c59b91",
+    "th": "🔒 หลังรับทัณฑ์ — {count} ดวง",
+    "en": "🔒 Awaiting review after punishment · {count}"
+  },
+  {
+    "id": "3366c0fcb021ac1a60a6",
+    "th": "นิราตรวจแล้ว: เข็ดแล้ว · รอส่งไปประตูสวรรค์",
+    "en": "Nira’s review: Repentant · Awaiting transfer to Heaven’s Gate"
+  },
+  {
+    "id": "26eb7ca5f8888ffd6de3",
+    "th": "นิราตรวจแล้ว: ยังไม่เข็ด · รอส่งกลับคิว",
+    "en": "Nira’s review: Unrepentant · Awaiting return to the queue"
+  },
+  {
+    "id": "5f604bb15ae23a77f69b",
+    "th": "อยู่ในตะราง · ตรวจได้อีก {terms} วาระ",
+    "en": "In custody · Turns until review: {terms}"
+  },
+  {
+    "id": "82f346238d930ecb77c2",
+    "th": "อยู่ในตะราง · รอนิราตรวจ",
+    "en": "In custody · Awaiting Nira’s review"
+  },
+  {
+    "id": "04c08603d8a3e6006a86",
+    "th": "บุญตรวจแล้ว: กรรมคงเหลือ {karma} · รอส่ง{dest}",
+    "en": "Boon’s review: {karma} karma remaining · Awaiting {dest}"
+  },
+  {
+    "id": "adf1a57213cb5061eab2",
+    "th": "ไปเกิดใหม่",
+    "en": "rebirth"
+  },
+  {
+    "id": "1044944a8bb16e6b7d69",
+    "th": "ขึ้นสวรรค์",
+    "en": "ascent to Heaven"
+  },
+  {
+    "id": "6ecbe41623d7abfbbc7a",
+    "th": "อยู่ที่ประตูสวรรค์ · รอบุญตรวจ",
+    "en": "At Heaven’s Gate · Awaiting Boon’s review"
+  },
+  {
+    "id": "5cf0d2375777bdce33d6",
+    "th": "\"บารมีเหลือเท่านี้ ถ้าหมดพ่อคงลงมาจัดการข้าเอง\"",
+    "en": "“My authority is running low. If I lose it all, Father will come down here himself.”"
+  },
+  {
+    "id": "d005debf7de0b6510d3b",
+    "th": "\"บัญชีของข้าหนาขึ้นทุกคดี... ทัณฑ์ที่เกินกรรมมันมาอยู่ที่ข้าจริง ๆ\"",
+    "en": "“My ledger gets thicker with every case. Every punishment I overdo adds to my own karma…”"
+  },
+  {
+    "id": "414e4e11835991139a44",
+    "th": "\"คิวล้นขนาดนี้ ระเบียบไม่มีทางขึ้น ต้องรีบปิดคดี\"",
+    "en": "“Order will never recover with a queue this long. I have to settle these cases quickly.”"
+  },
+  {
+    "id": "c5ed97576583359d157e",
+    "th": "\"เปรตขึ้นมาอีกแล้ว ปล่อยไว้ระเบียบตกไปเรื่อย ๆ\"",
+    "en": "“More hungry ghosts! If I ignore them, Order will keep falling.”"
+  },
+  {
+    "id": "08d63cd6cebad179481a",
+    "th": "\"เสบียงใกล้หมด ยมทูตที่กำลังทำงานอยู่จะเริ่มช้าลง\"",
+    "en": "“We’re running low on food. The reapers on duty will start slowing down.”"
+  },
+  {
+    "id": "50c8db6eef84bf644c49",
+    "th": "\"ห้าดาวมาสามครั้งแล้ว ตัดสินให้ตรงกรรมต่อไป EXP ถึงเกณฑ์ก็เลื่อนขั้นเอง\"",
+    "en": "“Three five-star judgments already. Keep matching sentences to karma and I’ll rank up once I have enough EXP.”"
+  },
+  {
+    "id": "951d86f00bb0d425f11e",
+    "th": "\"พิพากษาให้ตรงกรรม ไม่ใช่ให้แรงที่สุด — พ่อพูดไว้แบบนั้น\"",
+    "en": "“Father always said, “Let the punishment fit the karma. Don’t just choose the harshest one.””"
+  }
+]

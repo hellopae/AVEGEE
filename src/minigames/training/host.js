@@ -1,3 +1,4 @@
+import { t as tr } from '../../i18n.js';
 import { TRAINING_GAMES, createTrainingGame } from './index.js?v=minigame-review-20261011-fire-theme-v2';
 import { runPanel } from './panel-host.js?v=minigame-review-20261011-fire-theme-v2';
 import { drawYamaSword, drawYamaSwordIdle, SWORD_DURATION_MS } from '../../yama-sword.js?v=20261009-f2-merge-f3-f4-sala-books';
@@ -11,17 +12,17 @@ export function runTraining(host, { station, session, paused, alive, onResult, o
   let stopped = false, frame = 0, previous = null;
   const controller = new AbortController();
   const text = document.createElement('p'); text.setAttribute('aria-live', 'polite');
-  const gauge = document.createElement('progress'); gauge.max = 100; gauge.setAttribute('aria-label', 'พลัง / Power');
+  const gauge = document.createElement('progress'); gauge.max = 100; gauge.setAttribute('aria-label', tr('play.power'));
   const action = document.createElement('button'); action.type = 'button';
   action.className = 'gold training-action'; action.style.touchAction = 'none';
   action.style.minHeight = '100px'; action.style.fontSize = '1.2rem';
   gauge.style.width = '100%'; gauge.style.height = '24px';
-  const cool = document.createElement('button'); cool.type = 'button'; cool.textContent = '− ลดไฟ / Cool'; cool.style.minHeight = '48px';
+  const cool = document.createElement('button'); cool.type = 'button'; cool.textContent = tr('play.cool'); cool.style.minHeight = '48px';
   host.replaceChildren(text, gauge, action);
   let swordCanvas = null, swordAt = -Infinity;
   if (station === 'dab' && heroStyle) {
     swordCanvas = document.createElement('canvas'); swordCanvas.width = 360; swordCanvas.height = 240;
-    swordCanvas.className = 'training-sword-animation'; swordCanvas.setAttribute('aria-label', 'ยมบาทน้อยฝึกฟันดาบ');
+    swordCanvas.className = 'training-sword-animation'; swordCanvas.setAttribute('aria-label', tr('play.training'));
     Object.assign(swordCanvas.style, { display:'block', maxWidth:'100%', height:'180px', flex:'0 0 auto', margin:'0 auto', objectFit:'contain' });
     host.insertBefore(swordCanvas, action);
   }
@@ -63,8 +64,8 @@ export function runTraining(host, { station, session, paused, alive, onResult, o
     }
     action.disabled = cool.disabled = pause;
     gauge.value = v.kind === 'fire' ? v.heat : v.kind === 'stone' ? v.lift : v.green ? 100 : 0;
-    text.textContent = pause ? 'หยุดพัก / Paused' : `${Math.ceil(30 - v.time)}s · ${v.kind === 'fire' ? `🔥 ${Math.round(v.heat)} / 40–60` : `${v.round}/${v.rounds} · ✓ ${v.successes}${v.kind === 'stone' ? ` · ${Math.round(v.lift)} / 55–75` : ''}`}`;
-    action.textContent = v.kind === 'fire' ? '+ พัดไฟ / Fan' : v.kind === 'stone' ? '🗿 กดค้าง / Hold' : v.decoy ? '× เป้าหลอก / Decoy' : '⚔️ แตะเพื่อฟัน / Strike';
+    text.textContent = pause ? tr('play.paused') : `${Math.ceil(30 - v.time)}s · ${v.kind === 'fire' ? `🔥 ${Math.round(v.heat)} / 40–60` : `${v.round}/${v.rounds} · ✓ ${v.successes}${v.kind === 'stone' ? ` · ${Math.round(v.lift)} / 55–75` : ''}`}`;
+    action.textContent = v.kind === 'fire' ? tr('play.fan') : v.kind === 'stone' ? tr('play.lift') : v.decoy ? tr('play.decoy') : tr('play.strike');
     action.style.background = v.green && !v.decoy ? '#247747' : '#674b38';
     if (v.done) {
       const score = engine.score();

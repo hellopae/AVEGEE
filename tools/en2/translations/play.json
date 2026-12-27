@@ -1,0 +1,72 @@
+[
+  {
+    "id": "4d33f4fece0e4ad79e3a",
+    "th": "เตรียมพร้อม",
+    "en": "Get ready"
+  },
+  {
+    "id": "31cc484912d066416c90",
+    "th": "พลาด",
+    "en": "Miss"
+  },
+  {
+    "id": "a36c2e99989cf820e121",
+    "th": "แม่นยำ!",
+    "en": "Perfect!"
+  },
+  {
+    "id": "982578d1f25227b51302",
+    "th": "โดน!",
+    "en": "Hit!"
+  },
+  {
+    "id": "f8995f3f6aded74562da",
+    "th": "ยังไม่ตรงจังหวะ",
+    "en": "Off beat"
+  },
+  {
+    "id": "150c9bcc6185d475c314",
+    "th": "ลากผ่านท่อนไม้ที่ลอยขึ้นมา",
+    "en": "Swipe through the rising logs"
+  },
+  {
+    "id": "32e2e206d1b25bfbed13",
+    "th": "ท่อนไม้หลุดไป",
+    "en": "Missed a log"
+  },
+  {
+    "id": "198ee68e06a78e10e4c1",
+    "th": "ฟันโดน!",
+    "en": "Slice!"
+  },
+  {
+    "id": "247253c82cb54783fdee",
+    "th": "บันทึกไม่สำเร็จ · กรุณาลองอีกครั้ง / Could not save reward",
+    "en": "Could not save your reward. Please try again."
+  },
+  {
+    "id": "a8e10419abd48fdcefe8",
+    "th": "เชือกเกี่ยวเท้า! / TRIPPED",
+    "en": "TRIPPED!"
+  },
+  {
+    "id": "a6fdb5e5f24e240427be",
+    "th": "นับลมหายใจ",
+    "en": "Count your breaths"
+  },
+  {
+    "id": "bef0e815d03c97a667e8",
+    "th": "วงแสงทองขยายและหดช้า ๆ — วงจะเรืองเขียวเองตอนถึงจังหวะขยายสุด ให้แตะ \"แตะจังหวะ\" ตอนนั้น ให้ตรงจังหวะ 3 ครั้ง",
+    "en": "Tap in rhythm when the expanding golden ring turns green. Hit the beat three times."
+  },
+  {
+    "id": "68dc2289704454506849",
+    "th": "คุมไฟ",
+    "en": "Fire control"
+  },
+  {
+    "id": "6632233b31220d3f6534",
+    "th": "หัวไฟแกว่งซ้าย-ขวาตลอดเวลา — โซนจะเรืองเขียวเองตอนหัวไฟแกว่งเข้ามาพอดี ให้แตะ \"พัดไฟ\" ตอนนั้น ติดกันให้ครบตามจำนวนก่อนหมดเวลา",
+    "en": "Tap Fan the fire when the flame enters the green zone. Complete the streak before time runs out."
+  }
+]

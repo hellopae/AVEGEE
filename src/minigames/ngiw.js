@@ -1,3 +1,4 @@
+import { t as tr } from '../i18n.js';
 // src/minigames/ngiw.js — ดงต้นงิ้ว: "เก็บหนามที่เคยทิ่ม" (ชุดที่ 9 คุณเป้ 24 ก.ย. 2569)
 // ที่มา: Minnie 5B (Output/Minnie/2026-09-18-avegee-station-minigames.md)
 import { el, lerpByLevel, rafLoop } from './util.js';
@@ -16,7 +17,7 @@ export default {
 
     const wrap = el('div', 'mg-ngiw');
     const stage = el('div', 'mg-ngiw-stage');
-    const count = el('div', 'mg-ngiw-count', `เก็บแล้ว 0/${NEED}`);
+    const count = el('div', 'mg-ngiw-count', `${tr('play.collected')} 0/${NEED}`);
     const bar = el('div', 'mg-bar'); const fill = el('div', 'mg-bar-fill'); bar.appendChild(fill);
     wrap.append(stage, count, bar);
     host.appendChild(wrap);
@@ -37,7 +38,7 @@ export default {
         b.remove();
         thorns = thorns.filter(t => t !== rec);
         got++;
-        count.textContent = `เก็บแล้ว ${got}/${NEED}`;
+        count.textContent = `${tr('play.collected')} ${got}/${NEED}`;
         if (got >= NEED) finish(true);
       };
       stage.appendChild(b);

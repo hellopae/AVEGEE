@@ -1,3 +1,4 @@
+import { t as tr } from '../../i18n.js';
 // B8 sawan → บุญ — Breathing training. Hold while the circle breathes in, release when it breathes out; 8 breaths, 32 s.
 // A round counts when BOTH the press (near the start of the inhale) and the release (near the start of the exhale)
 // land within TOLERANCE seconds of the cue. Score rewards accuracy; 6 of 8 rounds must count.
@@ -50,7 +51,7 @@ export function mount(host, engine, ctx) {
   ring.append(orb);
   const dots = Array.from({ length: ROUNDS }, () => el('span', { cls: 'tr-dot', text: '○' }));
   const row = el('div', { cls: 'tr-dots', attrs: { 'aria-hidden': 'true' } }, ...dots);
-  const hold = el('button', { type: 'button', cls: 'tr-hold', text: '💨 กดค้าง / Hold' });
+  const hold = el('button', { type: 'button', cls: 'tr-hold', text: tr('play.hold') });
   hold.style.touchAction = 'none';
   host.replaceChildren(info, cue, ring, row, hold);
   ctx.listen(hold, 'pointerdown', e => { e.preventDefault(); hold.setPointerCapture?.(e.pointerId); ctx.input('hold'); });
@@ -63,9 +64,9 @@ export function mount(host, engine, ctx) {
       const scale = .3 + .7 * v.progress;
       orb.style.transform = `scale(${scale.toFixed(3)})`;
       ring.setAttribute('class', `tr-breath-ring ${v.phase}${v.holding ? ' holding' : ''}`);
-      cue.textContent = pause ? 'หยุดพัก / Paused'
-        : v.phase === 'ready' ? 'เตรียมหายใจ / Get ready'
-        : v.phase === 'in' ? 'หายใจเข้า — กดค้าง / Breathe in — hold' : 'หายใจออก — ปล่อย / Breathe out — release';
+      cue.textContent = pause ? tr('play.paused')
+        : v.phase === 'ready' ? tr('play.ready')
+        : v.phase === 'in' ? tr('play.inhale') : tr('play.exhale');
       info.textContent = clockText(`${v.round}/${v.rounds} · ✓ ${v.successes}/${NEED}`, v.seconds, v.time);
       v.results.forEach((r, i) => {
         const missed = r == null && v.time > cueStart(i) + INHALE + TOLERANCE;
@@ -112,7 +113,7 @@ export function mountMeditation(host,engine,ctx) {
   const info = el('p',{cls:'tr-info'});
   const wave = el('div',{cls:'meditation-wave'});
   const ring = el('div',{cls:'tr-breath-ring meditation-ring'},wave);
-  const tap = el('button',{type:'button',cls:'tr-hold',text:'พุทโธ'});
+  const tap = el('button',{type:'button',cls:'tr-hold',text:tr('play.buddho')});
   const cue = el('p',{cls:'tr-cue'});
   host.replaceChildren(info,ring,cue,tap);
   ctx.listen(tap,'pointerdown',e=>{
@@ -131,13 +132,13 @@ export function mountMeditation(host,engine,ctx) {
     const pose = Math.round(11 * (.5 - .5 * Math.cos(Math.PI * breath)));
     ctx.art?.breathPose?.(pose);
     tap.classList.toggle('ready',v.aligned && !paused && !v.attempted);
-    const hint = paused ? 'พัก' : v.attempted || v.scale < .4 ? 'รอรอบถัดไป'
-      : v.aligned ? (v.holding ? 'ปล่อยเลย' : 'กดเลย')
-      : v.holding ? 'กดค้างไว้' : 'กดค้าง แล้วปล่อยเมื่อวงทับกัน';
+    const hint = paused ? tr('play.pause') : v.attempted || v.scale < .4 ? tr('play.wait')
+      : v.aligned ? (v.holding ? tr('play.release') : tr('play.press'))
+      : v.holding ? tr('play.keep') : tr('play.align');
     if (cue.textContent !== hint) cue.textContent = hint;
     tap.setAttribute('aria-pressed',String(v.holding));
     wave.style.transform = 'scale('+v.scale+')';
-    info.textContent = clockText('กำหนดลมหายใจ '+v.hits+'/5',v.seconds,v.time);
+    info.textContent = clockText(tr('play.breath')+v.hits+'/5',v.seconds,v.time);
     tap.setAttribute('aria-disabled',String(paused || v.attempted));
   }};
 }

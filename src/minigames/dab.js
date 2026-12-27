@@ -1,3 +1,4 @@
+import { t as tr } from '../i18n.js';
 // src/minigames/dab.js — ป่าดาบอสิปัตตะ: "หลบใบดาบ" (ชุดที่ 9 คุณเป้ 24 ก.ย. 2569)
 // ที่มา: Minnie 3A (Output/Minnie/2026-09-18-avegee-station-minigames.md)
 import { el, lerpByLevel, rafLoop } from './util.js';
@@ -20,12 +21,12 @@ export default {
     const player = el('div', 'mg-dab-player', '👑');
     stage.appendChild(player);
     const ctrl = el('div', 'mg-dab-ctrl');
-    ['⬅ ซ้าย', '⏺ กลาง', 'ขวา ➡'].forEach((label, i) => {
+    [tr('play.left'), tr('play.centre'), tr('play.right')].forEach((label, i) => {
       const b = el('button', 'mg-dab-btn', label);
       b.onclick = () => { lane = i; player.style.left = `${((i + 0.5) / LANES) * 100}%`; player.dataset.lane = String(i); };
       ctrl.appendChild(b);
     });
-    const hitsEl = el('div', 'mg-dab-hits', `โดนแล้ว 0/${MAX_HITS + 1}`);
+    const hitsEl = el('div', 'mg-dab-hits', `${tr('play.hits')} 0/${MAX_HITS + 1}`);
     const bar = el('div', 'mg-bar'); const fill = el('div', 'mg-bar-fill'); bar.appendChild(fill);
     wrap.append(stage, ctrl, hitsEl, bar);
     host.appendChild(wrap);
@@ -60,7 +61,7 @@ export default {
           b.resolved = true;
           if (b.lane === lane) {
             hits++;
-            hitsEl.textContent = `โดนแล้ว ${hits}/${MAX_HITS + 1}`;
+            hitsEl.textContent = `${tr('play.hits')} ${hits}/${MAX_HITS + 1}`;
             stage.classList.add('hit'); setTimeout(() => stage.classList.remove('hit'), 150);
             if (hits > MAX_HITS) { finish(false); return; }
           }

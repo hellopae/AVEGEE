@@ -322,7 +322,7 @@ const townZoomControl=bindMapZoom({less:townZoomLess,more:townZoomMore,overview:
   levels:()=>MAP_ZOOM_LEVELS,level:mapCam.level,onChange:level=>{mapCam.level=level;if(mapCam.full)setFullMap(false);}});
 function setMapZoom(level){townZoomControl.set(level);}
 const fullMapClose=document.createElement('button');
-fullMapClose.type='button';fullMapClose.id='town-full-close';fullMapClose.hidden=true;fullMapClose.textContent='ปิด';fullMapClose.setAttribute('aria-label','ปิดแผนที่เต็ม');
+fullMapClose.type='button';fullMapClose.id='town-full-close';fullMapClose.hidden=true;fullMapClose.textContent=t('room.close');fullMapClose.setAttribute('aria-label',getLang()==='en'?'Close full map':'ปิดแผนที่เต็ม');
 function setFullMap(on){
   on=!!on&&started&&!g.mapTravel;
   if(mapCam.full===on)return;
@@ -642,7 +642,7 @@ function drawRes() {
     ${g.mobs.length ? `<span class="chip mob-warn">👹 <b>${g.mobs.length}</b></span>` : ''}`;
   $('#res').querySelectorAll('[data-ex]').forEach(el => el.onclick = () => explainBar(el.dataset.ex));
   drawTeamHud();
-  $('#tickinfo').textContent = `วาระที่ ${g.tick} · ตรวจการรอบหน้าอีก ${g.nextKpi} วาระ · ผ่านแล้ว ${g.kpiPassed}/${BAL.kpiWin}`;
+  $('#tickinfo').textContent = getLang()==='en' ? `Turn ${g.tick} · Turns until inspection: ${g.nextKpi} · Passed ${g.kpiPassed}/${BAL.kpiWin}` : `วาระที่ ${g.tick} · ตรวจการรอบหน้าอีก ${g.nextKpi} วาระ · ผ่านแล้ว ${g.kpiPassed}/${BAL.kpiWin}`;
 }
 
 /** ข้อ D.4 — การ์ดยมบาทน้อยมุมซ้ายล่าง: รูป + ยศ(ดาว) + แถบบารมี + ชื่อ
@@ -1061,7 +1061,7 @@ function sideBody() {
     }).join('');
     return profile('hero-yama', 'ยมบาท (ตัวท่าน)', `ขั้น ${g.level}/${LEVELS.length} · ${LEVELS[g.level - 1].name}`,
         `ลูกของพญายม ถูกส่งมาคุมโซนสุวรรณภูมิ · ปิดคดีแล้ว ${g.casesDone} เรื่อง`)
-      + think(meThought())
+      + think(tx(meThought()))
       + kv([`❤️ บารมี ${Math.round(g.hp)}/${g.hpMax}`, `☠️ กรรม ${g.karma.toFixed(1)}`,
             `⚔️ พลังโจมตี ${BATTLE.atk[0]}-${BATTLE.atk[1]}`,
             `⭐ ห้าดาว ${g.star5}`, `📁 เฉลี่ย ${g.casesDone ? Math.round(g.scoreSum / g.casesDone) : 0}`,
@@ -4479,7 +4479,14 @@ function openStoryNotice(id) {
 }
 
 function eventLogText(line) {
-  if (getLang()!=='en' || !line?.startsWith('⚖️ ')) return tx(line);
+  if (getLang()!=='en') return line;
+  if (line === '🎁 ได้กล่องยา +1') return `🎁 Received ${t('g1.health.name')} +1`;
+  const warning = line?.match(/^⚠️ (.+)ตักเตือนเรื่องคิวล้น ([(][0-9]+\/[0-9]+[)]) — ระเบียบถูกยกให้ตั้งหลักใหม่$/);
+  if (warning) {
+    const zone = Object.keys(HEAD_NAME_EN).find(z => authorityOf(z).title === warning[1]);
+    if (zone) return `⚠️ ${HEAD_NAME_EN[zone]} warns of queue overflow ${warning[2]} — Order restored to help you recover`;
+  }
+  if (!line?.startsWith('⚖️ ')) return tx(line);
   const [label,station] = line.slice('⚖️ '.length).split(' · ');
   const choice = SITA.hearing.choices.find(c=>c.label===label);
   return choice ? '⚖️ '+choice.labelEn+(station?' · '+tx(station):'') : tx(line);
@@ -8767,7 +8774,7 @@ function drillResultHtml(k, {prize, message}, completed) {
     if (art) row = `<div class="reward-row">${art}<span><b>${esc(label)}</b><small>${esc(detail)}</small></span><span class="amt">${amount}</span></div>`;
   }
   const caption = (completed && k === 'sawan' ? '5/5 · ' : '') + (prize && row
-    ? (en ? 'Rewards earned' : 'รางวัลที่ได้รับ') : message || (en ? 'You can try again' : 'ลองอีกครั้งได้'));
+    ? (en ? 'Rewards earned' : 'รางวัลที่ได้รับ') : tx(message) || (en ? 'You can try again' : 'ลองอีกครั้งได้'));
   return `<section class="drill-result reward-world-panel">
     <div role="status"><header class="reward-heading">
       <img class="reward-glow" src="img/ui/result-glow-v1.webp?v=dr1b1-icons" alt="">
@@ -9292,7 +9299,7 @@ function openStation(k, emergency = false, atPractice = false) {
     const pause=document.createElement('button');
     pause.type='button';pause.textContent=tx('พัก / Pause');pause.hidden=true;
     ov.querySelector('.mg-head').prepend(pause);
-    pause.onclick=()=>{paused=!paused;pause.textContent=paused?'เล่นต่อ / Resume':tx('พัก / Pause');};
+    pause.onclick=()=>{paused=!paused;pause.textContent=paused?tx('เล่นต่อ / Resume'):tx('พัก / Pause');};
     const alive=()=>!closed&&mine()&&zone===g.zone&&g.stations.includes(station);
     let rising=false;
     const unlock=()=>{
@@ -10349,6 +10356,21 @@ g.onChange = () => {
   // คิวล้นจนระเบียบหมด — เตือนก่อนสามครั้ง พร้อมบอกวิธีแก้ให้ผู้เล่นใหม่
   if (g.pendingOrderWarn) {
     const w = g.pendingOrderWarn; g.pendingOrderWarn = null;
+    if (getLang() === 'en') {
+      const head = HEAD_NAME_EN[g.zone] || HEAD_NAME_EN.th;
+      const lines = [
+        `${head} looks down from the throne. “The queue grows longer every turn. Have you noticed?”`,
+        '“I have warned you once already.” He does not turn to look at you.',
+        '“One more time and I will take over.” This time, he rises from the throne.'
+      ];
+      const remaining = w.of - w.n;
+      const reminder = remaining > 0
+        ? `Order has been restored to give you time to recover. ${remaining} more warning${remaining === 1 ? '' : 's'} left.`
+        : '“No more warnings. Next time I will come down myself.”';
+      bossModal(`Queue overflow warning ${w.n}/${w.of}`,
+        `${lines[w.n-1] || lines[0]}\n\nClear the queue by issuing warrants and sending souls to stations. If the stations are full, build more or use the Holding Cells. Match each sentence to the soul’s karma to restore Order.\n\n${reminder}`, 'Understood');
+      return;
+    }
     bossModal(`ตักเตือนเรื่องคิวล้น ${w.n}/${w.of}`,
       `${w.text}\n\n${ORDER_WARN.how}\n\n` +
       (w.n < w.of ? `ระเบียบถูกยกให้ตั้งหลักใหม่แล้ว — เหลือโอกาสอีก ${w.of - w.n} ครั้ง`
@@ -10357,6 +10379,13 @@ g.onChange = () => {
   }
   if (g.pendingKpi) {
     const k = g.pendingKpi; g.pendingKpi = null;
+    if (getLang() === 'en') {
+      const scores = `Order ${Math.round(g.order)}. Average score ${k.avg}.`;
+      bossModal(k.pass ? 'Inspection passed' : 'Inspection failed', k.pass
+        ? `“${scores} … Acceptable.” He says nothing more. You have passed ${g.kpiPassed} of 3 inspections.`
+        : `“${scores}” He reads out the numbers slowly, one by one, then falls silent.`, 'Understood');
+      return;
+    }
     bossModal(k.pass ? 'ตรวจการ — ผ่าน' : 'ตรวจการ — ไม่ผ่าน',
       k.pass
         ? `"ระเบียบ ${Math.round(g.order)} คะแนนเฉลี่ย ${k.avg} ... พอใช้ได้" ท่านพูดแค่นั้นแล้วก็เงียบ — ผ่านแล้ว ${g.kpiPassed} จาก 3 รอบ`

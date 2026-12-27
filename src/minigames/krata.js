@@ -1,3 +1,4 @@
+import { t as tr } from '../i18n.js';
 // src/minigames/krata.js — กระทะทองแดง: "คุมไฟ" (ชุดที่ 9 คุณเป้ 24 ก.ย. 2569)
 // ที่มา: Minnie 2A (Output/Minnie/2026-09-18-avegee-station-minigames.md)
 //
@@ -35,8 +36,8 @@ export default {
     const marker = el('div', 'mg-krata-marker', '🔥');
     track.append(zone, marker);
     const totalBar = el('div', 'mg-bar'); const totalFill = el('div', 'mg-bar-fill'); totalBar.appendChild(totalFill);
-    const hint = el('div', 'mg-krata-hint', `ติดต่อกัน 0/${NEED}`);
-    const hit = el('button', 'gold mg-krata-hit', '🍃 พัดไฟ');
+    const hint = el('div', 'mg-krata-hint', `${tr('play.streak')} 0/${NEED}`);
+    const hit = el('button', 'gold mg-krata-hit', tr('play.fire'));
     wrap.append(track, totalBar, hint, hit);
     host.appendChild(wrap);
 
@@ -50,11 +51,11 @@ export default {
       if (done) return;
       const dist = Math.abs(pos - 0.5);
       if (dist <= zoneHalf) {
-        streak++; hint.textContent = `✅ โดน! ติดต่อกัน ${streak}/${NEED}`;
+        streak++; hint.textContent = `${tr('play.combo')} ${streak}/${NEED}`;
         marker.classList.add('good'); setTimeout(() => marker.classList.remove('good'), 160);
         if (streak >= NEED) { finish(true); return; }
       } else {
-        streak = 0; hint.textContent = `❌ พลาด — ติดต่อกัน 0/${NEED}`;
+        streak = 0; hint.textContent = `${tr('play.reset')} 0/${NEED}`;
         marker.classList.add('bad'); setTimeout(() => marker.classList.remove('bad'), 160);
       }
     };

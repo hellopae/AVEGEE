@@ -1,3 +1,4 @@
+import { tx } from '../story-en.js';
 import {zoneClaimed,itemRewardText} from '../station-mastery.js';
 import { t } from '../i18n.js';
 import { stokePosition, stokeHit, trainingRadius, trainingHit, trainingFar, TRAINING_RESET, FIRE_MAX_LEVEL, FIRE_BONUS_PER_LEVEL } from '../krata-control.js';
@@ -150,7 +151,7 @@ export function runKrataQte(host, {g, st, room, training=false, alive, onClose, 
       card.append(b,progress);
       if (why || zoneClaimed(g,'fire') || state.level >= FIRE_MAX_LEVEL) {
         const status=document.createElement('small');
-        status.textContent=why ? t(why) : itemRewardText;
+        status.textContent=why ? t(why) : tx(itemRewardText);
         card.append(status);
       }
       choices.append(card);

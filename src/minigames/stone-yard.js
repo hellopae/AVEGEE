@@ -1,3 +1,4 @@
+import { t as tr } from '../i18n.js';
 import { makePowerControl } from './lan-controls.js';
 import { drawContactShadow } from '../scene-style.js';
 
@@ -41,7 +42,7 @@ function pose(v) {
 
 export function stonePanel(host,engine,ctx) {
   const canvas=document.createElement('canvas'),status=document.createElement('p');
-  const power=makePowerControl('ระยะเดินขนหิน');
+  const power=makePowerControl(tr('play.walk'));
   const {button}=power;
   canvas.className='lan-carry-canvas';
   canvas.setAttribute('aria-hidden','true');
@@ -91,8 +92,8 @@ export function stonePanel(host,engine,ctx) {
         g.font=`700 ${Math.max(12,Math.round(size*.19))}px Trirong, Georgia, serif`;   // FB12-MG2: the game's title face
         g.textAlign='center';g.textBaseline='top';
         g.lineWidth=3;g.lineJoin='round';g.strokeStyle='#23140e';g.fillStyle='#ffe2a7';
-        g.strokeText('จุดวางหิน',dropCenter,labelY);
-        g.fillText('จุดวางหิน',dropCenter,labelY);
+        g.strokeText(tr('play.drop'),dropCenter,labelY);
+        g.fillText(tr('play.drop'),dropCenter,labelY);
         g.restore();
       }
       for(let i=0;i<v.placed;i++) drawRock(dropSpots[i],floorEnd);
@@ -112,8 +113,8 @@ export function stonePanel(host,engine,ctx) {
       }
     }
     power.update(v.placed===3 ? 100 : v.distance*100);
-    status.textContent='วางหิน '+v.placed+'/3 · '+Math.ceil(v.seconds-v.time)+' วินาที';
-    button.textContent=({pick:'หยิบ',lifting:'กำลังยก',hold:'ก้าว',walking:'กำลังก้าว',place:'วาง',lowering:'กำลังวาง'})[v.phase];
+    status.textContent=tr('play.stones', {n:v.placed, sec:Math.ceil(v.seconds-v.time)});
+    button.textContent=({pick:tr('play.pick'),lifting:tr('play.lifting'),hold:tr('play.step'),walking:tr('play.walking'),place:tr('play.place'),lowering:tr('play.lower')})[v.phase];
     button.setAttribute('aria-disabled',String(paused||['lifting','walking','lowering'].includes(v.phase)));
   }};
 }

@@ -1,3 +1,4 @@
+import { t as tr } from '../i18n.js';
 import {stoneYard,stonePanel} from './stone-yard.js';
 import * as mirror from './training/mirror.js';
 import * as breath from './training/breath.js';
@@ -153,7 +154,7 @@ function exercisePanel(host,engine,ctx){
       const near=Math.abs(Math.atan2(Math.sin(angle),Math.cos(angle)))<=WINDOW*2*Math.PI/BEAT && v.time>=FIRST-WINDOW;
       const words=tx(stumbling?'เชือกเกี่ยวเท้า! / TRIPPED':near?'กระโดด! / JUMP!':'เตรียม / READY'), mood=stumbling?'tripped':near?'jump':'ready';
       if(cue.textContent!==words){cue.textContent=words;cue.dataset.cue=mood;}
-      status.textContent=tx('โดดพร้อมกัน / In sync '+Math.min(v.hits,7)+'/7');   // FB12B-X2: 7 passes; beats landed after that do not count past the target
+      status.textContent=tr('play.sync', {n:Math.min(v.hits,7)});   // FB12B-X2: 7 passes; beats landed after that do not count past the target
     status.textContent+=' · '+Math.ceil(v.seconds-v.time)+' s';button.disabled=paused;
   }};
 }

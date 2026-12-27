@@ -566,6 +566,13 @@ const TAIL = '(?:ครับ|ค่ะ|เจ้าค่ะ)?';
 
 /** Sentences the game puts together. Each returns null when a piece has no English, so a line is never half translated. */
 const PATTERNS = [
+  [/^🎮 (.+) — ชนะมินิเกม เร่งการทำงานขึ้นขั้น (\d+)$/, ([,station,n]) => `🎮 ${tx(station)} — Won! Work speed increased to level ${n}`],
+  [/^🎮 (.+) — ชนะมินิเกม แต่เร่งเต็มขั้นแล้ว$/, ([,station]) => `🎮 ${tx(station)} — Won! Work speed is already at maximum`],
+  [/^🎮 (.+) — แพ้มินิเกม ลองใหม่ได้อีกครั้งหลังพักสักครู่$/, ([,station]) => `🎮 ${tx(station)} — Lost. Take a short break and try again.`],
+  [/^📚 จัดเอกสารครบหมวด — ระเบียบ \+(\d+) \((\d+)\/100\)$/, ([,gain,total]) => `📚 All documents sorted — Order +${gain} (${total}/100)`],
+  [/^💰 ระเบียบเต็มแล้ว — ได้เบี้ยกรรมแทน \+(\d+)$/, ([,n]) => `💰 Order is full — Karma coins +${n} instead`],
+  [/^📜 ตรวจการรอบที่ (\d+) — ผ่าน \(ระเบียบ (\d+) · คะแนนเฉลี่ย ([\d.]+)\) \+150 เบี้ย$/, ([,n,order,avg]) => `📜 Inspection ${n} passed (Order ${order} · Average score ${avg}) +150 coins`],
+  [/^📜 ตรวจการ — ไม่ผ่าน \(ระเบียบ (\d+) · คะแนนเฉลี่ย ([\d.]+)\) ระเบียบถูกหัก 10$/, ([,order,avg]) => `📜 Inspection failed (Order ${order} · Average score ${avg}) Order −10`],
   [/^วิญญาณเข้าคิว — (.+) \(สำนวน #(\d+)\)$/, ([,role,id])=>en(role,x=>`Soul queued — ${x} (Case #${id})`)],
   [/^📁 สำนวนมีชื่อเข้าคิว — (.+) \((.+)\)$/, ([,name,role])=>en(name,n=>en(role,r=>`📁 Named case queued — ${n} (${r})`))],
   [/^⚖️ สำนวน #(\d+) หนา\u200b?ผิดปกติ — นิราวางไว้แล้วไม่พูดอะไร$/, ([,id])=>`⚖️ Case #${id} is unusually thick. Nira sets it down without a word.`],

@@ -1,3 +1,4 @@
+import { t as tr } from '../i18n.js';
 // src/minigames/sawan.js — ประตูสวรรค์: "นับลมหายใจ" (ชุดที่ 9 คุณเป้ 24 ก.ย. 2569)
 // ที่มา: Minnie 10A (Output/Minnie/2026-09-18-avegee-station-minigames.md)
 // โทนสงบ — วงแสงทองขยาย/หด ไม่มีเอฟเฟกต์กระแทก/สั่นจอ พลาดแค่ไม่ได้จังหวะ ไม่มีลงโทษพิเศษ
@@ -19,9 +20,9 @@ export default {
     const stage = el('div', 'mg-sawan-stage');
     const ring = el('div', 'mg-sawan-ring');
     stage.appendChild(ring);
-    const count = el('div', 'mg-sawan-count', `นับได้ 0/${NEED}`);
+    const count = el('div', 'mg-sawan-count', `${tr('play.count')} 0/${NEED}`);
     const bar = el('div', 'mg-bar'); const fill = el('div', 'mg-bar-fill'); bar.appendChild(fill);
-    const tapBtn = el('button', 'gold mg-sawan-tap', '🙏 แตะจังหวะ');
+    const tapBtn = el('button', 'gold mg-sawan-tap', tr('play.beat'));
     wrap.append(stage, count, bar, tapBtn);
     host.appendChild(wrap);
 
@@ -31,11 +32,11 @@ export default {
       if (done) return;
       const dist = Math.abs(phase - 0.5);
       if (dist <= window_ / 2) {
-        hit++; count.textContent = `✅ โดน! นับได้ ${hit}/${NEED}`;
+        hit++; count.textContent = `${tr('play.hit')} ${hit}/${NEED}`;
         ring.classList.add('good'); setTimeout(() => ring.classList.remove('good'), 240);
         if (hit >= NEED) finish(true);
       } else {
-        count.textContent = `❌ พลาด — นับได้ ${hit}/${NEED}`;
+        count.textContent = `${tr('play.miss')} ${hit}/${NEED}`;
         ring.classList.add('miss'); setTimeout(() => ring.classList.remove('miss'), 240);
       }
     };

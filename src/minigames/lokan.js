@@ -1,3 +1,4 @@
+import { t as tr } from '../i18n.js';
 // src/minigames/lokan.js — โลกันตนรก: "ไอเย็นแห่งความเนรคุณ" (ชุดที่ 9 คุณเป้ 24 ก.ย. 2569)
 // ที่มา: Minnie 4B (Output/Minnie/2026-09-18-avegee-station-minigames.md)
 //
@@ -25,7 +26,7 @@ export default {
     stage.append(face, fog);
     const bar = el('div', 'mg-bar'); const fill = el('div', 'mg-bar-fill'); bar.appendChild(fill);
     const timeBar = el('div', 'mg-bar mg-bar-time'); const timeFill = el('div', 'mg-bar-fill'); timeBar.appendChild(timeFill);
-    const tapBtn = el('button', 'gold mg-lokan-tap', '💨 ไล่หมอก');
+    const tapBtn = el('button', 'gold mg-lokan-tap', tr('play.mist'));
     wrap.append(stage, bar, timeBar, tapBtn);
     host.appendChild(wrap);
 

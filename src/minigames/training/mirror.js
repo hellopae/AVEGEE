@@ -1,3 +1,4 @@
+import { t as tr } from '../../i18n.js';
 import { MAGIC_MIRROR_URL } from '../../asset-preload.js';
 // B8 krajok → กานต์ — Mirror training. Rotate mirrors in 15° steps so the light reaches the exit and stays on it 2 s.
 // Field is 0..100 in both axes. Every level is built FROM a solution (so it is always solvable) and then scrambled;
@@ -151,7 +152,7 @@ export function mount(host, engine, ctx) {
   if(engine.level.temple) return mountTemple(host,engine,ctx);
   const level = engine.level, svg = (tag, props = {}, ...kids) => el(tag, { svg: true, ...props }, ...kids);
   const info = el('p', { cls: 'tr-info', attrs: { 'aria-live': 'off' } });
-  const bar = el('progress', { max: HOLD_SECONDS, value: 0, attrs: { 'aria-label': 'ค้างแสง / Hold the light' } });
+  const bar = el('progress', { max: HOLD_SECONDS, value: 0, attrs: { 'aria-label': tr('play.light') } });
   const beam = svg('polyline', { cls: 'tr-beam', attrs: { points: '' } });
   const exitRing = svg('circle', { cls: 'tr-exit', attrs: { cx: level.exit.x, cy: level.exit.y, r: EXIT_R } });
   const exitLabel = svg('text', { cls: 'tr-exit-label', text: level.temple ? '🏮' : '⛩', attrs: { x: level.exit.x, y: level.exit.y + 2.6, 'text-anchor': 'middle' } });
@@ -162,7 +163,7 @@ export function mount(host, engine, ctx) {
     const g = svg('g', { cls: 'tr-mirror-g', attrs: { 'data-mirror': i } }, line, hit, num);
     return { g, line, hit, num, m };
   });
-  const board = svg('svg', { cls: 'tr-board', attrs: { viewBox: '0 0 100 100', role: 'img', 'aria-label': 'กระจกและลำแสง / Mirrors and light beam' } },
+  const board = svg('svg', { cls: 'tr-board', attrs: { viewBox: '0 0 100 100', role: 'img', 'aria-label': tr('play.beam') } },
     svg('rect', { attrs: { x: 0, y: 0, width: 100, height: 100, class: 'tr-bg' } }),
     svg('circle', { cls: 'tr-source', attrs: { cx: level.source.x + 2, cy: level.source.y, r: 3 } }),
     beam, exitRing, exitLabel, ...mirrors.map(x => x.g));
@@ -212,9 +213,9 @@ export function mount(host, engine, ctx) {
       });
       selectors.forEach((b, i) => b.setAttribute('aria-pressed', String(i === v.selected)));
       bar.value = v.hold;
-      info.textContent = pause ? 'หยุดพัก / Paused'
-        : clockText(v.beam.hit ? `ค้างแสง / Hold ${v.hold.toFixed(1)}/${HOLD_SECONDS}s` : (level.temple ? 'ส่องแสงถึงโคม / Light the lamp' : 'ส่องแสงไปที่ทางออก ⛩ / Light the exit ⛩'), v.seconds, v.time);
-      label.textContent = `กระจก / Mirror ${v.selected + 1}/${v.angles.length} · ${v.angles[v.selected]}°`;
+      info.textContent = pause ? tr('play.paused')
+        : clockText(v.beam.hit ? `${tr('play.holdBeam')} ${v.hold.toFixed(1)}/${HOLD_SECONDS}s` : (level.temple ? tr('play.lamp') : tr('play.exit')), v.seconds, v.time);
+      label.textContent = `${tr('play.selected')} ${v.selected + 1}/${v.angles.length} · ${v.angles[v.selected]}°`;
       for (const b of [left, right, ...selectors]) b.disabled = pause;
     },
   };
@@ -275,14 +276,14 @@ function mountTemple(host,engine,ctx){
   board.append(overlay);
   function position(node,x,y){node.style.left=x+'%';node.style.top=y+'%';board.append(node);}
   const treasures={
-    mirror:{name:'กระจกวิเศษ',src:MAGIC_MIRROR_URL,focusY:MIRROR_FOCUS_Y*100},
-    lamp:{name:'ตะเกียงวิเศษ',src:'img/ui/item-magic-lamp-lit.webp',focusY:58},
-    luciferEye:{name:'สร้อยคอวิเศษ',src:'img/item-lucifer-eye.webp',focusY:67},
-    clock:{name:'นาฬิกาวิเศษ',src:'img/item-magic-clock.webp',focusY:56}
+    mirror:{name:tr('play.mirror'),src:MAGIC_MIRROR_URL,focusY:MIRROR_FOCUS_Y*100},
+    lamp:{name:tr('play.magicLamp'),src:'img/ui/item-magic-lamp-lit.webp',focusY:58},
+    luciferEye:{name:tr('play.necklace'),src:'img/item-lucifer-eye.webp',focusY:67},
+    clock:{name:tr('play.clock'),src:'img/item-magic-clock.webp',focusY:56}
   };
   const goal=el('img',{cls:'temple-goal',draggable:false});
   position(goal,exit.x,exit.y);
-  const select=el('select',{attrs:{'aria-label':'ของวิเศษบนแท่น'}});
+  const select=el('select',{attrs:{'aria-label':tr('play.treasure')}});
   for(const [id,item] of Object.entries(treasures))select.append(el('option',{value:id,text:item.name}));
   select.value=Object.hasOwn(treasures,ctx.art?.treasure)?ctx.art.treasure:'mirror';
   function placeTreasure(){
@@ -291,12 +292,12 @@ function mountTemple(host,engine,ctx){
     goal.style.transform='translate(-50%, -'+item.focusY+'%)';
   }
   placeTreasure();ctx.listen(select,'change',placeTreasure);
-  const choice=el('label',{cls:'temple-treasure-choice'},'ของวิเศษบนแท่น ',select);
+  const choice=el('label',{cls:'temple-treasure-choice'},tr('play.treasure')+' ',select);
   const pieces=mirrors.map((m,index)=>{
     const plate=el('img',{cls:'temple-plate',src:'img/minigames/mirror-plate-v1.webp',alt:''});
     position(plate,m.x,m.y);
     const slider=el('input',{cls:'temple-angle',type:'range',min:0,max:165,step:15,
-      attrs:{'aria-label':'มุมกระจกบานที่ '+(index+1)}});
+      attrs:{'aria-label':tr('play.angle', {n:index+1})}});
     position(slider,m.x,Math.min(96,m.y+14));
     ctx.listen(plate,'click',()=>slider.focus());
     ctx.listen(slider,'focus',()=>ctx.input({type:'select',index}));
@@ -318,6 +319,6 @@ function mountTemple(host,engine,ctx){
       plate.style.transform='translate(-50%,-50%) rotate('+displayAngle+'rad)';
       slider.value=String(v.angles[i]);slider.setAttribute('aria-valuetext',v.angles[i]+'°');slider.disabled=paused;
     });
-    status.textContent=paused?'หยุดพัก':clockText('กระจก '+(index+1)+' · '+v.angles[index]+'° · สะท้อนผ่าน '+(new Set(v.beam.order).size+Number(v.beam.hit))+'/5 · ค้างแสง '+v.hold.toFixed(1)+'/2 s',v.seconds,v.time);
+    status.textContent=paused?tr('play.stopped'):clockText(tr('play.progress', {n:index+1, angle:v.angles[index], hits:new Set(v.beam.order).size+Number(v.beam.hit), hold:v.hold.toFixed(1)}),v.seconds,v.time);
   }};
 }
