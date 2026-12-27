@@ -18,3 +18,24 @@ test('route encounters use new wilderness and cave art while other realms keep t
   assert.equal(battleBackground('west',{kind:'frontier'}),'img/frontier-route/battle-gate-west-v1.webp');
   for(const sceneBiome of BATTLE_BIOMES)assert.ok(existsSync(battleBackground('th',{sceneBiome})));
 });
+
+test('four gate battles and three roads have distinct art, in both directions',()=>{
+  const zones=['th','asia','west','cyberhell'];
+  const art=new Set();
+  for(const [i,zone] of zones.entries()){
+    const gate=battleBackground(zone,{kind:'frontierBreach'});
+    assert.equal(gate,`img/frontier-route/battle-gate-${zone}-v1.webp`);
+    assert.equal(battleBackground(zone,{kind:'zoneEvent',borderCourt:true,sceneBiome:'border'}),gate);
+    art.add(gate);
+    if(!i)continue;
+    const from=zones[i-1], road=`img/frontier-route/battle-border${['','','-23','-34'][i]}-v1.webp`;
+    for(const [a,b] of [[from,zone],[zone,from]]){
+      const route=a+':'+b;
+      assert.equal(battleBackground(a,{kind:'mob',dungeonToken:route+':0:1'}),road);
+      assert.equal(battleBackground(a,{kind:'zoneEvent',challenge:true},null,route),road);
+    }
+    art.add(road);
+  }
+  assert.equal(art.size,7);
+  for(const url of art)assert.ok(existsSync(url),url);
+});

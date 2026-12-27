@@ -22,13 +22,14 @@ export const BATTLE_FLOORS = Object.freeze({
   'img/theme-v4/arena-asia.webp':                      { w:1716, h:917, top:.37 },   // steps / railing foot ~.33
   'img/theme-v4/arena-west.webp':                      { w:1716, h:917, top:.36 },
   'img/theme-v4/arena-cyberhell.webp':                 { w:1715, h:917, top:.35 },
+  'img/frontier-route/battle-gate-th-v1.webp': { w:1672, h:941, top:.53 },
   'img/frontier-route/battle-gate-asia-v1.webp': { w:1672, h:941, top:.46 },
   'img/theme-v4/frontier-asia.webp':                   { w:1678, h:937, top:.20 },   // top-down yard: the gate wall ends ~.17
   'img/frontier-route/battle-gate-west-v1.webp': { w:1672, h:941, top:.46 },
   'img/theme-v4/frontier-west.webp':                   { w:1679, h:937, top:.16 },
   'img/frontier-route/battle-gate-cyberhell-v1.webp': { w:1672, h:941, top:.46 },
   'img/theme-v4/frontier-cyberhell.webp':              { w:1678, h:937, top:.34 },
-  'img/theme-v4/frontier-th.webp':                     { w:1678, h:937, top:.30 },   // Zone 1 border fights use battle-border-v1; kept so the fallback never goes un-clamped
+  'img/theme-v4/frontier-th.webp':                     { w:1678, h:937, top:.30 },   // Zone 1 gate fights use battle-gate-th-v1; kept so the fallback never goes un-clamped
   // Road and camp: stone paving starts just below the ridge at y=445 / 440.
   'img/frontier-route/battle-border-23-v1.webp':       { w:1672, h:941, top:.50, roadFocusX:.40 },
   'img/frontier-route/battle-border-34-v1.webp':       { w:1672, h:941, top:.50, roadFocusX:.60 },

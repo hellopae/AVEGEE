@@ -15,11 +15,11 @@ import {DEEDS,MERITS,WHO} from '../src/data.js';
 
 test('ART2: gate combat has a registered floor and lights, while walking keeps the original map',()=>{
   const catalog=JSON.parse(readFileSync(new URL('../img/preload-catalog.json',import.meta.url)));
-  for(const zone of ['asia','west','cyberhell']){
+  for(const zone of ['th','asia','west','cyberhell']){
     const bg=battleBackground(zone,{kind:'zoneEvent',borderCourt:true});
     assert.equal(bg,`img/frontier-route/battle-gate-${zone}-v1.webp`);
     assert.equal(themeBackground(zone,'frontier'),`img/theme-v4/frontier-${zone}.webp`);
-    assert.deepEqual(BATTLE_FLOORS[bg],{w:1672,h:941,top:.46});
+    assert.deepEqual(BATTLE_FLOORS[bg],{w:1672,h:941,top:zone==='th'?.53:.46});
     assert.ok(scenes[bg].points.length>=4);
     assert.ok(catalog.zones[zone].includes(bg));
   }

@@ -19,28 +19,34 @@ const legacyCamps = new Map([
   ['img/frontier-route/zone2-3-v5/arena-battle.webp','asia:west'],
   ['img/frontier-route/zone3-4-v3/arena-battle.webp','west:cyberhell'],
 ]);
-export function routeBattleBackground(battle,activeRoute) {
+function routePicture(battle,activeRoute,combat) {
   const legacy = legacyCamps.get(battle?.worldBackground);
   if (!battle?.dungeonToken && !battle?.challenge && !legacy) return null;
-  if (battle.kind?.startsWith('frontier') || battle.kind==='practice' || battle.sceneBiome==='water-cave' ||
+  if (battle.borderCourt || battle.sceneBiome==='cave' || battle.kind?.startsWith('frontier') || battle.kind==='practice' || battle.sceneBiome==='water-cave' ||
       (battle.kind==='zoneEvent' && COL_EVENTS.some(e=>e.k===battle.eventKey))) return null;
   const tokenRoute = typeof battle.dungeonToken==='string' && battle.dungeonToken.split(':',2).join(':');
   const route = activeRoute || tokenRoute || legacy;
   if (!route) return null;
+  // The 1–2 reward screen keeps its overhead route map.
+  if (combat && (route==='th:asia' || route==='asia:th')) return 'img/frontier-route/battle-border-v1.webp';
   const [from,to] = route.split(':');
   return (routeChallengeCamp(route) || routeChallengeCamp(`${to}:${from}`))?.battleBackground || null;
 }
+export function routeBattleBackground(battle,activeRoute) {
+  return routePicture(battle,activeRoute,false);
+}
 export function battleBackground(zone,battle,position,activeRoute) {
-  const road = routeBattleBackground(battle,activeRoute);
+  const road = routePicture(battle,activeRoute,true);
   if (road) return road;
   if ((battle?.kind === 'practice' || battle?.challenge) && battle.worldBackground) return battle.worldBackground;
   if (battle?.kind === 'zoneEvent' && COL_EVENTS.some(e => e.k === battle.eventKey)) return COLOSSEUM_BACKGROUND;
   if (battle?.sceneBiome === 'water-cave') return 'img/z1-events/bg-cave-asia.webp';
   const atBorder = battle?.borderCourt || battle?.kind?.startsWith('frontier');   // FB13-EV3: the breach / gate fights of every zone
-  if(zone==='th' && (battle?.sceneBiome==='cave' || battle?.sceneBiome==='border' || battle?.dungeonToken || atBorder))
-    return `img/frontier-route/battle-${battle?.sceneBiome==='cave'?'cave':'border'}-v1.webp`;
-  if (atBorder && ['asia','west','cyberhell'].includes(zone))
+  if(zone==='th' && battle?.sceneBiome==='cave') return 'img/frontier-route/battle-cave-v1.webp';
+  if (atBorder && ['th','asia','west','cyberhell'].includes(zone))
     return `img/frontier-route/battle-gate-${zone}-v1.webp`;
+  if(zone==='th' && (battle?.sceneBiome==='border' || battle?.dungeonToken))
+    return 'img/frontier-route/battle-border-v1.webp';
   const biome=battleBiomeFor(zone,battle,position);
   return biome?`img/map-zone1/battle-${biome}-v1.webp`:
     themeBackground(zone,atBorder?'frontier':'arena');

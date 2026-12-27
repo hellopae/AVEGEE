@@ -8,6 +8,10 @@ const fire = point('fire'), gold = point('gold'), sun = point('sun');
 const ice = point('ice'), jade = point('jade'), blue = point('blue'), violet = point('violet');
 
 export const scenes = {
+  'img/frontier-route/battle-gate-th-v1.webp': { gain:.62, points:[
+    fire(124,400,89, 121,526,159,225), fire(570,398,88, 565,523,160,197),
+    fire(1103,398,88, 1109,523,160,197), fire(1548,400,89, 1551,526,159,225),
+  ]},
   'img/frontier-route/battle-gate-asia-v1.webp': { gain:.68, points:[
     gold(162,277,66, 160,482,150,240), fire(596,344,80, 590,495,185,228),
     fire(1085,344,80, 1096,495,185,228), gold(1516,277,66, 1521,482,150,240),
