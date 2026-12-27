@@ -106,6 +106,10 @@ export function battleLine(line) {
 }
 
 const events = [
+  [/^🤝 (.+?) เข้าประจำการ (.+)$/, (_,who,line)=>`🤝 ${nameOf(who)} joined the team. ${tx(line)}`],
+  [/^🛡️ จ้าง(.+?)แล้ว (.+)$/, (_,who,line)=>`🛡️ Hired ${nameOf(who)}. ${tx(line)}`],
+  [/^(.+)เปิดข้อเท็จจริง 1 ประเด็น · (?:ใช้เบาะแสที่เตรียมไว้|พลังเวท −(\d+)) · กำลังใจ(.+) −(\d+) · พักพลัง (\d+) วินาที$/, (_,who,mp,keeper,morale,seconds)=>`${nameOf(who)} uncovered one fact · ${mp?'MP −'+mp:'Prepared clue used'} · ${nameOf(keeper)} morale −${morale} · Cooldown ${seconds}s`],
+  [/^(.+)ส่ายหน้า — บารมีหายไป (\d+)$/, (_,who,hp)=>`${nameOf(who)} shakes his head · HP −${hp}`],
   [/^⚔️ (.+)ฟาด(.+)เข้าเต็ม ๆ — มันยังไม่ล้ม$/,(_,by,who)=>`⚔️ ${nameOf(by)} lands a solid hit on ${nameOf(who)}, but it’s still standing.`],
   [/^📚 จัดเอกสารครบหมวด — ระเบียบ \+(\d+) \((\d+)\/100\)$/,(_,n,total)=>`📚 Documents sorted · Order +${n} (${total}/100)`],
   [/^💰 ระเบียบเต็มแล้ว — ได้เบี้ยกรรมแทน \+(\d+)$/,(_,n)=>`💰 Order is full · Received ${n} Karma coins instead`],

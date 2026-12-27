@@ -101,9 +101,34 @@ const fill=(text,v)=>text.replace(/\{(\w+)\}/g,(_,k)=>v[k]);
 export function kanOrbHtml(game,soul,src='',result='',lang='th'){
   if(!game.kanClueWhy)return '';
   if(game.crewOf&&!game.crewOf('kan'))return '';
+  return renderClue(clueDisplay(game,soul,lang),src,result);
+}
+
+function clueDisplay(game,soul,lang){
   const why=tx(game.kanClueWhy(soul)),cost=game.kanClueCost?.()||{mp:4,morale:4,cooldownSeconds:30};
   const copy=kanButtonCopy(game.zone,lang);
   const price=fill(cost.insight?copy.tipPriceInsight:copy.tipPriceMp,cost);
+  return {why,copy,price};
+}
+
+// Keep the same button and focus as the countdown and availability change.
+export function refreshClueButton(button,game,soul,lang){
+  const {why,copy,price}=clueDisplay(game,soul,lang);
+  const orb=button.closest('[data-kan-orb]');
+  if(!orb)return;
+  const title=[copy.tipLine1,price,why].filter(Boolean).join('\n');
+  if(button.title===title && button.disabled===!!why)return;
+  button.title=title;
+  button.disabled=!!why;
+  button.setAttribute('aria-label',copy.ariaLabel+(why?' · '+why:''));
+  orb.classList.toggle('is-off',!!why);
+  const note=orb.querySelector('[data-kan-clue-why]');
+  note.textContent=why;
+  note.hidden=!why;
+  orb.querySelector('#kan-orb-tip').innerHTML=title.split('\n').map(esc).join('<br>');
+}
+
+function renderClue({why,copy,price},src,result){
   return `<div class="kan-orb${why?' is-off':''}" data-kan-orb>
     <button type="button" class="kan-orb-btn" data-kan-clue ${why?'disabled':''} aria-label="${esc(copy.ariaLabel+(why?' · '+why:''))}" aria-describedby="kan-orb-tip" title="${esc(copy.tipLine1+'\n'+price+(why?'\n'+why:''))}">${src?`<img src="${esc(src)}" alt="" onerror="this.remove()">`:'🔮'}</button>
     <b class="kan-orb-label">${esc(copy.label)}</b>

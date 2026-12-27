@@ -53,7 +53,7 @@ import {pendingBossGuideGrant,acknowledgeBossGuideGrant,bossPierRetired,bossGuid
 import {boundFrontierKey,bossJusticeCase,bossJusticeActors,bossJusticeActive,bossJusticeStations,bossJusticeCrew,bossJusticeAnswer,interrogateBoss,mirrorBoss,sentenceBoss,releaseBoss,ARENA_STORIES} from './boss-justice.js';
 import {workerSupplyBlocked,bindWorkersPanel,canteenPanelHtml} from './worker-ui.js';
 import {BUILD_PLAN,hireRank,recommendedHire,buildLockLabel} from './unlocks.js';
-import {formatAdmission,mountInterrogationStyles,spiritNameHtml,keeperCurrentJob,keeperBlockLabel,keeperSuitText,keeperCaseGuideHtml,pressReaction,kanOrbHtml,bindKanClue,teamReportsHtml,bindTeamReports,onceFeedbackDismiss} from './interrogation-ui.js';
+import {formatAdmission,mountInterrogationStyles,spiritNameHtml,keeperCurrentJob,keeperBlockLabel,keeperSuitText,keeperCaseGuideHtml,pressReaction,kanOrbHtml,refreshClueButton,bindKanClue,teamReportsHtml,bindTeamReports,onceFeedbackDismiss} from './interrogation-ui.js';
 mountInterrogationStyles();
 import { KO, koTrackOf, koPhase, koClass, koSince, hasKoPose, koRestMs, koResultWaitMs, koPauseMsOf } from './battle-ko.js';
 import { soulRises, risePlan, buildGhost, RISE } from './soul-rise.js';
@@ -781,7 +781,7 @@ function explainBar(k) {
  *  (เจ้าของเจอ 10 ก.ย. 2569 ในคดีของน้องแพรวา) */
 const weightLabel = w => w < 0 ? 'บรรเทาโทษ' : (WEIGHT[w] || '');
 function deedLine(d) {
-  return `<span class="tag" style="background:${SINS[d.s].color}22;color:${SINS[d.s].color}">${esc(tx(SINS[d.s].name))}</span><span style="color:${sentenceColor(d.w).color}">${esc(tx(d.t + (d.w < 0 ? ' · บรรเทาโทษ' : '')))}</span>`;
+  return `<span class="tag" style="background:${SINS[d.s].color}22;color:${SINS[d.s].color}">${esc(tx(SINS[d.s].name))}</span><span style="color:${sentenceColor(d.w).color}">${esc(tx(d.t) + (d.w < 0 ? ' · '+tx('บรรเทาโทษ') : ''))}</span>`;
 }
 
 /** สิ่งที่นิราอ่านได้ก่อนสอบสวน: ภาพลักษณ์ + บุญที่อ้างเท่านั้น
@@ -997,6 +997,9 @@ ${crewK ? `
 }
 
 function drawSide() {
+  const en = getLang()==='en';
+  $('#side-info').textContent = en ? 'Details' : 'ข้อมูล';
+  $('#side-log').textContent = en ? 'Log' : 'บันทึก';
   const box = $('#side');
   $('#side-info').setAttribute('aria-selected', side === 'info' ? 'true' : 'false');
   $('#side-log').setAttribute('aria-selected', side === 'log' ? 'true' : 'false');
@@ -1011,10 +1014,10 @@ function drawSide() {
   box.className = 'sidebody';
 
   // แถวปุ่มเลือกตัว — กดบนฉากก็ได้ กดตรงนี้ก็ได้
-  const chips = [`<button data-sel="me:0" ${sel.kind === 'me' ? 'aria-pressed="true"' : ''}>👑 ตัวท่าน</button>`]
-    .concat(g.crew.map(c => `<button data-sel="crew:${c.k}" ${sel.kind === 'crew' && sel.key === c.k ? 'aria-pressed="true"' : ''}>${c.glyph} ${esc(c.name)}</button>`))
+  const chips = [`<button data-sel="me:0" ${sel.kind === 'me' ? 'aria-pressed="true"' : ''}>👑 ${en?'You':'ตัวท่าน'}</button>`]
+    .concat(g.crew.map(c => `<button data-sel="crew:${c.k}" ${sel.kind === 'crew' && sel.key === c.k ? 'aria-pressed="true"' : ''}>${c.glyph} ${esc(txName(c.name))}</button>`))
     .concat(g.guard ? [`<button data-sel="guard:0" ${sel.kind === 'guard' ? 'aria-pressed="true"' : ''}>🛡️ ${esc(guardName(g.zone, getLang()))}</button>`] : [])
-    .concat(g.mobs.map((m, i) => `<button data-sel="mob:${i}" ${sel.kind === 'mob' && sel.key === i ? 'aria-pressed="true"' : ''}>👹 เปรต</button>`))
+    .concat(g.mobs.map((m, i) => `<button data-sel="mob:${i}" ${sel.kind === 'mob' && sel.key === i ? 'aria-pressed="true"' : ''}>👹 ${tx('เปรต')}</button>`))
     .concat(g.closed.length ? [`<button data-sel="closed:0" ${sel.kind === 'closed' ? 'aria-pressed="true"' : ''}>${esc(tx('📁 คดีที่ปิดแล้ว'))}</button>`] : []);
   let html = `<div class="picker">${chips.join('')}</div>`;
 
@@ -1033,6 +1036,7 @@ function drawSide() {
 
 /** เนื้อของแผงข้อมูลตามตัวที่เลือก */
 function sideBody() {
+  const en = getLang()==='en';
   // ---- ตัวเรา ----
   if (sel.kind === 'me') {
     const powerGlyph = p => p.k === 'mirror' ? MAGIC_MIRROR_URL : p.glyph;
@@ -1040,10 +1044,11 @@ function sideBody() {
       const glyph = powerGlyph(p);
       const q = g.powerOf(p.k), ready = g.powerReady(p.k);
       const ammo = q.ammo + (p.k === 'mirror' ? g.inventory.mirror || 0 : 0);
-      const state = g.powerLocked(p) ? (storyPowerHint(p) ? `ล็อก (${storyPowerHint(p)})` : `ล็อก (ขั้น ${p.lv})`)
-                  : p.realtime ? (ready ? 'พร้อม — ไม่ต้องใช้ item' : `รออีก ${fmtCountdown(q.readyAt)}`)
-                  : ammo <= 0 ? 'หมด' : q.cd > 0 ? `รอ ${q.cd} คดี` : `พร้อม ×${ammo}`;
-      return `<div class="row-truth">${glyph.startsWith('img/') ? `<img class="power-glyph" src="${glyph}" alt="">` : esc(glyph)} <b>${esc(p.name)}</b> — ${esc(p.desc)} <span style="color:var(--gold)">[${state}]</span></div>`;
+      const hint = storyPowerHint(p);
+      const state = g.powerLocked(p) ? (hint ? txf('ล็อก ({hint})',{hint:tx(hint)}) : txf('ล็อก (ขั้น {rank})',{rank:p.lv}))
+                  : p.realtime ? (ready ? tx('พร้อม — ไม่ต้องใช้ item') : txf('รออีก {time}',{time:fmtCountdown(q.readyAt)}))
+                  : ammo <= 0 ? (en?'Empty':'หมด') : q.cd > 0 ? txf('รอ {n} คดี',{n:q.cd}) : txf('พร้อม ×{n}',{n:ammo});
+      return `<div class="row-truth">${glyph.startsWith('img/') ? `<img class="power-glyph" src="${glyph}" alt="">` : esc(glyph)} <b>${esc(tx(p.name))}</b> — ${esc(tx(p.desc))} <span style="color:var(--gold)">[${esc(state)}]</span></div>`;
     }).join('');
     // ข้อ L คุณเป้เจอ 25 ก.ย. 2569 (รูป 17) — แผงข้อมูลเดิมไม่บอกเลขขั้นตรง ๆ (มีแต่ชื่อขั้น) และไม่บอก
     // พลังโจมตีเลย ต่อให้เดาไม่ได้ว่าตัวเองแรงแค่ไหน — ดึงจาก BATTLE.atk ตรง ๆ (ค่าจริงที่ใช้ตอนฟาด
@@ -1054,25 +1059,25 @@ function sideBody() {
     const unlockRows = [
       ...POWERS.map(p => ({ lv: p.lv, glyph: powerGlyph(p), name: p.name, place: 'พลังไต่สวน/ต่อสู้' })),
       { lv: CREW_HELP_LV, glyph: '🤝', name: 'เรียกยมทูตช่วยในฉากต่อสู้', place: 'ฉากต่อสู้ทุกโซน' },
-      ...ZONES.filter(z => z.k !== 'th').map(z => ({ lv: z.level, glyph: '🗺️', name: `ย้ายไป${z.name}`, place: z.sub })),
+      ...ZONES.filter(z => z.k !== 'th').map(z => ({ lv: z.level, glyph: '🗺️', name: txf('ย้ายไป{name}',{name:tx(z.name)}), place: zoneSubtitle(z) })),
     ].sort((a, b) => a.lv - b.lv);
     const unlockTable = unlockRows.map(r => {
       const locked = g.level < r.lv;
-      return `<div class="row-truth">${r.glyph.startsWith('img/') ? `<img class="power-glyph" src="${r.glyph}" alt="">` : esc(r.glyph)} <b>${esc(r.name)}</b>${r.place ? ` — ${esc(r.place)}` : ''}
-        <span style="color:${locked ? 'var(--muted-foreground)' : 'var(--gold)'}">[${locked ? `ล็อก · ต้องขั้น ${r.lv}` : `ปลดล็อกแล้ว · ขั้น ${r.lv}`}]</span></div>`;
+      return `<div class="row-truth">${r.glyph.startsWith('img/') ? `<img class="power-glyph" src="${r.glyph}" alt="">` : esc(r.glyph)} <b>${esc(tx(r.name))}</b>${r.place ? ` — ${esc(tx(r.place))}` : ''}
+        <span style="color:${locked ? 'var(--muted-foreground)' : 'var(--gold)'}">[${en ? (locked ? `Locked · Requires rank ${r.lv}` : `Unlocked · Rank ${r.lv}`) : locked ? `ล็อก · ต้องขั้น ${r.lv}` : `ปลดล็อกแล้ว · ขั้น ${r.lv}`}]</span></div>`;
     }).join('');
-    return profile('hero-yama', 'ยมบาท (ตัวท่าน)', `ขั้น ${g.level}/${LEVELS.length} · ${LEVELS[g.level - 1].name}`,
-        `ลูกของพญายม ถูกส่งมาคุมโซนสุวรรณภูมิ · ปิดคดีแล้ว ${g.casesDone} เรื่อง`)
+    return profile('hero-yama', tx('ยมบาท (ตัวท่าน)'), `${en?'Rank':'ขั้น'} ${g.level}/${LEVELS.length} · ${tx(LEVELS[g.level - 1].name)}`,
+        en ? `Lord Yama’s son, sent to oversee Suvarnabhumi · Cases closed ${g.casesDone}` : `ลูกของพญายม ถูกส่งมาคุมโซนสุวรรณภูมิ · ปิดคดีแล้ว ${g.casesDone} เรื่อง`)
       + think(tx(meThought()))
-      + kv([`❤️ บารมี ${Math.round(g.hp)}/${g.hpMax}`, `☠️ กรรม ${g.karma.toFixed(1)}`,
-            `⚔️ พลังโจมตี ${BATTLE.atk[0]}-${BATTLE.atk[1]}`,
-            `⭐ ห้าดาว ${g.star5}`, `📁 เฉลี่ย ${g.casesDone ? Math.round(g.scoreSum / g.casesDone) : 0}`,
-            `💰 ${Math.round(g.coin)}`, `🍙 เสบียง ${Math.round(g.food)}`, `🔹 ${t('battle.mp')} ${Math.round(g.mp)}/${g.mpMax}`, `✨ EXP ${g.exp}/${LEVELS[g.level]?.exp || 'MAX'}`])
-      + `<div class="sec">หน้าที่</div>
-         <div class="row-truth">พิพากษาให้ <b>ตรงกรรม</b> — ตรงชนิดบาป และหนักพอดี ไม่ใช่หนักที่สุด</div>
-         <div class="sec">ความสามารถ</div>${pw}
-         <div class="sec">ปลดล็อกที่ขั้นไหน</div>${unlockTable}
-         <div class="hintline">กดตัวละครหรือวิญญาณบนฉากเพื่อดูข้อมูลของเขา</div>`;
+      + kv([`❤️ ${en?'HP':'บารมี'} ${Math.round(g.hp)}/${g.hpMax}`, `☠️ ${en?'Karma':'กรรม'} ${g.karma.toFixed(1)}`,
+            `⚔️ ${en?'Attack':'พลังโจมตี'} ${BATTLE.atk[0]}-${BATTLE.atk[1]}`,
+            `⭐ ${en?'Five stars':'ห้าดาว'} ${g.star5}`, `📁 ${en?'Average':'เฉลี่ย'} ${g.casesDone ? Math.round(g.scoreSum / g.casesDone) : 0}`,
+            `💰 ${Math.round(g.coin)}`, `🍙 ${en?'Rations':'เสบียง'} ${Math.round(g.food)}`, `🔹 ${t('battle.mp')} ${Math.round(g.mp)}/${g.mpMax}`, `✨ EXP ${g.exp}/${LEVELS[g.level]?.exp || 'MAX'}`])
+      + `<div class="sec">${en?'Duty':'หน้าที่'}</div>
+         <div class="row-truth">${en?'Make the sentence <b>fit the deed</b>. Choose the right punishment and intensity.':'พิพากษาให้ <b>ตรงกรรม</b> — ตรงชนิดบาป และหนักพอดี ไม่ใช่หนักที่สุด'}</div>
+         <div class="sec">${en?'Abilities':'ความสามารถ'}</div>${pw}
+         <div class="sec">${en?'Unlock ranks':'ปลดล็อกที่ขั้นไหน'}</div>${unlockTable}
+         <div class="hintline">${en?'Select a character or soul on the map for details.':'กดตัวละครหรือวิญญาณบนฉากเพื่อดูข้อมูลของเขา'}</div>`;
   }
 
   // ---- ยมทูต ----
@@ -1120,15 +1125,15 @@ function sideBody() {
   // ---- เปรต ----
   if (sel.kind === 'mob') {
     const m = g.mobs[sel.key];
-    if (!m) return '<div class="empty">เปรตตนนั้นถูกปราบไปแล้ว</div>';
+    if (!m) return `<div class="empty">${tx('เปรตตนนั้นถูกปราบไปแล้ว')}</div>`;
     const kd = MOB.kinds[m.kind ?? 0] || { name: MOB.name, img: MOB.img, line: '"หิว... หิว..."' };
-    return profile(kd.img, kd.nameKey ? t(kd.nameKey) : kd.name, 'วิญญาณที่หลุดออกมาก่อกวน',
+    return profile(kd.img, kd.nameKey ? t(kd.nameKey) : txName(kd.name), tx('วิญญาณที่หลุดออกมาก่อกวน'),
         getLang() === 'en' ? `Drains ${(MOB.drain).toFixed(2)} order per term while present`
           : `กัดระเบียบไป ${(MOB.drain).toFixed(2)} ต่อวาระ ตราบใดที่ยังอยู่`)
-      + (kd.line ? think(kd.line) : '')
-      + kv([`เลือด ${m.hp}/${MOB.hp}`, getLang() === 'en' ? `Defeat for +${MOB.bounty} coins` : `ปราบได้ +${MOB.bounty} เบี้ยกรรม`, `ระเบียบ +3`])
-      + `<div class="sec">ปราบยังไง</div>
-         <div class="row-truth">เดินเข้าใกล้แล้วกดปุ่ม ⚔️ เหนือหัว กดเว้นวรรค หรือคลิกตัวมันเพื่อเข้าสู้</div>`;
+      + (kd.line ? think(tx(kd.line)) : '')
+      + kv([`${en?'HP':'เลือด'} ${m.hp}/${MOB.hp}`, getLang() === 'en' ? `Defeat for +${MOB.bounty} coins` : `ปราบได้ +${MOB.bounty} เบี้ยกรรม`, en?'Order +3':'ระเบียบ +3'])
+      + (en ? '<div class="sec">How to fight</div><div class="row-truth">Approach the spirit and press ⚔️ or Space, or click the spirit to fight.</div>' : `<div class="sec">ปราบยังไง</div>
+         <div class="row-truth">เดินเข้าใกล้แล้วกดปุ่ม ⚔️ เหนือหัว กดเว้นวรรค หรือคลิกตัวมันเพื่อเข้าสู้</div>`);
   }
 
   // ---- วิญญาณ ----
@@ -1182,7 +1187,7 @@ function sideBody() {
           <div class="deed">${esc(tx(nameOfSt(x.stK)))} · ${esc(txf('วาระ {level} · รวม {score} คะแนน',{level:x.intensity,score:x.verdict.score}))}</div>
         </div>`).join('');
   }
-  return '<div class="empty">เลือกตัวละครหรือวิญญาณเพื่อดูข้อมูล</div>';
+  return `<div class="empty">${tx('เลือกตัวละครหรือวิญญาณเพื่อดูข้อมูล')}</div>`;
 }
 
 function closedCard(cl) {
@@ -1249,12 +1254,13 @@ function bindHungerWidgets(root, after) {
 
 /** ป้ายบนหัวแท็บ — บอกว่ามีอะไรให้กดบ้าง ไม่ต้องเปิดดูเอง */
 function drawTabHeads() {
+  const en = getLang()==='en';
   const hire = CREW.filter(c => !g.crew.some(x => x.k === c.k)).length + (g.guard ? 0 : 1);
   const build = STATIONS.filter(s => s.cost > 0 && !g.stations.some(x => x.def.k === s.k) && !g.buildLocked(s.k)).length;   // P1: ที่ล็อกอยู่ไม่นับว่า 'สร้างได้'
-  $('#tab-queue').textContent = `คิววิญญาณ${g.queue.length ? ` (${g.queue.length})` : ''}`
+  $('#tab-queue').textContent = (en ? `Soul queue${g.queue.length ? ` (${g.queue.length})` : ''}` : `คิววิญญาณ${g.queue.length ? ` (${g.queue.length})` : ''}`)
     + (g.held.length ? ` · 🔒${g.held.length}` : '');
-  $('#tab-crew').textContent  = `ยมทูต${hire ? ` · จ้างได้ ${hire}` : ''}`;
-  $('#tab-build').textContent = `ก่อสร้าง${build ? ` · สร้างได้ ${build}` : ''}`;
+  $('#tab-crew').textContent  = en ? 'Reapers'+(hire?` · For hire ${hire}`:'') : `ยมทูต${hire ? ` · จ้างได้ ${hire}` : ''}`;
+  $('#tab-build').textContent = en ? 'Build'+(build?` · Available ${build}`:'') : `ก่อสร้าง${build ? ` · สร้างได้ ${build}` : ''}`;
   for (const el of document.querySelectorAll('.tabs [data-tab]'))
     el.setAttribute('aria-selected', el.dataset.tab === tab ? 'true' : 'false');
 }
@@ -1285,18 +1291,18 @@ function drawAtk() {
   const btn = $('#atk'), fab = $('#fab-atk');
   const n = g.over || g.guardActive() ? null : g.nearestMob();
   const near = n && n.d <= MOB.fabReach;
-  const sig = `${g.mobs.length}/${g.over ? 1 : 0}/${g.guard ? 1 : 0}/${near ? 1 : 0}`;
+  const sig = `${getLang()}/${g.mobs.length}/${g.over ? 1 : 0}/${g.guard ? 1 : 0}/${near ? 1 : 0}`;
   if (sig === atkSig) return;
   atkSig = sig;
   btn.hidden = !!g.over || g.guardActive() || !g.mobs.length;
   fab.hidden = btn.hidden;
   if (btn.hidden) return;
   const [label, color] = near
-    ? [`⚔️ กดเพื่อเข้าสู้ (${g.mobs.length})`, 'var(--destructive)']
-    : [`🏃 เดินไปหาเปรต (${g.mobs.length})`, 'var(--muted-foreground)'];
+    ? [`${tx('⚔️ กดเพื่อเข้าสู้')} (${g.mobs.length})`, 'var(--destructive)']
+    : [`${getLang()==='en'?'🏃 Approach the spirit':'🏃 เดินไปหาเปรต'} (${g.mobs.length})`, 'var(--muted-foreground)'];
   btn.textContent = label;
   btn.style.color = color;
-  fab.textContent = near ? '⚔️ กดเพื่อเข้าสู้' : '🏃 ไปหาเปรต';
+  fab.textContent = tx(near ? '⚔️ กดเพื่อเข้าสู้' : '🏃 ไปหาเปรต');
   fab.classList.toggle('hot', !!near);
   fab.classList.remove('gold');
 }
@@ -1660,7 +1666,7 @@ function updateMobFab() {
   if (!f) {
     f = document.createElement('button');
     f.className = 'mobfab';
-    f.textContent = '⚔️ กดเพื่อเข้าสู้';
+    f.textContent = tx('⚔️ กดเพื่อเข้าสู้');
     f.onclick = ev => {
       ev.stopPropagation();
       if (g.over || g.battle || dlg.open || g.guardActive()) return;
@@ -2351,7 +2357,7 @@ function drawDeck() {
     return;
   }
   deckBar.innerHTML = `
-    <div class="grp"><span class="lb">แท่นพิพากษา</span>
+    <div class="grp"><span class="lb">${tx('แท่นพิพากษา')}</span>
       <div class="row2"><button class="gold" id="d-trial">${esc(t('hud.trialBegins'))}</button></div></div>`;
   const tr = deckBar.querySelector('#d-trial');
   if (tr) tr.onclick = goTrial;
@@ -2475,7 +2481,7 @@ function openBossArrive(z, onDone, lastLabel) {
   const english = getLang() === 'en';
   const lines = english && z.bossArriveEn?.length === thLines.length ? z.bossArriveEn : thLines;
   if (!lines.length) { onDone(); return; }
-  const name = english ? z.bossNameEn || z.bossName : z.bossName;
+  const name = english ? z.bossNameEn || txName(z.bossName) : z.bossName;
   const heading = english ? `${name} has arrived` : `${name}มาถึงแล้ว`;
   const endLabel = lastLabel || (english ? '⚔️ Fight' : '⚔️ สู้เลย');
   const zn = ZONES.findIndex(x => x.k === z.k) + 1;
@@ -3076,7 +3082,7 @@ function defendShieldHtml() {
 
 function battleStatusHtml(actor, options = {}) {
   const states = battleStatuses(actor, options);
-  const label = s => s.key === 'warn' ? esc(tx(`⚠ ${pickText(s.label, getLang()) || 'ท่าไม้ตาย'}`)) : esc(t('battle.status.' + s.key, {n:s.n}));      // BOSS-SKILLS: the warning tag shows the move's own name
+  const label = s => s.key === 'warn' ? esc(tx(`⚠ ${pickText(s.label, getLang()) || tx('ท่าไม้ตาย')}`)) : esc(t('battle.status.' + s.key, {n:s.n}));      // BOSS-SKILLS: the warning tag shows the move's own name
   return states.length ? `<span class="battle-state-tags">${states.map(s => `<em data-battle-status="${s.key}">${label(s)}</em>`).join('')}</span>` : '';
 }
 /** FB3-EV5: extra classes of a helper standing in the team - arriving (first ~0.9 s), leaving (farewell effect) - and nothing for everybody else. */
@@ -3158,7 +3164,7 @@ function arena(title, foe, hp, act, closable, fx, helper, controls = '', squad =
   return `<div class="arena${hp ? ' combat-arena battle9-arena' : ''}${hp?.sceneBiome === 'water-cave' ? ' water-cave' : ''}${g.isFinalBattle(hp) || squad.length > 3 ? ' final-team' : ''}"${hp ? '' : ` style="background-image:url('${esc(bg)}')"`}>
     <span class="corner-tick tl"></span><span class="corner-tick tr"></span>
     <span class="corner-tick bl"></span><span class="corner-tick br"></span>
-    ${closable ? '<button class="x" data-close title="ปิดห้องสอบสวน">✕</button>' : ''}
+    ${closable ? `<button class="x" data-close title="${tx('ปิดห้องสอบสวน')}">✕</button>` : ''}
     ${hp?.kind === 'practice' && !hp.over ? `<button class="practice-exit" data-practice-exit aria-label="${esc(t('practice.leave'))}" title="${esc(t('practice.leave'))}">✕</button>` : ''}
     <button class="icon-settings-mini" data-arena-settings title="ตั้งค่า"
       style="right:${closable ? '50px' : '8px'}"><img src="img/ui/icon-setting2.webp?v=dr1b1-icons" alt=""></button>
@@ -3870,10 +3876,7 @@ function openTrial(initialError = '', archivedFile = null) {
   const roarTick = setInterval(() => {
     if (!dlg.open || !dlg.querySelector('.trial-hud')) { clearInterval(roarTick); return; }
     const kan=dlg.querySelector('[data-kan-clue]');
-    if(kan){
-      const why=g.kanClueWhy(s),note=dlg.querySelector('[data-kan-clue-why]');kan.disabled=!!why;kan.closest('[data-kan-orb]')?.classList.toggle('is-off',!!why);
-      if(note){note.textContent=why;note.hidden=!why;}
-    }
+    if(kan)refreshClueButton(kan,g,s,getLang());
     const b = dlg.querySelector('[data-pw="roar"]');
     if (!b) return;
     const why = tx(g.roarWhy(s));
@@ -4720,11 +4723,11 @@ function openBossPier() {
   const z = g.zoneDef();
   pauseForDlg();
   const after = g.zone === 'asia' && g.bossGuides?.zones?.asia?.welcomed ? LIAN_TALK.after[0][getLang() === 'en' ? 'en' : 'th'] : null;   // T6/4: after the gift he stays at the harbor for good
-  const who = getLang() === 'en' ? z.bossNameEn || z.bossName : z.bossName;
-  const said = after || (z.bossWin?.[1] ? spoken(who, z.bossWin[1]) : 'เขายืนดูแลท่าเรืออยู่');
+  const who = getLang() === 'en' ? z.bossNameEn || txName(z.bossName) : z.bossName;
+  const said = after || (z.bossWin?.[1] ? spoken(who, tx(z.bossWin[1])) : tx('เขายืนดูแลท่าเรืออยู่'));
   talkWindow([said], { title:`👑 ${who}`, actions:[
-    { label:'⚔️ ประลองใหม่', attr:'data-rematch', act:() => { if (g.startZoneBoss('rematch')) { dlg.close(); openBattle(); } } },
-    { label:'ไว้คราวหน้า', gold:true, attr:'data-close', act:() => dlg.close() },
+    { label:tx('⚔️ ประลองใหม่'), attr:'data-rematch', act:() => { if (g.startZoneBoss('rematch')) { dlg.close(); openBattle(); } } },
+    { label:tx('ไว้คราวหน้า'), gold:true, attr:'data-close', act:() => dlg.close() },
   ] });
 }
 
@@ -7353,6 +7356,13 @@ function openBattle(after) {
       if (remaining && !badge) { badge = document.createElement('em'); badge.className = 'skill-cooldown'; badge.setAttribute('role', 'status'); button.append(badge); }
       if (badge) { if (remaining) badge.textContent = `${remaining}s`; else badge.remove(); }
     });
+    const updateSpecial = (button,why,actor) => {
+      button.disabled=!!phase||!!g.battle?.over||!!why;
+      button.title=why?tx(why):crewAbility(actor);
+      const note=button.querySelector('i');
+      if(note)note.textContent=getLang()==='en' ? tx(why)||'Special'
+        : why ? `${why} / Cooldown or low morale` : 'ท่าพิเศษ / Special';
+    };
     if(!phase&&!enemyScheduled&&!userPaused&&!pauseDlg.open&&dlg.open&&!g.battle?.devaStrike&&g.currentBattleTurn()?.side==='foe')paint();
     for (const c of g.battleCrew()) {
       const remaining=g.crewCooldown(c), progress=100*(1-remaining/specialCooldown(c));
@@ -7363,8 +7373,7 @@ function openBattle(after) {
       const label=dlg.querySelector(`[data-cooldown-label="${crewBattleKey(c)}"]`);
       if(label)label.textContent=remaining?cooldownText(remaining):tx('พร้อม');
       const button=dlg.querySelector(`[data-crew-action="${crewBattleKey(c)}"]`);
-      if(button){button.disabled=!!phase||!!g.battle?.over||!!g.crewHelpWhy(c);button.title=g.crewHelpWhy(c)||crewAbility(c);
-        const note=button.querySelector('i');if(note)note.textContent=g.crewHelpWhy(c) ? `${g.crewHelpWhy(c)} / Cooldown or low morale` : 'ท่าพิเศษ / Special';}
+      if(button)updateSpecial(button,g.crewHelpWhy(c),c);
     }
     // ข้อ C คุณเป้ 25 ก.ย. 2569 — ยักษ์ทวารบาลมีคูลดาวน์ของตัวเอง (GUARD.helpCdMs · ค่าที่ battleAct ตั้งจริง) แยกจากยมทูต
     if (g.guard) {
@@ -7376,8 +7385,7 @@ function openBattle(after) {
       const label=dlg.querySelector('[data-cooldown-label="guard"]');
       if(label)label.textContent=remaining?cooldownText(remaining):tx('พร้อม');
       const button=dlg.querySelector('[data-crew-action="guard"]');
-      if(button){button.disabled=!!phase||!!g.battle?.over||!!g.guardHelpWhy();button.title=g.guardHelpWhy()||crewAbility(g.guard);
-        const note=button.querySelector('i');if(note)note.textContent=g.guardHelpWhy() ? `${g.guardHelpWhy()} / Cooldown or low morale` : 'ท่าพิเศษ / Special';}
+      if(button)updateSpecial(button,g.guardHelpWhy(),g.guard);
     }
   },1000);
   battleUI = () => { staging = true; paint(); openDlg('rpg'); showWhenReady(); };
@@ -8010,25 +8018,27 @@ function arriveInGateCourt(back=false) {
  setTimeout(wait,300);
 }
 function openOutfit() {
+  const en=getLang()==='en';
   pauseForDlg();
-  modal(`<h2>👘 ห้องเครื่อง Yama</h2>
-    <p class="outfit-note">เลือกชุดที่ได้รับแล้ว สวมได้ทุกสาขา</p>
+  modal(`<h2>👘 ${en?'Yama’s wardrobe':'ห้องเครื่อง Yama'}</h2>
+    <p class="outfit-note">${en?'Wear any unlocked outfit in any zone.':'เลือกชุดที่ได้รับแล้ว สวมได้ทุกสาขา'}</p>
     <div class="outfit-list">
     ${ZONES.map(z => {
       const lock = !g.outfitsOwned?.includes(z.k), here = (g.outfit || 'th') === z.k;
+      const title=en ? tx(z.name)+' outfit' : 'ชุด'+z.name.replace(/^โซน/, '');
       const folders = { asia:'Asia', west:'West', cyberhell:'CyberHell' };
       const face = z.k === 'th' ? 'img/hero-yama.webp' : `img/${folders[z.k]}/hero-yama-${z.k}.webp`;
       return `<div class="outfit-card${here ? ' selected' : ''}${lock ? ' locked' : ''}">
-        <img src="${face}" alt="ชุด${esc(z.name)}" loading="lazy">
-        <span class="outfit-info"><b>ชุด${esc(z.name.replace(/^โซน/, ''))}</b>
-          ${z.sub ? `<small>${esc(z.sub)}</small>` : ''}
-          <span>${lock ? `🔒 ซื้อจากพ่อค้านรกใน${esc(z.name)}` : here ? '✓ กำลังสวม' : 'พร้อมสวม'}</span></span>
-        ${here ? '<button class="sm" disabled>ชุดปัจจุบัน</button>'
-               : `<button class="sm" data-outfit="${z.k}" ${lock ? 'disabled' : ''}>${lock ? '🔒 ยังสวมไม่ได้' : 'สวม'}</button>`}
+        <img src="${face}" alt="${esc(en?title:'ชุด'+z.name)}" loading="lazy">
+        <span class="outfit-info"><b>${esc(title)}</b>
+          ${z.sub ? `<small>${esc(zoneSubtitle(z))}</small>` : ''}
+          <span>${en ? lock ? `🔒 Buy from the Underworld Merchant in ${esc(tx(z.name))}` : here ? '✓ Equipped' : 'Available' : lock ? `🔒 ซื้อจากพ่อค้านรกใน${esc(z.name)}` : here ? '✓ กำลังสวม' : 'พร้อมสวม'}</span></span>
+        ${here ? `<button class="sm" disabled>${en?'Equipped':'ชุดปัจจุบัน'}</button>`
+               : `<button class="sm" data-outfit="${z.k}" ${lock ? 'disabled' : ''}>${en ? lock ? '🔒 Locked' : 'Equip' : lock ? '🔒 ยังสวมไม่ได้' : 'สวม'}</button>`}
       </div>`;
     }).join('')}
     </div>
-    <div class="row"><button class="gold" data-close>เสร็จแล้ว</button></div>`,
+    <div class="row"><button class="gold" data-close>${en?'Done':'เสร็จแล้ว'}</button></div>`,
     d => { d.classList.add('outfit'); d.querySelectorAll('[data-outfit]').forEach(b => b.onclick = () => {
       if (!g.setOutfit(b.dataset.outfit)) return;
       warmZone(b.dataset.outfit); sfx('gong'); dlg.close(); refresh();
@@ -8039,7 +8049,7 @@ function openOutfit() {
 /** ชื่อไอเท็มตามภาษา — ไอเท็มที่มี nameKey ผ่าน i18n (น้ำมนต์) ที่เหลือใช้ชื่อไทยเดิมตามขอบเขตรอบ C2 */
 const crewAbility = actor => {
   const c=typeof actor==='string'?(actor==='guard'?g.guard||actor:g.battleCrew().find(c=>c.k===actor)||g.crew.find(c=>c.k===actor)||actor):actor;
-  return c?.guestGuide?`พลังผู้ตรวจการ · โจมตี ${g.allyStats(c).dmg}`:describeCrewAbility(c,g.zone,g.training);
+  return c?.guestGuide?tx(`พลังผู้ตรวจการ · โจมตี ${g.allyStats(c).dmg}`):describeCrewAbility(c,g.zone,g.training);
 };
 const itemText = (k, field) => ITEMS[k]?.[field+'Key'] ? t(ITEMS[k][field+'Key']) : getLang() === 'en' && ITEMS[k]?.[field+'En'] ? ITEMS[k][field+'En'] : tx(ITEMS[k]?.[field]);
 // นับยาทุกระดับ (หีบยา/น้ำมนต์/น้ำชา ของทุกโซน) — ใช้บอกว่ากล่องยาเตรียมศึก "มีของ" หรือไม่
@@ -8455,7 +8465,7 @@ function updatePlay() {
   const bag = $('#bag');
   if (bag) {
     const n = Object.values(g.inventory || {}).reduce((s, v) => s + (Number(v) || 0), 0);
-    bag.textContent = `🎒 กระเป๋า${n ? ` (${n})` : ''}`;
+    bag.textContent = `🎒 ${getLang()==='en'?'Bag':'กระเป๋า'}${n ? ` (${n})` : ''}`;
   }
   // PAUSE ขวาบนเปิดหน้าต่างพักเสมอ; ปุ่มเปิด/ปิดศาลด้านล่างคุมเฉพาะคดีใหม่และการมาถึง
   const hp = $('#hud-pause-img');
@@ -9994,13 +10004,13 @@ function openBossJustice() {
     const selected=(value,current)=>value===current?'selected':'';
     const valid=p.station&&p.crew&&Number.isInteger(p.intensity)&&c.asked&&(!c.final||c.mirror&&p.station===a.station&&p.crew===a.crew&&p.intensity===5);
     const en=getLang()==='en', name=esc(txName(c.name));
-    const choices=c.phase==='dais'?`<p>${en?`Nira: We have brought ${name} before the court. Please question the accused and choose a sentence.`:`นิรา: จับกุม ${name} มาถึงแท่นตัดสินแล้ว ขอให้ท่านสอบสวนและเลือกบทลงโทษ`}</p><button id="justice-enter" class="gold">${en?'Begin questioning':'เริ่มสอบสวน'}</button>`:`<div class="row"><button id="justice-ask">${en?(c.asked?'Ask more':'Question the accused'):c.asked?'ถามเพิ่มเติม':'สอบสวนข้อกล่าวหา'}</button><button id="justice-mirror" ${c.asked?'':'disabled'}>${en?'Use Magic Mirror':'ใช้กระจกวิเศษ'}${c.final?' · จำเป็น':''}</button></div>
+    const choices=c.phase==='dais'?`<p>${en?`Nira: We have brought ${name} before the court. Please question the accused and choose a sentence.`:`นิรา: จับกุม ${name} มาถึงแท่นตัดสินแล้ว ขอให้ท่านสอบสวนและเลือกบทลงโทษ`}</p><button id="justice-enter" class="gold">${en?'Begin questioning':'เริ่มสอบสวน'}</button>`:`<div class="row"><button id="justice-ask">${en?(c.asked?'Ask more':'Question the accused'):c.asked?'ถามเพิ่มเติม':'สอบสวนข้อกล่าวหา'}</button><button id="justice-mirror" ${c.asked?'':'disabled'}>${en?'Use Magic Mirror':'ใช้กระจกวิเศษ'}${c.final?(en?' · Required':' · จำเป็น'):''}</button></div>
       ${c.asked?`<p>${en?'Nira reads the charges. The boss admits to abusing their power, tormenting souls and blocking the frontier road.':'นิราอ่านสำนวน: ใช้อำนาจข่มเหงวิญญาณ ปิดกั้นเส้นทางชายแดน และก่อความเดือดร้อน บอสยอมรับต่อหน้าศาลแล้ว'}</p>`:en?'<p>Question the accused before issuing a warrant.</p>':'<p>สอบสวนก่อนออกหมายลงทัณฑ์</p>'}
       ${c.mirror?`<p class="hint" data-justice-answer>${en?'Magic Mirror':'กระจกวิเศษเฉลย'}: ${esc(tx(dests.find(s=>s.def.k===a.station)?.def.name||''))} · ${en?'Keeper':'ผู้คุม'} ${esc(txName(crew.find(v=>v.k===a.crew)?.name||''))} · ${tx('ความแรงสูงสุด')} ${tx(INTENSITY[5])}</p>`:''}
       <div class="row"><label>${en?'Station':'สถานที่ลงทัณฑ์'} <select data-justice-pick="station"><option value="">${en?'Select a station':'เลือกสถานที่'}</option>${dests.map(s=>`<option value="${s.def.k}" ${selected(s.def.k,p.station)}>${esc(tx(s.def.name))}</option>`).join('')}</select></label>
       <label>${en?'Keeper':'ผู้คุม'} <select data-justice-pick="crew"><option value="">${en?'Select a keeper':'เลือกผู้คุม'}</option>${crew.map(v=>`<option value="${v.k}" ${selected(v.k,p.crew)}>${esc(txName(v.name))}</option>`).join('')}</select></label>
       <label>${en?'Intensity':'ความแรง'} <select data-justice-pick="intensity"><option value="">${en?'Select intensity':'เลือกความแรง'}</option>${[1,2,3,4,5].map(n=>`<option value="${n}" ${selected(n,p.intensity)}>${tx(INTENSITY[n])}</option>`).join('')}</select></label></div>
-      ${c.final?'<p>คดีสุดท้ายต้องใช้กระจกวิเศษ แล้วเลือกสถานที่ ผู้คุม และความแรงสูงสุดตามที่กระจกเฉลย</p>':''}
+      ${c.final?en?'<p>Use the Magic Mirror for the final case. Choose the station and keeper it reveals, then set intensity to maximum.</p>':'<p>คดีสุดท้ายต้องใช้กระจกวิเศษ แล้วเลือกสถานที่ ผู้คุม และความแรงสูงสุดตามที่กระจกเฉลย</p>':''}
       <button id="justice-sentence" class="gold" ${valid?'':'disabled'}>${en?'Issue warrant and send the keeper':'ออกหมาย · ให้ผู้คุมพาไปลงทัณฑ์'}</button>`;
     dlg.innerHTML=`<div class="boss-justice-court" data-justice-phase="${c.phase}"><h2>${en?'Judgment dais':'แท่นตัดสิน'} · ${name}</h2><div style="position:relative;min-height:240px;background:linear-gradient(transparent,#160d13),url('${image}') center/cover;border:1px solid #a78143;border-radius:12px;display:flex;align-items:flex-end;justify-content:center;gap:65px;padding:24px">${c.final?'':`<img style="height:140px" src="${artUrl('hero-yama')}" alt="${en?'Little Yama':'ยมบาทน้อย'}"><div style="position:relative"><img style="height:140px" src="${artUrl(boundFrontierKey(c) || c.art)}" alt="${name} ${boundFrontierKey(c)?esc(t('court.awaiting')):en?'Bound':'ถูกจับมัด'}"></div><img style="height:140px" src="${artUrl('crew-nira')}" alt="${en?'Nira':'นิรา'}">`}</div>${choices}</div>`;
     dlg.querySelector('#justice-enter')?.addEventListener('click',()=>{c.phase='trial';persist();paint();});
