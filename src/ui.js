@@ -1718,7 +1718,26 @@ function updateBossFab() {
 
 /** ประตูชายแดนเปิดได้เมื่อเดินมาถึงเท่านั้น เหมือนสถานที่อื่นในฉาก */
 let borderGateLatched=false;
+let walkOpens=0;   // how many times the gate court walk has been opened - a pending "go back to the court" stands down once it has
+/** FB13-EV4: the released border lord is seen off at his gate - after the windows that follow, the gate court opens with Yama in it (never the dais). */
+function takeGateReturn() {
+  const zone = g.bossJustice.gateReturn;
+  if (zone === g.zone && (!started || g.over || g.battle || g.mapTravel || g.assetsLoading || g.sceneLoading)) return false;
+  delete g.bossJustice.gateReturn; g.save();
+  if (zone !== g.zone) return false;
+  borderGateLatched = true; breachPrepOffered = true;
+  if (!battlePlace) void showBattlePlace({ gate:true });
+  const seen = walkOpens;
+  const wait = () => {
+    if (g.over || g.zone !== zone || g.battle || g.pendingRecovery || walkOpens !== seen) return;
+    if (g.pendingZone || g.assetsLoading || g.pendingLevel || g.pendingReward || rewardOpen || dlg.open || storyPlaying || g.storyQueue.length || g.notices.length) { setTimeout(wait, 250); return; }
+    openFrontierWalk();
+  };
+  setTimeout(wait, 300);
+  return true;
+}
 function updateFrontierFab() {
+  if (g.bossJustice?.gateReturn && takeGateReturn()) return;
   const gone = () => { const e = ov.querySelector('.frontierfab'); if (e) e.remove(); };
   const near = Math.hypot(g.player.x - FRONTIER.x, g.player.y - FRONTIER.y) <= FRONTIER.reach;
   gone();
@@ -4755,6 +4774,7 @@ function openFrontier(fromWalk = false, breachArg = null, introSeen = false, app
 // Returning from Nira, a menu or a lost fight must reopen the pending invasion session.
 function openFrontierWalk(invasionKey = g.breachMarch()?.key || g.breachPending()?.key) {
   if (g.returnGuardAtGate()) { openReturnGuard(); return; }
+  walkOpens++;
   pauseForDlg();
   if (typeof hideBattlePlace === 'function') { hideBattlePlace(); offRoad(); }   // FB6 BA7: the walk itself is back
   let myGen = -1;
@@ -4917,9 +4937,9 @@ function openKeeperTalk() {
  *  (เปิดทับทันทีจะดันกล่องพวกนั้นไปค้างจนกว่าจะออกจากชายแดน) · แพ้ → ไม่ทำอะไร กลับแผนที่โซนตามเดิม */
 function afterBreachBattle(_, done) {
   if (!returnsToFrontier(done)) return;
-  const zone = g.zone;
+  const zone = g.zone, seen = walkOpens;
   const go = () => {
-    if (g.over || g.battle || g.zone !== zone) return;
+    if (g.over || g.battle || g.zone !== zone || walkOpens !== seen) return;
     if (dlg.open || storyPlaying || g.storyQueue.length || g.pendingLevel || g.pendingZone || g.bossJustice?.active) { setTimeout(go, 400); return; }
     openFrontierWalk();
   };
@@ -10086,7 +10106,7 @@ function showPendingStory(fromTrial = false) {
   const comic = pending.stage === 'comic' ? storyOf(pending.key) : null;
   if (comic) {
     // FB13-EV3: what is said after a border fight (and at the release) is said at the gate court - hold the live court behind it, not the town map
-    if (courtStory(pending.key) && !battlePlace && globalThis.document?.body) void showBattlePlace({ gate:true });
+    if (typeof courtStory === 'function' && courtStory(pending.key) && !battlePlace && globalThis.document?.body) void showBattlePlace({ gate:true });
     const classes = ['intro-comic-dialog'];
     if (comic.compact) classes.push('compact-story-portrait');
     if (comic.borderGate) classes.push('border-gate-backdrop');
