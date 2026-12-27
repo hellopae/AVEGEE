@@ -1,4 +1,4 @@
-import { trainee, handle, drawTrainee } from './training-actors.js';
+import { ropeCast, drawHolder, drawJumper } from './training-actors.js';
 import { t as tr } from '../i18n.js';
 import {stoneYard,stonePanel} from './stone-yard.js';
 import * as mirror from './training/mirror.js';
@@ -83,7 +83,7 @@ function exercisePanel(host,engine,ctx){
   });
   const g=canvas.getContext('2d');
   g.scale(2,2);
-  const cast=['kan','nira','yama'].map(k=>trainee(ctx.art?.zone,k));
+  const cast=ropeCast(ctx.art?.zone);
   return {update(v,paused){
     g.clearRect(0,0,520,195);
     const beatTime=v.time-FIRST;
@@ -100,20 +100,18 @@ function exercisePanel(host,engine,ctx){
     const miss=Math.min(1,(v.time-v.stumble)/RECOVERY),stumbling=miss<1;
     const jump=stumbling?1:Math.min(1,(v.time-v.jump)/LANDING);
     const t=Math.max(0,Math.min(1,(jump-.12)/.7)),air=4*t*(1-t);
-    const bend=jump<.12?14*Math.sin(Math.PI*jump/.12):jump>.82?13*Math.sin(Math.PI*(jump-.82)/.18):0;
     const box=canvas.getBoundingClientRect(),scale=Math.min(box.width/520,box.height/195)||1;
     const light=ctx.art?.light,scene=light?.box();
     const under=scene&&{ox:260+(scene.ox-box.left-box.width/2)/scale,oy:97.5+(scene.oy-box.top-box.height/2)/scale,w:scene.w/scale,h:scene.h/scale};
     const foot=174,height=112,rise=air*46;
     for(const x of [118,402,260])light?.shadow(g,under,x,foot,height,x===260?air:0);
-    const [dx,dy]=handle(angle).map(n=>n*height/160);
-    drawTrainee(g,cast[0],118,foot,height,{flip:true,angle});
-    drawTrainee(g,cast[1],402,foot,height,{angle});
+    const left=drawHolder(g,cast,0,118,foot,height,angle);
+    const right=drawHolder(g,cast,1,402,foot,height,angle);
     const mid=foot-1-(1-Math.cos(angle))*height*.71*slack-6*Math.sin(Math.PI*miss);
-    const rope=()=>drawJumpRope(g,[118-dx+6,foot+dy],[402+dx-6,foot+dy],mid);
+    const rope=()=>drawJumpRope(g,left,right,mid);
     const behind=Math.sin(angle)<0 && slack===1;
     if(behind)rope();
-    drawTrainee(g,cast[2],260,foot-rise,height,{air,bend,miss});
+    drawJumper(g,cast,260,foot-rise,height,jump,miss);
     if(!behind)rope();
       const near=Math.abs(phase)<=WINDOW && v.time>=FIRST-WINDOW;
       const words=tx(stumbling?'เชือกเกี่ยวเท้า! / TRIPPED':near?'กระโดด! / JUMP!':'เตรียม / READY'), mood=stumbling?'tripped':near?'jump':'ready';

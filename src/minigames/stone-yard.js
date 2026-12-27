@@ -1,4 +1,4 @@
-import { trainee, drawTrainee, boulder } from './training-actors.js';
+import { trainee, drawTrainee } from './training-actors.js';
 import { t as tr } from '../i18n.js';
 import { makePowerControl } from './lan-controls.js';
 import { drawContactShadow } from '../scene-style.js';
@@ -41,6 +41,7 @@ export function stonePanel(host,engine,ctx) {
   canvas.className='lan-carry-canvas';
   canvas.setAttribute('aria-hidden','true');
   const actor=trainee(ctx.art?.zone,ctx.art?.trainee);
+  const rock=new Image();rock.src='img/minigames/lan-placed-rock.webp';
   const dropMarker=new Image();dropMarker.src='img/minigames/lan-gold-drop.webp';
   host.replaceChildren(canvas,status,power.element);
   ctx.listen(button,'click',()=>ctx.input('tap'));
@@ -75,7 +76,7 @@ export function stonePanel(host,engine,ctx) {
       };
       const drawRock=(x,ground)=>{
         under(x,ground,rockSize);
-        boulder(g,x,ground-rockSize/2,rockSize/2);
+        if(rock.naturalWidth)g.drawImage(rock,x-rockSize/2,ground-rockSize,rockSize,rockSize);
       };
       if(dropMarker.naturalWidth){
         const markerWidth=size*1.04,markerHeight=markerWidth*dropMarker.naturalHeight/dropMarker.naturalWidth;
@@ -94,7 +95,8 @@ export function stonePanel(host,engine,ctx) {
         const x=start+(end-start)*v.distance,y=floorStart+(floorEnd-floorStart)*v.distance;
         under(x,y,size*.9);
         const lift=v.phase==='lifting'?v.handling:v.phase==='lowering'?1-v.handling:v.phase==='pick'?0:1;
-        drawTrainee(g,actor,x,y,size,{lift,stride:v.stride});
+        const carry=['hold','walking','place'].includes(v.phase);
+        drawTrainee(g,actor,x,y,size,{lift,stride:v.stride,steps:v.steps,carry});
       }
     }
     power.update(v.placed===3 ? 100 : v.distance*100);
