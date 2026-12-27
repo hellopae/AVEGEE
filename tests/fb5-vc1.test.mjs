@@ -103,7 +103,7 @@ for (const zone of zones) for (const kind of Object.keys(captions)) {
     assert.equal(dlg.className,'yama-verdict');
     assert.ok(dlg.innerHTML.includes(captions[kind][Number(lang==='en')]));
     assert.equal(button.image.src,`img/verdict/${zone}-${scored?'judge':'hold'}.webp?v=fb5vc1`);
-    assert.ok(audio[0].src.includes(`yama-th-verdict-${kind}.mp3`));
+    assert.ok(audio[0].src.includes(`yama-${lang==='en'&&kind==='punish'?'en':'th'}-verdict-${kind}.mp3`));   // TF2: English punishment verdict
     if (scored) assert.ok(g.pendingVerdictScene);
     else assert.equal((kind==='skip'?g.queue:g.held).at(-1),s);
     const coin = g.coin;
