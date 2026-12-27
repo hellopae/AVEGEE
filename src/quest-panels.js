@@ -4,20 +4,27 @@ import {ZONES,ITEMS} from './data.js';
 import {questRewardPreview} from './quest-rewards.js';
 import {COMBAT_SKILLS} from './combat-skills.js';
 import {OAR_NOTE} from './boatman.js';
-import {txf,txName} from './story-en.js';
-import {getLang} from './i18n.js';
+import {parseScript,parseRow,scriptLines} from './talk-script.js';
+import {tx,txf,txName} from './story-en.js';
+import {getLang,t} from './i18n.js';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const html=(th,vars)=>esc(txf(th,vars));
+export function questItemName(k){
+ const item=ITEMS[k];
+ if(getLang()!=='en')return item?.name||k;
+ return item?.nameKey?t(item.nameKey):item?.nameEn||txf(item?.name||k);
+}
+const tiers={easy:'Easy',mid:'Medium',hard:'Hard',veryHard:'Very Hard'};
 const zoneName=z=>ZONES.find(x=>x.k===z)?.name||z;
 // BS2: the boat-song oar is read in English in an English game. The save keeps the Thai line (the older wording too); only what is shown changes.
 const noteText=note=>getLang()==='en'&&(note===OAR_NOTE.th||note===OAR_NOTE.before)?OAR_NOTE.en:txf(note);
 // QUEST-REWARDS: one line for the journal — the tier bonus is known in advance, a move not yet learned shows as ???
 export function questRewardText(g,q){
  const p=questRewardPreview(g,q);if(!p)return '';
- const parts=[txf('เบี้ยกรรม +{coin}',{coin:p.coin}),...p.items.map(i=>`${txf(i.name)} ×${i.n}`)];
+ const parts=[txf('เบี้ยกรรม +{coin}',{coin:p.coin}),...p.items.map(i=>`${questItemName(i.k)} ×${i.n}`)];
  if(p.skill)parts.push(txf('ท่าไม้ตายใหม่ {skill}',{skill:p.skill.known?txf(p.skill.name):'???'}));
  return txf('ระดับ{tier}{fight} · โบนัส {parts} · ยังได้ของตามทางที่เลือกอีก',{
-   tier:txf(p.label),fight:p.fight?txf(' · ต้องสู้ก่อนปิดภารกิจ'):'',parts:parts.join(' · ')
+   tier:getLang()==='en'?tiers[p.tier]:p.label,fight:p.fight?txf(' · ต้องสู้ก่อนปิดภารกิจ'):'',parts:parts.join(' · ')
  });
 }
 // what the closing paid, as plain text (journal of a finished quest)
@@ -26,7 +33,7 @@ export function questReceiptText(q,s){
  const parts=[];
  if(r.coin)parts.push(txf('เบี้ยกรรม {coin}',{coin:(r.coin>0?'+':'')+r.coin}));
  if(r.exp)parts.push(`EXP +${r.exp}`);
- for(const[k,n]of Object.entries(r.items||{}))if(n>0)parts.push(`${txf(ITEMS[k]?.name||k)} ×${n}`);
+ for(const[k,n]of Object.entries(r.items||{}))if(n>0)parts.push(`${questItemName(k)} ×${n}`);
  if(r.skill)parts.push(txf('ท่าไม้ตายใหม่ {skill}',{skill:txf(COMBAT_SKILLS[r.skill]?.name||'')}));
  return parts.join(' · ');
 }
@@ -73,4 +80,35 @@ export function createQuestAction(g,id,expectedStep){
   if(busy||finished||questState(g,id).step!==expectedStep)return false;busy=true;
   try{const ok=g.advanceQuest(id,choice);if(ok)finished=true;return ok;}finally{busy=false;}
  };
+}
+
+// The quest engine strips branch labels before display. Recover the translated
+// reply from that quest only, without changing the choice or the saved script.
+export function questLine(q,raw){
+ const line=String(raw||'').replace(/\*\*|`/g,'').replace(/\*\([^)]*\)\*/g,'').replace(/ · ผล:.*/g,'');
+ if(getLang()!=='en')return line;
+ const text=tx(line);
+ if(text!==line||!q.kin)return text;
+ for(const branch of q.dialogue.flat()){
+   if(!branch.startsWith('**[')||!branch.endsWith('→ '+raw))continue;
+   const reply=tx(branch);
+   if(reply!==branch)return reply.replace(/^\*\*\[.*?\]\*\*\s*→\s*/,'');
+ }
+ return line;
+}
+
+// Stage the original script first so translations never change actors, sides or art.
+export function questTalkLines(rows,ctx,title,translated=rows.map(row=>tx(row))){
+ const script=rows.join('\n');
+ const lines=scriptLines(script,ctx,title);
+ if(getLang()!=='en')return lines;
+ const beats=parseScript(script);
+ const copy=new Map(rows.map((row,i)=>[row.trim(),translated[i]]));
+ return lines.map((line,i)=>{
+   const raw=beats[i].raw, english=copy.get(raw);
+   if(!english||english===raw)return line;
+   const spoken=parseRow(english);
+   return line.speaker==='none'?{...line,text:english}:
+     {...line,who:spoken.who||txName(line.who),text:spoken.text};
+ });
 }

@@ -30,7 +30,7 @@ test('TK1 files: every registered portrait exists as 640x960 RGBA webp, and noth
   ].join('|') + ')$');
   for (const name of TALK_PORTRAIT_FILES) {
     assert.match(name, allowed, name);
-    const meta = imageMeta(new URL(talkPortraitPath(name), root).pathname);
+    const meta = imageMeta(new URL(talkPortraitPath(name), root));
     assert.deepEqual([meta.format, meta.width, meta.height, meta.hasAlpha], ['webp', 640, 960, true], name);
     assert.ok(statSync(new URL(talkPortraitPath(name), root)).size <= 150 * 1024, `${name} stays <= 150 KB (PT3-5: west files were 445 KB before re-compress)`);
   }

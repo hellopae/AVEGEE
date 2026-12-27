@@ -954,7 +954,7 @@ export default new Map([
   ],
   [
     "ระดับ{tier}{fight} · โบนัส {parts} · ยังได้ของตามทางที่เลือกอีก",
-    "Tier {tier}{fight} · Bonus · {parts} · You also earn the rewards for your chosen path."
+    "{tier} difficulty{fight} · Bonus rewards · {parts} · Additional rewards depend on your choices."
   ],
   [
     " · ต้องสู้ก่อนปิดภารกิจ",
@@ -1003,6 +1003,258 @@ export default new Map([
   [
     "ดูรายละเอียด",
     "View details"
+  ],
+  [
+    "อ่านชื่อบนหมายทุกฉบับก่อนลงมือ",
+    "Read the name on every warrant before acting"
+  ],
+  [
+    "ให้เลิกตีตรวนไปรับเวรอื่น",
+    "Reassign him to a post away from the forge"
+  ],
+  [
+    "ลูกมือช่างตรวน",
+    "The Shacklemaker’s Apprentice"
+  ],
+  [
+    "เศษหินเถ้า",
+    "Ash Stone Fragment"
+  ],
+  [
+    "ให้เขาเขียนที่ท่าเรือเดี๋ยวนี้",
+    "Have him write it at the pier now"
+  ],
+  [
+    "ให้เขาเก็บไว้เขียนเองเมื่อพร้อม",
+    "Let him keep it and write when he’s ready"
+  ],
+  [
+    "ช่างก่อไฟรับจ้าง",
+    "The Hired Firestarter"
+  ],
+  [
+    "เศษถ่านอาถรรพ์",
+    "Cursed Charcoal Fragment"
+  ],
+  [
+    "ผู้ต้องหาที่ไม่ปริปาก",
+    "The Silent Defendant"
+  ],
+  [
+    "ให้ซาโตริเขียนบันทึกแทนเขา โดยไม่ใส่ชื่อน้องสาว",
+    "Have Satori write his statement without naming his sister"
+  ],
+  [
+    "ปล่อยให้เขาเงียบต่อไปจนจบกระบวนการ",
+    "Let him remain silent throughout the proceedings"
+  ],
+  [
+    "เงาเจ้าหนี้",
+    "The Creditor’s Shadow"
+  ],
+  [
+    "✓ ซาโตริเรียนท่าไม้ตาย \"เนตรซาโตริ\"",
+    "✓ Satori learned the finishing move “Satori’s Eye”"
+  ],
+  [
+    "คำฝากที่ไม่เคยส่ง",
+    "The Undelivered Message"
+  ],
+  [
+    "ให้ฟังก่อนตัดสิน",
+    "Let her listen before the verdict"
+  ],
+  [
+    "ให้ฟังหลังตัดสินเมื่อรับวาระแล้ว",
+    "Let her listen once her sentence begins"
+  ],
+  [
+    "ลูกสาวผู้ไม่เคยมาเยี่ยม",
+    "The Daughter Who Never Visited"
+  ],
+  [
+    "เงาผ้าก๊อซปิดปาก",
+    "The Shadow of the Gauze Gag"
+  ],
+  [
+    "✓ เกรซเรียนท่าไม้ตาย \"พระคุณปลดปล่อย\"",
+    "✓ Grace learned the finishing move “Saving Grace”"
+  ],
+  [
+    "ควันที่มีเจ้าของ",
+    "Who Owns the Smoke?"
+  ],
+  [
+    "ให้พ่อค้านำของที่เหลือคืนวิญญาณโดยไม่รับเงิน",
+    "Have the merchant return the remaining goods to the spirits for free"
+  ],
+  [
+    "จ่ายเบี้ยกรรม 60 ซื้อคืนแทนพ่อค้า",
+    "Pay 60 karma coins to buy them back on his behalf"
+  ],
+  [
+    "พ่อค้าตาชั่งโกง",
+    "The Merchant with False Scales"
+  ],
+  [
+    "เงาเซ่นไร้ผู้รับ",
+    "The Shadow of an Unclaimed Offering"
+  ],
+  [
+    "ค้อนด้ามเดียวกัน",
+    "The Same Hammer"
+  ],
+  [
+    "อ่านทั้งเล่ม",
+    "Read the whole book"
+  ],
+  [
+    "อ่านเฉพาะหน้าสุดท้าย",
+    "Read only the last page"
+  ],
+  [
+    "ไฟสองดวง",
+    "Two Flames"
+  ],
+  [
+    "ฉบับสั้นที่สุด บรรทัดเดียว",
+    "The shortest letter, just one line"
+  ],
+  [
+    "ฉบับที่ยาวที่สุดที่เขียนไม่จบ",
+    "The longest letter, still unfinished"
+  ],
+  [
+    "บรรทัดสุดท้ายของน้อง",
+    "A Younger Brother’s Last Line"
+  ],
+  [
+    "ให้อ่านบรรทัดสุดท้ายต่อหน้าท่าน",
+    "Have him read the last line in front of you"
+  ],
+  [
+    "ให้เก็บไปอ่านคนเดียว",
+    "Let him read it alone"
+  ],
+  [
+    "ท่าพนมมือเดียวกัน",
+    "The Same Hands in Prayer"
+  ],
+  [
+    "ให้บุญฝากบอกเมกุมิตามตรง",
+    "Have Boon tell Megumi the truth"
+  ],
+  [
+    "ให้ฝากแค่คำขอบคุณ",
+    "Send only a word of thanks"
+  ],
+  [
+    "บัญชีสองเล่มที่ตรงกัน",
+    "Two Ledgers That Balance"
+  ],
+  [
+    "ให้ดำเขียนท้ายเล่มว่า \"นับด้วยกันต่อ\"",
+    "Have Dam write “Let’s keep counting together” at the end"
+  ],
+  [
+    "ให้ดำคืนสมุดโดยไม่เขียนอะไร",
+    "Have Dam return the ledger without writing in it"
+  ],
+  [
+    "ประตูสองบาน",
+    "Two Gates"
+  ],
+  [
+    "ให้เขาผูกผ้าไว้กับตัว",
+    "Have him tie the cloth around his arm"
+  ],
+  [
+    "ให้เขาผูกผ้าไว้ที่ประตู",
+    "Have him tie the cloth to the gate"
+  ],
+  [
+    "พ่อค้าควันทอง",
+    "Golden Smoke Merchant"
+  ],
+  [
+    "ดอกบัวบูชา",
+    "Lotus Offering"
+  ],
+  [
+    "เข้าสู้",
+    "Fight"
+  ],
+  [
+    "ไปต่อ",
+    "Continue"
+  ],
+  [
+    "สู้อีกครั้ง",
+    "Try again"
+  ],
+  [
+    "พักไว้ก่อน",
+    "Rest for now"
+  ],
+  [
+    "แพ้ไม่เป็นไร ความคืบหน้าไม่หาย · สู้ใหม่ได้ทันที หรือพักก่อนแล้วกลับมาคุยก็ได้",
+    "Your progress is safe. Try again now or rest and come back later."
+  ],
+  [
+    "ดำ: \"ผมไม่ได้โทษท่านครับ แค่อยากบอกให้ท่านรู้ว่า ลุงคนนั้นไม่ได้ทำอะไรผิดเลย\"",
+    "Dam: \"I don’t blame you. I just wanted you to know that old man did nothing wrong.\""
+  ],
+  [
+    "คุย · ภารกิจ",
+    "Talk about quests"
+  ],
+  [
+    "คุยเพื่อรับเรื่อง",
+    "Ask about this quest"
+  ],
+  [
+    "คุยเรื่องที่รับไว้",
+    "Discuss the current quest"
+  ],
+  [
+    "รับภารกิจ",
+    "Accept quest"
+  ],
+  [
+    "คุย · ดำเนินภารกิจ",
+    "Continue quest"
+  ],
+  [
+    "เผชิญหน้า",
+    "Confront"
+  ],
+  [
+    "เดินไปจุดนัด",
+    "Walk to the meeting point"
+  ],
+  [
+    "รายการภารกิจ",
+    "Quest journal"
+  ],
+  [
+    "ไว้หลังเรื่องนี้จบ",
+    "Resume after the current event."
+  ],
+  [
+    "รอตัดสินสำนวนที่เรียกไว้แล้ว · กลับไปที่ห้องพิพากษา",
+    "Return to court to judge the queued case."
+  ],
+  [
+    "ปิดภารกิจแล้ว · รางวัลรับไปแล้วครั้งเดียว",
+    "Quest complete. Rewards already claimed."
+  ],
+  [
+    "ท่าไม้ตายใหม่",
+    "New finishing move"
+  ],
+  [
+    "ได้รับ",
+    "Received"
   ],
   [
     "{i}เลี้ยงหมาจร เพื่อช่วยชีวิตมันจริงๆ{na}",

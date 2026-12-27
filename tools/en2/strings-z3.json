@@ -302,7 +302,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "The Fire No One Apologized For"
   },
   {
@@ -423,7 +423,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Have him write it at the pier now"
   },
   {
     "id": "6e8b95bd0e5096d15aa4",
@@ -438,7 +439,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Let him keep it and write when he’s ready"
   },
   {
     "id": "08d0499df0eb92fcf579",
@@ -483,7 +485,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "The Undelivered Message"
   },
   {
     "id": "5c5404044b58175db5e6",
@@ -618,7 +621,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Let her listen before the verdict"
   },
   {
     "id": "310f2b4910579533428b",
@@ -633,7 +637,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Let her listen once her sentence begins"
   },
   {
     "id": "9d99878aa5c0cb2dfbdb",
@@ -708,7 +713,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "The Hired Firestarter"
   },
   {
     "id": "58094ce2328dc4bfadb8",
@@ -903,7 +909,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "The Daughter Who Never Visited"
   },
   {
     "id": "e8240ef9f4eaa0d760e3",
@@ -1159,7 +1166,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "The Shadow of the Gauze Gag"
   },
   {
     "id": "319866ba19f98bf5cf5a",
@@ -1339,7 +1347,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "✓ Grace learned the finishing move “Saving Grace”"
   },
   {
     "id": "9b91d64d3147292b49c4",

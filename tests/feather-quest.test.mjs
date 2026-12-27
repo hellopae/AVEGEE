@@ -130,7 +130,7 @@ test('the fight: a big ash-smoke and two small ones, the lightest kind (no ultim
   const foes = questFightFoes(g, FEATHER_ID, 5);
   assert.deepEqual(foes.map(f => f.sp), ['mob-q-ashsmoke-big', 'mob-q-ashsmoke', 'mob-q-ashsmoke']);
   assert.ok(foes[0].bigOne === undefined || true);
-  for (const f of foes) assert.ok(existsSync(new URL(`../img/${f.sp}.webp`, import.meta.url).pathname), f.sp + ' picture is in img/');
+  for (const f of foes) assert.ok(existsSync(new URL(`../img/${f.sp}.webp`, import.meta.url)), f.sp + ' picture is in img/');
   assert.deepEqual(foes.slice(1).map(f => f.aim), ['support', 'support']);
   for (const size of [3, 4, 5, 6, 7]) { const f = questFightFoes(g, FEATHER_ID, size); assert.ok(f[0].hp > 0 && f[0].atk[0] > 0, 'size ' + size); }
   const p = questRewardPreview(g, F()); assert.equal(p.fight, true); assert.equal(p.skill, null);
@@ -169,5 +169,5 @@ test('the merchant sells the feather after the quest: 150 here, max 3, and the s
 test('the pit is drawn by the scene code (no picture exists for it, so nothing is requested) and the foe pictures are in img/', () => {
   const scene = readFileSync(new URL('../src/scene.js', import.meta.url), 'utf8');
   assert.match(scene, /p\.npc==='pit'/); assert.doesNotMatch(scene, /quest-ash-pit/, 'no request for a file that does not exist (it would 404 every 10 s)');
-  for (const f of ['mob-q-ashsmoke', 'mob-q-ashsmoke-big', 'item-phoenix-feather']) assert.ok(existsSync(new URL(`../img/${f}.webp`, import.meta.url).pathname), f);
+  for (const f of ['mob-q-ashsmoke', 'mob-q-ashsmoke-big', 'item-phoenix-feather']) assert.ok(existsSync(new URL(`../img/${f}.webp`, import.meta.url)), f);
 });

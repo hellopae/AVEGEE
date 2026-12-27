@@ -6662,7 +6662,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "The Notebook Still Open"
   },
   {
@@ -6678,7 +6678,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "Nira: \"Sir, something has been weighing on me. As a clerk in Karma Screening, I noted in my own notebook that two files had their numbers swapped. Someone who should have been called down for judgment went up to heaven instead.\""
   },
   {
@@ -6694,7 +6694,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "Nira: \"I don't want to take much of your time. Could you stop by the file intake window just once and hear the details?\""
   },
   {
@@ -6710,7 +6710,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "Nira: \"The two files are 0417 and 0471. My old deskmate wrote the source file. His 4s and 7s looked so alike you couldn't tell them apart. I warned him three times. It's not that he wouldn't listen. No one ever read my reports to the end.\""
   },
   {
@@ -6726,7 +6726,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "Nira: \"The one that number should have brought down never reached your desk. Could you call the file “Prescription-Signing Resident” back from Heaven's Gate into the queue?\""
   },
   {
@@ -6742,7 +6742,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "Nira: \"You've ruled on that file. Now there's only the old one to close. You can send a full report naming who swapped the numbers, or fix the number quietly and let my old friend read it for himself. Which will you choose?\""
   },
   {
@@ -6758,7 +6758,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "Nira: \"That's finally off my mind. I'll start a new notebook. Thank you for reading this one with me to the very last page.\""
   },
   {
@@ -6774,7 +6774,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "Report it, naming who swapped them"
   },
   {
@@ -6790,7 +6790,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "Fix it quietly, leave my old friend the notebook"
   },
   {
@@ -6806,7 +6806,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "Nira: \"I've sent the full report, name and all. This time someone is bound to read it to the end.\""
   },
   {
@@ -6822,7 +6822,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "Nira: \"I've corrected the number and left the notebook for my old friend to read. I don't want him to feel guilty. I just want him to read this page to the last line.\""
   },
   {
@@ -6838,7 +6838,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "The Missing Rice"
   },
   {
@@ -6854,7 +6854,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "Dam hands you a thick envelope. Inside is something he couldn't bring himself to say out loud."
   },
   {
@@ -6870,7 +6870,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "Letter (Dam): \"Sir, it's me, Dam. I don't write much. There's just one thing. Yesterday an old man joined the judgment queue. I remember his face, but I didn't dare go near. May I stand beside you when he comes up?\""
   },
   {
@@ -6886,7 +6886,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "Dam: \"I haven't slept soundly in a long time. No joke. It's because of what I'm about to tell you.\""
   },
   {
@@ -6902,7 +6902,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "Dam: \"The old man stayed at a flood shelter where I hauled rice. I skimmed off several sacks and sold them. He may be one of the people who went hungry. I don't know if he knows.\""
   },
   {
@@ -6918,7 +6918,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "Dam: \"You've ruled. May I have a word with him at Heaven's Gate?\""
   },
   {
@@ -6934,7 +6934,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "Dam: \"I'm not going to say thank you. But tonight I'll try to get some sleep.\""
   },
   {
@@ -6950,7 +6950,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "Let Dam speak"
   },
   {
@@ -6966,7 +6966,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "Keep Dam quiet, send the man on as usual"
   },
   {
@@ -6982,7 +6982,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "Dam: \"Uncle, the shelter's rice back then... I'm the one who skimmed it off and sold it.\""
   },
   {
@@ -6998,7 +6998,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "Old Man: \"I know. I've known since I saw the boy who hauled the rice hang his head. I wasn't angry. The little ones got to eat before me. That was enough.\""
   },
   {
@@ -7014,7 +7014,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "Old Man: \"Mind you, I didn't say it was all right. You remember it. Then go get some sleep already.\""
   },
   {
@@ -7030,7 +7030,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "Dam: \"I understand. I won't speak to him, and I'll go on carrying this.\""
   },
   {
@@ -7046,7 +7046,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "He Who Dares Not Look"
   },
   {
@@ -7062,7 +7062,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "Kumphan, keeper of the Suvarnabhumi gate, greets you. \"You used to pass by all the time. Haven't seen you lately. Miss me, did you?\" He laughs."
   },
   {
@@ -7078,7 +7078,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "But Kumphan's hands are trembling, as if there's something he doesn't yet dare to say."
   },
   {
@@ -7094,7 +7094,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "Kumphan: \"I'm not asking you to come back, mind you... (ahem) A soul is about to reach this gate. I know, because she's walking the same path where I used to lie in wait for people.\""
   },
   {
@@ -7110,7 +7110,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "Kumphan: \"She is the great-grandchild of someone I once harmed. I don't ask you to go easy on her for my sake. Judge her by her karma, not by my guilt.\""
   },
   {
@@ -7126,7 +7126,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "Kumphan: \"You've ruled. May I stand before her for a moment, without saying a thing?\""
   },
   {
@@ -7142,7 +7142,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "Kumphan: \"But I should warn you. This grudge isn't just in her. It's been handed down for generations. I'm not sure the story she was told will let me simply stand there.\""
   },
   {
@@ -7158,7 +7158,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "Kumphan: \"I've guarded this gate since before you were born. Only today did I learn that someone keeps watch on the other side of it too.\""
   },
   {
@@ -7174,7 +7174,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "Allow it: let the yaksha stand before her"
   },
   {
@@ -7190,7 +7190,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "Refuse: let her pass through in silence"
   },
   {
@@ -7206,7 +7206,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "The old woman who inherited the grudge looks the yaksha in the face for the first time. The yaksha crouches low before her."
   },
   {
@@ -7222,7 +7222,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "Old Woman: \"You're big... but your eyes are just like any old person's.\""
   },
   {
@@ -7238,7 +7238,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "Yaksha: \"I'm not sitting. I just crouched to look at the ground.\""
   },
   {
@@ -7254,7 +7254,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "The yaksha turns his back and stands motionless until the old woman's soul has passed through the gate."
   },
   {
@@ -7270,7 +7270,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "Yaksha: \"I'm not ready to meet her eyes yet... Let's save it for another time.\""
   },
   {
@@ -7286,7 +7286,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "Incense for One Who Never Rests"
   },
   {
@@ -7302,7 +7302,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "Boon: \"Buffer, who grew up with me, is in Cyberhell. Every night he listens to strangers' sorrows. I'm worried, so I'm sending one stick of incense and a short note: 'Get some rest.' I don't know how to write more.\""
   },
   {
@@ -7318,7 +7318,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "Buffer: \"Boon wants me to rest?... I've never closed the listening room before the last person has left.\""
   },
   {
@@ -7334,7 +7334,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "**[Light the incense and take no stories for a night]** → Buffer lights the incense and takes no stories for one night. He says, \"The smoke's rising... Nice and quiet. No one's waiting for me to answer.\""
   },
   {
@@ -7350,7 +7350,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "**[Keep the incense to light when ready]** → Buffer puts the incense away for now. He says, \"I'll keep it... I promise there'll be a day when I'm ready.\""
   },
   {
@@ -7366,7 +7366,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "Boon: \"You can listen to other people's sorrows, but yours need someone to listen too. I should listen to myself more as well. Thank you for getting the incense to Buffer.\""
   },
   {
@@ -7382,7 +7382,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "Light the incense and take no stories for a night"
   },
   {
@@ -7398,7 +7398,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "Keep the incense to light when ready"
   },
   {
@@ -7414,7 +7414,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "The Loaf Beyond a Hundred"
   },
   {
@@ -7430,7 +7430,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "Dam: \"My cousin is over in the West. He hauls bread for the winter alms kitchen. I've never met him. Take him this warm parcel of steamed rice, and tell him the rice crates over here aren't coming up short.\""
   },
   {
@@ -7446,7 +7446,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "Noir: \"The rice is still warm... I count the bread three times every night, scared of being even one loaf short. Take this loaf to Cousin Dam. The one I didn't count. Loaf one hundred and one.\""
   },
   {
@@ -7462,7 +7462,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "Dam: \"A loaf beyond the hundred... I've never had anything extra before. I thought it'd taste bitter. It doesn't.\""
   },
   {
@@ -8230,7 +8230,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "Shades of an Inherited Grudge"
   },
   {
@@ -8246,7 +8246,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "The yaksha steps in front of the old woman. He neither raises his club nor hangs his head."
   },
   {
@@ -8262,7 +8262,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "Shadows rise from the ground all around the gate. They have no faces, only mouths, muttering as one."
   },
   {
@@ -8278,7 +8278,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "Grudge Shade: \"It was those villagers... it was those villagers... So the tale was told, so the grudge must be held.\""
   },
   {
@@ -8294,7 +8294,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "Kumphan: \"It wasn't them. It was me. Don't help me. Just keep them from touching her. I'll take the rest.\""
   },
   {
@@ -8310,7 +8310,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "The yaksha turns his back to the old woman and stands motionless."
   },
   {
@@ -8326,7 +8326,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "Shadows swarm up from beneath the gate floor, refusing to let her pass with the grudge still unavenged."
   },
   {
@@ -8342,7 +8342,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "Grudge Shade: \"No passing... not yet avenged... no passing.\""
   },
   {
@@ -8358,7 +8358,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "Kumphan: \"My back is to her, not to them. Help me stand my ground.\""
   },
   {
@@ -8374,7 +8374,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "The last Grudge Shade stops before the yaksha, then fades into thin smoke, like a tale no one passes on."
   },
   {
@@ -8390,7 +8390,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "Kumphan: \"I can take every blade they've got. But the one I truly have to take is still right here in front of me.\""
   },
   {
@@ -8406,7 +8406,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "The last Grudge Shade stops in the middle of the gate, then fades into thin smoke, like a tale no one passes on."
   },
   {
@@ -8422,7 +8422,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "Kumphan: \"I turn my back, but not to run. I turn so she has room to walk.\""
   },
   {
@@ -8438,7 +8438,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "The Grudge Shades sink back beneath the gate floor. The old woman is untouched."
   },
   {
@@ -8454,7 +8454,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "Kumphan: \"That story's better at telling itself than I am. Get your footing. I'm still standing right here.\""
   },
   {
@@ -8470,7 +8470,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "✓ Kumphan learned the ultimate \"Guardian's Might\""
   },
   {

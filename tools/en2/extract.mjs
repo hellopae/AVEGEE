@@ -139,7 +139,11 @@ function scan(file, rows, sites, dictionary) {
     }
     if (translated!==th && (!en || !shown)) {
       en=translated;
-      shown ||= c.wrapped || path[0]==='HERO_NAME' || ['talk','claim','case'].includes(kind) ||
+      // questLine/questTalkLines translate full rows before splitting speaker and body.
+      const questRow=file==='src/e1-content.js' && ['SIDE_CONTENT','KIN_CONTENT'].includes(path[0]) &&
+        path.some(k=>['title','choices','dialogue','responses'].includes(k));
+      const fightRow=file==='src/quest-fights.js' && path.some(k=>['title','unlockLog','pre','preFirst','preShared','preExtraIfPrivate','win','lose','enter','back','retry','rest','loseNote'].includes(k));
+      shown ||= questRow || fightRow || c.wrapped || ['HERO_NAME','WHO'].includes(path[0]) || ['talk','claim','case'].includes(kind) ||
         (kind==='name' && (c.caseName || /CREW|SELF|MOB/.test(path[0]))) ||
         /^(SINS|STATIONS|INTENSITY_NAME)$/.test(path[0]);
     }
@@ -271,7 +275,7 @@ function scan(file, rows, sites, dictionary) {
           || callee(actor)==='who' || (['T','L'].includes(f) && defs.get(f)?.params?.[0]?.name==='th');
         const sink=/^(fillText|strokeText|toast|alert|confirm|setAttribute|talkWindow|drawText|modal|notify)$/.test(f)?f:c.sink;
         const next={...c,sink,speaker:literal(actor?.arguments?.[0])||c.speaker,toast:c.toast||/toast|notify/i.test(f),wrapped:c.wrapped||/^tx(f|Name)?$/.test(f)||
-            (file==='src/sentencing-guide.js'&&f==='text')||(file==='src/quest-panels.js'&&f==='html'),
+            (file==='src/sentencing-guide.js'&&f==='text')||(file==='src/quest-panels.js'&&['html','group','card'].includes(f)),
           localized:c.localized||pair};
         a.forEach((x,i)=>{
           let other=pair&&i===0?a[1]:f==='freeze'?peer:peer?.arguments?.[i];

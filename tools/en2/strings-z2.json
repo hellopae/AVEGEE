@@ -4152,7 +4152,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "Shackles Forged by Another"
   },
   {
@@ -4273,7 +4273,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Read the name on every warrant before acting"
   },
   {
     "id": "69c91ac957131b3b10b3",
@@ -4288,7 +4289,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Reassign him to a post away from the forge"
   },
   {
     "id": "3d45ebb4b4eba91972c8",
@@ -4333,7 +4335,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "The Silent Defendant"
   },
   {
     "id": "c39f67c91f10f71bebd0",
@@ -4468,7 +4471,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Have Satori write his statement without naming his sister"
   },
   {
     "id": "f07e52cd2536a8509ca2",
@@ -4483,7 +4487,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Let him remain silent throughout the proceedings"
   },
   {
     "id": "494a9e6d9ef918696472",
@@ -4528,7 +4533,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Who Owns the Smoke?"
   },
   {
     "id": "6d582cc8f326fa0c0088",
@@ -4633,7 +4639,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Have the merchant return the remaining goods to the spirits for free"
   },
   {
     "id": "43fd96557db59eed1dff",
@@ -4648,7 +4655,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Pay 60 karma coins to buy them back on his behalf"
   },
   {
     "id": "f43c8462c41c0cca9dc2",
@@ -4693,7 +4701,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "The Same Hands in Prayer"
   },
   {
     "id": "5905d620cf94a7fb7b76",
@@ -4798,7 +4807,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Have Boon tell Megumi the truth"
   },
   {
     "id": "f91738a6d34816fcbe35",
@@ -4813,7 +4823,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Send only a word of thanks"
   },
   {
     "id": "464ab0fc43ba19ed322b",
@@ -5004,7 +5015,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Ash Stone Fragment"
   },
   {
     "id": "8369baf44b56f6c8b361",
@@ -5019,7 +5031,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Cursed Charcoal Fragment"
   },
   {
     "id": "9de142d2a6fbef88884f",
@@ -5370,7 +5383,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "The Shacklemaker’s Apprentice"
   },
   {
     "id": "8b7208dea60cdb5ec3a4",
@@ -5595,7 +5609,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "The Silent Defendant"
   },
   {
     "id": "4fffe8794703a46cbb0b",
@@ -5775,7 +5790,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "The Merchant with False Scales"
   },
   {
     "id": "6078f6bcca3cb77005b9",
@@ -6031,7 +6047,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "The Creditor’s Shadow"
   },
   {
     "id": "333fbe799ab0cef8b3b2",
@@ -6301,7 +6318,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "✓ Satori learned the finishing move “Satori’s Eye”"
   },
   {
     "id": "6fcfae7d13578d82626e",
@@ -6316,7 +6334,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "The Creditor’s Shadow"
   },
   {
     "id": "56bd731b7ec5f837e7fd",
@@ -6376,7 +6395,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "The Shadow of an Unclaimed Offering"
   },
   {
     "id": "c0ce379657aa16f6ee65",
@@ -6391,7 +6411,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "The Shadow of an Unclaimed Offering"
   },
   {
     "id": "756db5f1518e6b606e32",

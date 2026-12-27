@@ -291,7 +291,7 @@ test('UI: the battle menu lists quest moves next to the trained one and wide mov
   const ui = readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8');
   assert.ok(ui.includes('questSkillsForActor(actor).filter(k => g.skillUnlocked(actor, k))')); assert.ok(ui.includes('wide.area || (wide.team && !wide.target)'));
   assert.ok(ui.includes("done?.over === 'lose' && done.kind !== 'questFight'"), 'a lost quest fight still returns to the quest scene');
-  assert.ok(ui.includes('function questReceiptHtml') && ui.includes('<h3>ได้รับ:</h3>'));
+  assert.ok(ui.includes('function questReceiptHtml') && ui.includes("<h3>${tx('ได้รับ')}:</h3>"));
 });
 test('cache-busting: every changed module moved to the 20261110-questrewards release string (import map + entry script)', () => {
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');

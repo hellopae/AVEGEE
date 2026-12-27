@@ -144,5 +144,5 @@ test('UI: the lose window has exactly the two buttons (retry / rest) and the win
   assert.ok(winSide.includes('data-quest-fight-next') && !winSide.includes('data-quest-fight-rest') && /data-quest-fight-retry[\s\S]{0,200}data-quest-fight-rest/.test(loseSide), "win → one button · lose → retry + rest (T5'/0: no retry when the loss goes to the tea house, only rest)");
   assert.ok(ui.includes("retryFight=fightQuest&&(s.fightLost||"), 'sqBoon shows สู้อีกครั้ง once a fight was lost');
   assert.ok(/if\(retryNow\)openBattle\(afterQuestFight\(id,owner\)\);else openQuestFightScene/.test(ui), 'retry after a loss skips the pre-fight scene (11 Nov)');
-  assert.ok(ui.includes('handoffNeed.text'), 'quest window shows the hand-off hire message');
+  assert.ok(ui.includes('esc(handoffText(handoffNeed))'), 'quest window shows the hand-off hire message');
 });

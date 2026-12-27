@@ -1451,7 +1451,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "The Same Hammer"
   },
   {
     "id": "68016630b61e1bd3a217",
@@ -1571,7 +1572,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Read the whole book"
   },
   {
     "id": "28fdf265c09d5da41a31",
@@ -1586,7 +1588,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Read only the last page"
   },
   {
     "id": "34f34e15e345d4bc18ab",
@@ -1601,7 +1604,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Two Flames"
   },
   {
     "id": "8f4552052ac147f42b07",
@@ -1706,7 +1710,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "The shortest letter, just one line"
   },
   {
     "id": "13764abcb1a585f7c339",
@@ -1721,7 +1726,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "The longest letter, still unfinished"
   },
   {
     "id": "4d01273b530e91bb6f21",
@@ -1736,7 +1742,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "A Younger Brother’s Last Line"
   },
   {
     "id": "a30cf5e9d66fa1667254",
@@ -1841,7 +1848,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Have him read the last line in front of you"
   },
   {
     "id": "e4cada4216dfe11512e0",
@@ -1856,7 +1864,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Let him read it alone"
   },
   {
     "id": "9f657e202a5ef8e74e7e",
@@ -1871,7 +1880,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Two Ledgers That Balance"
   },
   {
     "id": "34720cd3c2a63bbc96dc",
@@ -1976,7 +1986,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Have Dam write “Let’s keep counting together” at the end"
   },
   {
     "id": "235e622e40815e5f38fe",
@@ -1991,7 +2002,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Have Dam return the ledger without writing in it"
   },
   {
     "id": "8267e97687cb48155176",
@@ -2006,7 +2018,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Two Gates"
   },
   {
     "id": "c2fc848b188f0fdb6205",
@@ -2081,7 +2094,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Have him tie the cloth around his arm"
   },
   {
     "id": "7c0cebdbb23d1c55e5fe",
@@ -2096,7 +2110,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Have him tie the cloth to the gate"
   },
   {
     "id": "0db0584e4f5e3ae412de",

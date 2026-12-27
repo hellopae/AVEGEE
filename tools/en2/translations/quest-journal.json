@@ -1,0 +1,317 @@
+[
+  {
+    "id": "bb5b9870fbb334412214",
+    "th": "อ่านชื่อบนหมายทุกฉบับก่อนลงมือ",
+    "en": "Read the name on every warrant before acting"
+  },
+  {
+    "id": "69c91ac957131b3b10b3",
+    "th": "ให้เลิกตีตรวนไปรับเวรอื่น",
+    "en": "Reassign him to a post away from the forge"
+  },
+  {
+    "id": "7a8895f2ff9bc50a4e3f",
+    "th": "ลูกมือช่างตรวน",
+    "en": "The Shacklemaker’s Apprentice"
+  },
+  {
+    "id": "dd0cc00ee1d7c4336ee1",
+    "th": "เศษหินเถ้า",
+    "en": "Ash Stone Fragment"
+  },
+  {
+    "id": "368140ad7ecbf1c1d4fa",
+    "th": "ให้เขาเขียนที่ท่าเรือเดี๋ยวนี้",
+    "en": "Have him write it at the pier now"
+  },
+  {
+    "id": "6e8b95bd0e5096d15aa4",
+    "th": "ให้เขาเก็บไว้เขียนเองเมื่อพร้อม",
+    "en": "Let him keep it and write when he’s ready"
+  },
+  {
+    "id": "180ef44fb392657e7e53",
+    "th": "ช่างก่อไฟรับจ้าง",
+    "en": "The Hired Firestarter"
+  },
+  {
+    "id": "8369baf44b56f6c8b361",
+    "th": "เศษถ่านอาถรรพ์",
+    "en": "Cursed Charcoal Fragment"
+  },
+  {
+    "id": "8266f4e86d693a35c76f",
+    "th": "ผู้ต้องหาที่ไม่ปริปาก",
+    "en": "The Silent Defendant"
+  },
+  {
+    "id": "a557d94df775da338a24",
+    "th": "ให้ซาโตริเขียนบันทึกแทนเขา โดยไม่ใส่ชื่อน้องสาว",
+    "en": "Have Satori write his statement without naming his sister"
+  },
+  {
+    "id": "f07e52cd2536a8509ca2",
+    "th": "ปล่อยให้เขาเงียบต่อไปจนจบกระบวนการ",
+    "en": "Let him remain silent throughout the proceedings"
+  },
+  {
+    "id": "6fcfae7d13578d82626e",
+    "th": "เงาเจ้าหนี้",
+    "en": "The Creditor’s Shadow"
+  },
+  {
+    "id": "f47da68b7f47aa24f792",
+    "th": "✓ ซาโตริเรียนท่าไม้ตาย \"เนตรซาโตริ\"",
+    "en": "✓ Satori learned the finishing move “Satori’s Eye”"
+  },
+  {
+    "id": "88fafaf5aa79d0d189ef",
+    "th": "คำฝากที่ไม่เคยส่ง",
+    "en": "The Undelivered Message"
+  },
+  {
+    "id": "0a33c331c04e23831866",
+    "th": "ให้ฟังก่อนตัดสิน",
+    "en": "Let her listen before the verdict"
+  },
+  {
+    "id": "310f2b4910579533428b",
+    "th": "ให้ฟังหลังตัดสินเมื่อรับวาระแล้ว",
+    "en": "Let her listen once her sentence begins"
+  },
+  {
+    "id": "c5ae280bc84cc7dfe13e",
+    "th": "ลูกสาวผู้ไม่เคยมาเยี่ยม",
+    "en": "The Daughter Who Never Visited"
+  },
+  {
+    "id": "420950189a1ba0d89c85",
+    "th": "เงาผ้าก๊อซปิดปาก",
+    "en": "The Shadow of the Gauze Gag"
+  },
+  {
+    "id": "89c634a6f5a02a4bc304",
+    "th": "✓ เกรซเรียนท่าไม้ตาย \"พระคุณปลดปล่อย\"",
+    "en": "✓ Grace learned the finishing move “Saving Grace”"
+  },
+  {
+    "id": "e14638baa22745833b7a",
+    "th": "ควันที่มีเจ้าของ",
+    "en": "Who Owns the Smoke?"
+  },
+  {
+    "id": "4494fac246da05ec3f70",
+    "th": "ให้พ่อค้านำของที่เหลือคืนวิญญาณโดยไม่รับเงิน",
+    "en": "Have the merchant return the remaining goods to the spirits for free"
+  },
+  {
+    "id": "43fd96557db59eed1dff",
+    "th": "จ่ายเบี้ยกรรม 60 ซื้อคืนแทนพ่อค้า",
+    "en": "Pay 60 karma coins to buy them back on his behalf"
+  },
+  {
+    "id": "50c95778a22204957e8e",
+    "th": "พ่อค้าตาชั่งโกง",
+    "en": "The Merchant with False Scales"
+  },
+  {
+    "id": "c0ce379657aa16f6ee65",
+    "th": "เงาเซ่นไร้ผู้รับ",
+    "en": "The Shadow of an Unclaimed Offering"
+  },
+  {
+    "id": "03e2ea6da8113206d2b1",
+    "th": "ค้อนด้ามเดียวกัน",
+    "en": "The Same Hammer"
+  },
+  {
+    "id": "f0018cf4be80fe6b859a",
+    "th": "อ่านทั้งเล่ม",
+    "en": "Read the whole book"
+  },
+  {
+    "id": "28fdf265c09d5da41a31",
+    "th": "อ่านเฉพาะหน้าสุดท้าย",
+    "en": "Read only the last page"
+  },
+  {
+    "id": "34f34e15e345d4bc18ab",
+    "th": "ไฟสองดวง",
+    "en": "Two Flames"
+  },
+  {
+    "id": "349212db9505fb53639c",
+    "th": "ฉบับสั้นที่สุด บรรทัดเดียว",
+    "en": "The shortest letter, just one line"
+  },
+  {
+    "id": "13764abcb1a585f7c339",
+    "th": "ฉบับที่ยาวที่สุดที่เขียนไม่จบ",
+    "en": "The longest letter, still unfinished"
+  },
+  {
+    "id": "4d01273b530e91bb6f21",
+    "th": "บรรทัดสุดท้ายของน้อง",
+    "en": "A Younger Brother’s Last Line"
+  },
+  {
+    "id": "3c882a60a445205fa07a",
+    "th": "ให้อ่านบรรทัดสุดท้ายต่อหน้าท่าน",
+    "en": "Have him read the last line in front of you"
+  },
+  {
+    "id": "e4cada4216dfe11512e0",
+    "th": "ให้เก็บไปอ่านคนเดียว",
+    "en": "Let him read it alone"
+  },
+  {
+    "id": "26147df0a426bdec87ec",
+    "th": "ท่าพนมมือเดียวกัน",
+    "en": "The Same Hands in Prayer"
+  },
+  {
+    "id": "260dad1526dce02eb154",
+    "th": "ให้บุญฝากบอกเมกุมิตามตรง",
+    "en": "Have Boon tell Megumi the truth"
+  },
+  {
+    "id": "f91738a6d34816fcbe35",
+    "th": "ให้ฝากแค่คำขอบคุณ",
+    "en": "Send only a word of thanks"
+  },
+  {
+    "id": "9f657e202a5ef8e74e7e",
+    "th": "บัญชีสองเล่มที่ตรงกัน",
+    "en": "Two Ledgers That Balance"
+  },
+  {
+    "id": "4c2c74c19a6175469b6c",
+    "th": "ให้ดำเขียนท้ายเล่มว่า \"นับด้วยกันต่อ\"",
+    "en": "Have Dam write “Let’s keep counting together” at the end"
+  },
+  {
+    "id": "235e622e40815e5f38fe",
+    "th": "ให้ดำคืนสมุดโดยไม่เขียนอะไร",
+    "en": "Have Dam return the ledger without writing in it"
+  },
+  {
+    "id": "8267e97687cb48155176",
+    "th": "ประตูสองบาน",
+    "en": "Two Gates"
+  },
+  {
+    "id": "18a297d241e5f1de9864",
+    "th": "ให้เขาผูกผ้าไว้กับตัว",
+    "en": "Have him tie the cloth around his arm"
+  },
+  {
+    "id": "7c0cebdbb23d1c55e5fe",
+    "th": "ให้เขาผูกผ้าไว้ที่ประตู",
+    "en": "Have him tie the cloth to the gate"
+  },
+  {
+    "id": "c0f27e75247f336448a1",
+    "th": "พ่อค้าควันทอง",
+    "en": "Golden Smoke Merchant"
+  },
+  {
+    "id": "f34e936a6fd878eb3007",
+    "th": "ดอกบัวบูชา",
+    "en": "Lotus Offering"
+  },
+  {
+    "id": "84631d5ac04b91ff2521",
+    "th": "เข้าสู้",
+    "en": "Fight"
+  },
+  {
+    "id": "d2dd899571490b11384a",
+    "th": "ไปต่อ",
+    "en": "Continue"
+  },
+  {
+    "id": "3bc7b47455415249b379",
+    "th": "สู้อีกครั้ง",
+    "en": "Try again"
+  },
+  {
+    "id": "b5f5ea5e15ed7b44aa6b",
+    "th": "พักไว้ก่อน",
+    "en": "Rest for now"
+  },
+  {
+    "id": "d66914f47f392198214a",
+    "th": "แพ้ไม่เป็นไร ความคืบหน้าไม่หาย · สู้ใหม่ได้ทันที หรือพักก่อนแล้วกลับมาคุยก็ได้",
+    "en": "Your progress is safe. Try again now or rest and come back later."
+  },
+  {
+    "id": "a14518b8f334dca85c1a",
+    "th": "ดำ: \"ผมไม่ได้โทษท่านครับ แค่อยากบอกให้ท่านรู้ว่า ลุงคนนั้นไม่ได้ทำอะไรผิดเลย\"",
+    "en": "Dam: \"I don’t blame you. I just wanted you to know that old man did nothing wrong.\""
+  },
+  {
+    "id": "70a02d72c9a58acc47fa",
+    "th": "คุย · ภารกิจ",
+    "en": "Talk about quests"
+  },
+  {
+    "id": "3da2ec5f85201ec192f0",
+    "th": "คุยเพื่อรับเรื่อง",
+    "en": "Ask about this quest"
+  },
+  {
+    "id": "fbf6be360288e4a89c56",
+    "th": "คุยเรื่องที่รับไว้",
+    "en": "Discuss the current quest"
+  },
+  {
+    "id": "17914a2e486b0013b84c",
+    "th": "รับภารกิจ",
+    "en": "Accept quest"
+  },
+  {
+    "id": "6059d258be464ffd253b",
+    "th": "คุย · ดำเนินภารกิจ",
+    "en": "Continue quest"
+  },
+  {
+    "id": "a688f533a3372880ed0b",
+    "th": "เผชิญหน้า",
+    "en": "Confront"
+  },
+  {
+    "id": "e0f3faa8fd5b5cc5492c",
+    "th": "เดินไปจุดนัด",
+    "en": "Walk to the meeting point"
+  },
+  {
+    "id": "e768db1aa8abbdf0153c",
+    "th": "รายการภารกิจ",
+    "en": "Quest journal"
+  },
+  {
+    "id": "fb3a613dbdd42a63ce9f",
+    "th": "ไว้หลังเรื่องนี้จบ",
+    "en": "Resume after the current event."
+  },
+  {
+    "id": "643bc3a197d2498ddef4",
+    "th": "รอตัดสินสำนวนที่เรียกไว้แล้ว · กลับไปที่ห้องพิพากษา",
+    "en": "Return to court to judge the queued case."
+  },
+  {
+    "id": "520e6d2dead8a99ff359",
+    "th": "ปิดภารกิจแล้ว · รางวัลรับไปแล้วครั้งเดียว",
+    "en": "Quest complete. Rewards already claimed."
+  },
+  {
+    "id": "b1c2487ad3df4030ee62",
+    "th": "ท่าไม้ตายใหม่",
+    "en": "New finishing move"
+  },
+  {
+    "id": "6e7607b46b836f516243",
+    "th": "ได้รับ",
+    "en": "Received"
+  }
+]

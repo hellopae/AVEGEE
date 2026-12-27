@@ -566,6 +566,9 @@ const TAIL = '(?:ครับ|ค่ะ|เจ้าค่ะ)?';
 
 /** Sentences the game puts together. Each returns null when a piece has no English, so a line is never half translated. */
 const PATTERNS = [
+  [/^วิญญาณเข้าคิว — (.+) \(สำนวน #(\d+)\)$/, ([,role,id])=>en(role,x=>`Soul queued — ${x} (Case #${id})`)],
+  [/^📁 สำนวนมีชื่อเข้าคิว — (.+) \((.+)\)$/, ([,name,role])=>en(name,n=>en(role,r=>`📁 Named case queued — ${n} (${r})`))],
+  [/^⚖️ สำนวน #(\d+) หนา\u200b?ผิดปกติ — นิราวางไว้แล้วไม่พูดอะไร$/, ([,id])=>`⚖️ Case #${id} is unusually thick. Nira sets it down without a word.`],
   [new RegExp(`^เรื่อง(.+) ${SELF}ไม่ได้ทำอย่างที่สำนวนเขียน${TAIL}$`), ([,d])=>en(d,x=>`‘${x}.’ That isn’t how it happened.`)],
   [new RegExp(`^เรื่อง(.+) ${SELF}เลิกมานานแล้ว${TAIL} ท่านไปถามคนที่บ้านก็ได้$`), ([,d])=>en(d,x=>`‘${x}.’ I stopped long ago. Ask my family.`)],
   [new RegExp(`^เรื่อง(.+) ${SELF}โดนใส่ความ${TAIL} คนอื่นเป็นคนทำ$`), ([,d])=>en(d,x=>`‘${x}.’ I was framed. Someone else did it.`)],

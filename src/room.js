@@ -1151,7 +1151,8 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
           prisonName(sl.soul.name || sl.soul.who, x, y, i);
           barY = y + U * .018 + Math.max(10, U * .018) * 1.65;
         } else if (!staged) {
-          const nm = sl.soul.who.length > 9 ? sl.soul.who.slice(0, 8) + '…' : sl.soul.who;
+          const role = txName(sl.soul.who);
+          const nm = role.length > 9 ? role.slice(0, 8) + '…' : role;
           const labelY = y + U * .033 + (i % 2) * U * .024;
           const paint = () => soulLabel(ctx, nm, x, labelY, U);
           if (terrace || bgSrc === TH_LAN_BG) nameplates.push(paint);

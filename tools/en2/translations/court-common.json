@@ -702,7 +702,7 @@
   {
     "id": "a45a60cc85e538ec3ecf",
     "th": "ระดับ{tier}{fight} · โบนัส {parts} · ยังได้ของตามทางที่เลือกอีก",
-    "en": "Tier {tier}{fight} · Bonus · {parts} · You also earn the rewards for your chosen path."
+    "en": "{tier} difficulty{fight} · Bonus rewards · {parts} · Additional rewards depend on your choices."
   },
   {
     "id": "1d388de4895c6b93d2b1",
