@@ -355,21 +355,6 @@
     "en": "Build for {cost} karma coins"
   },
   {
-    "id": "c8c5d5abe62a086c7a61",
-    "th": "เยี่ยมนิราแล้ว",
-    "en": "Nira visited"
-  },
-  {
-    "id": "2c1456023b8218a459da",
-    "th": "เยี่ยมนิราที่กำลังพักฟื้น",
-    "en": "Visit Nira while she recovers"
-  },
-  {
-    "id": "e52888367878b324e34d",
-    "th": "พักอีก {turns} วาระ",
-    "en": "Turns left to rest: {turns}"
-  },
-  {
     "id": "021374b481ad875bbb3b",
     "th": "กำลังนอนพัก…",
     "en": "Sleeping…"

@@ -55,31 +55,6 @@
     "en": "Nira resting at the teahouse"
   },
   {
-    "id": "81a940ca3545e1c13630",
-    "th": "นิรากำลังพักฟื้น อีก {n} วาระจะกลับมาช่วยงาน",
-    "en": "Nira is recovering. Turns until she returns: {n}"
-  },
-  {
-    "id": "e1c03a151d85f52ef33b",
-    "th": "เยี่ยมแล้ว · ให้นิราพักต่อ",
-    "en": "Already visited · Let Nira rest"
-  },
-  {
-    "id": "57011dc8ecf81f26c3b6",
-    "th": "แวะเยี่ยมและส่งกำลังใจ",
-    "en": "Visit and cheer her up"
-  },
-  {
-    "id": "f096282ee5078e84351d",
-    "th": "เดินไปเยี่ยมที่ศาลาน้ำชา",
-    "en": "Walk to the teahouse"
-  },
-  {
-    "id": "80119af8c1647725e9ac",
-    "th": "ให้นิราพักก่อน",
-    "en": "Let Nira rest"
-  },
-  {
     "id": "58d726738f682cf51e57",
     "th": "เบี้ยกรรม",
     "en": "Karma coins"

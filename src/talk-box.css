@@ -156,8 +156,7 @@ dialog.trial-talking .tk-lift :is(.fig.you, .fig.foe, .battle-squad), #dlg:has(>
 .tk-people.tk-still, dialog.trial-talking .tk-still :is(.fig.you, .fig.foe, .battle-squad), #dlg:has(> .story-battle-overlay.story-talk) .tk-still :is(.fig.you, .fig.foe, .battle-squad) { transition: none !important; }
 @media (prefers-reduced-motion: reduce) { .tk-people, .tk-lift :is(.fig.you, .fig.foe, .battle-squad) { transition: none !important; } }
 /* FB10 (owner's drawing, 24 Dec): in the court's talk Yama and the soul stand small in the middle of the picture (talk-stage-view.js COURT_SPOTS), facing whoever talks */
-dialog.trial-talking .tk-court .fig { translate: var(--tk-x, 0) var(--tk-y, 0) !important; animation: none !important; transition: none !important; }
-dialog.trial-talking .tk-court .fig > img:not(.fx) { height: var(--tk-h) !important; width: auto !important; max-width: none !important; max-height: none !important; scale: var(--tk-face, 1) 1 !important; image-rendering: auto; }
+dialog.trial-talking .tk-court .fig:is(.you,.foe) { visibility:hidden !important; }
 .trial-talk .tk-standee img { image-rendering: auto; }   /* drawn well below their own size: hard pixels would break up */
 /* the interrogation court stays behind its own talk: only the desk's buttons and papers step aside */
 dialog.trial-talking .trial-hud > :not(.cam-world) { visibility: hidden; }

@@ -73,7 +73,7 @@ export const BOON_STORIES = Object.freeze({
     page(E2, [
       megumi('เจ้าแม่ยังจำผมได้ครับ', 'She still remembers me.'),
       yama('ตอนนั้นมีใครอยู่กับคุณบ้างครับ', 'Who was with you back then?'),
-      megumi('บุญกับบัฟเฟอร์ครับ เราสัญญากันไว้ว่า ถ้าได้เจอกันครบสามคนอีกครั้ง เราจะพนมมือพร้อมกันครับ', 'Boon and Buffer. We promised that when all three of us met again, we’d press our palms together.'),
+      megumi('บุญกับบัฟเฟอร์ครับ เราสัญญากันไว้ว่า ถ้าได้เจอกันครบสามคนอีกครั้ง เราจะไปปฏิบัติธรรมด้วยกันครับ', 'Boon and Buffer. We promised that when all three of us met again, we’d practise the Dharma together.'),
     ]),
   ]),
   'boon-e2-r0':s2([
@@ -82,7 +82,7 @@ export const BOON_STORIES = Object.freeze({
   ]),
   'boon-e2-r1':s2([
     n('ยมบาทน้อยกับนิรานั่งลงข้างเมกุมิกลางลาน ไม่มีใครเร่ง', 'Yama and Nira sit down beside Megumi in the courtyard. No one hurries him.'),
-    megumi('ครั้งนี้มีคนรออยู่ข้างหลัง ผมเลยกล้าเดินเข้าไปครับ', 'This time someone was waiting behind me. That is why I dared to go.'),
+    megumi('ครั้งนี้มีท่านยามากับนิราอยู่ ผมเลยกล้าเดินเข้าไปครับ', 'This time Yama and Nira were with me. That is why I dared to go.'),
   ]),
 
   // ---------------------------------------------------------------- E3: Boon and Megumi are on his screen - they do not stand on the dais (talk-stage.js)

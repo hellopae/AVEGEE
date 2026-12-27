@@ -21,7 +21,8 @@ export function layoutTownStage(g, stage, canWalk) {
   const nira = g.crew?.find(c => c.k === 'nira');
   // the ferryman already sits painted in his boat at the pier: no second one - the camera takes the boat in instead
   const boat = stage.place === 'harbor' && stage.ids.includes('boatman') ? { x:SPOTS.ferry.from[0], y:SPOTS.ferry.from[1] + 120 } : null;
-  const ids = stage.ids.filter(id => !(boat && id === 'boatman'));
+  const fallen = stage.sceneId === 'asia';
+  const ids = stage.ids.filter(id => (id !== 'nira' || fallen || !g.niraRest) && !(boat && id === 'boatman'));
   // Nira stands with him on the map whether she has a line or not - unless the scene keeps her off, or she is resting at the tea house
   if (!ids.includes('nira') && !stage.absent.includes('nira') && !g.niraRest) ids.push('nira');
   const hero = anchorOf(g, stage.place);
@@ -36,6 +37,14 @@ export function layoutTownStage(g, stage, canWalk) {
   const figures = new Map(ids.map(id => [id, figureFor(id, { zone:g.zone, soulArt:stage.soulArt })]).filter(([, fig]) => fig));
   const niraSpot = dais ? { ...DAIS_NIRA } : null;
   const places = stagePlaces({ ids:[...figures.keys()], hero, nira:niraSpot, canStand, wide:id => !!figures.get(id)?.wide, dais, zone:g.zone });
+  if (fallen) {
+    const n = places.find(p => p.id === 'nira'), general = places.find(p => p.id === 'liangang');
+    if (n && general) {
+      n.x = (places.hero.x + general.x) / 2;
+      n.y = Math.max(places.hero.y, general.y) + 9;
+      figures.set('nira', {url:'img/z2-events/nira-fallen.webp', unit:.72, face:'R', fallen:true});
+    }
+  }
   return { zone:g.zone, hero:places.hero, framed:places.framed, boat, size:dais ? DAIS_FIGURE_SCALE : 1, people:places.map(p => ({ ...p, fig:figures.get(p.id) })) };
 }
 
@@ -94,6 +103,7 @@ export function drawStagePeople(on, { g, ctx, t, at, depth, shade, spot_, overla
         return;
       }
       shade(p.x, p.y, p.fig.unit * unit, c => {
+        if (p.fig.fallen) { drawFigure(c,p.fig,p.x,p.y,unit,{t:time,face:'R',speaking:talking,breathe:false}); return; }
         if (p.id === 'nira') {
           const h = CREW_H * .95, look = face === 'R' ? -1 : 1;
           if (drawAnimatedSprite(c, 'nira:' + g.zone, 'idle', p.x, p.y, h, time, look)) {

@@ -16,7 +16,16 @@ export function whenPoseCatalogReady() {
         if (!r.ok) throw new Error(`Pose catalog HTTP ${r.status}`);
         return r.json();
       })
-      .then(j => (poseCatalog = withNiraFoePoses(j.sprites)))
+      .then(j => {
+        const poses = withNiraFoePoses(j.sprites);
+        // Kuro holds the log with both hands. Skip the clipped step, keeping contact at 290 ms.
+        const kuro = poses['crew:asia:dam'];
+        if (kuro) {
+          poses['crew:asia:dam:idle'] = {...kuro, modes:{idle:{frames:[0,5], durations:[1150,350], loop:true}}};
+          poses['crew:asia:dam'] = {...kuro, modes:{...kuro.modes, attack:{frames:[0,1,3,4,5], durations:[100,190,120,100,140]}}};
+        }
+        return poseCatalog = poses;
+      })
       .catch(() => {
         poseRequest = null;
         poseFailedAt = Date.now();

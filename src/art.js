@@ -127,6 +127,7 @@ export function artUrl(key, ext = 'png', sourceZone = null) {
   if (Z3_ART_KEY.test(key) || Z3_KIN_ART_KEY.test(key)) return `img/z3-events/${key}.webp`;
   if (Z4_ART_KEY.test(key) || Z4C_ART_KEY.test(key)) return `img/z4-events/${key}.webp`;   // T8a/2: the colosseum fighters   // T7b/3: the fairy-tale souls of Zone 3 and Loki
   // Z2-EVENTS: the same for the zone 2 story souls and Wukong (img/z2-events)
+  if (key==='soul-satori-father-asia') return 'img/z2-events/soul-satori-father-long.webp';
   if (Z2_ART_KEY.test(key)) return `img/z2-events/${key}.webp`;
   const z = sourceZone || (key.startsWith('hero-yama') ? (heroStyleOf() || zoneOf()) : zoneOf());
   if (key.endsWith('-walk-vertical')) {
@@ -149,6 +150,7 @@ export function artUrl(key, ext = 'png', sourceZone = null) {
   if (z === 'cyberhell' && (key === 'crew-guard' || key === 'crew-guard-profile')) return `img/z4-events/guard-watson03${key.endsWith('-profile') ? '-profile' : ''}.webp`;   // T8b/2: Zone 4's Guard is WATSON-03
   if (z === 'west' && (key === 'crew-guard' || key === 'crew-guard-profile')) return `img/z3-events/guard-vanhelsing-west${key.endsWith('-profile') ? '-profile' : ''}.webp`;
   if (z === 'west' && (key === 'crew-boon' || key === 'crew-boon-profile')) return `img/West/crew-boon-west${key.endsWith('-profile') ? '-profile' : ''}-f.webp`;
+  if (key === 'lian-standing') return 'img/talk/liangang-asia-normal.webp';
   if (key === 'hero-boss-seated' && z === 'west') return 'img/West/hero-boss-west-seated-v2.webp';
   const themed = themeArt(key, z);
   if (themed) return themed;
@@ -778,31 +780,6 @@ export const SPIRIT_KINDS = 10;
 export const soulKey = (sp = 7) =>
   typeof sp === 'string' ? sp : 'spirit' + ((sp - 1) % SPIRIT_KINDS + 1);
 
-// Map only. Fit the cap and beard separately from the robe, keeping the tail at the queue anchor.
-// The collar boundary is in a 350-unit square. Cache the assembled pose once per loaded sprite.
-const fatherPoseCache = new LossWeakMap();
-function satoriFatherPose(im) {
-  if (fatherPoseCache.has(im)) return fatherPoseCache.get(im);
-  const pose = document.createElement('canvas');
-  pose.width = pose.height = 350;
-  const c = pose.getContext('2d');
-  const collar = 'M0 170 L110 192 L128 197 L133 196 Q133 208 144 217 Q157 209 157 199 L187 198 L203 192 L220 207 L222 222 L350 225';
-  c.save();
-  c.translate(175, 350);
-  c.scale(1.12, 1.25);
-  c.translate(-175, -350);
-  c.clip(new Path2D(collar + ' V350 H0 Z'));
-  c.drawImage(im, 0, 0, 350, 350);
-  c.restore();
-  c.translate(175, 165);
-  c.scale(.77, .77);
-  c.translate(-175, -198);
-  c.clip(new Path2D(collar + ' V0 H0 Z'));
-  c.drawImage(im, 0, 0, 350, 350);
-  fatherPoseCache.set(im, pose);
-  return pose;
-}
-
 const soulTintCache=new LossWeakMap();
 function tintedSoul(im,tint){
  if(tint==='#bfe9ff'||tint==='#d9eaff'||tint==='#ffd9c0')return im;
@@ -814,7 +791,7 @@ export function drawSoul(ctx, x, y, h, t, tint = '#bfe9ff', sp = 7) {
   const bob = Math.sin(t / 520 + x) * (h * 0.05);
   // ยังไม่มีไฟล์ของสำนวนที่มีชื่อ ก็ถอยไปใช้ผีสามัญ ไม่ปล่อยให้เป็นช่องว่าง
   const sprite = img(soulKey(sp));
-  const im = sprite && sp === 'soul-satori-father-asia' ? satoriFatherPose(sprite) : sprite || img('spirit7');
+  const im = sprite || img('spirit7');
   ctx.fillStyle = 'rgba(0,0,0,.28)';
   ctx.beginPath(); ctx.ellipse(x, y, h * 0.20, h * 0.055, 0, 0, 7); ctx.fill();
   if (im) {

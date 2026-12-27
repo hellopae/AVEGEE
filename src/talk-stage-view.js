@@ -189,6 +189,7 @@ export function mountDomStage(layer, picture, stage, kind, figureOf) {
   const inPicture = new Map();   // actor id -> the element already on the court / field
   const soulSrc = baseName(stage.soulArt);
   const ids = stage.ids.filter(id => {
+    if (kind === 'court' && id === 'yama') return false;
     if (id === 'spirit' || id === 'soul') { if (foes[0]) inPicture.set(id, foes[0]); return false; }
     const fig = figureOf(id);
     if (!fig) return false;
@@ -213,7 +214,7 @@ export function mountDomStage(layer, picture, stage, kind, figureOf) {
   };
   const light = () => {
     turn();
-    box.querySelectorAll('.tk-standee').forEach(el => el.toggleAttribute('data-speaking', el.dataset.stageActor === speaker));
+    box.querySelectorAll('.tk-standee').forEach(el => el.toggleAttribute('data-speaking', el.dataset.stageActor === known(speaker)));
     picture.querySelectorAll('[data-stage-speaking]').forEach(el => el.removeAttribute('data-stage-speaking'));
     (speaker === 'yama' ? you : inPicture.get(speaker))?.setAttribute('data-stage-speaking', '');
   };
@@ -230,23 +231,13 @@ export function mountDomStage(layer, picture, stage, kind, figureOf) {
     box.replaceChildren(); spots.clear(); standees.clear();
     const plan = courtPlaces({ width:ground.width, height:ground.height, line:floorLine(world.style.backgroundImage, ground.width, ground.height) ?? undefined,
       low:talk ? talk.top - ground.top - 6 : undefined });
-    const move = (img, id, units) => {
-      const fig = img?.closest('.fig');
-      if (!fig) return;
-      const to = plan.spot(id);
-      spots.set(id, ground.left + to.x);
-      fig.style.setProperty('--tk-x', '0px'); fig.style.setProperty('--tk-y', '0px');
-      const seen = shownRect(img);
-      if (!seen) return;
-      const h = parseFloat(getComputedStyle(img).height) * to.unit * units / (seen.bottom - seen.top);
-      fig.style.setProperty('--tk-h', `${h.toFixed(2)}px`);
-      const now = shownRect(img);
-      fig.style.setProperty('--tk-x', `${(ground.left + to.x - (now.left + now.right) / 2).toFixed(1)}px`);
-      fig.style.setProperty('--tk-y', `${(ground.top + to.y - now.bottom).toFixed(1)}px`);
-    };
+    // Give all speakers the same coordinate space, even while the original portraits load.
+    const hero = plan.spot('yama'), soul = plan.spot('spirit');
+    add('yama', {id:'yama', url:artUrl('hero-yama','png',stage.zone), face:'R', unit:.8 * COURT_YAMA},
+      ground.left + hero.x, ground.top + hero.y, hero.unit);
+    add('spirit', {id:'spirit', url:stage.soulArt || foes[0]?.getAttribute('src'), face:figureOf('soul')?.face || 'L', unit:.95},
+      ground.left + soul.x, ground.top + soul.y, soul.unit);
     picture.classList.add('tk-court');
-    turn();
-    move(you, 'yama', .8 * COURT_YAMA); move(foes[0], 'spirit', .95);
     for (const id of ids) {
       const fig = figureOf(id);
       if (!fig) continue;
@@ -262,9 +253,9 @@ export function mountDomStage(layer, picture, stage, kind, figureOf) {
   };
   const place = () => {
     if (!box.isConnected) return true;
+    if (kind === 'court') return placeCourt();
     const hero = shownRect(you), foe = shownRect(foes[0]);
     if (!hero) return false;
-    if (kind === 'court') return placeCourt();
     placedFor = spotKey(hero, foe);
     box.replaceChildren(); spots.clear(); standees.clear();
     spots.set('yama', (hero.left + hero.right) / 2); if (foe) spots.set('spirit', (foe.left + foe.right) / 2);

@@ -128,7 +128,7 @@ const WORDS = new Map([
   ["ห่อหุ้มตัวด้วยไฟแล้วพุ่งชนศัตรู · ใช้พลังเวท 18 · ความเสียหายเริ่มต้น 65 หน่วย","Charge into the enemy cloaked in fire. Costs 18 MP. Base damage 65."],
   ["ในฉากต่อสู้ กดจรวดเพลิงบนวงคำสั่ง ใช้พลังเวท","Choose Flame Charge on the battle command wheel. Costs MP."],
   ["พลังบ้าคลั่ง","Rage"],
-  ["เพิ่มความเสียหาย 50% สำหรับการโจมตี 3 ครั้ง · คูลดาวน์ 3 เทิร์น · ใช้พลังเวท 20 · นิราจะพักที่ศาลาน้ำชา 3 วาระ","Deal 50% more damage for three attacks. Cooldown 3 turns. Costs 20 MP. Nira rests at the teahouse for three terms."],
+  ["เพิ่มความเสียหาย 50% สำหรับการโจมตี 3 ครั้ง · คูลดาวน์ 3 เทิร์น · ใช้พลังเวท 20","Deal 50% more damage for three attacks. Cooldown 3 turns. Costs 20 MP."],
   ["ในฉากต่อสู้ กดบ้าคลั่งบนวงคำสั่ง ใช้พลังเวท","Choose Rage on the battle command wheel. Costs MP."],
   ["โจมตีศัตรูทุกคน คนละ 30 หน่วยและหยุดนิ่งตลอดหนึ่งรอบเต็ม · ใช้พลังเวท 12","Deal 30 damage to all enemies and freeze them for a full round. Costs 12 MP."],
   ["พัดสายลม","Wind Fan"],

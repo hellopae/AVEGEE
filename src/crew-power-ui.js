@@ -12,7 +12,7 @@ const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 
 export const POWER_KEYS = Object.freeze(Object.keys(CREW_POWER));
 /** `zone` = the home zone of the actor who uses the move. Only the Guard's move name depends on it (TA4: each of the four has his own). */
-export const powerName = (k, zone = 'th') => k === 'guard' ? guardMoveName(zone, getLang()) : getLang() === 'en' ? t(`power.${k}.name`) : CREW_POWER[k]?.name || '';
+export const powerName = (k, zone = 'th') => k === 'dam' && zone === 'asia' ? (getLang()==='en' ? 'Crushing Log' : 'ท่อนไม้พิฆาต') : k === 'guard' ? guardMoveName(zone, getLang()) : getLang() === 'en' ? t(`power.${k}.name`) : CREW_POWER[k]?.name || '';
 const crewLabel = (k, zone) => k === 'guard' ? guardName(zone, getLang()) : txName(crewName(CREW.find(c => c.k === k), zone));
 
 /** ป้ายไอคอน (span role=button เพื่อซ้อนในปุ่ม/การ์ดที่เป็น <button> ได้) — ผูกคลิกด้วย bindPowerBadges() ครั้งเดียวระดับเอกสาร */

@@ -2120,7 +2120,7 @@
     "id": "0db0584e4f5e3ae412de",
     "th": "โซน 4 · ศึกสุดท้าย",
     "file": "src/story.js",
-    "line": 57,
+    "line": 56,
     "kind": "story",
     "speaker": null,
     "context": {
@@ -2135,7 +2135,7 @@
     "id": "e49365c2e44d56531615",
     "th": "สี่ระลอกก่อนกำลังเสริม",
     "file": "src/story.js",
-    "line": 58,
+    "line": 57,
     "kind": "story",
     "speaker": null,
     "context": {
@@ -2150,7 +2150,7 @@
     "id": "fb08b60e73cc2c50f5ae",
     "th": "หลังคดีที่ 10 ปีศาจสี่ระลอกขวางทางอยู่ รับเงินและไอเทมแต่ละระลอก แล้วกลับไปเตรียมตัวบนแผนที่ได้",
     "file": "src/story.js",
-    "line": 58,
+    "line": 57,
     "kind": "story",
     "speaker": null,
     "context": {
@@ -2165,7 +2165,7 @@
     "id": "500cc604b8d890cbdf35",
     "th": "โซน 4 · กองหนุนจากทั้งสี่สาขา",
     "file": "src/story.js",
-    "line": 60,
+    "line": 59,
     "kind": "story",
     "speaker": null,
     "context": {
@@ -2180,7 +2180,7 @@
     "id": "12c9d4e63b96c1460ab7",
     "th": "พวกเราไม่ได้มาคนเดียว",
     "file": "src/story.js",
-    "line": 61,
+    "line": 60,
     "kind": "story",
     "speaker": null,
     "context": {
@@ -2195,7 +2195,7 @@
     "id": "9e7981beea2130122205",
     "th": "ปีศาจสี่ระลอกพ่ายแพ้แล้ว แต่ลูกน้องของบอสยังเหลืออีกมาก เสียงฝีเท้าด้านหลังเผยให้เห็นยมทูตและผู้เฝ้าด่านจากทั้งสี่โซนที่มาช่วย",
     "file": "src/story.js",
-    "line": 61,
+    "line": 60,
     "kind": "story",
     "speaker": null,
     "context": {
@@ -2210,7 +2210,7 @@
     "id": "8fcda545d3525ea785ec",
     "th": "โซน 4 · กองหนุนเปิดทาง",
     "file": "src/story.js",
-    "line": 63,
+    "line": 62,
     "kind": "story",
     "speaker": null,
     "context": {
@@ -2225,7 +2225,7 @@
     "id": "ab8cf59bbd6a4ae96037",
     "th": "เปิดทางให้ยมบาทน้อย",
     "file": "src/story.js",
-    "line": 64,
+    "line": 63,
     "kind": "story",
     "speaker": null,
     "context": {
@@ -2240,7 +2240,7 @@
     "id": "77d2955c19496ad3f6b9",
     "th": "กองหนุนพุ่งเข้ารับมือลูกน้องที่เหลือ ยมบาทน้อยกับนิราจึงหันไปช่วยหัวหน้าทั้งสี่ ก่อนเข้าถึงบอสใหญ่ · ช่วยหัวหน้าโซน 1 → 2 → 3 → 4 ทีละคน พัก ซื้อของ และจัดทีมระหว่างศึกได้",
     "file": "src/story.js",
-    "line": 64,
+    "line": 63,
     "kind": "story",
     "speaker": null,
     "context": {
@@ -2255,7 +2255,7 @@
     "id": "e6153ebee4a056e9bdbb",
     "th": "โซน 4 · ผู้ถูกควบคุม",
     "file": "src/story.js",
-    "line": 66,
+    "line": 65,
     "kind": "story",
     "speaker": null,
     "context": {
@@ -2270,7 +2270,7 @@
     "id": "ef15b12a8d6d4d47c387",
     "th": "ช่วยหัวหน้าทั้งสี่",
     "file": "src/story.js",
-    "line": 67,
+    "line": 66,
     "kind": "story",
     "speaker": null,
     "context": {
@@ -2285,7 +2285,7 @@
     "id": "310a70eee40cd7588ded",
     "th": "กองหนุนรับมือลูกน้องไว้ให้แล้ว ต้องปลดปล่อยพ่อและหัวหน้าโซน 2–4 จากการควบคุม ก่อนจะเข้าถึงตัวผู้ตรวจการโซน 4",
     "file": "src/story.js",
-    "line": 67,
+    "line": 66,
     "kind": "story",
     "speaker": null,
     "context": {
@@ -2300,7 +2300,7 @@
     "id": "b5253987b8c27026c271",
     "th": "โซน 4 · ตัดสายควบคุม",
     "file": "src/story.js",
-    "line": 69,
+    "line": 68,
     "kind": "story",
     "speaker": null,
     "context": {
@@ -2316,7 +2316,7 @@
     "id": "bfeda5a20a29fdd2bc91",
     "th": "เหลือบอสคนสุดท้าย",
     "file": "src/story.js",
-    "line": 70,
+    "line": 69,
     "kind": "story",
     "speaker": null,
     "context": {
@@ -2332,7 +2332,7 @@
     "id": "e2314f6eb5589201fbed",
     "th": "หัวหน้าทั้งสี่เป็นอิสระแล้ว ยมบาทน้อยและทีมที่เตรียมพร้อมก้าวเข้าสู่ศึกตัดสินกับอาร์คอน-ศูนย์",
     "file": "src/story.js",
-    "line": 70,
+    "line": 69,
     "kind": "story",
     "speaker": null,
     "context": {
@@ -2348,7 +2348,7 @@
     "id": "7fc0b43f9bf6e403a00a",
     "th": "อเวจี · คำตัดสินสุดท้าย",
     "file": "src/story.js",
-    "line": 73,
+    "line": 72,
     "kind": "story",
     "speaker": null,
     "context": {
@@ -2364,7 +2364,7 @@
     "id": "ba31a2afce106eb6784c",
     "th": "จบการควบคุม",
     "file": "src/story.js",
-    "line": 74,
+    "line": 73,
     "kind": "story",
     "speaker": null,
     "context": {
@@ -2380,7 +2380,7 @@
     "id": "6be5e56d4a5fcbf34ee9",
     "th": "บอสใหญ่พ่ายแพ้ ทุกคนเป็นอิสระ แต่เขายังต้องตอบต่อกรรมของตนที่แท่นตัดสิน",
     "file": "src/story.js",
-    "line": 74,
+    "line": 73,
     "kind": "story",
     "speaker": null,
     "context": {
@@ -2396,7 +2396,7 @@
     "id": "20cce67fbe44e768f616",
     "th": "อเวจี · สันติสุขทั้งสี่สาขา",
     "file": "src/story.js",
-    "line": 77,
+    "line": 76,
     "kind": "story",
     "speaker": null,
     "context": {
@@ -2412,7 +2412,7 @@
     "id": "0b900f3f221b8f14c25e",
     "th": "ผู้ปกครองทั้งสี่โซน",
     "file": "src/story.js",
-    "line": 78,
+    "line": 77,
     "kind": "story",
     "speaker": null,
     "context": {
@@ -2428,7 +2428,7 @@
     "id": "fe12b66f6b5295919799",
     "th": "ยมบาทน้อยปกครองทั้ง 4 โซนด้วยความสงบสุข โดยมีนิรา พ่อ และหัวหน้าโซน 2–4 ร่วมดูแลอยู่เคียงข้าง",
     "file": "src/story.js",
-    "line": 78,
+    "line": 77,
     "kind": "story",
     "speaker": null,
     "context": {
@@ -2444,7 +2444,7 @@
     "id": "a1cbdd511dfb6d11710c",
     "th": "พ่อยอมรับ",
     "file": "src/story.js",
-    "line": 80,
+    "line": 79,
     "kind": "story",
     "speaker": null,
     "context": {
@@ -2460,7 +2460,7 @@
     "id": "e6af69cf027e07aff0bd",
     "th": "พ่อเดินมาตบบ่าของยมบาทน้อยเบาๆ แล้วพูดว่า “ทำได้ดีมากลูกพ่อ” ขณะที่นิรายืนยิ้มอยู่ข้างๆ ด้วยความภูมิใจ",
     "file": "src/story.js",
-    "line": 80,
+    "line": 79,
     "kind": "story",
     "speaker": null,
     "context": {

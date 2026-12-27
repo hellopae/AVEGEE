@@ -10,9 +10,9 @@
     "en": "A former king in Avegee’s telling of the legend. His youngest daughter refused an arranged marriage."
   },
   {
-    "id": "2647ff85b37da6b9df35",
-    "th": "ชายสูงวัยในเครื่องทรงกษัตริย์ที่ซีดจางตามกาลเวลา ไหล่ตกทั้งที่พยายามยืนตรง ไม่เงยหน้ามองผู้ใด มือสองข้างประสานแน่นเหมือนกำลังกลั้นบางอย่างไว้",
-    "en": "An elderly man in faded royal robes. His shoulders sag despite his effort to stand straight. He avoids every gaze, hands clasped tight as though holding something back."
+    "id": "3047db53f9506803b4ab",
+    "th": "ชายสูงวัยในเครื่องทรงกษัตริย์ที่ซีดจางตามกาลเวลา ไหล่ตก ไม่เงยหน้ามองผู้ใด มือสองข้างประสานแน่น",
+    "en": "An elderly king in faded robes. His shoulders sag, his eyes are downcast and his hands are tightly clasped."
   },
   {
     "id": "7a873f21371cef15a6f7",
@@ -70,14 +70,14 @@
     "en": "You ask whether that justice extended to those who disobeyed him. He falls silent. The first person he punished without hearing her out was his own daughter."
   },
   {
-    "id": "6d3e2504202e11316dfa",
-    "th": "เรื่องสั่งลงโทษธิดากับสั่งเผาวัด ข้ายอมรับ ข้าทำจริงทั้งสองเรื่อง",
-    "en": "I ordered my daughter punished and the temple burned. I admit to both."
+    "id": "84e126005aa2b1d33e61",
+    "th": "เรื่องเผาวัดอะไรนั่น ข้าไม่รู้เรื่อง",
+    "en": "Burning a temple? I know nothing about that."
   },
   {
-    "id": "23997228fb7a569db33b",
-    "th": "ข้าไม่ขอให้ท่านเบาเพราะนางเคยช่วยชีวิตข้า และไม่ขอให้ท่านหนักเพื่อให้นางเห็น ข้าขอเพียงให้บันทึกตามที่ข้าทำจริง",
-    "en": "Don’t be lenient because she saved my life, or harsh to make a show of it for her. Just record what I did."
+    "id": "ad35c2ce14119ef99d72",
+    "th": "ข้าไม่มีอะไรจะแก้ตัว ข้าขอเพียงให้บันทึกตามที่ข้าทำจริง",
+    "en": "I have no excuse. I only ask that you record what I actually did."
   },
   {
     "id": "08f00051040fedfa7498",

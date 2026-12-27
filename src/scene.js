@@ -290,7 +290,7 @@ export function drawEventTraveler(ctx, key, pose, h, t, zone, reduced, glyph) {
 export function drawBossArrival(ctx, x, y, h, t, zone, motion, reduced) {
   if (motion?.moving && !reduced &&
       drawActorWalk(ctx, 'zone-boss', x, y, h, motion.distance, motion.face, motion.direction, zone)) return;
-  drawStandee(ctx, 'zone-boss', x, y, h, t, '👑', motion?.face ?? 1, false, zone);
+  drawStandee(ctx, zone === 'asia' ? 'lian-standing' : 'zone-boss', x, y, h, t, '👑', motion?.face ?? 1, false, zone);
 }
 
 /** FB3-MP10: the small "making rice balls" bar over a cook's head (progress 0..1 of the batch) - same look as the construction bar, smaller */
@@ -787,7 +787,7 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
   });
 
   // บอสเดินมาท้าสู้; แพ้แล้วเฝ้าสะพาน ชนะแล้วไปยืนที่ท่าเรือให้รีแมตช์/เปลี่ยนโซน
-  if (!onStage?.hides('yomathat') && g.bossWalk?.kind !== 'final' && !(g.zone==='th'&&g.bossCleared?.th&&!bossGuideWaiting(g)) && !bossGuideDismissed(g) && !bossPierRetired(g) && !(justice?.art?.startsWith('zone-boss')) && (g.bossWalk || g.bossGuarding?.[g.zone] || g.bossCleared?.[g.zone])) {
+  if (!onStage?.hides('yomathat') && !onStage?.hides('liangang') && g.bossWalk?.kind !== 'final' && !(g.zone==='th'&&g.bossCleared?.th&&!bossGuideWaiting(g)) && !bossGuideDismissed(g) && !bossPierRetired(g) && !(justice?.art?.startsWith('zone-boss')) && (g.bossWalk || g.bossGuarding?.[g.zone] || g.bossCleared?.[g.zone])) {
     const walk = g.bossWalk;
     const motion = walk && bossWalkMotion(walk, Date.now());
     const cleared = !walk && g.bossCleared?.[g.zone];
@@ -985,7 +985,7 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
       overlay(() => {
         if(c.cook && (g.zone!=='th'||motion.moving))label(ctx,'🍙',c.x,c.y-crewHeight-8,14);
         if(c.fmCarry&&!damDrawn)label(ctx,{rice:'🍙',wood:'🔥',shards:'💎'}[c.fmCarry]||'📦',c.x,c.y-crewHeight-8,14);   // FOREMAN: what Dam is carrying (the drawn carry walk shows it itself)
-        mapName(ctx, c.k === 'nira' && g.niraRest ? `${txName(c.name)} · 💊 ${tx('พักฟื้น')} ${g.niraRest.remaining}` : c.name, c.x, c.y + 10, 'rgba(255,225,195,.72)');
+        mapName(ctx, c.k === 'nira' && g.niraRest ? `${txName(c.name)} · 💊 ${tx('พักฟื้น')}` : c.name, c.x, c.y + 10, 'rgba(255,225,195,.72)');
         if (meal && !hasMealPose) mealMark(ctx, c.x, c.y - crewHeight, meal, t);
         if (c.morale < 35) label(ctx, '💤', c.x + crewHeight * 0.32, c.y - crewHeight + 6, 16);
         if (!c.self && (c.hunger ?? 100) <= 0) hungerMark(ctx, c.x, c.y - crewHeight - 6);   // FB2-6: small hunger icon over the head (no banner)

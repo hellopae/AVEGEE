@@ -11,7 +11,7 @@ export const ART = Object.freeze({ sprite:'soul-guanyin-father-asia', portrait:A
 export const GUANYIN_CASE = Object.freeze({
   k:'guanyinfather', zone:'asia', sex:'m', sp:'soul-guanyin-father-asia', kind:'twist', calm:true, story:true,
   name:'กษัตริย์ผู้เป็นพระบิดา', who:'อดีตกษัตริย์ในตำนานฉบับอเวจี พระบิดาของธิดาองค์เล็กผู้ปฏิเสธการอภิเษก',
-  face:'ชายสูงวัยในเครื่องทรงกษัตริย์ที่ซีดจางตามกาลเวลา ไหล่ตกทั้งที่พยายามยืนตรง ไม่เงยหน้ามองผู้ใด มือสองข้างประสานแน่นเหมือนกำลังกลั้นบางอย่างไว้',
+  face:'ชายสูงวัยในเครื่องทรงกษัตริย์ที่ซีดจางตามกาลเวลา ไหล่ตก ไม่เงยหน้ามองผู้ใด มือสองข้างประสานแน่น',
   seen:[
     { t:'สั่งลงโทษธิดาองค์เล็กเพราะนางไม่ยอมอภิเษกตามพระประสงค์', s:'kha', w:4 },
     { t:'สั่งเผาวัดที่ธิดาพำนัก', s:'bian', w:3 },
@@ -31,8 +31,8 @@ export const GUANYIN_CASE = Object.freeze({
     { kind:'boast', t:'ท่านดูบุญของข้าด้วย ข้าครองบ้านเมืองด้วยความเที่ยงธรรมต่อราษฎรทุกคน',
       merit:'ครองบ้านเมืองด้วยความเที่ยงธรรมต่อราษฎรทุกคน',
       reveal:'ท่านถามว่าเที่ยงธรรมกับผู้ที่ไม่ยอมทำตามพระประสงค์ด้วยหรือไม่ เขานิ่งไปนาน — คนแรกที่เขาไม่ยอมฟังจนจบก่อนลงโทษ คือลูกของเขาเอง' },
-    { kind:'solid', t:'เรื่องสั่งลงโทษธิดากับสั่งเผาวัด ข้ายอมรับ ข้าทำจริงทั้งสองเรื่อง' },
-    { kind:'solid', t:'ข้าไม่ขอให้ท่านเบาเพราะนางเคยช่วยชีวิตข้า และไม่ขอให้ท่านหนักเพื่อให้นางเห็น ข้าขอเพียงให้บันทึกตามที่ข้าทำจริง' },
+    { kind:'solid', t:'เรื่องเผาวัดอะไรนั่น ข้าไม่รู้เรื่อง' },
+    { kind:'solid', t:'ข้าไม่มีอะไรจะแก้ตัว ข้าขอเพียงให้บันทึกตามที่ข้าทำจริง' },
   ],
   secret:'ส่องกระจกแล้ว ไม่พบความอาฆาตต่อผู้ใด พบเพียงความละอายที่เขาแบกไว้ทุกวันนับแต่หายประชวร และคำตอบของลูกที่เขาไม่ยอมฟังจนจบ',
   reward:'พระบิดาก้มศีรษะรับหมายด้วยสองมือ เดินตามผู้คุมไปโดยไม่ขอให้ใครรู้ว่าตนเป็นใคร',
@@ -45,8 +45,8 @@ export const GUANYIN_NOTICES = Object.freeze({
     en:{ title:'The Father of One Who Is Revered', text:'The soul before you is a king whose daughter is revered by many. The ledger says he once punished his own daughter. Please hear him with a steady hand, and lean toward no one\'s name.', button:'Begin the hearing' } },
   [GUANYIN.afterNotice]:{ title:'แสงขาวลงมากลางลาน', text:'มีผู้ลงมาที่แท่นตัดสินเพื่อกล่าวขอบคุณท่าน ขอให้ท่านและนิราต้อนรับด้วยความเคารพ', button:'ต้อนรับ',
     en:{ title:'White Light in the Courtyard', text:'Someone has come down to the judgment dais to thank you. Please receive her with respect.', button:'Receive her' } },
-  [GUANYIN.petalNotice]:{ title:'ได้รับ กลีบบัวขาว', text:'กลีบบัวขาวกลีบหนึ่งตกลงในมือท่านและไม่เหี่ยวเฉา (ของที่ระลึก ไม่มีผลต่อสถิติ)', button:'เก็บไว้',
-    en:{ title:'White Lotus Petal Received', text:'A single white lotus petal has fallen into your hand and does not wilt. (A keepsake. It has no effect on stats.)', button:'Keep it' } },
+  [GUANYIN.petalNotice]:{ art:'img/z2-events/lotus-petal.webp', title:'ได้รับ กลีบบัวขาว', text:'กลีบบัวขาวกลีบหนึ่งตกลงในมือท่านและไม่เหี่ยวเฉา (ของที่ระลึก)', button:'เก็บไว้',
+    en:{ title:'White Lotus Petal Received', text:'A single white lotus petal has fallen into your hand and does not wilt. (Keepsake.)', button:'Keep it' } },
 });
 /** NGY-3's item line, kept as a journal note (not an inventory item: no stat, no icon to draw) */
 export const PETAL_NOTE = 'กลีบบัวขาว · กลีบบัวขาวที่ตกลงกลางลานพิพากษาในวันที่ผู้พิพากษาไม่เอียง';

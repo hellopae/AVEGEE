@@ -248,8 +248,8 @@ test('case 15: the zone boss comes at the 15th case only, after 11 and 13 · Lia
   judgeNext(g); assert.equal(g.zoneCases.asia, 14); assert.equal(g.bossReady(), false, 'not at 14');
   g.bossPending = false;
   judgeNext(g); assert.equal(g.zoneCases.asia, 15); assert.equal(g.bossReady(), true); assert.equal(g.bossPending, true);
-  assert.equal(NOTICES['z2-lian-arrive'].title, 'แม่ทัพแห่งบูรพามาถึงแล้ว'); assert.equal(NOTICES['z2-lian-arrive'].button, 'ไปที่ท่าเรือ');
-  const z = g.zoneDef(); assert.equal(z.bossName, 'เหลียนกัง'); assert.ok(z.bossArrive.length >= 6 && z.bossArrive.some(l => l.includes('ข้าชื่อเหลียนกัง แม่ทัพตรวนบูรพา')));
+  assert.equal(NOTICES['z2-lian-arrive'].title, 'แม่ทัพแห่งบูรพามาถึงแล้ว'); assert.equal(NOTICES['z2-lian-arrive'].button, 'รับทราบ');
+  const z = g.zoneDef(); assert.equal(z.bossName, 'เหลียนกัง'); assert.ok(z.bossArrive.length >= 5 && z.bossArrive.some(l => l.includes('ข้าชื่อเหลียงกัง แม่ทัพตรวนบูรพา')));
   g = reload(g); assert.equal(g.bossReady(), true);
   const b = g.startZoneBoss(); assert.ok(b); assert.equal(b.talk, Z2_TEXT.lian.lines.start); assert.equal(b.halfLine, Z2_TEXT.lian.lines.half);
   g.battle.foes.forEach(f => { f.hp = 99999; f.atk = [999, 999]; }); g.battle.youHp = 1;

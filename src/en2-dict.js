@@ -1277,8 +1277,8 @@ export default new Map([
     "Nira’s questions reveal that he forcibly confined young women in his household."
   ],
   [
-    "ข้ายอมรับว่ากวาดล้างขุนนางที่ออกปากวิจารณ์ราชสำนัก",
-    "I admit I purged officials who spoke out against the court."
+    "ขุนนางพวกนั้นเอาแต่วิจารณ์ราชสำนัก",
+    "Those officials did nothing but criticise the court."
   ],
   [
     "ในปีที่แล้งหนัก ข้ายกเลิกภาษีให้ราษฎรทั้งแผ่นดิน",
@@ -2425,8 +2425,8 @@ export default new Map([
     "Former keeper of the royal treasury and Satori’s father"
   ],
   [
-    "สวมชุดขุนนางเก่าตัดเย็บประณีต หลังตรง สีหน้าเรียบเฉยเหมือนผู้ที่ซ้อมสีหน้ามาทั้งชีวิต แต่ปลายนิ้วที่จับชายเสื้อสั่นเมื่อเหลือบเห็นชายหนุ่มข้างแท่น",
-    "In finely tailored robes of an older era, he stands straight, his expression practised to perfection. Only the fingers gripping his hem tremble when he glimpses the young man beside the dais."
+    "สวมชุดขุนนางเก่าตัดเย็บประณีต หลังตรง สีหน้าเรียบเฉย แต่ปลายนิ้วที่จับชายเสื้อสั่นเมื่อเหลือบเห็นชายหนุ่มข้างแท่น",
+    "An old official in impeccably tailored robes stands straight, his face impassive. His fingertips tremble on his sleeve when he sees the young man beside the dais."
   ],
   [
     "ตามบัญชี ระบุว่าทำให้ข้าวในยุ้งฉางหลวงพร่องไปเกือบครึ่งในช่วงสามฤดู",
@@ -2469,8 +2469,8 @@ export default new Map([
     "You ask which granary supplied the kitchen. He gives no answer. It was the very granary he sold from. He kept just enough to make a show of giving."
   ],
   [
-    "เรื่องขายข้าวหลวงข้ายอมรับ ข้าทำจริง ทั้งที่รู้ว่าเมืองรอบนอกต้องใช้ข้าวนั้นยามแล้ง",
-    "I admit I sold the royal rice. I knew the outlying towns would need it in the drought."
+    "ข้าได้ข่าวว่า ลูกชายข้า ลงมาทำงานที่นี่ เป็นเรื่องจริงสินะ",
+    "I heard my son came down here to work. So it’s true, then."
   ],
   [
     "ลูกข้าอ่านใจคนออก ข้ารู้ว่าเขารู้มานานแล้ว ข้าไม่เคยกล้ามองตาเขาตรง ๆ เลยสักครั้ง",
@@ -2961,8 +2961,8 @@ export default new Map([
     "A former king in Avegee’s telling of the legend. His youngest daughter refused an arranged marriage."
   ],
   [
-    "ชายสูงวัยในเครื่องทรงกษัตริย์ที่ซีดจางตามกาลเวลา ไหล่ตกทั้งที่พยายามยืนตรง ไม่เงยหน้ามองผู้ใด มือสองข้างประสานแน่นเหมือนกำลังกลั้นบางอย่างไว้",
-    "An elderly man in faded royal robes. His shoulders sag despite his effort to stand straight. He avoids every gaze, hands clasped tight as though holding something back."
+    "ชายสูงวัยในเครื่องทรงกษัตริย์ที่ซีดจางตามกาลเวลา ไหล่ตก ไม่เงยหน้ามองผู้ใด มือสองข้างประสานแน่น",
+    "An elderly king in faded robes. His shoulders sag, his eyes are downcast and his hands are tightly clasped."
   ],
   [
     "สั่งลงโทษธิดาองค์เล็กเพราะนางไม่ยอมอภิเษกตามพระประสงค์",
@@ -3009,12 +3009,12 @@ export default new Map([
     "You ask whether that justice extended to those who disobeyed him. He falls silent. The first person he punished without hearing her out was his own daughter."
   ],
   [
-    "เรื่องสั่งลงโทษธิดากับสั่งเผาวัด ข้ายอมรับ ข้าทำจริงทั้งสองเรื่อง",
-    "I ordered my daughter punished and the temple burned. I admit to both."
+    "เรื่องเผาวัดอะไรนั่น ข้าไม่รู้เรื่อง",
+    "Burning a temple? I know nothing about that."
   ],
   [
-    "ข้าไม่ขอให้ท่านเบาเพราะนางเคยช่วยชีวิตข้า และไม่ขอให้ท่านหนักเพื่อให้นางเห็น ข้าขอเพียงให้บันทึกตามที่ข้าทำจริง",
-    "Don’t be lenient because she saved my life, or harsh to make a show of it for her. Just record what I did."
+    "ข้าไม่มีอะไรจะแก้ตัว ข้าขอเพียงให้บันทึกตามที่ข้าทำจริง",
+    "I have no excuse. I only ask that you record what I actually did."
   ],
   [
     "ส่องกระจกแล้ว ไม่พบความอาฆาตต่อผู้ใด พบเพียงความละอายที่เขาแบกไว้ทุกวันนับแต่หายประชวร และคำตอบของลูกที่เขาไม่ยอมฟังจนจบ",
@@ -3269,8 +3269,8 @@ export default new Map([
     "The eastern general has arrived"
   ],
   [
-    "เหลียนกัง แม่ทัพตรวนบูรพา เดินเข้าประตูชายแดนด้านล่างมุ่งหน้าสู่ท่าเรือ ไปคุยกับเขาที่ท่าเรือ",
-    "Lian Gang, the eastern general of the chain, has entered through the lower gate. Meet him at the pier."
+    "เหลียงกัง แม่ทัพตรวนบูรพา เดินมาจากประตูชายแดนด้านล่าง",
+    "Liang Gang, Eastern General of the Chain, approaches from the southern border gate."
   ],
   [
     "ไปที่ท่าเรือ",
@@ -5881,26 +5881,6 @@ export default new Map([
     "Nira resting at the teahouse"
   ],
   [
-    "นิรากำลังพักฟื้น อีก {n} วาระจะกลับมาช่วยงาน",
-    "Nira is recovering. Turns until she returns: {n}"
-  ],
-  [
-    "เยี่ยมแล้ว · ให้นิราพักต่อ",
-    "Already visited · Let Nira rest"
-  ],
-  [
-    "แวะเยี่ยมและส่งกำลังใจ",
-    "Visit and cheer her up"
-  ],
-  [
-    "เดินไปเยี่ยมที่ศาลาน้ำชา",
-    "Walk to the teahouse"
-  ],
-  [
-    "ให้นิราพักก่อน",
-    "Let Nira rest"
-  ],
-  [
     "เบี้ยกรรม",
     "Karma coins"
   ],
@@ -6687,18 +6667,6 @@ export default new Map([
   [
     "สร้าง {cost} เบี้ยกรรม",
     "Build for {cost} karma coins"
-  ],
-  [
-    "เยี่ยมนิราแล้ว",
-    "Nira visited"
-  ],
-  [
-    "เยี่ยมนิราที่กำลังพักฟื้น",
-    "Visit Nira while she recovers"
-  ],
-  [
-    "พักอีก {turns} วาระ",
-    "Turns left to rest: {turns}"
   ],
   [
     "กำลังนอนพัก…",

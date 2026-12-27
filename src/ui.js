@@ -1598,10 +1598,12 @@ function drawOverlay() {
     .map(d => `<div class="line">${deedLine(d)}</div>`).join('')
     || `<div class="line">${esc(tx('สำนวนว่างเปล่า ดิฉันเองก็ยังไม่รู้ว่าเขาทำอะไรมา'))}</div>`;
   // หมุดของนิราต้องตามตัวจริงไปด้วย — เธอเดินเตร็ดเตร่ และย้ายที่ถ้าไปรับเวรที่สถานี
+  if (!g.niraRest) {
   const nm = mark('case speech-side', nx, ny - charH() - 8, '📜',
     `<span class="who">${esc(txf('{name} · สำนวน #{id}',{name:txName('นิรา'),id:String(s.id).padStart(3, '0')}))}</span>${esc(tx('ผู้ตายเป็น'))}<b>${esc(txName(s.name || s.who))}</b>${rec}`);
   if (nira) nm.dataset.follow = 'nira';        // เธอเดินเตร็ดเตร่ หมุดต้องตามหัวไปทุกเฟรม
 
+  }
   const said = soulTestimonyLog(s,formatAdmission).slice(-6).map(x =>
     `<div class="line ${SAID_STYLE[x.kind] || ''}">${SAID_ICON[x.kind] || ''} ${esc(tx(x.text))}</div>`).join('')
     || `<div class="line">${esc(tx('...เขาก้มหน้าไม่พูดอะไร'))}</div>`;
@@ -2423,7 +2425,8 @@ function beginBossWalkIn(onArrived, { to = [SPOTS.bossPier.x, SPOTS.bossPier.y],
   if (g.bossWalk) return;
   const zone = g.zone;
   const from = [FRONTIER.x, FRONTIER.y];
-  const waypoints = findPath(...from, ...to);
+  // The walk mask stops at the steps. The cutscene actors can stand on the dais itself.
+  const waypoints = kind === 'dais' ? [to] : findPath(...from, ...to);
   const path = waypoints?.length ? [from, ...waypoints] : null;
   const duration = kind === 'final' ? brotherWalkMs(path || [from, to]) : 4200;
   const walk = { started:Date.now(), duration, from, to, path, arrival:true, kind };
@@ -2486,6 +2489,10 @@ function openBossArrive(z, onDone, lastLabel) {
     dlg.removeEventListener('close', finish); onDone();
   };
   dlg.addEventListener('close', finish);
+  if (z.k==='asia') {
+    playStoryTalk(dlg,storyOf('z2-lian-open'),()=>dlg.close());
+    return;
+  }
   const rows = lines.map(line => spoken(name, line)).join('\n');
   playStoryTalk(dlg, { title:heading, pages:[{ image:bg, title:`👑 ${heading}`, line:rows }] }, () => dlg.close(), null,
     { actions:[{ label:endLabel, gold:true, attr:'id="arrive-next"', act:() => dlg.close() }] });
@@ -2495,6 +2502,8 @@ function openBossArrive(z, onDone, lastLabel) {
  *  แสดงเฉพาะครั้งแรกที่ย้ายเข้า ส่วนการกลับสาขาเดิมใช้กล่องสรุปสั้น ๆ เพื่อไม่ขัดจังหวะซ้ำ */
 function openBossAlert() {
   const z = g.zoneDef();
+  // The battle already opens its own team preparation sheet.
+  if (z.k==='asia') { if (g.startZoneBoss('alert')) openBattle(); return; }
   openEventAlert('zoneBoss', z.bossName, z.bossSub, artUrl('zone-boss'),
     t('event.prep.fight'), () => { if (g.startZoneBoss('alert')) openBattle(); });
 }
@@ -3311,7 +3320,10 @@ const BLOW_BOOK_MS = 250;
 const blowLeadMs = k => isUltimatePower(k) && actionCutsceneSrc(k) ? ULTIMATE_BOOM_S * 1000 : BLOW_BOOK_MS;
 const BLOW_PAINT_MS = 35;   // SFX2: the number of a blow is on screen about this long after its hit tick (next tick + the repaint; measured in Chromium)
 function bookBlowSound(k, ms, blow = null) {
-  if (isUltimatePower(k) && actionCutsceneSrc(k)) playUltimate(k, ms / 1000 - ULTIMATE_BOOM_S);
+  if (isUltimatePower(k) && actionCutsceneSrc(k)) {
+    playUltimate(k, ms / 1000 - ULTIMATE_BOOM_S);
+    if (blow) playBlow(blow, ms + BLOW_PAINT_MS);
+  }
   else if (!(blow?.fx && playBattleSound(blow.fx, (ms + BLOW_PAINT_MS) / 1000))) sfx(powerSfx(k, g.abilities), ms / 1000);
 }
 /** SFX2 (owner 25 Dec): a blow sounds like what is drawn for it (battle-sound.js blowSound). The synthesised sound stands in when the kind keeps it or the file is not there. */
@@ -3360,7 +3372,7 @@ function playActionCutscene(k, ultimate = null, imageOverride = null, nameOverri
   }
   // FB6: these two kinds of card say the move's name too (a boss with its own moves says it from its skill notice, so those are left alone)
   // VO8: a teammate's card says its move too, and three of Yama's own cards (imageOverride = a story picture or a lamp helper, which have their own lines)
-  const cardVoice = ultimate ? !ultimate.skill && BOSS_ULTIMATE_VOICE[ultimate.name] : !imageOverride && cs && (crewKey === 'guide' ? ESCORT_MOVE_VOICE : crewMoveVoiceId(cs.kind, cs.zone));
+  const cardVoice = ultimate ? !ultimate.skill && BOSS_ULTIMATE_VOICE[ultimate.name] : !imageOverride && cs && !(cs.kind==='dam' && cs.zone==='asia') && (crewKey === 'guide' ? ESCORT_MOVE_VOICE : crewMoveVoiceId(cs.kind, cs.zone));
   if (cardVoice) playSkillVoice(cardVoice, getLang());
   else if (!ultimate && !imageOverride && YAMA_CARD_VOICE.includes(k)) playYamaVoice(k, getLang());
   const img = battleCutscenes.image(src) || (!g.battle ? document.createElement('img') : null);
@@ -4139,8 +4151,8 @@ function openNiraOffice() {
     const site = STATIONS.find(d => d.k === (g.stations.some(st => st.def.k === 'tea' && !st.build) ? 'tea' : 'sala'));
     const near = Math.hypot(g.player.x - site.x, g.player.y - site.y) <= 150;
     modal(`<h2>🍵 ${tx('เยี่ยมนิราที่ศาลาน้ำชา')}</h2><img src="img/story-asia-05-v2.webp" alt="${tx('นิราพักฟื้น')}" style="width:100%;border-radius:12px">
-      <p>${esc(txf('นิรากำลังพักฟื้น อีก {n} วาระจะกลับมาช่วยงาน',{n:g.niraRest.remaining}))}</p>
-      <div class="row"><button id="visit-nira" class="gold" ${g.niraRest.visited ? 'disabled' : ''}>${tx(g.niraRest.visited ? 'เยี่ยมแล้ว · ให้นิราพักต่อ' : near ? 'แวะเยี่ยมและส่งกำลังใจ' : 'เดินไปเยี่ยมที่ศาลาน้ำชา')}</button><button data-close>${tx('ให้นิราพักก่อน')}</button></div>`,
+      <p>${getLang()==='en'?'Nira is asleep. Bring Yama to the teahouse to wake her.':'นิรากำลังหลับ ให้ยามาไปปลุกเธอที่ศาลาน้ำชา'}</p>
+      <div class="row"><button id="visit-nira" class="gold">${getLang()==='en'?(near?'Wake Nira':'Walk to the teahouse'):(near?'ปลุกนิรา':'เดินไปศาลาน้ำชา')}</button><button data-close>${t('common.close')}</button></div>`,
       d => d.querySelector('#visit-nira').onclick = () => { if (!near) { d.close(); g.walkTo(site.x, site.y); } else if (g.visitNira()) { d.close(); refresh(); } });
     return;
   }
@@ -4376,10 +4388,16 @@ function openBoonEvent(ev) {
   const answer = i => {
     const paid = resolveBoonEvent(g, ev.key, i);
     if (!paid) { dlg.close(); return; }
-    const items = Object.entries(paid.items).map(([k, n]) => `${itemName(k)} ×${n}`).join(' · ');
-    const got = en ? `Received: ${paid.coin} karma coins · EXP ${paid.exp} · ${items}` : `ได้รับ: ${paid.coin} เบี้ยกรรม · EXP ${paid.exp} · ${items}`;
+    const rewards = [
+      [en?'Karma coins':'เบี้ยกรรม',paid.coin],[en?'Experience':'ค่าประสบการณ์',paid.exp],
+      ...Object.entries(paid.items).map(([k,n])=>[itemName(k),n])
+    ].filter(([,n])=>n>0);
     open(); refresh();
-    playStoryTalk(dlg, storyOf(`${ev.key}-r${i}`), () => dlg.close(), null, { extraHtml:`<p class="hint" data-boon-reward>${esc(got)}</p>` });
+    playStoryTalk(dlg, storyOf(`${ev.key}-r${i}`), () => {
+      modal(`<section data-boon-reward><h2>${en?'Rewards':'สรุปรางวัล'}</h2>
+        ${rewards.map(([label,n])=>`<div class="row-truth" style="display:flex;justify-content:space-between;gap:3em;padding:.6em"><span>${esc(label)}</span><b style="color:var(--gold)">+${n}</b></div>`).join('')}
+        <div class="row"><button class="gold" data-close>${en?'Continue':'รับทราบ'}</button></div></section>`);
+    });
   };
   open();
   playStoryTalk(dlg, storyOf(ev.key), () => dlg.close(), null,
@@ -5424,7 +5442,9 @@ function openBattle(after) {
     const actor = helper || g.battleActors().find(a => a.id === (b.actorId || 'you'));
     const blow = helper && k === 'helper:move' ? blowSound({ move:helper.summonKey, sheet:allySheet(helper) })
       : blowSound({ recipe:recipeFor(k, { dmg:b.dmg.foe, crit:b.dmg.crit, zone:g.guard?.homeZone || g.zone, sheet:allySheet(actor) }), sheet:allySheet(actor) });
-    return blow.fx ? blow : null;
+    if (helper?.summonKey === 'wukong' && k === 'helper:move') return {fx:'club', synth:'hit'};
+    if (k === 'crew:plerng') return {fx:'burst', synth:blow.synth};
+    return blow;
   };
   /** SFX2: the enemy's blow on us, by the move it is using (else its claw / weapon) */
   const foeBlow = () => {
@@ -6149,9 +6169,9 @@ function openBattle(after) {
     };
     const prepLayer = prepOn ? `<div class="prep-layer" data-prep-layer ${prepHidden ? 'hidden' : ''}><div class="prep-layer-card">
       ${eventAlertMainHtml(rest ? zoneEventText(ZONE_EVENTS[b.zone]?.find(e => e.k === b.eventKey)?.title) : t('battle.prep.title'),
-        rest ? (b.pendingWave === 4 ? t('battle.prep.rest4') : t('battle.prep.rest8')) : t('battle.prep.sub'),
+        rest ? (b.pendingWave === 4 ? t('battle.prep.rest4') : t('battle.prep.rest8')) : '',
         prepFoeArt(), `<button class="gold event-alert-go" data-prep-go>⚔️ ${esc(goLabel)}</button>`,
-        { note: b.proofBonus ? `<div class="prep-note good">✓ ${esc(t('battle.prep.proof'))} ${b.proofBonus}</div>` : '',
+        { note: '',
           extraTop: `<div class="prep-top-actions"><button data-prep-pause aria-label="${esc(t('battle.pause'))}"><img src="img/ui/icon-pause.webp?v=dr1b1-icons" alt=""></button>
             <button data-prep-hide aria-label="${esc(t('common.close'))}">✕</button></div>` })}
       <div class="event-alert-prep"><p>${esc(t('event.prep.title'))}</p><div class="event-alert-cards">
@@ -8911,8 +8931,8 @@ function openStation(k, emergency = false, atPractice = false) {
     // 29M: ปุ่มซ่อมย้ายไปอยู่บนแผนที่ทุกสถานที่แล้ว (รวมตะราง/ประตูสวรรค์) — ในห้องเหลือแค่ปุ่มเยี่ยมนิรา
     if (AL) {
       if (g.niraRest && (k === 'tea' || (k === 'sala' && !g.stations.some(s => s.def.k === 'tea' && !s.build)))) {
-        put(AL, `<button class="btn-gold" id="visit-nira-tea" ${g.niraRest.visited ? 'disabled' : ''}>🍵 ${tx(g.niraRest.visited ? 'เยี่ยมนิราแล้ว' : 'เยี่ยมนิราที่กำลังพักฟื้น')}</button><small>${esc(txf('พักอีก {turns} วาระ',{turns:g.niraRest.remaining}))}</small>`);
-        AL.querySelector('#visit-nira-tea').onclick = () => { g.visitNira(); panels(); };
+        put(AL, `<button class="btn-gold" id="visit-nira-tea">🍵 ${getLang()==='en'?'Wake Nira':'ปลุกนิรา'}</button>`);
+        AL.querySelector('#visit-nira-tea').onclick = () => { if(g.visitNira()){dlg.close();refresh();} else {dlg.close();g.walkTo(def.x,def.y);} };
       } else put(AL, '');
     }
 
@@ -10358,12 +10378,13 @@ g.onChange = () => {
       });
       // T7b-2/5 (Rae R2 C 5.1): N15-1 "the auditor has arrived" first, then his arrival scene (z3-sev-open), then the serpent's fight
       if (z.k === 'west' && !g.storySeen['notice:' + SEV.arriveNotice]) { g.queueNotice(SEV.arriveNotice); g.onChange(); return; }
-      // Z2-EVENTS case 15 (Rae 5.1): the notice "the general has come" -> he walks in through the lower border gate to the pier -> his words -> the test window
+      // Z2-EVENTS case 15 (Rae 5.1): the notice "the general has come" -> he walks in through the lower border gate to the dais -> his words -> the test window
       if (z.k === 'asia' || (z.k === 'west' && !g.storySeen['z3-sev-open'])) {
         if (z.k === 'asia' && !g.storySeen['notice:z2-lian-arrive']) {
           g.queueNotice('z2-lian-arrive'); g.onChange(); return;
         }
-        beginBossWalkIn(arrive);
+        if (z.k==='asia') beginBossWalkIn(arrive,{to:[1840,967],kind:'dais'});
+        else beginBossWalkIn(arrive);
         return;
       }
       arrive();

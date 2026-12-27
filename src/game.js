@@ -2282,13 +2282,6 @@ const API = {
     this._punishmentFrameAdvanced=false;
     this.tick++;
     stepWorkers(this);
-    if (this.niraRest && --this.niraRest.remaining <= 0) {
-      this.niraRest = null;
-      const nira = this.crewOf('nira');
-      if (nira) nira.path = null;
-      this.log('🍵 นิราพักฟื้นครบแล้ว กลับมาช่วยงานตามเดิม', 'good');
-    }
-
     // คดีที่ตัดสินเบาไป — ครบกำหนดแล้วยังไม่สำนึก จึงกลับเข้าคิวเดิม
     for (let i = this.returning.length - 1; i >= 0; i--) {
       if (this.tick < this.returning[i].at) continue;
@@ -2675,9 +2668,8 @@ const API = {
       if(c.mealSeq)continue;                              // T3/12: handed a rice ball - he stops, takes it, eats it (stepCanteen runs the clock)
       if(advanceCanteenDiner(this,c,dt))continue;
       const building = c.buildK ? STATIONS.find(d => d.k === c.buildK) : null;
-      const rest = c.k === 'nira' && this.niraRest;
-      const post = rest ? this.stations.find(s => s.def.k === 'tea' && !s.build)?.def || STATIONS.find(d => d.k === 'sala')
-        : building || (c.at ? STATIONS.find(d => d.k === c.at) : ['dam','plerng'].includes(c.k)?STATIONS.find(d=>d.k===CREW_HOME_STATION[c.k]):null);   // T3/1 (G6): idle Dam waits at the canteen (was the thorn grove), Plerng at the kettle hall
+      if (c.k === 'nira' && this.niraRest) { this.settleNiraAtTea(); continue; }
+      const post = building || (c.at ? STATIONS.find(d => d.k === c.at) : ['dam','plerng'].includes(c.k)?STATIONS.find(d=>d.k===CREW_HOME_STATION[c.k]):null);   // T3/1 (G6): idle Dam waits at the canteen (was the thorn grove), Plerng at the kettle hall
       let hx = post ? post.x : c.hx, hy = post ? post.y : c.hy;
       // จุดประจำบางจุดวางไว้ตั้งแต่ก่อนที่ตัวอาคารจะกันทางเดิน — ตกอยู่ใต้ชายคาพอดี
       // ปล่อยไว้ยมทูตจะยืนจมอยู่ในอาคาร มองไม่เห็นทั้งเกม (เจ้าของเจอ 10 ก.ย. 2569)
@@ -5107,9 +5099,8 @@ const API = {
         B.youHp -= hurt; B.dmg.you = hurt;
         say('พี่ใหญ่ใช้ดาบเพลิงจนยมบาทน้อยบาดเจ็บ ก่อนใช้จรวดเพลิงพลิกกลับมาชนะ');
       } else {
-        this.niraRest = { remaining:3, visited:false };
-        const nira = this.crewOf('nira');
-        if (nira) nira.path = null;
+        this.niraRest = { waiting:true };
+        this.settleNiraAtTea();
         say('นิรารับท่าไม้ตายแทน ยมบาทน้อยปลุกพลัง Rage และพุ่งโจมตีจนชนะ');
       }
       B.foes.forEach(f => { f.hp = 0; });
@@ -5829,14 +5820,27 @@ const API = {
     if (next?.key === 'cyber-duel') { final.duelSeen = true; final.presentation = 'prepare'; }
     this.save();
   },
+  niraTeaSite() {
+    return this.stations.find(s => s.def.k==='tea' && !s.build)?.def || STATIONS.find(d => d.k==='sala');
+  },
+  settleNiraAtTea() {
+    const c=this.crewOf('nira'), site=this.niraTeaSite();
+    if (!c || !site || !this.niraRest) return;
+    if (this.niraRest.site===site.k && !c.path && Number.isFinite(c.x) && Math.hypot(c.x-site.x,c.y-site.y)<150) return;
+    const [x,y]=nearestWalk(site.sx ?? site.x,site.sy ?? site.y) || [site.x,site.y];
+    Object.assign(c,{x,y,path:null,wait:0});
+    this.niraRest.site=site.k;
+  },
   visitNira() {
-    if (!this.niraRest || this.niraRest.visited || this.battle) return false;
-    const site = STATIONS.find(d => d.k === (this.stations.some(st => st.def.k === 'tea' && !st.build) ? 'tea' : 'sala'));
-    if (!site || Math.hypot(this.player.x - site.x, this.player.y - site.y) > 150) return false;
-    this.niraRest.visited = true;
-    const nira = this.crewOf('nira');
-    if (nira) nira.morale = Math.min(100, nira.morale + 8);
-    this.log('🍵 แวะเยี่ยมนิราที่ศาลาน้ำชา — เธอยิ้มและบอกว่าอีกไม่นานก็หาย', 'good');
+    if (!this.niraRest || this.battle) return false;
+    const site=this.niraTeaSite(), nira=this.crewOf('nira');
+    if (!site || !nira || Math.hypot(this.player.x-site.x,this.player.y-site.y)>150) return false;
+    this.settleNiraAtTea();
+    this.niraRest=null;
+    nira.morale=Math.min(100,nira.morale+8);
+    nira.wait=0;
+    nira.path=findPath(nira.x,nira.y,nira.hx,nira.hy);
+    this.log('🍵 ยามาปลุกนิราที่ศาลาน้ำชา นิราลุกขึ้นเดินกลับไปทำงาน','good');
     this.save(); this.onChange(); return true;
   },
 
@@ -6879,6 +6883,17 @@ API.restore = function (d) {
   const dropRetired = s => s?.case !== 'deva';
   this.queue = (d.queue || []).filter(dropRetired);
   this.held = (d.held || []).filter(dropRetired);
+  // Pending cases store a copy of the wording. Keep the evidence and interrogation progress.
+  for (const soul of [...this.queue, ...this.held]) {
+    if (!['satorifather','guanyinfather'].includes(soul?.case)) continue;
+    const def = ALL_CASES.find(c => c.k === soul.case);
+    if (!def) continue;
+    soul.face = def.face;
+    for (const line of soul.lines || []) {
+      const claim = def.claims?.[line.i];
+      if (claim && !line.used && claim.kind === line.kind) line.t = voice(claim.t, def.sex);
+    }
+  }
   this.sentences = d.sentences || [];
   this.talk = { seen: { ...(d.talk?.seen || {}) } };
   this.reborn = d.reborn || 0;
@@ -6893,7 +6908,8 @@ API.restore = function (d) {
   // Ordinary event battles are not serialized; a saved fight must remain challengeable.
   if (this.devaVisits.west?.phase === 'fighting')
     this.devaVisits.west = { phase:'waiting', arrived:true, elapsed:WEST_DEVA_EXIT_MS };
-  this.storyQueue = d.storyQueue || []; this.storySeen = d.storySeen || {}; this.niraRest = d.niraRest || null;
+  this.storyQueue = d.storyQueue || []; this.storySeen = d.storySeen || {}; this.niraRest = d.niraRest && !d.niraRest.visited ? { waiting:true } : null;
+  if (this.niraRest) this.settleNiraAtTea();
   // T4 (R1 A): Sita's verdicts are now punish / free / hold and her two scenes exist once per verdict - a save from before keeps its place
   const SITA_OLD_CHOICE = { suspend:'hold', pavilion:'free' };
   for (const [from, to] of [['sita-hanuman-open', 'sita-hanuman-open-hold'], ['sita-return', 'sita-return-hold']]) {

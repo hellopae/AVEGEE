@@ -16,13 +16,13 @@ export const LIAN_WIN_NEW_LAST_EN = 'Lian Gang: "I did not come down to be judge
 
 // ---- 4.3 windows ----
 export const HARBOR_NOTICES = Object.freeze({
-  [HARBOR.waitNotice]:{ title:'แม่ทัพรอท่านที่ท่าเรือ', text:'เหลียนกังยอมรับฝีมือท่านแล้ว เขายืนอยู่ที่ท่าเรือ เตรียมทีมให้พร้อม แล้วเดินไปคุยกับเขา', button:'รับทราบ', art:ART.portrait,
+  [HARBOR.waitNotice]:{ title:'แม่ทัพรอท่านที่ท่าเรือ', text:'เหลียนกังยอมรับฝีมือท่านแล้ว เขายืนอยู่ที่ท่าเรือ เตรียมทีมให้พร้อม แล้วเดินไปคุยกับเขา', button:'รับทราบ', art:'img/talk/liangang-asia-normal.webp',
     en:{ title:'The General Waits at the Harbor', text:'Lian Gang has acknowledged your skill. He stands at the harbor. Ready your team, then go and speak with him.', button:'Understood' } },
   [HARBOR.giftNotice]:{ title:'ของฝากจากแม่ทัพ', text:'เหลียนกังมอบเงิน 800 เบี้ยกรรมและชุดประจำปัจฉิมให้ยามา (ชุดจะเปลี่ยนให้เองตอนเดินเข้าโซน 3)', button:'ขอบคุณ', art:ART.portrait,
     en:{ title:'A Gift from the General', text:'Lian Gang gives Yama 800 karma coins and the robes of the West. (The robes change over automatically when you enter Zone 3.)', button:'Thank him' } },
   [HARBOR.joinNotice]:{ title:'มูซาชิร่วมทีม', text:'เหลียนกังฝากมูซาชิให้เดินทางไปกับท่าน ทีมของท่านคือ ยามา นิรา และมูซาชิ มุ่งหน้าสู่ชายแดน', button:'ออกเดินทาง', art:ART.musashiProfile,
     en:{ title:'Musashi Joins the Team', text:'Lian Gang entrusts Musashi to travel with you. Your team is Yama, Nira, and Musashi, heading for the border.', button:'Set out' } },
-  [HARBOR.remindNotice]:{ title:'แม่ทัพยังรอท่านอยู่', text:'เหลียนกังยังรอท่านอยู่ที่ท่าเรือ ท่านควรคุยกับเขาก่อนออกเดินทางไปดินแดนใหม่', button:'รับทราบ', art:ART.portrait,
+  [HARBOR.remindNotice]:{ title:'แม่ทัพยังรอท่านอยู่', text:'เหลียนกังยังรอท่านอยู่ที่ท่าเรือ ท่านควรคุยกับเขาก่อนออกเดินทางไปดินแดนใหม่', button:'รับทราบ', art:'img/talk/liangang-asia-normal.webp',
     en:{ title:'The General Is Still Waiting', text:'Lian Gang is still waiting at the harbor. You should speak with him before you set out for the new land.', button:'Understood' } },
 });
 /** NL-4 replaces the generic "a new helper" window for Lian Gang (lamp-helper-liangang) */

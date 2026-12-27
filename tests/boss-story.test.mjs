@@ -38,28 +38,29 @@ test('Zone 1 finale triggers even on a lethal hit, injures the hero, plays the s
   assert.equal(loaded.storyQueue.some(p=>p.key==='boss-guide-th-praise'),true);
 });
 
-test('Zone 2 finale saves Nira, unlocks Rage and allows a visit during three turns of rest', () => {
+test('Zone 2 finale saves Nira, unlocks Rage and waits for Yama at tea until woken', () => {
   const g = boss('asia'); const b = g.battle;
   assert.equal(b.foes.length, 3);
   const target = b.foes.find(f => f.boss); target.hp = target.maxHp * .25 + 1;
   b.selectedFoeId = target.id;
   g.battleAct('atk');
   assert.equal(b.storyFinale,'asia'); assert.equal(b.over,'win');
-  assert.equal(g.abilities.rage,true); assert.equal(g.niraRest.remaining,3);
+  assert.equal(g.abilities.rage,true); assert.equal(g.niraRest.waiting,true);
   g.endBattle();
   assert.equal(g.visitNira(),false); // Travel to the pavilion before visiting.
-  const site = STATIONS.find(s => s.k === 'sala');
-  g.player.x = site.x; g.player.y = site.y;
-  assert.equal(g.visitNira(),true); assert.equal(g.visitNira(),false);
   const loaded = createGame(); loaded.restore(g.snapshot());
-  assert.equal(loaded.niraRest.visited,true);
+  assert.equal(loaded.niraRest.waiting,true);
   loaded.paused = false;
   // owner 14 Nov 2026: zone bosses have no court any more (the boss-guide system takes over), so city turns are not suspended.
   assert.equal(bossJusticeCase(loaded),null);
   while(loaded.storyQueue.length)loaded.completeStory();
-  loaded.step(); assert.equal(loaded.niraRest.remaining,2);
-  loaded.step(); assert.equal(loaded.niraRest.remaining,1);
-  loaded.step(); assert.equal(loaded.niraRest,null);
+  for (let i=0;i<4;i++) loaded.step();
+  assert.equal(loaded.niraRest.waiting,true);
+  const site = loaded.niraTeaSite();
+  loaded.player.x = site.x; loaded.player.y = site.y;
+  assert.equal(loaded.visitNira(),true); assert.equal(loaded.visitNira(),false);
+  assert.equal(loaded.niraRest,null);
+  assert.ok(loaded.crewOf('nira').path?.length);
 });
 
 test('Zone 3 wins grant ice and queue its two story panels', () => {

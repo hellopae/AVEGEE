@@ -43,11 +43,10 @@ export const STORY = {
       en:{ title:'The Elder Brother’s Approval', line:'Yomathat acknowledges the strength of his younger brother Yama, who can now control Flame Rocket.' } },
   ]},
   asia: { title:'โซน 2 · เพื่อคนที่ปกป้องเรา', reward:'rage', pages:[
-    panel('asia-01','โจมตีทีเผลอ','บอสบูรพาใกล้หมดแรง แต่แอบปล่อยท่าไม้ตายใส่ยมบาทน้อยในจังหวะที่ไม่ทันระวัง\nเหลียนกัง: "ข้าเตือนแล้วว่ายังมีอีกหนึ่งท่า สนามรบไม่เคยมีเวลาให้ใครตั้งตัว"'),
-    panel('asia-02','นิราเข้ารับแทน','นิรากระโดดเข้ามาขวาง รับการโจมตีแทนและบาดเจ็บต่อหน้ายมบาทน้อย\nนิรา: "ท่านคะ ... ดิฉันยังไม่เป็นไรค่ะ"'),
-    panel('asia-03','พลังบ้าคลั่ง','ความโกรธปลุกพลัง Rage ให้ตื่นขึ้น ยมบาทน้อยลุกขึ้นปกป้องนิรา\nยมบาทน้อย: "ไม่มีใครทำร้ายเธออีก ไม่ว่าเขามีเหตุผลอะไรก็ตาม"'),
-    panel('asia-04','ไม่มีใครทำร้ายเธออีก','ยมบาทน้อยพุ่งเข้าโจมตีด้วยพลังบ้าคลั่ง จนบอสและปีศาจทั้งสองพ่ายแพ้\nเหลียนกัง: "ข้าไม่ได้ตั้งใจให้แม่นางผู้นั้นบาดเจ็บ ข้าขออภัย"'),
-    panel('asia-05-v2','พักก่อนนะ นิรา','นิราไปพักที่ศาลาน้ำชา แวะไปเยี่ยมเธอได้ พัก 3 วาระก็จะหายและกลับมาช่วยงานตามเดิม\nยมบาทน้อย: "พักก่อนนะ นิรา"\nนิรา: "ค่ะ ท่านคะ ดิฉันฝากแฟ้มไว้กับท่านสามวาระเท่านั้นนะคะ"'),
+    { ...panel('asia-01','โจมตีทีเผลอ','เหลียงกังใกล้หมดแรง แต่แอบปล่อยท่าไม้ตายใส่ยมบาทน้อยในจังหวะที่ไม่ทันระวัง\nเหลียงกัง: "สนามรบไม่เคยมีเวลาให้ใครตั้งตัว"'), en:{line:'Liang Gang is almost spent, but catches Yama off guard with a finishing move.\nLiang Gang: "The battlefield gives you no time to prepare."'} },
+    { ...panel('asia-02','นิราเข้ารับแทน','นิรากระโดดเข้ามาขวาง รับการโจมตีแทนและบาดเจ็บต่อหน้ายมบาทน้อย\nนิรา: "... ดิฉันยังไม่เป็นไรค่ะ"'), en:{line:'Nira leaps between them and takes the blow meant for Yama.\nNira: "…I’m all right."'} },
+    { ...panel('asia-03','พลังบ้าคลั่ง','ความโกรธปลุกพลัง Rage ให้ตื่นขึ้น ยมบาทน้อยลุกขึ้นปกป้องนิรา\nยมบาทน้อย: "ไม่ว่าจะด้วยเหตุผลใดก็ตาม อย่าบังอาจมาทำร้ายเธอ"'), en:{line:'Rage awakens within Yama. He rises to protect Nira.\nYama: "Whatever your reasons, don’t you dare hurt her!"'} },
+    { image:'img/z2-events/lian-defeat.webp',title:'ไม่มีใครทำร้ายเธออีก',line:'ยมบาทน้อยพุ่งเข้าโจมตีด้วยพลังบ้าคลั่ง จนเหลียงกังพ่ายแพ้\nเหลียงกัง: "ข้าไม่ได้ตั้งใจให้แม่นางผู้นั้นบาดเจ็บ ข้าขออภัย"',en:{line:'Yama lunges forward in a fury and defeats Liang Gang.\nLiang Gang: "I never meant to hurt her. Forgive me."'} },
   ]},
   'west-hypnosis': Z3_FRONTIER_STORIES['z3-hypnosis-v2'],   // T7/2: the new scene (the team + Cerberus under the spell, Van Helsing untouched) replaces the old two-wave text; same key so the battle interlude / history unlock keep working
   west: { title:'โซน 3 · ของขวัญจากผู้พ่ายแพ้', reward:'ice', pages:[
@@ -112,7 +111,7 @@ export const ABILITY_REWARDS = {
   bigFire:{ howTo:'ในฉากต่อสู้ กดลูกไฟ (แรงขึ้นอัตโนมัติ)', name:'ลูกไฟใหญ่', image:'img/fx-fireball-big.webp', text:'พลังลูกไฟแรงขึ้น 20 หน่วย',
     icon:'img/ui/power-bigfire.webp', en:{ howTo:'Select Fireball in battle. The extra damage applies automatically.', text:'Fireball deals 20 more damage' } },
   flameCharge:{ howTo:'ในฉากต่อสู้ กดจรวดเพลิงบนวงคำสั่ง ใช้พลังเวท', name:'จรวดเพลิง', image:'img/fx-flame-charge.webp', text:`ห่อหุ้มตัวด้วยไฟแล้วพุ่งชนศัตรู · ใช้พลังเวท ${BATTLE.mpCost.charge} · ความเสียหายเริ่มต้น 65 หน่วย` },
-  rage:{ howTo:'ในฉากต่อสู้ กดบ้าคลั่งบนวงคำสั่ง ใช้พลังเวท', name:'พลังบ้าคลั่ง', image:'img/fx-rage.webp', text:`เพิ่มความเสียหาย 50% สำหรับการโจมตี 3 ครั้ง · คูลดาวน์ 3 เทิร์น · ใช้พลังเวท ${BATTLE.mpCost.rage} · นิราจะพักที่ศาลาน้ำชา 3 วาระ` },
+  rage:{ howTo:'ในฉากต่อสู้ กดบ้าคลั่งบนวงคำสั่ง ใช้พลังเวท', name:'พลังบ้าคลั่ง', image:'img/fx-rage.webp', text:`เพิ่มความเสียหาย 50% สำหรับการโจมตี 3 ครั้ง · คูลดาวน์ 3 เทิร์น · ใช้พลังเวท ${BATTLE.mpCost.rage}` },
   ice:{ howTo:'ในฉากต่อสู้ กดผนึกน้ำแข็งบนวงคำสั่ง ใช้พลังเวท', name:'ผนึกน้ำแข็ง', image:'img/fx-ice.webp', text:`โจมตีศัตรูทุกคน คนละ 30 หน่วยและหยุดนิ่งตลอดหนึ่งรอบเต็ม · ใช้พลังเวท ${BATTLE.mpCost.ice}` },
 };
 

@@ -878,7 +878,8 @@ function playSpecial(key, {src:caster, tg, dir}, spec) {
   const style = ultimateStyles[spec.move || key];
   const boss = spec.side==='you', reduced=E.reduce;
   const hits = reduced ? tg.map(()=>0) : summon ? summonContacts(key,tg,spec.contact) : tg.map(()=>spec.contact ?? contactMs[key] ?? 390);
-  spec.onImpact?.(Math.min(...hits));   // SFX2: the caller books the blow's sound for the first hit of this drawing
+  // One impact per distinct contact, including staggered monkey strikes.
+  for (const ms of new Set(hits)) spec.onImpact?.(ms);
   // PG1 guard has 660 ms of hold and recovery after the palms open.
   const duration = Math.max(...hits) + (key === 'kumanthong' && !reduced ? 660 : 600);
   let posed = false;

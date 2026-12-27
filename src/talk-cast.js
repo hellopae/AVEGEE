@@ -21,7 +21,7 @@ export const FIGURE_FACE = Object.freeze({
 });
 
 /** FB11-C5: souls repainted with a very large SD head are drawn a little smaller here, so their face is the size of the one they talk to. */
-const FIGURE_SIZE = Object.freeze({ [Z2+'soul-satori-father-asia.webp']:.74, [Z2+'soul-cupdealer-asia.webp']:.82 });
+const FIGURE_SIZE = Object.freeze({ [Z2+'soul-satori-father-long.webp']:.74, [Z2+'soul-cupdealer-asia.webp']:.82 });
 /** A whole standing figure for the talk scene. Soul drawings keep their own facing table (talk-portraits.js). */
 export function figurePortrait(url) {
   if (!url) return null;
@@ -62,7 +62,7 @@ for (const [names, id, zone, portrait = id] of [
   [['ยมทัต', 'Yomathat'], 'yomathat', 'th'],
   [['หนุมาน', 'Hanuman'], 'hanuman', 'th'],
   [['จ้าวเหวิน', 'Zhao Wen'], 'ruler-asia', 'asia', 'zhaowen'],
-  [['เหลียนกัง', 'Lian Gang'], 'liangang', 'asia'],
+  [['เหลียนกัง', 'เหลียงกัง', 'Lian Gang', 'Liang Gang'], 'liangang', 'asia'],
   [['อากุระ', 'Akura'], 'akura', 'asia'],
   [['คุโรฮะ', 'Kuroha'], 'kuroha', 'asia'],
   [['หงอคง', 'Wukong'], 'wukong', 'asia'],
@@ -95,7 +95,7 @@ for (const [names, url, id] of [
   [['นางสีดา', 'Sita'], Z1+'soul-sita-th.webp', 'sita'],
   [['นางวันทอง', 'Wanthong'], Z1+'soul-wanthong-th.webp', 'wanthong'],
   [['ผู้เฝ้าท่า', 'The Ferryman'], Z2+'soul-orochi-man-asia.webp', 'ferryman'],
-  [['บิดา'], Z2+'soul-satori-father-asia.webp', 'satori-father'],
+  [['บิดา'], Z2+'soul-satori-father-long.webp', 'satori-father'],
   [['พระบิดา', 'The Father'], Z2+'soul-guanyin-father-asia.webp', 'guanyin-father'],
   [['ลิงเฒ่า', 'Old Ape'], Z2+'soul-ape-elder-asia.webp', 'ape-elder'],
   [['ขอทาน', 'Beggar'], 'img/soul-deva-v2.webp', 'beggar'],   // the temple beggar of case 6: the soul's own drawing

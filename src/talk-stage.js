@@ -25,7 +25,7 @@ export const STAGE_ACTORS = Object.freeze({
   'ruler-asia':figure('img/Asia/hero-boss-asia.webp', 1.4),
   'ruler-west':figure('img/West/hero-boss-west.webp', 1.4),
   'ruler-cyberhell':figure('img/CyberHell/hero-boss-cyberhell.webp', 1.4),
-  liangang:figure('img/Asia/Boss Zone2-asia.webp', 1.25),
+  liangang:figure('img/talk/liangang-asia-normal.webp', 1.25),
   akura:figure('img/Asia/boss-frontier-asia.webp', 1.35),
   kuroha:figure('img/Asia/boss-tester-asia.webp', 1.25),
   wukong:figure(Z2 + 'boss-wukong-asia.webp', 1.2),
@@ -53,7 +53,7 @@ export const STAGE_ACTORS = Object.freeze({
   sita:figure(Z1 + 'soul-sita-th.webp', .95),
   wanthong:figure(Z1 + 'soul-wanthong-th.webp', .95),
   ferryman:figure(Z2 + 'soul-orochi-man-asia.webp', .95),
-  'satori-father':figure(Z2 + 'soul-satori-father-asia.webp', .95),
+  'satori-father':figure(Z2 + 'soul-satori-father-long.webp', .95),
   'guanyin-father':figure(Z2 + 'soul-guanyin-father-asia.webp', .95),
   'ape-elder':figure(Z2 + 'soul-ape-elder-asia.webp', .85),
   beggar:figure('img/soul-deva-v2.webp', .9),
@@ -72,8 +72,9 @@ const at = (place, ...keys) => Object.fromEntries(keys.map(k => [k, { place }]))
  * ('dais' default · 'harbor' · 'gate' = the border gate). absent = named in the scene but not physically there · with = there without a line.
  */
 export const STAGE_SCENES = Object.freeze({
+  asia:{place:'dais',with:['liangang','nira']},
   ...at('harbor', 'boatman-first', 'boatman-ask', 'boatman-sing', 'boatman-verse-th', 'boatman-verse-asia', 'boss-guide-th-praise', 'boss-guide-th-welcome',
-    'boss-guide-asia-welcome', 'z2-lian-open', 'z2-lian-win', 'z2-lian-lose', 'z3-sev-open', 'z3-sev-win', 'z3-sev-lose', 'z3-sev-collateral', 'z3-jorm-yields',
+    'boss-guide-asia-welcome', 'z2-lian-win', 'z2-lian-lose', 'z3-sev-open', 'z3-sev-win', 'z3-sev-lose', 'z3-sev-collateral', 'z3-jorm-yields',
     'z3-home67-intro', 'z3-home67-join', 'z4-home67-harbor', 'ending-coda'),
   ...at('gate', 'z2-guanyu-open', 'z2-guanyu-win', 'z2-guanyu-lose', 'z2-guard-test-open', 'z2-guard-test-win', 'z2-guard-test-lose', 'boss-guide-th-farewell',
     'boss-guide-asia-farewell', 'z2-yomathat-gift', 'z1-fire', 'z2-fire', 'z3-fire', 'z1-guard-signal', 'z2-guard-signal', 'z3-guard-signal', 'z1-guard-freed',
@@ -86,7 +87,8 @@ export const STAGE_SCENES = Object.freeze({
   'deva-asia':{ absent:['kuroha'] },                          // his words reach Yama before he has come down
   'notice:z1-tanthasura-back':{ absent:['tanthasura'] },      // Nira reports; he is back in his own arena
   'notice:z2-ape-phantom':{ absent:['phantom404'] },          // Nira found the code; its owner is not in the room
-  'notice:z2-lian-arrive':{ absent:['liangang'] },            // walking to the pier: "go and talk to him there"
+  'z2-lian-open':{place:'dais',with:['liangang']},
+  'notice:z2-lian-arrive':{ absent:['liangang'] },            // the general walks to the dais after this notice
   'notice:z3-sev-arrive':{ absent:['severin'] },
   'z4-lupin-catch':{ disguise:{ worker:'lupin-worker', lupin:'lupin' } },   // one man: the worker until his hood comes off
   'z4-reveal':{ unmasks:'phantom404' },
