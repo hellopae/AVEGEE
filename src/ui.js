@@ -48,7 +48,7 @@ import { isMeleeAction, isFlameCharge, chargeTiming, planDash, comboEdge, planCa
 import { arenaPending, STAGE_CEILING_MS } from './battle-reveal.js';
 import { releaseHeldPictures, heldPicture } from './battle-bitmaps.js';
 import {pendingBossGuideGrant,acknowledgeBossGuideGrant,bossPierRetired,bossGuideCombatant,bossGuidePoseKey} from './boss-guides.js';
-import {boundFrontierKey,bossJusticeCase,bossJusticeActors,bossJusticeActive,bossJusticeStations,bossJusticeCrew,bossJusticeAnswer,interrogateBoss,mirrorBoss,sentenceBoss,releaseBoss} from './boss-justice.js';
+import {boundFrontierKey,bossJusticeCase,bossJusticeActors,bossJusticeActive,bossJusticeStations,bossJusticeCrew,bossJusticeAnswer,interrogateBoss,mirrorBoss,sentenceBoss,releaseBoss,ARENA_STORIES} from './boss-justice.js';
 import {workerSupplyBlocked,bindWorkersPanel,canteenPanelHtml} from './worker-ui.js';
 import {BUILD_PLAN,hireRank,recommendedHire,buildLockLabel} from './unlocks.js';
 import {mountInterrogationStyles,spiritNameHtml,keeperCurrentJob,keeperBlockLabel,keeperSuitText,keeperCaseGuideHtml,pressReaction,kanOrbHtml,bindKanClue,teamReportsHtml,bindTeamReports,onceFeedbackDismiss} from './interrogation-ui.js';
@@ -10061,6 +10061,13 @@ function playStoryTalk(root, story, onDone, intermission = null, { actions = [],
   return true;
 }
 
+let courtStoryKeys = null;
+function courtStory(key) {
+  courtStoryKeys ||= new Set([...Object.values(ZONE_EVENTS).flat().filter(e => e.team === 'frontier' || e.returnGuard).flatMap(e => e.winStories || []),
+    ...Object.values(ARENA_STORIES).flatMap(s => [s.toDais, s.released])]);
+  return courtStoryKeys.has(key);
+}
+
 function showPendingStory(fromTrial = false) {
   const pending = g.storyQueue[0];
   if (!pending || storyPlaying || (dlg.open && !fromTrial) || g.battle) return;
@@ -10078,6 +10085,8 @@ function showPendingStory(fromTrial = false) {
   };
   const comic = pending.stage === 'comic' ? storyOf(pending.key) : null;
   if (comic) {
+    // FB13-EV3: what is said after a border fight (and at the release) is said at the gate court - hold the live court behind it, not the town map
+    if (courtStory(pending.key) && !battlePlace && globalThis.document?.body) void showBattlePlace({ gate:true });
     const classes = ['intro-comic-dialog'];
     if (comic.compact) classes.push('compact-story-portrait');
     if (comic.borderGate) classes.push('border-gate-backdrop');

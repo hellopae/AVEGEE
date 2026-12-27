@@ -3823,6 +3823,7 @@ const API = {
       who:foes[0].who, sub:foes[0].sub, sp:foes[0].sp,
       youHp:Math.max(28, Math.round(this.hp)), youMax:this.hpMax,
       turn:1, over:null, log:[], dmg:null, talk:evLines(ev).start || ev.banner?.th || ev.alert.th, ...(evLines(ev).half ? { halfLine:evLines(ev).half } : {}), ...(evLines(ev).first ? { firstLine:evLines(ev).first } : {}) });
+    if (ev.team === 'frontier' || ev.returnGuard) this.battle.borderCourt = true;   // FB13-EV3: fought at this zone's border gate - its backdrop, not the judgment dais
     if (key === Z4L.eventKey) Object.assign(this.battle, { expeditionParty:true, home67Guest:true, guardGuest:false });   // T8b/6 (Rae D 9.1): Yama + Nira + HOME-67 (the Guard is not in this one)
     if (key === Z4S.eventKey) Object.assign(this.battle, { expeditionParty:true, home67Guest:false, guardGuest:!!this.guard });   // T8b/5 (Rae D 6.1): Yama + Nira + WATSON-03 - HOME-67 stands behind Yama and does not fight
     if (key === Z4T.eventKey) Object.assign(this.battle, { expeditionParty:true, home67Guest:true, guardGuest:!!this.guard });   // T8b/2 (Rae D 4.1): Yama + Nira + HOME-67 (from the pier, for this fight only) + WATSON-03

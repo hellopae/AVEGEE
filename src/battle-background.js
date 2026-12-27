@@ -36,9 +36,10 @@ export function battleBackground(zone,battle,position,activeRoute) {
   if ((battle?.kind === 'practice' || battle?.challenge) && battle.worldBackground) return battle.worldBackground;
   if (battle?.kind === 'zoneEvent' && COL_EVENTS.some(e => e.k === battle.eventKey)) return COLOSSEUM_BACKGROUND;
   if (battle?.sceneBiome === 'water-cave') return 'img/z1-events/bg-cave-asia.webp';
-  if(zone==='th' && (battle?.sceneBiome==='cave' || battle?.sceneBiome==='border' || battle?.dungeonToken || battle?.kind?.startsWith('frontier')))
+  const atBorder = battle?.borderCourt || battle?.kind?.startsWith('frontier');   // FB13-EV3: the breach / gate fights of every zone
+  if(zone==='th' && (battle?.sceneBiome==='cave' || battle?.sceneBiome==='border' || battle?.dungeonToken || atBorder))
     return `img/frontier-route/battle-${battle?.sceneBiome==='cave'?'cave':'border'}-v1.webp`;
   const biome=battleBiomeFor(zone,battle,position);
   return biome?`img/map-zone1/battle-${biome}-v1.webp`:
-    themeBackground(zone,battle?.kind?.startsWith('frontier')?'frontier':'arena');
+    themeBackground(zone,atBorder?'frontier':'arena');
 }
