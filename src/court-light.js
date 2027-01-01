@@ -70,6 +70,7 @@ export function mountCourtLight(hud, soul, { rectOf, spriteRect, warm, talk = ()
   if (steady) steady.style.opacity = (.86 * scene.gain).toFixed(3);
   const flash = under(node(world, 'canvas', 'bl-impact'));
   flash.style.opacity = '0';
+  flash.revision = 0;   // FPS55: unpainted until the first flash - without a number the compositor uploaded it again on every frame
   const actors = new Map();   // the standing figure -> its light (the talk scene adds and removes people while the page is up)
   let w, h, lights, painted, frame, speaking = null;
 

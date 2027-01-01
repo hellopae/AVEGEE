@@ -147,12 +147,17 @@ function vignette(ctx, w, h) {
 let arenaComposer, arenaEpoch = gpuLossEpoch();   // one WebGL context for every fight and hearing; made again after a graphics loss
 const ARENA_SOURCES = '.scene-atmosphere-ground,.bl-steady,.bl-fire,.bl-impact';
 const blendOf = el => el.dataset.blend || (el.classList.contains('scene-atmosphere-ground') ? 'normal' : 'color-dodge');
+// FPS55: the lamps breathe a little on every frame, so the whole picture was composed - and shown again - on every frame, between the frames
+// that show new weather (the hearing: 39 fps, 60 without it). The breath is now composed in the same frame as the weather, so the screen is
+// repainted once for both. A repaint, a move or a flash is still composed at once; BREATH_MS is the longest the breath waits without weather.
+export const BREATH_MS = 50;
 /** Fights and hearings: call once per frame with the live .cam-world, its painting and that painting's cover box(W, H, position). */
 export function createArenaBlend(coverBox) {
-  let world = null, base = null, baseKey = '', styleOf = null, position = '', shaded = false;
+  let world = null, base = null, baseKey = '', styleOf = null, position = '', shaded = false, madeKey = '', madeAt = -Infinity;
   const off = () => { world?.classList?.remove('blend-composed'); arenaComposer?.canvas.remove(); };
   return {
-    update(next, painting) {
+    /** withWeather = called in the frame that has just painted the water, lava and sky */
+    update(next, painting, withWeather = false) {
       if (arenaEpoch !== gpuLossEpoch()) { off(); arenaComposer?.release(); arenaComposer = undefined; arenaEpoch = gpuLossEpoch(); baseKey = ''; }
       if (arenaComposer === undefined) arenaComposer = createBlendComposer();
       if (!arenaComposer || !next?.isConnected || !next.children) return;
@@ -187,6 +192,11 @@ export function createArenaBlend(coverBox) {
         source:el, blend:blendOf(el), opacity:el.style.opacity === '' ? 1 : Number(el.style.opacity),
         x:parseFloat(el.style.left) || 0, y:parseFloat(el.style.top) || 0, w:parseFloat(el.style.width) || W, h:parseFloat(el.style.height) || H,
       }));
+      const made = [width, height, W, H, base.revision, ...layers.flatMap(l => [l.blend, l.source.revision, l.source.width, l.source.height,
+        l.source.classList?.contains('bl-fire') ? 'breath' : l.opacity, l.x, l.y, l.w, l.h])].join('|');
+      const now = performance.now();
+      if (arenaComposer.canvas.parentNode === world && made === madeKey && !withWeather && now - madeAt < BREATH_MS) return;
+      madeKey = made; madeAt = now;
       if (!arenaComposer.draw({ width, height, view:{ w:W, h:H }, base, layers })) { off(); return; }
       if (arenaComposer.canvas.parentNode !== world) world.prepend(arenaComposer.canvas);
       world.classList.add('blend-composed');

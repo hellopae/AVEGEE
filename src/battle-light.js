@@ -337,6 +337,7 @@ export function mountBattleLight(stage, battle, rectOf, spriteRect, search = glo
   const {steady, fire} = background;
   if (steady) steady.style.opacity = (.86*scene.gain).toFixed(3);
   const flash = node(world,'canvas','bl-impact');
+  flash.revision = 0;   // FPS55: unpainted until the first hit - without a number the compositor uploaded it again on every frame
   const actors = [...world.querySelectorAll('.fig.you,.fig.helper,.battle-squad > [data-crew-pick],.fig.foe')]
     .map(root => actor(root,ground,scene.day));
   let w, h, lights, painted, frame;

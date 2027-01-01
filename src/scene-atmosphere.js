@@ -236,7 +236,7 @@ export function mountSceneAtmosphere(stage,{zone='th',context='battle',battle=nu
  }});
  let resumeAt=0;
  function tick(now){if(disposed)return;const dialog=stage.closest('dialog');if(!world.isConnected||(dialog&&!dialog.open)){destroy();return;}
-  blend.update(world,background);   // lays what the light and water loops painted (one frame behind at most)
+  blend.update(world,background);   // what changed outside the weather's own frame (a flash, a resize); the lamps' breath waits for the weather
   // Leave the reveal and the first character lighting pass a clear frame.
   if(lightBattle() && dialog?.classList?.contains('battle-staging'))resumeAt=now+80;
   if(now<resumeAt){last=now;frame=requestAnimationFrame(tick);return;}
@@ -301,7 +301,8 @@ export function mountSceneAtmosphere(stage,{zone='th',context='battle',battle=nu
     // off-canvas copy is cut (Gaussian, sigma 6 css px), the copy is inflated 12 px so the plate itself stays fully clear and the edge fades away smoothly.
     const kk=holeK,OFF=100000;ctx.shadowColor='#000';ctx.shadowBlur=12*kk;ctx.shadowOffsetX=OFF;ctx.shadowOffsetY=0;
     for(const h of holes)ctx.fillRect(h[0]-OFF-12*kk,h[1]-12*kk,h[2]+24*kk,h[3]+24*kk);ctx.restore();}
-   canvas.dataset.holes=String(holes.length);canvas.dataset.particles=String(stats.particles);canvas.dataset.elapsed=String(Math.round(elapsed));canvas.dataset.indoor=String(indoor);}
+   canvas.dataset.holes=String(holes.length);canvas.dataset.particles=String(stats.particles);canvas.dataset.elapsed=String(Math.round(elapsed));canvas.dataset.indoor=String(indoor);
+   blend.update(world,background,true);}
   frame=requestAnimationFrame(tick);
  }
  frame=requestAnimationFrame(tick);return state;
