@@ -291,3 +291,7 @@ dialog.team-manage[open],dialog.nira-office[open] {
 .team-hud .team-member .team-meter.hunger{margin:4px 0}
 /* EN1: English names are wider than the card under a face; let them take a second line instead of "WATSO...". */
 @media(min-width:1001px){html[lang="en"] .team-hud-roster .team-member b{white-space:normal;line-height:1.15;min-height:2.3em;font-size:9.4px}}
+
+.personnel-event-actions { display:flex; flex-wrap:wrap; gap:8px; }
+.personnel-event-actions button { min-height:42px; padding:7px 14px; font-size:15px; }
+.team-manage .forced-team { margin-bottom:16px; color:var(--personnel-gold); }

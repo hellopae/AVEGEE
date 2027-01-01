@@ -660,13 +660,13 @@ function drawTeamHud(){
   root.querySelectorAll('[data-team-manage]').forEach(b=>b.onclick=()=>openTeamManage());
   root.querySelectorAll('[data-team-actor]').forEach(b=>b.onclick=()=>openTeamManage(b.dataset.teamActor));
 }
-function openTeamManage(selected=''){
+function openTeamManage(selected='',frontier=null){
   pauseForDlg();
   const worker=id=>g.workers().some(w=>w.id===id);
   let active=worker(selected)?'workers':'combat';
   const paint=()=>{
     const scroll=dlg.scrollTop;
-    dlg.innerHTML=teamManageHtml(g,c=>crewArt(c,'-profile'),selected,active,{stand:crewArt,ability:a=>a.k==='kan' ? (getLang()==='en'?'Hypnotize enemy':'สะกดจิตศัตรู') : crewAbility(a)});
+    dlg.innerHTML=teamManageHtml(g,c=>crewArt(c,'-profile'),selected,active,{stand:crewArt,frontier,ability:a=>a.k==='kan' ? (getLang()==='en'?'Hypnotize enemy':'สะกดจิตศัตรู') : crewAbility(a)});
     dlg.scrollTop=scroll; dlg.firstElementChild.repaintLanguage=paint;
     bindPersonnelTabs(dlg,tab=>{active=tab;});
     const done=ok=>{if(ok){sfx('coin');paint();refresh();}};
@@ -675,7 +675,8 @@ function openTeamManage(selected=''){
     dlg.querySelectorAll('[data-team-eat]').forEach(b=>b.onclick=()=>{if(g.eatAtCanteen(b.dataset.teamEat)){dlg.close();refresh();}});
     dlg.querySelectorAll('[data-team-rest]').forEach(b=>b.onclick=()=>done(worker(b.dataset.teamRest)?g.restWorkerAtTea(b.dataset.teamRest):g.restActor(b.dataset.teamRest)));
     dlg.querySelectorAll('[data-team-dismiss]').forEach(b=>b.onclick=()=>done(g.dismissWorker(b.dataset.teamDismiss)));
-    dlg.querySelectorAll('[data-team-party]').forEach(b=>b.onclick=()=>done(g.toggleParty(b.dataset.teamParty)));
+    dlg.querySelectorAll('[data-team-party]').forEach(b=>b.onclick=()=>done(frontier ? g.setFrontierTeam(b.dataset.teamParty) : g.toggleParty(b.dataset.teamParty)));
+    if(frontier) dlg.querySelector('[data-frontier-start]').onclick=frontier.start;
     dlg.querySelectorAll('[data-team-mode]').forEach(b=>b.onchange=()=>done(g.setWorkerMode(b.dataset.teamMode,b.value)));
   };
   paint();openDlg('team-manage');
@@ -4704,17 +4705,33 @@ function openFrontier(fromWalk = false, breachArg = null, introSeen = false, app
     paintedTalk({ title:intro.speaker, pages:[{ image:intro.image, title:intro.speaker, line:spoken(boss, intro.line) }] }, { actions:[{ label:getLang() === 'en' ? 'Prepare the team' : 'เตรียมทีมรับศึก', gold:true, attr:'data-frontier-intro-next', act:proceed }] });
     return;
   }
-  // Z1-EVENTS: Zone 1's breach = 3 demon waves, then the border boss (his row is not a numbered wave)
-  const waveN = thBreach || bev?.bossApart ? bev.waves.length - 1 : bev?.waves?.length || 2;
-  const breachTitle = thBreach ? t('event.frontierBreach.title') : zoneEventText(bev?.title);
-  const breachText = thBreach ? t('event.frontierBreach.alert') : zoneEventText(bev?.alert);
-  const breachLoot = thBreach ? t('event.frontierBreach.win') : `รางวัล: ${bev?.reward?.coin || 0} เบี้ยกรรม + ของสนามรบ`;
   pauseForDlg();
   const helpers = g.crewHelpers();
   const state = g.frontierOf();
   state.team = (state.team || []).filter(k => helpers.some(c => c.k === k));
   if (!state.team.length && helpers[0]) state.team = [helpers[0].k];
   g.save();
+
+  if (breach) {
+    let choosingSignal = false;
+    openTeamManage('', {
+      event:bev, forcedTeam,
+      fixedLabel:() => lib('team.forcedHead', null, getLang()),
+      fixedInfo:() => `<div class="forced-team"><p>${esc(lib('team.lord', { guard:guardName(g.zone, getLang()) }, getLang()))}</p>
+        <p class="return-team-locked">🔒 ${esc(lib('team.lockedAll', null, getLang()))} ${helpers.filter(c => c.k !== 'nira').map(c => esc(c.name)).join(' · ')}</p></div>`,
+      start:() => {
+        if (bev.signal) { choosingSignal = true; openSignalChoice(bev); return; }
+        if (thBreach) {
+          if (g.startFrontierBreach()) { breachTried = true; openBattle(afterBreachBattle); }
+        } else if (g.startZoneEvent(breachKey)) {
+          zoneEventTried.add(`${g.zone}:${breachKey}`);
+          openBattle(afterBreachBattle);
+        }
+      }
+    });
+    if (backToWalk) onDlgClose(() => { if (!choosingSignal && !g.battle) openFrontierWalk(); });
+    return;
+  }
 
   const paint = () => {
     const chosen = state.team || [];
@@ -4724,20 +4741,19 @@ function openFrontier(fromWalk = false, breachArg = null, introSeen = false, app
     dlg.innerHTML = `<div class="frontier-screen" style="background-image:url('${frontierBg}')">
       <div class="frontier-shade"></div>
       <button class="x" ${backToWalk ? 'data-frontier-back title="กลับชายแดน"' : 'data-close title="กลับแผนที่"'}>✕</button>
-      <header><small>${breach ? `ระลอก 1/${waveN}` : 'กิจกรรมต่อสู้ประจำโซน'}</small><h2>🏯 ${breach ? esc(breachTitle) : esc(FRONTIER.name)}</h2>
-        <p>${breach ? esc(breachText) : `ผีและปีศาจกำลังรวมตัวหลังประตู จัดทีมยมทูตไม่เกิน ${g.partyMax()} คน แล้วต้านพวกมันเป็นระลอก`}</p></header>
+      <header><small>กิจกรรมต่อสู้ประจำโซน</small><h2>🏯 ${esc(FRONTIER.name)}</h2>
+        <p>ผีและปีศาจกำลังรวมตัวหลังประตู จัดทีมยมทูตไม่เกิน ${g.partyMax()} คน แล้วต้านพวกมันเป็นระลอก</p></header>
       <div class="frontier-party">
         <div class="frontier-hero"><img src="${heroFace()}" alt=""><b>${esc(HERO_NAME)}</b></div>
-        ${forcedTeam ? `<div class="frontier-hero mate"><img src="${artUrl('crew-nira')}" alt=""><b>${esc(g.crewOf('nira')?.name || 'นิรา')}</b></div>${actorStanding(g.guard) ? `<div class="frontier-hero mate"><img src="${artUrl('crew-guard')}" alt=""><b>${esc(guardName(g.zone, getLang()))}</b></div>` : ''}` : chosen.map(k => {
+        ${chosen.map(k => {
           const c = helpers.find(x => x.k === k); if (!c) return '';
           return `<div class="frontier-hero mate"><img src="${artUrl('crew-' + c.k)}" alt=""><b>${esc(c.name)}</b></div>`;
         }).join('')}
       </div>
       <section class="frontier-panel">
-        <div class="frontier-head"><span><b>${breach ? `ระลอก 1/${waveN}` : `ระลอกที่ ${wave}`}</b><small>${breach ? esc(g.zoneDef().name) : `${esc(g.zoneDef().name)} · ผ่านแล้ว ${state.clears || 0} ระลอก`}</small></span>
-          <span class="frontier-loot">${breach ? esc(breachLoot) : 'รางวัล: เบี้ยกรรม + ของสนามรบ'}</span></div>
-        ${forcedTeam ? `<div class="frontier-team forced-team"><h3>${esc(lib('team.forcedHead', null, getLang()))}</h3><p class="hint">${esc(lib('team.lord', { guard:guardName(g.zone, getLang()) }, getLang()))}</p>
-          <p class="hint return-team-locked">🔒 ${esc(lib('team.lockedAll', null, getLang()))}${helpers.filter(c => c.k !== 'nira').length ? ' · ' + helpers.filter(c => c.k !== 'nira').map(c => esc(c.name)).join(' · ') : ''}</p></div>` : `<div class="frontier-team"><h3>จัดทีมยมทูต <small>${chosen.length}/${g.partyMax()}</small></h3>
+        <div class="frontier-head"><span><b>ระลอกที่ ${wave}</b><small>${esc(g.zoneDef().name)} · ผ่านแล้ว ${state.clears || 0} ระลอก</small></span>
+          <span class="frontier-loot">รางวัล: เบี้ยกรรม + ของสนามรบ</span></div>
+        <div class="frontier-team"><h3>จัดทีมยมทูต <small>${chosen.length}/${g.partyMax()}</small></h3>
           <div class="frontier-cards">${helpers.length ? helpers.map(c => {
             const on = chosen.includes(c.k), full = !on && chosen.length >= g.partyMax();
             return `<button data-frontier-crew="${c.k}" class="frontier-card${on ? ' selected' : ''}" ${full ? 'disabled' : ''}>
@@ -4745,9 +4761,9 @@ function openFrontier(fromWalk = false, breachArg = null, introSeen = false, app
               <span><b>${esc(c.name)}</b><small>แรง ${c.raeng} · กำลังใจ ${Math.round(c.morale)}</small></span>
               <i>${on ? '✓ เข้าทีม' : 'เลือก'}</i></button>`;
           }).join('') : '<div class="hint">ยังไม่มียมทูตสายต่อสู้ — จ้างได้ที่นิรา</div>'}</div>
-        </div>`}
+        </div>
         <div class="frontier-actions"><button ${backToWalk ? 'data-frontier-back' : 'data-close'}>${backToWalk ? 'กลับชายแดน' : 'กลับแผนที่'}</button>
-          <button class="gold" data-frontier-start ${chosen.length || fromWalk || forcedTeam || (breach && !thBreach) ? '' : 'disabled'}>${breach ? esc(t('event.frontierBreach.start')) : fromWalk ? 'กลับไปป้องกันชายแดน' : '⚔️ เริ่มป้องกันชายแดน'}</button></div>
+          <button class="gold" data-frontier-start ${chosen.length || fromWalk ? '' : 'disabled'}>${fromWalk ? 'กลับไปป้องกันชายแดน' : '⚔️ เริ่มป้องกันชายแดน'}</button></div>
       </section>
     </div>`;
     dlg.querySelectorAll('[data-frontier-crew]').forEach(b => b.onclick = () => {
@@ -4760,15 +4776,6 @@ function openFrontier(fromWalk = false, breachArg = null, introSeen = false, app
     // ข้อ A ชุด 14 คุณเป้ 26 ก.ย. 2569 — เดิมกดปุ่มนี้แล้วตัดเข้าฉากสู้ทันที (สุ่มศัตรู)
     // ตอนนี้เข้า "แผนที่ชายแดน" ก่อน ให้เดินเลือกเองว่าจะสู้กับตัวไหน (src/frontier.js)
     if (start) start.onclick = () => {
-      if(bev?.signal){openSignalChoice(bev);return;}
-      if (thBreach) {
-        if (g.startFrontierBreach()) { breachTried = true; openBattle(afterBreachBattle); }
-        return;
-      }
-      if (breach) {                               // ระลอกชายแดนของโซน 2–4 — ศึกเดียวกับที่เคยเริ่มจากหน้าต่างแจ้งเตือน
-        if (g.startZoneEvent(breachKey)) { zoneEventTried.add(`${g.zone}:${breachKey}`); openBattle(afterBreachBattle); }
-        return;
-      }
       dlg.close();
       openFrontierWalk();
     };
@@ -6299,8 +6306,8 @@ function openBattle(after) {
           // มีคำว่า "โซน" นำหน้าอยู่แล้ว (เช่น "โซนสุวรรณภูมิ") ต่อแค่ "บอส" ก็ได้ข้อความตรงม็อกอัปเป๊ะ
           : b.kind === 'zoneBoss' ? `บอส${g.zoneDef().name}`
           : b.kind === 'frontier' ? `ชายแดนนรก — ระลอกที่ ${b.wave}`
-          // จำนวนระลอกอ่านจากข้อมูล event จริง ไม่ฮาร์ดโค้ด (frontierBreach โซน 1 มี 2 ระลอก)
-          : b.kind === 'frontierBreach' ? `${t('event.frontierBreach.title')} · ${b.foes.some(f => f.boss) ? t('event.frontierBreach.bossSub') : `Wave ${b.wave}/${ZONE_EVENTS.th.find(x => x.k === 'frontierBreach').waves.length - 1}`}`
+          // Count the boss row too, as on the frontier team screen.
+          : b.kind === 'frontierBreach' ? `${t('event.frontierBreach.title')} · ${t('event.frontierBreach.wave',{wave:b.wave,total:ZONE_EVENTS.th.find(x => x.k === 'frontierBreach').waves.length})}`
           : b.kind === 'zoneEvent' ? (() => { const ev = ZONE_EVENTS[b.zone]?.find(x => x.k === b.eventKey); return g.isFinalBattle(b) ? finalBannerLabel(b.encounter, b.wave, getLang()) : `${zoneEventText(ev?.title)}${ev?.waves ? ` · Wave ${b.wave}/${ev.waves.length}` : ''}`; })()
           : b.kind === 'devaTest' ? t('event.devaTest.title')
           : b.kind === 'prisonBreak' ? t('event.prisonBreak.title')
