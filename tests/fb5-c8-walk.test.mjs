@@ -223,8 +223,9 @@ test('FB5 A4: merchant, deva and bound event routes drive four anchored frames a
       check('merchant',zone,merchantRunMotion(g),dir,phase);
       for(c.phase of ['escort','return']){
         const [a]=bossJusticeActors(g);
-        assert.equal(a.art,'boss-justice/frontier-bound-'+zone);
-        check(a.art,zone,a.motion,c.phase==='escort'?dir:['left','right','up','down'][i],phase);
+        // FB13-AR2: the captive is drawn with the untied court picture; the walk strips still carry ropes and are not used for him (walk-audit.md)
+        assert.equal(a.art,'boss-justice/frontier-court-'+zone);
+        check('boss-justice/frontier-bound-'+zone,zone,a.motion,c.phase==='escort'?dir:['left','right','up','down'][i],phase);
       }
     }
     journey.runMs=6000;

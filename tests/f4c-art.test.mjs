@@ -27,7 +27,7 @@ for (const [zone, stories] of Object.entries(ARENA_STORIES)) {
     assert.equal(c.art, sp);
     assert.deepEqual([actor.x, actor.y], c.dais);
     const sprite = artUrl(actor.art, 'webp', zone);
-    assert.equal(sprite, 'img/boss-justice/frontier-bound-' + zone + '.webp');
+    assert.equal(sprite, 'img/boss-justice/frontier-court-' + zone + '.webp');   // FB13-AR2: untied and empty-handed, same 512x512 canvas
     assert.deepEqual(imageMeta(sprite), imageMeta(artUrl(sp, 'webp', zone)));
     assert.ok(catalog.zones[zone].includes(sprite) && catalog.zones[zone].includes(arrival));
     const assets = { station:()=>'', crew:()=>'', foe:sp, hero:'', background:'' };

@@ -7,6 +7,7 @@ import { devaMapActors, prisonEventBurning } from './deva-map.js';
 import { finalEventActors, finalRestSpot } from './final-event.js';
 import { topOf, bodyBoxOf } from './art.js';
 import { foremanDesk } from './foreman.js';
+import { zoneWorkers } from './workers.js';
 // 29B: map distances are scene pixels; room distances are normalized image coordinates.
 export const INTERACTION_REACH = 100;
 export const ROOM_EXIT_REACH = 0.10;
@@ -91,7 +92,8 @@ export function mapInteractions(g, merchant) {
     const burning = !repair && stationOnFire(g, st);
     targets.push({ id:def.k, key:def.k, kind:repair ? 'repair' : burning ? 'burning' : 'station',
       x:def.x, y:def.y, reach:def.interactionReach, bx:pos.bx, by:pos.by, anchor:pos.anchor,
-      label:repair ? `เรียก${g.availableBuilder()?.name || 'ทัณฑ์'}มาซ่อม` : burning ? t('station.onFire') : 'เข้าไป' });
+      // FB13 (owner 27 Dec): the button names whoever really does the repair - the zone's workers once it has any (game.js repairStation), else the crew member
+      label:repair ? (zoneWorkers(g).length ? t('station.callWorkers') : `เรียก${g.availableBuilder()?.name || 'ทัณฑ์'}มาซ่อม`) : burning ? t('station.onFire') : 'เข้าไป' });
   }
   return targets;
 }

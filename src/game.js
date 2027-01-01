@@ -1346,6 +1346,11 @@ const API = {
     // hypno: ใช้ popup 'power:hypno' (บอกทั้งสอบสวน+ต่อสู้) แทน 'ability:hypno' จะได้ไม่เด้งซ้ำสองครั้ง
     for (const [k, yes] of Object.entries(this.abilities)) if (yes && k !== 'cooldownClock' && k !== 'hypno' && ABILITY_REWARDS[k]) this.discover('ability', k);
   },
+  /** FB13-CS1b (owner 27 Dec, e23): the reward page said what this power is and how to use it - its own "new power" window does not follow. */
+  seePowerNotice(k) {
+    const id = `ability:${k}`;
+    this.discoverySeen[id] = true; this.discoveryQueue = this.discoveryQueue.filter(x => x !== id);
+  },
   acknowledgeDiscovery(id) {
     if (this.discoveryQueue[0] !== id) return false;
     this.discoveryQueue.shift(); this.discoverySeen[id] = true; this.save(); return true;
@@ -3213,7 +3218,7 @@ const API = {
     if (c) { c.at = null; c.path = null; }
     st.crewK = null;
     this.order = clamp(this.order - 8, 0, 100);
-    this.log(`🔥 ${st.def.name}ถูกเผาจนใช้การไม่ได้ — ระเบียบตก 8 · ไล่เปรตแล้วเรียกทัณฑ์มาซ่อม`, 'bad');
+    this.log(`🔥 ${st.def.name}ถูกเผาจนใช้การไม่ได้ — ระเบียบตก 8 · ไล่เปรตแล้วเรียก${zoneWorkers(this).length ? 'คนงาน' : 'ทัณฑ์'}มาซ่อม`, 'bad');
     this.onChange();
   },
 
@@ -4888,7 +4893,8 @@ const API = {
       boss.hp = Math.max(1, boss.hp);
       B.breachFinale = 'ready'; B.actorId = 'you'; B.selectedFoeId = boss.id; B.teamReadyTurn = 0;
       if (ryujin) { B.finaleMove = 'musashiStrike'; B.storyInterlude = RYUJIN.strikeStory; }
-      else if (asiaBreach) { this.abilities.bigFire = true; B.finaleMove = 'fire'; B.storyInterlude = 'asia-big-fire-unlock'; }
+      // FB13-CS1b: B.newPower = the reward page of this fight is where the new power is told (ui.js openBattleReward)
+      else if (asiaBreach) { this.abilities.bigFire = true; B.newPower = 'bigFire'; B.finaleMove = 'fire'; B.storyInterlude = 'asia-big-fire-unlock'; }
       else { this.abilities.teamJudgment = true; B.storyInterlude = 'th-team-judgment-unlock'; }
       this.onChange();
       return true;
@@ -5056,6 +5062,7 @@ const API = {
         B.summary = { kind:B.kind, who:B.who, zone:B.zone || this.zone,
           background:road||B.worldBackground||((B.dungeonToken||gateVictory)?dungeonBackground(this.zone,this.zoneTravel?.active?.route,this.zoneTravel?.active?.checkpoint):borderReward?themeBackground(B.zone||this.zone,'frontier'):null),
           ...(gateVictory ? { victoryProfile:GATE_VICTORY } : {}),
+          ...(B.newPower ? { newPower:B.newPower } : {}),
           coin:this.coin - before.coin + gain.coin, exp:expGain, items,
           weapons:B.challenge && B.reward?.weapon ? [B.reward.weapon] : [],
           abilities:Object.keys(this.abilities).filter(k => this.abilities[k] && !before.ab[k]) };

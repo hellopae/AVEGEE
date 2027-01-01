@@ -59,6 +59,7 @@
     "img/fx-claw.webp",
     "img/fx-clock-reset.webp",
     "img/fx-fan-wind.webp",
+    "img/ui/power-bigfire.webp",
     "img/fx-fireball-big.webp",
     "img/fx-fireball.webp",
     "img/fx-flame-charge.webp",
@@ -204,7 +205,7 @@
   ],
   "zones": {
     "th": [
-      "img/boss-justice/frontier-bound-th.webp",
+      "img/boss-justice/frontier-court-th.webp",
       "img/z1-events/cut-frontier-boss-to-dais-th-bound.webp",
       "img/asipatta-f4c/sword.webp",
       "img/z1-events/cut-khunphaen-gift-th.webp",
@@ -411,7 +412,8 @@
       "img/boss-guide/th-gift-v1.webp"
     ],
     "asia": [
-      "img/boss-justice/frontier-bound-asia.webp",
+      "img/boss-justice/frontier-court-asia.webp",
+      "img/z2-events/cut-yama-bigfire-asia.webp",
       "img/z2-events/cut-frontier-boss-to-dais-asia-bound.webp",
       "img/krata-minigame/plerng-asia-training-v2.webp",
       "img/Asia/BG-Dab-asia.webp",
@@ -608,7 +610,7 @@
       "img/z2-events/soul-orochi-man-asia-profile.webp"
     ],
     "west": [
-      "img/boss-justice/frontier-bound-west.webp",
+      "img/boss-justice/frontier-court-west.webp",
       "img/z3-events/cut-frontier-boss-to-dais-west-bound.webp",
       "img/krata-minigame/plerng-west-training-v2.webp",
       "img/West/BG-Dab-west.webp",
@@ -796,7 +798,7 @@
       "img/town-district/house-right-two-west-v1.webp"
     ],
     "cyberhell": [
-      "img/boss-justice/frontier-bound-cyberhell.webp",
+      "img/boss-justice/frontier-court-cyberhell.webp",
       "img/z4-events/cut-frontier-boss-to-dais-cyberhell-bound.webp",
       "img/z4-events/cut-frontier-boss-punished-cyberhell.webp",
       "img/z4-events/cut-frontier-boss-released-cyberhell.webp",

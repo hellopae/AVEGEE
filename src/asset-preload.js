@@ -131,6 +131,8 @@ export function createAssetQueue(load, lanes = 3, ready = new Set()) {
 
 // Keep logical asset paths in resolvers and use the same HTTP URL for preloads and direct image requests.
 const IMAGE_REVISIONS = [
+  // FB13-AR1: border lords without ropes, chains or weapons - repainted under their old names
+  [/^img\/z[1-4]-events\/cut-frontier-boss-(?:to-dais-(?:th|west|cyberhell|asia)-bound|released-(?:th|west)|punished-cyberhell)\.webp$/, 'fb13ar'],
   // 26 Dec: no leftover hand under the book when Yama scratches his head (zone 3), clean waist (zone 2)
   [/^img\/yama-animation-v1\/(?:asia|west)\/trial-scratch\.webp$/, 'ysc26'],
   // FB11-C5/C6: tall zone 2 souls repainted in SD proportions under their old names

@@ -9731,7 +9731,7 @@ function renderStoryComic(root, story, onDone, intermission = null, card = null)
       ? `<video src="${esc(p.video)}" poster="${esc(p.poster || p.image)}" autoplay muted playsinline controls preload="auto" aria-label="${esc(p.title)}"></video>`
       : `<img src="${revisedImageUrl(p.image)}" alt="${esc(p.title)}"${p.imageFallback ? ` onerror="this.onerror=${p.fallback ? `function(){this.onerror=null;this.src='${placeholder(p.fallback)}'}` : 'null'};this.src='${p.imageFallback}'"` : p.fallback ? ` onerror="this.onerror=null;this.src='${placeholder(p.fallback)}'"` : ''}>`;   // p.imageFallback: the first picture may not be drawn yet (FB3 cut-zN-guard-freed) -> the older one, then the placeholder
     const at = card ? card.at : page + 1, total = card ? card.total : story.pages.length;
-    root.innerHTML = `<div class="intro-comic" role="region" aria-label="${esc(story.title)} หน้า ${at} จาก ${total}">
+    root.innerHTML = `<div class="intro-comic${p.full ? ' is-full' : ''}" role="region" aria-label="${esc(story.title)} หน้า ${at} จาก ${total}">
       <div class="intro-comic-frame">${media}
         <div class="intro-comic-head"><span>${esc(p.badge || story.title)}</span><span>${at} / ${total}</span></div>
       </div><div class="intro-comic-caption"><h2>${esc(p.title)}</h2><p style="white-space:pre-line">${p.speakerPortrait ? `<img src="${esc(revisedImageUrl(p.speakerPortrait))}" alt="" style="float:right;width:min(24%,144px);margin:0 0 8px 12px">` : ''}${esc(p.line)}</p></div>
@@ -9843,12 +9843,15 @@ function openBattleReward() {
   if (model.exp > 0) totals.push(`<div class="reward-row"><span class="badge">EXP</span><span><b>${esc(t('reward.exp'))}</b></span><span class="amt" aria-hidden="true" data-reward-exp>+${model.exp}</span></div>`);
   for (const it of model.items) if (ITEMS[it.k]) rows.push(`<div class="reward-row">${itemImg(it.k)}<span><b>${esc(itemName(it.k))}</b></span><span class="amt">×${it.n}</span></div>`);
   for (const id of model.weapons) rows.push(`<div class="reward-row power">${weaponImg(id)}<span><b>${esc(t(`weapon.${id}.name`))}</b><small>${esc(t('weapon.reward.hint'))}</small></span></div>`);
-  for (const k of model.abilities) rows.push(`<div class="reward-row power">${ABILITY_FX[k] ? `<img src="${ABILITY_FX[k]}" alt="">` : '<span class="badge">+</span>'}<span><b>${esc(COMBAT_SKILLS[k]?.name || t('power.' + k))}</b><small>${esc(t('reward.power'))}</small></span></div>`);
-  if (!r.guideZone && !rows.length) rows.push(`<div class="reward-none">${esc(t('reward.noDrop'))}</div>`);
+  // FB13-CS1b (owner 27 Dec, e11 / e23): a power learnt in this fight is told here, with a small icon - what it does and how to use it
+  const learnt = r.newPower ? ABILITY_REWARDS[r.newPower] : null, words = learnt && (getLang() === 'en' && learnt.en || learnt);
+  const newPower = learnt ? `<section class="reward-newpower" data-reward-newpower><img src="${esc(learnt.icon || learnt.image)}" alt=""><div><h3>${esc(t('reward.newPower', { name:t('power.' + r.newPower) }))}</h3><p><b>${esc(t('reward.newPower.what'))}</b> ${esc(words.text)}</p><p><b>${esc(t('reward.newPower.how'))}</b> ${esc(words.howTo)}</p></div></section>` : '';
+  for (const k of model.abilities) if (k !== r.newPower) rows.push(`<div class="reward-row power">${ABILITY_FX[k] ? `<img src="${ABILITY_FX[k]}" alt="">` : '<span class="badge">+</span>'}<span><b>${esc(COMBAT_SKILLS[k]?.name || t('power.' + k))}</b><small>${esc(t('reward.power'))}</small></span></div>`);
+  if (!r.guideZone && !rows.length && !newPower) rows.push(`<div class="reward-none">${esc(t('reward.noDrop'))}</div>`);
   modal(`${r.background && !atGate ? `<img class="reward-world-image" src="${esc(r.background)}"${roadPosition ? ` style="object-position:${roadPosition}"` : ''} alt="${esc(t('reward.background'))}">` : ''}<section class="reward-world-panel">
     <header class="reward-heading"><img class="reward-glow" src="img/ui/result-glow-v1.webp?v=dr1b1-icons" alt="" aria-hidden="true" onerror="this.remove()"><div class="reward-title"><img class="reward-banner" src="img/ui/result-banner-v1.webp?v=dr1b1-icons" alt="" aria-hidden="true" onerror="this.remove()"><h2>${esc(r.title || t('reward.title'))}</h2></div>
     ${profile ? `<img class="reward-victory-profile" src="${esc(profile.art)}" alt="${esc(r.who || '')}"><p class="reward-description">${esc(getLang() === 'en' ? profile.en : profile.th)}</p>` : `<p class="reward-who">${esc(r.who || '')}</p>`}${r.description ? `<p class="reward-description">${esc(r.description)}</p>` : ''}</header>
-    <div class="reward-content"><section class="reward-totals"><h3>${esc(t('reward.summary'))}</h3><div class="reward-list">${totals.join('') || `<p class="reward-none">${esc(t('reward.noGain'))}</p>`}</div></section>
+    <div class="reward-content">${newPower}<section class="reward-totals"><h3>${esc(t('reward.summary'))}</h3><div class="reward-list">${totals.join('') || `<p class="reward-none">${esc(t('reward.noGain'))}</p>`}</div></section>
       <section class="reward-loot"><h3>${esc(t('reward.loot'))}</h3><div class="reward-list">${rows.join('')}</div></section></div>
     <p class="b3-sr-only" role="status" aria-live="polite" aria-atomic="true" data-reward-live></p>
     <footer class="reward-actions"><button type="button" class="gold" data-reward-next>${esc(t('reward.showTotals'))}</button></footer></section>`, null, atGate ? 'battle-reward reward-world reward-place' : r.background ? 'battle-reward reward-world' : 'battle-reward');
@@ -9867,7 +9870,7 @@ function openBattleReward() {
     // A replacement receipt owns its own acknowledgement and must not be cleared by this close.
     if (g.pendingReward !== r) { g.onChange(); return; }
     if (r.encounter) { if (!g.acknowledgeFinalReward()) { g.onChange(); return; } }
-    else { if (r.guideZone) { acknowledgeBossGuideGrant(g,r.guideZone); g.save(); } g.pendingReward = null; }
+    else { if (r.guideZone) { acknowledgeBossGuideGrant(g,r.guideZone); g.save(); } if (r.newPower) { g.seePowerNotice(r.newPower); g.save(); } g.pendingReward = null; }
     const next = rewardAfter; rewardAfter = null;
     g.onChange();
     if (next) { if (dlg.open) onDlgClose(next); else next(); }
@@ -9922,7 +9925,7 @@ function openBossJustice() {
       <label>ความแรง <select data-justice-pick="intensity"><option value="">เลือกความแรง</option>${[1,2,3,4,5].map(n=>`<option value="${n}" ${selected(n,p.intensity)}>${INTENSITY[n]}</option>`).join('')}</select></label></div>
       ${c.final?'<p>คดีสุดท้ายต้องใช้กระจกวิเศษ แล้วเลือกสถานที่ ผู้คุม และความแรงสูงสุดตามที่กระจกเฉลย</p>':''}
       <button id="justice-sentence" class="gold" ${valid?'':'disabled'}>ออกหมาย · ให้ผู้คุมพาไปลงทัณฑ์</button>`;
-    dlg.innerHTML=`<div class="boss-justice-court" data-justice-phase="${c.phase}"><h2>แท่นตัดสิน · ${esc(c.name)}</h2><div style="position:relative;min-height:240px;background:linear-gradient(transparent,#160d13),url('${image}') center/cover;border:1px solid #a78143;border-radius:12px;display:flex;align-items:flex-end;justify-content:center;gap:65px;padding:24px">${c.final?'':`<img style="height:140px" src="${artUrl('hero-yama')}" alt="ยมบาทน้อย"><div style="position:relative"><img style="height:140px" src="${artUrl(boundFrontierKey(c) || c.art)}" alt="${esc(c.name)} ถูกจับมัด"></div><img style="height:140px" src="${artUrl('crew-nira')}" alt="นิรา">`}</div>${choices}</div>`;
+    dlg.innerHTML=`<div class="boss-justice-court" data-justice-phase="${c.phase}"><h2>แท่นตัดสิน · ${esc(c.name)}</h2><div style="position:relative;min-height:240px;background:linear-gradient(transparent,#160d13),url('${image}') center/cover;border:1px solid #a78143;border-radius:12px;display:flex;align-items:flex-end;justify-content:center;gap:65px;padding:24px">${c.final?'':`<img style="height:140px" src="${artUrl('hero-yama')}" alt="ยมบาทน้อย"><div style="position:relative"><img style="height:140px" src="${artUrl(boundFrontierKey(c) || c.art)}" alt="${esc(c.name)} ${boundFrontierKey(c)?esc(t('court.awaiting')):'ถูกจับมัด'}"></div><img style="height:140px" src="${artUrl('crew-nira')}" alt="นิรา">`}</div>${choices}</div>`;
     dlg.querySelector('#justice-enter')?.addEventListener('click',()=>{c.phase='trial';persist();paint();});
     dlg.querySelector('#justice-ask')?.addEventListener('click',()=>{interrogateBoss(g);persist();paint();});
     dlg.querySelector('#justice-mirror')?.addEventListener('click',()=>{mirrorBoss(g);persist();paint();});
