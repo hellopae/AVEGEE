@@ -39,10 +39,12 @@ export function finalCourtMarkup(g,{panel=null,prompt=false,assets}) {
   const hp=Math.round(g.hp),max=g.hpMax,mp=Math.round(g.mp),mpMax=g.mpMax;
   const trialText=bossArenaTrial(c),trojan=trialText&&c.zone==='cyberhell';
   const english=trojan&&getLang()==='en', testimony=english?trialText.en:trialText;
+  const name = txName(trojan ? testimony.name : c.name);
+  const label = c.final ? txf('{name} · ถูกพันธนาการ',{name}) : `${name} · ${t('court.awaiting')}`;
   return `<div class="hud trial-hud trial-comment8 final-boss-court" data-justice-phase="${esc(c.phase)}" style="background-image:url('${esc(assets.background)}')">
     <div class="cam-world" style="background-image:url('${esc(assets.background)}')"><div class="hud-stage cam-stage-box">
       <div class="fig you" data-cam="you">${image(assets.hero,txName('ยามา'))}<span class="nm">${esc(txName('ยามา'))}</span></div>
-      <div class="fig foe bound-boss" data-cam="suspect">${image(suspect,trojan?txName(testimony.name):c.final?txf('{name} แพ้แล้วและถูกจับมัด',{name:txName(c.name)}):`${txName(c.name)} · ${t('court.awaiting')}`)}<span class="nm">${trojan?esc(txName(testimony.name)):esc(c.final?txf('{name} · ถูกพันธนาการ',{name:txName(c.name)}):`${txName(c.name)} · ${t('court.awaiting')}`)}</span></div>
+      <div class="fig foe bound-boss" data-cam="suspect">${image(suspect,c.final ? txf('{name} แพ้แล้วและถูกจับมัด',{name}) : label)}<span class="nm">${esc(label)}</span></div>
     </div></div><div class="hud-scrim"></div>
     <span class="corner-tick tl"></span><span class="corner-tick tr"></span><span class="corner-tick bl"></span><span class="corner-tick br"></span>
     <div class="top-left-icons"><button class="trial-pause" data-justice-pause aria-label="${esc(t('trial.pause'))}">${image('img/ui/icon-pause.webp?v=dr1b1-icons')}</button><button class="icon-settings-mini" data-arena-settings aria-label="${esc(t('trial.settings'))}">${image('img/ui/icon-setting2.webp?v=dr1b1-icons')}</button></div>

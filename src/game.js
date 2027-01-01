@@ -98,7 +98,7 @@ import { canWalk, stepTo, nearestWalk, findPath, setBlocks, resetWalk, walkVersi
 import { DEVA_MAP } from './deva-map.js';
 import { standPoints } from './npc-stand.js';
 import { footOf, blockRectsOf, artEpoch, hiddenAt, artUrl } from './art.js';
-import { t, getLang, sourceText } from './i18n.js';
+import { t, getLang, sourceText, lookupEnglish } from './i18n.js';
 import { planSkill, skillState, summonFoes, settleSummons, hasSkills, pickText } from './boss-skills.js';
 import { BOSS_SKILLS, crowdSkillsFor } from './boss-skills-data.js';
 import { STORY, ABILITY_REWARDS, storyOf } from './story.js';
@@ -3218,7 +3218,8 @@ const API = {
     if (c) { c.at = null; c.path = null; }
     st.crewK = null;
     this.order = clamp(this.order - 8, 0, 100);
-    this.log(`🔥 ${st.def.name}ถูกเผาจนใช้การไม่ได้ — ระเบียบตก 8 · ไล่เปรตแล้วเรียก${zoneWorkers(this).length ? 'คนงาน' : 'ทัณฑ์'}มาซ่อม`, 'bad');
+    const station = getLang() === 'en' ? lookupEnglish(st.def.name) || st.def.name : st.def.name;
+    this.log(t('station.burnt', { station, repair:t(zoneWorkers(this).length ? 'station.callWorkers' : 'station.callTaan') }), 'bad');
     this.onChange();
   },
 
@@ -4476,7 +4477,7 @@ const API = {
     if (B?.breachFinale === 'ready' && !B.over && !B.commandBusy && command?.enemyOnly !== true) {
       // The UI keeps the comic on screen until it is read (ui.js ignores commands while b.storyInterlude is set); a plain API press (tests / simulations) goes straight to the closing move.
       if (B.storyInterlude === 'th') { B.storyInterlude = null; this.storySeen.th = true; }
-      if (B.storyInterlude === 'th-team-judgment-unlock') B.storyInterlude = null;
+      if (B.storyInterlude === 'th-team-judgment-unlock' || B.storyInterlude === 'asia-big-fire-unlock') B.storyInterlude = null;
       what = B.finaleMove || 'teamJudgment'; if (command) command = { ...command, actorId:'you', recipientId:'you' };
     }
     if (!B || B.over || B.pendingWave || B.storyInterlude === 'west-hypnosis' || B.commandBusy || B.devaStrike) return false;
@@ -4894,7 +4895,16 @@ const API = {
       B.breachFinale = 'ready'; B.actorId = 'you'; B.selectedFoeId = boss.id; B.teamReadyTurn = 0;
       if (ryujin) { B.finaleMove = 'musashiStrike'; B.storyInterlude = RYUJIN.strikeStory; }
       // FB13-CS1b: B.newPower = the reward page of this fight is where the new power is told (ui.js openBattleReward)
-      else if (asiaBreach) { this.abilities.bigFire = true; B.newPower = 'bigFire'; B.finaleMove = 'fire'; B.storyInterlude = 'asia-big-fire-unlock'; }
+      else if (asiaBreach) {
+        B.finaleMove = 'fire';
+        if (!this.abilities.bigFire) {
+          this.abilities.bigFire = true;
+          this.seePowerNotice('bigFire');
+          B.newPower = 'bigFire';
+          B.storyInterlude = 'asia-big-fire-unlock';
+          this.save();
+        }
+      }
       else { this.abilities.teamJudgment = true; B.storyInterlude = 'th-team-judgment-unlock'; }
       this.onChange();
       return true;
@@ -5431,16 +5441,16 @@ const API = {
       this.huntMob = false;
       this.player.tx = null; this.player.ty = null; this.player.path = null;
     }
+    // The court can save immediately, so the receipt must already be present.
+    this.pendingReward = B.over === 'win' && B.summary ? B.summary : null;
     if (B.over === 'win' && !this.isFinalBattle(B)) {
       recordBossGuideWin(this,B);
       if (queueBossJustice(this,B)) {
-        // The reward opens after the hearing. Leave the current town visible behind it.
+        // Leave the current town visible behind the reward.
         if (B.summary) B.summary.background = null;
         this.save();
       }
     }
-    // ชุด 28B — ตั้งก่อน onChange ทุกทางออกของฟังก์ชันนี้ ui.js จะเด้งหน้าต่างรางวัลจากค่านี้ (หลังเรื่องราว/พลังใหม่)
-    this.pendingReward = B.over === 'win' && B.summary ? B.summary : null;
     // คุณเป้ 4 ต.ค. 2569: หมดแรงจากศึกนี้ก็กลับไปนอนพักฟื้นเหมือนศึกอื่น
     if (B.kind === 'yama') {
       this.hp = 1;
@@ -6613,10 +6623,15 @@ API.snapshot = function (withEntry = true) {
   syncRoster(this);
   syncHistory(this);
   this.training = normalizeTraining(this.training);
+  // Only the scripted finish is resumable. Earlier waves keep the normal retry policy.
+  const finale = this.battle?.newPower === 'bigFire' ? this.battle : null;
+  const receipt = finale?.summary || this.pendingReward;
   const frontier = JSON.parse(JSON.stringify(this.frontier));
   for (const [zone, state] of Object.entries(frontier.zones || {})) state.team = teamIds(state.team, this.roster, zone);
   return {
     v: 4, bossJustice:structuredClone(this.bossJustice || {version:1,active:null,ledger:{}}), fireControl:normalizeFireControl(this.fireControl), training: structuredClone(this.training), finalEvent:structuredClone(this.finalEventState()),
+    ...(finale?.breachFinale === 'ready' ? { bigFireBattle:structuredClone(finale) } : {}),
+    ...(receipt?.newPower === 'bigFire' ? { bigFireReward:structuredClone(receipt) } : {}),
     finalBattle:this.isFinalBattle() ? structuredClone(this.battle) : null, rosterVersion: ROSTER_VERSION, roster: snapshotRoster(this.roster),
     teamLimits: { ...TEAM_LIMITS }, at: Date.now(),
     playTimeMs:Math.max(0,Number(this.playTimeMs)||0),playTimePartial:!!this.playTimePartial,
@@ -7260,6 +7275,26 @@ API.restore = function (d) {
   initializeQuests(this,d);
   for(const zone of Object.keys(ZONE_EVENTS))this.refreshZoneEvents(zone);
   initializeBossGuides(this,d.bossGuides);
+  // Older saves kept only the ability and event status. A pending breach can still
+  // be fought without a second unlock. Victory already paid out, even before endBattle.
+  if (this.abilities.bigFire && az?.asiaRageBreach) this.seePowerNotice('bigFire');
+  if (this.zone === 'asia' && !this.battle && !this.pendingReward) {
+    const saved = d.bigFireBattle;
+    if (az?.asiaRageBreach === 'pending' && saved?.eventKey === 'asiaRageBreach' &&
+        saved.breachFinale === 'ready' && saved.foes?.some(f => f.boss && f.hp > 0)) {
+      this.battle = prepareBattle(structuredClone(saved));
+      delete this.battle.turnAction;
+      delete this.battle.initiativeAction;
+      this.battle.commandBusy = false;
+      az.asiaRageBreach = 'active';
+    } else if (az?.asiaRageBreach === 'cleared') {
+      if (d.bigFireReward?.newPower === 'bigFire') this.pendingReward = structuredClone(d.bigFireReward);
+      if (this.pendingReward || this.storyQueue.some(p => p.key === 'z2-akura-down')) {
+        queueBossJustice(this, { kind:'zoneEvent', zone:'asia', eventKey:'asiaRageBreach', over:'win',
+          who:this.pendingReward?.who || 'อากุระ', sp:'boss-frontier-asia' });
+      }
+    }
+  }
   // Q2: คู่มือประวัติ — เซฟที่ยังไม่มี historyV ถูก migrate ครั้งเดียวให้เปิดการ์ดตามความคืบหน้าที่มี
   this.historySeen = { ...(d.historySeen || {}) };
   syncHistory(this, { legacy: d.historyV !== HISTORY_VERSION });

@@ -5397,7 +5397,10 @@ function openBattle(after) {
   };
   /** T2: how many ms longer a fireball turn is than the old one (battle-fx-map FIRE_*): the camera cue, the effect and the turn timer all use this one number. 0 for every other move and when no card plays. */
   const fireTurnExtra = (k, recipe, cardMs) => (!COMBAT_SKILLS[k] && cardMs > 0) ? fireLeadExtra(recipe) : 0;
-  const fireTurnExtraFor = (k, b, cardMs) => fireTurnExtra(k, recipeFor(k, { dmg:b?.dmg?.foe }), cardMs);
+  // Akura's scripted finisher always uses the large effect, even below the damage tier.
+  const moveRecipe = (k, b, opts) => k === 'fire' && b.finaleMove === 'fire' && b.breachFinale === 'done'
+    ? 'fire_l' : recipeFor(k, opts);
+  const fireTurnExtraFor = (k, b, cardMs) => fireTurnExtra(k, moveRecipe(k, b, { dmg:b?.dmg?.foe }), cardMs);
   /** T2: the caster eases back while the hand charges, steps forward as the ball leaves, then settles (WAAPI 'add': composes with the formation's own translate; skipped with reduced motion) */
   const castLean = (img, startIn) => {
     if (!camera.motion) return;
@@ -5427,7 +5430,7 @@ function openBattle(after) {
     if (!(b?.dmg?.foe > 0)) return null;
     const actor = helper || g.battleActors().find(a => a.id === (b.actorId || 'you'));
     const blow = helper && k === 'helper:move' ? blowSound({ move:helper.summonKey, sheet:allySheet(helper) })
-      : blowSound({ recipe:recipeFor(k, { dmg:b.dmg.foe, crit:b.dmg.crit, zone:g.guard?.homeZone || g.zone, sheet:allySheet(actor) }), sheet:allySheet(actor) });
+      : blowSound({ recipe:moveRecipe(k, b, { dmg:b.dmg.foe, crit:b.dmg.crit, zone:g.guard?.homeZone || g.zone, sheet:allySheet(actor) }), sheet:allySheet(actor) });
     return blow.fx ? blow : null;
   };
   /** SFX2: the enemy's blow on us, by the move it is using (else its claw / weapon) */
@@ -5452,7 +5455,7 @@ function openBattle(after) {
         const striker = dash?.side === 'you' ? g.battleActors().find(a => keyOfActor(a.id) === dash.key)
           : k === 'teamJudgment' && b.helper ? b.helper : g.battleActors().find(a => a.id === (b.actorId || 'you'));
         const sheet = typeof allySheet === 'function' ? allySheet(striker) : null;   // HIT2: also tells the claw rake whose it is (jade for Ryujin)
-        const recipe = recipeFor(k, { dmg:d.foe, crit:d.crit, replay, zone:g.guard?.homeZone || g.zone, sheet });
+        const recipe = moveRecipe(k, b, { dmg:d.foe, crit:d.crit, replay, zone:g.guard?.homeZone || g.zone, sheet });
         if (!recipe) { stopFxHandled(); return; }
         if (recipe === 'heal') {
           if (COMBAT_SKILLS[k]) {
@@ -6045,6 +6048,7 @@ function openBattle(after) {
     const b = g.battle;
     if (!b || storyActive) return;
     warmBattleCutscenes();
+    if (b.storyInterlude === 'asia-big-fire-unlock' && (phase || dash || skillView || b.commandBusy)) return;
     if (!storyCharge && b.storyInterlude === 'th' && (phase || dash)) return;   // case 15: let Yama's last swing finish first; paint() runs again when it ends
     if (b.storyInterlude === 'th' && b.thUltimate && !b.thUltimateShown) {
       // case 15: his last move (zone-boss-cutscene) wounds Yama, THEN story-th-01..05 plays inside the fight
@@ -6087,6 +6091,7 @@ function openBattle(after) {
           onHit:() => g.hitYomathatWithFlame(), onFinish:returnToComic });
       } } : null;
       renderStoryComic(overlay, storyOf(key), () => {
+        if (g.battle !== b || b.storyInterlude !== key) return;
         if (key === 'west-hypnosis' || key === 'th-team-judgment-unlock' || key === 'th' || key === 'asia-big-fire-unlock' || key === RYUJIN.strikeStory) g.completeBattleInterlude(); else { b.storyInterlude = null; g.save(); }
         // Both skip and the final page settle once, without replaying the dash.
         if (charge && g.breachFinaleStrike()) { g.finishBattleCommand(); sfx('win'); }
@@ -6245,7 +6250,7 @@ function openBattle(after) {
       ...(LAMP.lampOwned(g) ? [{id:'summon',label:`${lt('battle.button')} / ${lt('battle.button','',  'en')}`,summon:true,disabled:LAMP.SUMMON_BLOCKED_KINDS.includes(b.kind)||b.breachFinale==='ready',reason:lt('battle.cannot')}] : []),
     ];
     // FB3-BT4b: no command menu while a move is playing (dash out / strike / return, skill, item ...): it used to stay mounted and slide along with the attacker
-    const acts = currentTurn?.side==='foe' || phase || dash || b.commandBusy || !commandMenuOpen || rest || (b.kind === 'zoneBoss' && !b.prepStarted) || b.over ? '' :
+    const acts = currentTurn?.side==='foe' || phase || dash || b.commandBusy || !commandMenuOpen || b.breachFinale === 'ready' || rest || (b.kind === 'zoneBoss' && !b.prepStarted) || b.over ? '' :
       `<section class="command-wheel actor-wheel battle-command-dock battle9-menu ${phase?'busy':''} ${pending?'targeting':''}" aria-label="${esc(actor.name)} — คำสั่งต่อสู้">
         <div class="battle-command-heading"><b>${esc(isHelper ? LAMP.summonerName(actor.summonKey, getLang()) : txName(actor.name))}</b>${isHelper ? `<small class="helper-acts-left" data-summon-acts="${actor.left}">${esc(lt('helper.acts', { n:actor.left, max:LAMP.HELPER_ACTS }))}</small>` : ''}</div>
         <div class="battle-command-tabs">${segments.map((v,i)=>`<button class="actor-segment" style="--command-index:${i}" data-command="${v.id}" ${v.action?`data-primary-action="${v.action}"`:''} aria-expanded="${commandPanel===v.id}" aria-pressed="${commandPanel===v.id||!!(v.action&&pending===v.action)}" ${v.disabled?`aria-disabled="true" title="${esc(v.reason)}"`:''} ${phase||v.disabled?'disabled':''}><span>${v.summon ? '<img src="img/ui/cmd-summon.webp?v=dr1b1-icons" width="18" height="18" alt="">' : ''}
@@ -7122,6 +7127,10 @@ function openBattle(after) {
     dlg.querySelectorAll('[data-execute]').forEach(el => el.onclick = () => executeCommand(el.dataset.execute, el.dataset.recipient || 'you'));
     const fin = dlg.querySelector('[data-fin]');
     if (fin) fin.onclick = () => { if (!phase) finish(); };
+    // Only after the effect, fall and KO hold have released the result button.
+    if (fin && b.newPower === 'bigFire' && b.over === 'win' && !koFinishTimer) {
+      koFinishTimer = setTimeout(() => { if (g.battle === b) finish(); }, 0);
+    }
     const leavePractice = dlg.querySelector('[data-practice-exit]');
     if (leavePractice) leavePractice.onclick = () => { b.over = 'flee'; finish(); };
     // Z1-EVENTS (case 9): the new team move was just unlocked (window closed) -> Yama uses it to close the border boss fight, whoever's turn it was
@@ -9746,6 +9755,16 @@ function renderStoryComic(root, story, onDone, intermission = null, card = null)
         <button data-story-back ${(card ? card.canBack : page) ? '' : 'disabled'}>← ย้อนกลับ</button>
         <button class="gold" data-story-next>${(card ? card.last : page + 1 === story.pages.length) ? 'ดำเนินเรื่องต่อ' : 'หน้าถัดไป →'}</button></div></div>`;
     prepareComicImages(root);
+    if (p.full) {
+      // Start reading time when the painting arrives. Skip/Next and the timer share finish's once guard.
+      const picture = root.querySelector('.intro-comic-frame > img');
+      const advance = () => setTimeout(() => { if (root.isConnected) finish(); }, 3500);
+      if (picture.complete) advance();
+      else {
+        picture.addEventListener('load', advance, { once:true });
+        picture.addEventListener('error', advance, { once:true });
+      }
+    }
     if (playVideo) {
       const video = root.querySelector('video');
       const frame = root.querySelector('.intro-comic-frame');
@@ -9877,7 +9896,11 @@ function openBattleReward() {
     // A replacement receipt owns its own acknowledgement and must not be cleared by this close.
     if (g.pendingReward !== r) { g.onChange(); return; }
     if (r.encounter) { if (!g.acknowledgeFinalReward()) { g.onChange(); return; } }
-    else { if (r.guideZone) { acknowledgeBossGuideGrant(g,r.guideZone); g.save(); } if (r.newPower) { g.seePowerNotice(r.newPower); g.save(); } g.pendingReward = null; }
+    else {
+      g.pendingReward = null;
+      if (r.guideZone) { acknowledgeBossGuideGrant(g,r.guideZone); g.save(); }
+      if (r.newPower) { g.seePowerNotice(r.newPower); g.save(); }
+    }
     const next = rewardAfter; rewardAfter = null;
     g.onChange();
     if (next) { if (dlg.open) onDlgClose(next); else next(); }
@@ -10257,7 +10280,7 @@ g.onChange = () => {
     const p = g.pendingDadPunish; g.pendingDadPunish = null;
     openDadPunish(p); return;
   }
-  if (g.pendingReward?.encounter && !g.battle) {
+  if ((g.pendingReward?.encounter || g.pendingReward?.newPower === 'bigFire') && !g.battle) {
     if (!dlg.open && !rewardOpen) openBattleReward();
     return;
   }
@@ -10480,7 +10503,8 @@ function startPlay(fresh) {
   }
   refresh();
   // B2b: เซฟที่ค้างหน้าต่างรางวัล/ศึกสุดท้ายต้องเด้งกลับมาทันทีหลังกดเล่นต่อ (บนแผนที่ศึกสุดท้ายไม่มีวาระให้ onChange ทำงานเอง)
-  if (g.pendingReward?.encounter || g.isFinalBattle()) g.onChange();
+  if (g.battle?.newPower === 'bigFire') openBattle(afterBreachBattle);
+  else if (g.pendingReward?.encounter || g.pendingReward?.newPower === 'bigFire' || g.isFinalBattle()) g.onChange();
   last = performance.now();
   requestAnimationFrame(frame);
 }

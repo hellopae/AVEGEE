@@ -295,3 +295,22 @@ dialog.team-manage[open],dialog.nira-office[open] {
 .personnel-event-actions { display:flex; flex-wrap:wrap; gap:8px; }
 .personnel-event-actions button { min-height:42px; padding:7px 14px; font-size:15px; }
 .team-manage .forced-team { margin-bottom:16px; color:var(--personnel-gold); }
+
+/* FB13 UI1 · Seven cards share the combat panel in both team pickers.
+   Reserve the guard's blade clearance using the same width as the slots. */
+@media (min-width:1101px) {
+  #personnel-panel-combat { padding-block:10px 14px; }
+  #personnel-panel-combat .personnel-intro { margin-bottom:10px; }
+  .team-manage .personnel-lineup {
+    --slot-width:min(12.4vw,17dvh,264px);
+    padding-block:calc(10px + var(--lineup-reach,0) * var(--slot-width)) 10px;
+    margin-bottom:12px;
+  }
+  .team-manage .personnel-slot { width:min(100%,var(--slot-width)); }
+  #personnel-panel-combat .personnel-member-copy { gap:3px; }
+  #personnel-panel-combat .personnel-care button:not(.personnel-secondary) {
+    width:min(44px,calc((100% - 6px) / 3));
+    min-width:0;
+  }
+  #personnel-panel-combat .personnel-care .personnel-secondary { flex-basis:100%; }
+}
