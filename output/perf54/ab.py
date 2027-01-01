@@ -13,6 +13,8 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory(ignore_cleanup_errors=
         kind,*args=sid.split(':')
         for n in range(rounds):
             for variant,query in (('before','&blend=css'),('after','')):
+                pg.goto('about:blank'); w=time.time()   # idle page while the CPU comes back to full speed
+                while therm()<100 and time.time()-w<240: time.sleep(5)
                 try:
                     pg.goto(f'http://127.0.0.1:{port}/?blockout=1{query}',wait_until='domcontentloaded'); pg.bring_to_front()
                     pg.wait_for_function("window.G&&document.documentElement.dataset.bootReady==='true'&&(!document.querySelector('#enter-gate').hidden||document.querySelector('#splash').hidden)",timeout=240000)

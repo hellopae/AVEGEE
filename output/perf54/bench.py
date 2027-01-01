@@ -147,9 +147,9 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory(ignore_cleanup_errors=
     def state(v): cdp.send('Browser.setWindowBounds',{'windowId':win,'bounds':{'windowState':v}})
     def cool():
         # the window is minimised and the game holds its frames until macOS gives the CPU speed back
-        if therm()>=70: return 0
+        if therm()>=95: return 0
         t=time.time(); pg.evaluate('__freeze(true)'); state('minimized')
-        while therm()<80 and time.time()-t<90: time.sleep(5)
+        while therm()<100 and time.time()-t<150: time.sleep(5)
         state('normal'); time.sleep(1.5); state('maximized'); time.sleep(.5); pg.bring_to_front(); pg.evaluate('__freeze(false)'); pg.wait_for_timeout(1500); return round(time.time()-t)
     path=os.path.join(outdir,label+'.json'); res=json.load(open(path)) if os.path.exists(path) else {}
     for sid in todo:
