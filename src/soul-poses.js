@@ -87,6 +87,8 @@ export function soulPoseForPress(game, soul, line, baseSrc) {
   const type = CASE_POSE_TYPES[soul.case];
   if (type === 'calm_elder') return elderGriefLine(line) ? genericSoulPose(baseSrc, 'cry') : null;
   if (type === 'caught_lie' && scaredLine(soul, line)) {
+    // His grain denial exposes wrongdoing, not mitigation. Only the drawing changes.
+    if (soul.case === 'satorifather' && line.kind === 'deny') return genericSoulPose(baseSrc, 'cry');
     // A denial can uncover mitigating evidence. Match the room's relief beat.
     if (baseSrc?.includes('-events/soul-') && pressReaction(game, soul, line) === 'relief') return genericSoulPose(baseSrc, 'cry');
     return SOUL_POSE_ASSETS[baseSrc]?.caught_lie || genericSoulPose(baseSrc, 'scared');

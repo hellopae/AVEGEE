@@ -120,6 +120,8 @@ export const SOUL_POSE_FILES = new Set([
   'img/soul-poses/soul-redhood-west-scared-v1.webp',
   'img/soul-poses/soul-satori-father-asia-cry-v1.webp',
   'img/soul-poses/soul-satori-father-asia-scared-v1.webp',
+  'img/soul-poses/soul-satori-father-long-cry-v1.webp',
+  'img/soul-poses/soul-satori-father-long-scared-v1.webp',
   'img/soul-poses/soul-singer-cyber-cry-v1.webp',
   'img/soul-poses/soul-singer-cyber-scared-v1.webp',
   'img/soul-poses/soul-sita-th-cry-v1.webp',

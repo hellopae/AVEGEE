@@ -136,7 +136,8 @@ const IMAGE_REVISIONS = [
   // 26 Dec: no leftover hand under the book when Yama scratches his head (zone 3), clean waist (zone 2)
   [/^img\/yama-animation-v1\/(?:asia|west)\/trial-scratch\.webp$/, 'ysc26'],
   // FB11-C5/C6: tall zone 2 souls repainted in SD proportions under their old names
-  [/^img\/(?:z2-events|soul-poses)\/soul-(?:satori-father|cupdealer|granary-sister)-asia(?:-profile|-cry-v1|-scared-v1)?\.webp$/, 'fb11c5'],
+  [/^img\/(?:z2-events|soul-poses)\/soul-(?:cupdealer|granary-sister)-asia(?:-profile|-cry-v1|-scared-v1)?\.webp$/, 'fb11c5'],
+  [/^img\/soul-poses\/soul-satori-father-long-(?:cry|scared)-v1\.webp$/, 'sf1f'],
   // FB11: zone 2 scenes repainted under their old names (open court, no roof)
   [/^img\/z2-events\/cut-(?:ape-phantom-ledger|wukong-(?:arrives|flame|returns|yields)|satori-(?:ask|farewell)|guanyin-(?:descends|father))-asia\.webp$/, 'fb11'],
   [/^img\/talk\/halvar-west-normal\.webp$/, 'fb9pt3'],
@@ -191,7 +192,9 @@ const IMAGE_REVISIONS = [
   [/^img\/(?:z3-events\/cut-(?:cerberus-howl|jormungandr-tide)-west|z4-events\/cut-(?:phantom404-delete|scammer-phishing)-cyberhell)\.webp$/, 'dr1b2'],
 ];
 export function revisedImageUrl(path) {
-  if (/^img\/(?:z2-events|soul-poses)\/soul-satori-father-asia(?:-profile|-cry-v1|-scared-v1)?\.webp$/.test(path)) return 'img/z2-events/soul-satori-father-long.webp';
+  if (/^img\/z2-events\/soul-satori-father-asia(?:-profile)?\.webp$/.test(path)) return 'img/z2-events/soul-satori-father-long.webp';
+  const fatherPose = /^img\/(?:z2-events|soul-poses)\/soul-satori-father-asia-(cry|scared)-v1\.webp$/.exec(path);
+  if (fatherPose) path = `img/soul-poses/soul-satori-father-long-${fatherPose[1]}-v1.webp`;
   if (/^img\/z2-events\/soul-guanyin-father-asia(?:-profile)?\.webp$/.test(path)) return 'img/z2-events/soul-guanyin-father-asia.webp?v=spirit27';
   const revision = IMAGE_REVISIONS.find(([pattern]) => pattern.test(path));
   return revision ? `${path}?v=${revision[1]}` : path;

@@ -49,6 +49,7 @@ test('no substitution for a solid line, exhausted press, return, an `other` case
 const ORIGINAL_DIR={th:'Thai',asia:'Asia',west:'West',cyberhell:'CyberHell'};
 // Version 1 poses were drawn for v2 portraits, except the dedicated recruit and graduate.
 const originalOf=path=>{
+ if(/^img\/soul-poses\/soul-satori-father-long-(cry|scared)-v1\.webp$/.test(path))return 'img/z2-events/soul-satori-father-long.webp';
  const event=/^img\/soul-poses\/(soul-[a-z-]+-(th|asia|west|cyber))-(?:scared|cry)-v1\.webp$/.exec(path);
  if(event)return 'img/z'+({th:1,asia:2,west:3,cyber:4})[event[2]]+'-events/'+event[1]+'.webp';
  const named=/^img\/soul-poses\/(soul-[a-z]+)-(?:scared|cry)-v2\.webp$/.exec(path);
@@ -297,8 +298,7 @@ test('FA2: arena() keeps the standing picture on the figure (data-standing-src) 
  assert.match(ui,/foeCombatKeys\(foeStandingOf\(root\),b\.zone\|\|g\.zone,root\.dataset\.controlled==='1'\)/,'the arena asks for keys with the standing picture, not the <img>');
 });
 
-test('TV5 story spirits keep their reactions and facing except for the corrected Satori father artwork',()=>{
- // e4 รอบ 1: ท่าเดิมของพ่อซาโตริผิดสัดส่วน ใช้ภาพยาวทั้งยืน โปรไฟล์ ร้องไห้ และกลัว
+test('TV5 story spirits keep their reactions and facing with the long Satori father artwork',()=>{
  const long='img/z2-events/soul-satori-father-long.webp';
  for(const suffix of ['','-profile']){
   assert.equal(revisedImageUrl('img/z2-events/soul-satori-father-asia'+suffix+'.webp'),long);
@@ -311,19 +311,51 @@ test('TV5 story spirits keep their reactions and facing except for the corrected
    count++;
    for(const pose of ['cry','scared']){
     const path=genericSoulPose(dir+f,pose);
-    if(dir+f===long){
-     assert.equal(path,null,'keep the corrected standing image');
-     continue;
-    }
     const costume=f.slice(0,-5);
     assert.equal(path,'img/soul-poses/'+costume+'-'+pose+'-v1.webp');
     const loaded=revisedImageUrl(path);
-    assert.equal(loaded.split('?')[0],costume==='soul-satori-father-asia'?long:path,path);
+    assert.equal(loaded.split('?')[0],path.replace('soul-satori-father-asia-', 'soul-satori-father-long-'),path);
     assert.equal(trialSoulNeedsMirror(loaded),trialSoulNeedsMirror(dir+f),path);
    }
   }
  }
  assert.equal(count,25); // 24 costumes plus the long standing variant of Satori's father
+});
+test('SF1: Satori’s father cries over the grain denial and recoils at the false merit and powers',()=>{
+ const g=createGame(), s=soulFor('satorifather');
+ const stand='img/z2-events/soul-satori-father-long.webp';
+ const catalog=JSON.parse(readFileSync('img/preload-catalog.json'));
+ const assets=zoneAssets(catalog,'asia');
+ for(const [kind,pose] of [['deny','cry'],['boast','scared']]){
+  const line=s.lines.find(l=>l.kind===kind);
+  const path='img/soul-poses/soul-satori-father-long-'+pose+'-v1.webp';
+  assert.equal(soulPoseForPress(g,s,line,stand),path);
+  assert.equal(revisedImageUrl(path.replace('-long-','-asia-')),revisedImageUrl(path));
+  assert.equal(assets.filter(src=>src===path).length,1);
+  assert.ok(g.press(s,line.i).some(x=>x.kind==='truth'||x.kind==='confess'));
+  assert.equal(soulPoseForPress(g,s,line,stand),null);
+ }
+ assert.equal(soulPoseForScare(s,stand),'img/soul-poses/soul-satori-father-long-scared-v1.webp');
+});
+test('SF1: the map and dialogue keep the standing portrait facing left at its original aspect ratio',async()=>{
+ const {artUrl,drawSoul}=await import('../src/art.js');
+ const {retainStartupImage}=await import('../src/town-startup.js');
+ const {figureFor}=await import('../src/talk-stage.js');
+ const {actorOf,actorPortrait}=await import('../src/talk-cast.js');
+ const sp=ALL_CASES.find(c=>c.k==='satorifather').sp;
+ const stand=artUrl(sp);
+ assert.equal(stand,'img/z2-events/soul-satori-father-long.webp');
+ for(const figure of [figureFor('satori-father'),actorPortrait(actorOf('บิดา'))]){
+  assert.equal(figure.url,stand);
+  assert.equal(figure.face,'L');
+ }
+ assert.equal(trialSoulNeedsMirror(stand),false);
+ const sprite=imageMeta(stand);
+ retainStartupImage(stand,sprite);
+ const calls=[];
+ const ctx={beginPath(){},ellipse(){},fill(){},save(){},restore(){},drawImage(...args){calls.push(args)}};
+ drawSoul(ctx,0,100,90,0,'#bfe9ff',sp);
+ assert.deepEqual(calls,[[sprite,-30,10,60,90]]);
 });
 test('TV5 first reveal is relief, fake merit is fear, and a spent line stays silent',()=>{
  for(const key of ['wanthong','redhood','aiscam']){
