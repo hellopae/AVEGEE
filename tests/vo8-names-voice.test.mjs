@@ -24,11 +24,11 @@ beforeEach(() => { S.resetYamaVoice(); played.length = 0; Object.assign(S.AUDIO,
 const real = path => existsSync(path) && statSync(path).size > 2000;
 const last = () => played.at(-1).url.replace(/^audio\/voice\//, '').replace(/\?.*/, '');
 
-test('VO9: all registered moves have both files except Thai-only Asian Dam', () => {
+test('VO9: all registered moves have both language files', () => {
   assert.ok(S.SKILL_VOICE_IDS.includes('crew-dam-asia'));
   for (const id of S.SKILL_VOICE_IDS) {
     assert.ok(real(`audio/voice/skill-th-${id}.mp3`), id);
-    if (id !== 'crew-dam-asia') assert.ok(real(`audio/voice/skill-en-${id}.mp3`), id);
+    assert.ok(real(`audio/voice/skill-en-${id}.mp3`), id);
   }
   for (const k of S.YAMA_CARD_VOICE) for (const lang of ['th', 'en']) assert.ok(real(S.voiceUrl(lang, k)), `${lang} ${k}`);
 });
@@ -48,14 +48,14 @@ function card(k, { actor, lang = 'th', playSkillVoice, ultimate = null, imageOve
   return calls;
 }
 
-test('VO9: Dam preloads and plays the same move once, with no English fallback in Asia', () => {
+test('VO9: Dam preloads and plays the same move once, including Crushing Log in Asia', () => {
   const preload = ui.split('\n').find(line => line.includes('warmSkillVoice(crewMoveVoiceId('));
   for (const lang of ['th', 'en']) for (const homeZone of ['th', 'asia', 'west', 'cyberhell']) {
     S.resetYamaVoice();
     made.length = played.length = 0;
     const actor = { k:'dam', homeZone }, prepare = [];
     const id = homeZone === 'asia' ? 'crew-dam-asia' : 'crew-dam';
-    const expected = homeZone === 'asia' && lang === 'en' ? [] : [S.voiceSrc(`audio/voice/skill-${lang}-${id}.mp3`)];
+    const expected = [S.voiceSrc(`audio/voice/skill-${lang}-${id}.mp3`)];
     new Function('prepare', 'g', 'warmSkillVoice', 'crewMoveVoiceId', 'getLang', preload)(
       prepare, { battleActors:() => [actor], zone:'th' }, S.warmSkillVoice, S.crewMoveVoiceId, () => lang);
     prepare[0]();

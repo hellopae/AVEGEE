@@ -234,10 +234,9 @@ const SKILL_VOICE = new Map([
   'boss-lanternNight', 'boss-scanBeam', 'boss-phishingFlood', 'boss-deleteRow', 'boss-logSweep',
   'boss-colMove4', 'boss-colMove7', 'boss-colMove8', 'boss-colMove9', 'boss-colMove10',
   // VO8: the move on a teammate's card (crewMoveVoiceId) and two quest moves
-  'crew-taan', 'crew-plerng', 'crew-dam', 'crew-kan', 'crew-boon', 'crew-boon-west', 'crew-nira',
+  'crew-taan', 'crew-plerng', 'crew-dam', 'crew-dam-asia', 'crew-kan', 'crew-boon', 'crew-boon-west', 'crew-nira',
   'guard-th', 'guard-asia', 'guard-west', 'guard-cyberhell', 'eyeAwaitingPermission', 'gatekeeperStand',
 ].map(id => [id, bilingual]));
-SKILL_VOICE.set('crew-dam-asia', ['th']); // VO9: use bilingual once Crushing Log is recorded.
 export const SKILL_VOICE_IDS = Object.freeze([...SKILL_VOICE.keys()]);
 export function crewMoveVoiceId(kind, zone) {
   if (kind === 'guard') return `guard-${zone}`;
@@ -250,7 +249,6 @@ export const YAMA_CARD_VOICE = Object.freeze(['mirror', 'roar', 'cooldownClock']
 function skillVoiceUrl(id, lang) {
   const langs = SKILL_VOICE.get(id);
   if (!langs) return null;
-  if (id === 'crew-dam-asia' && !langs.includes(lang)) return null;
   const use = langs.includes(lang) ? lang : 'th';
   return langs.includes(use) ? `${VOICE_DIR}skill-${use}-${id}.mp3` : null;
 }

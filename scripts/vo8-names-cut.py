@@ -1,4 +1,4 @@
-"""Rebuild VO8 (25 Dec 2026) and VO9 (Thai Dam in Asia, 1 Jan 2027).
+"""Rebuild VO8 (25 Dec 2026) and VO9 (Dam in Asia, 1 Jan 2027).
 Run python3 scripts/vo8-names-cut.py <input folder with boss/ Colosseum/ Team/ Guard/ yama/ female/> [output filename].
 Prints a Markdown audit (source -> game file -> who / move -> window). Cutting and levels are vo4.cut: -19 dB for a move name, -20 dB for a cry.
 The source recordings are only read.
@@ -61,7 +61,7 @@ NAMES = {
         'crew-taan': row('team - Taan (every branch)', 'กระบองทัณฑ์', .30, 1.60, 'Penal Club', .16, 1.27),
         'crew-plerng': row('team - Plerng (every branch)', 'เพลิงพิพากษา', .31, 1.68, 'Judgement Flame', .11, 1.44),
         'crew-dam': row('team - Dam (except Asia)', 'คมดาบ', .39, 1.20, 'Keen Blade', .03, 1.18),
-        'crew-dam-asia': row('team - Dam (Asia)', 'ท่อนไม้พิฆาต', .33, 1.365),
+        'crew-dam-asia': row('team - Dam (Asia)', 'ท่อนไม้พิฆาต', .33, 1.365, 'Crushing Log', .20, 1.131),
         'crew-kan': row('team - Kan (every branch)', 'พลังสะกดจิต', .15, 1.26, 'Hypnosis', .26, 1.30),
         'crew-boon': row('team - Boon (not the West)', 'พลังฟื้นฟู', .20, 1.36, 'Restoration', .10, 1.28),
         'eyeAwaitingPermission': row("Satori - Satori's Eye", 'เนตรซาโตริ', .30, 1.35, "Satori's Eye", .27, 1.56),

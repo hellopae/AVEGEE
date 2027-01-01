@@ -6,13 +6,13 @@ const ui = readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8');
 const between = (a, b) => ui.slice(ui.indexOf(a), ui.indexOf(b, ui.indexOf(a)));
 
 function road(state) {   // the page's own code, with its surroundings replaced
-  const src = between('let borderRoad = false;', 'function keepRoadBehind()'), ticks = [];
-  const api = new Function('g', 'dlg', 'rewardOpen', 'storyPlaying', 'dungeonStatus', 'setInterval', 'clearInterval',
-    src + ';return { standOnRoad, offRoad, onBorderRoad, roadBusy };')(state.g, state.dlg, false, false, () => state.route,
+  const src = between('let resumeRoad = null;', 'function keepRoadBehind()'), ticks = [];
+  const api = new Function('g', 'dlg', 'heroProfile', 'rewardOpen', 'storyPlaying', 'dungeonStatus', 'setInterval', 'clearInterval',
+    src + ';return { standOnRoad, offRoad, onBorderRoad, roadBusy };')(state.g, state.dlg, { hidden:true }, false, false, () => state.route,
     fn => ticks.push(fn), id => { if (id) ticks[id - 1] = null; });
   return { ...api, tick:n => { for (let i = 0; i < n; i++) ticks.at(-1)?.(); } };
 }
-const fresh = () => ({ g:{ storyQueue:[], notices:[] }, dlg:{ open:true }, route:{} });
+const fresh = () => ({ g:{ zoneTravel:{active:{}}, storyQueue:[], notices:[] }, dlg:{ open:true }, route:{} });
 
 test('1: the border road does not stay behind windows of the town', () => {
   const s = fresh(), r = road(s);
