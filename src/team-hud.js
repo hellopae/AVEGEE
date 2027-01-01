@@ -152,17 +152,24 @@ export function guardLineupFit(zone){
   return {size,left,bottom,reach,style:`--guard-size:${pct(size)};--guard-left:${pct(left)};--guard-bottom:${pct(bottom/SLOT_TALL)};--guard-flip:${f.flip?-1:1}`};
 }
 
-export function teamManageHtml(g,art,selected='',active='combat',{stand=art,ability=()=>'',travel=false}={}){
+export function teamManageHtml(g,art,selected='',active='combat',{stand=art,ability=()=>'',travel=false,frontier=null}={}){
  if(travel)return travelTeamHtml(g,art);
  const [workers,regional]=teamHudRows(g),tea=g.stations.some(s=>s.def.k==='tea'&&!s.build&&!s.repair);
- const final=g.finalTeamSelection?.(),party=(final?g.party?.finalMembers:g.party?.members)||[],max=g.partyMax();
+ const fixed=frontier?.forcedTeam,final=!frontier&&g.finalTeamSelection?.();
+ const party=fixed?['nira']:frontier?g.frontierOf().team:(final?g.party?.finalMembers:g.party?.members)||[];
+ const max=fixed?1:g.partyMax();
  const order=['taan','nira','plerng','boon','dam','kan','guard'];
  const rank=a=>{const i=order.indexOf(a.k);return i<0?order.length:i;};
+ const eligible=({a})=>{
+  if(!frontier)return true;
+  if(fixed)return a.k==='nira'||(a.k==='guard'&&actorStanding(a));
+  return actorStanding(a);
+ };
  const reapers=final
   ?[...g.finalTeamCandidates().map(a=>({a,worker:false})),...regional.filter(({a})=>a.k==='guard')]
-  :regional.sort((a,b)=>rank(a.a)-rank(b.a));
+  :regional.filter(eligible).sort((a,b)=>rank(a.a)-rank(b.a));
  // B1 round 2 (owner 4 Dec): the escort guide (a guest, not on the roster) has his own card here while he walks with the team, so he can be given a medicine box too
- const guideActor=!final&&bossGuideFollowing(g)?bossGuideCombatant(g):null;
+ const guideActor=!frontier&&!final&&bossGuideFollowing(g)?bossGuideCombatant(g):null;
  if(guideActor)reapers.push({a:guideActor,worker:false});
  const guard=reapers.find(({a})=>a.k==='guard')?.a;
  const memberKey=a=>final?a.id:a.k;
@@ -177,7 +184,7 @@ export function teamManageHtml(g,art,selected='',active='combat',{stand=art,abil
  const renderCard=({a,worker})=>{
   const s=teamStatus(g,a,worker),isGuard=a.k==='guard',isGuide=!!a.guestGuide,picked=!isGuide&&inParty(a);
   const why=final&&!isGuard?g.finalTeamWhy(a):'';
-  const canRest=worker?tea&&!a.teaRest:tea&&!a.reader&&actorStanding(a)&&(s.hp<100||s.hunger<100);
+  const canRest=worker?tea&&!a.teaRest:tea&&!(frontier&&(picked||isGuard))&&!a.reader&&actorStanding(a)&&(s.hp<100||s.hunger<100);
   return `<article class="personnel-member${a.id===selected?' is-selected':''}" data-team-card="${esc(a.id)}">
    <div class="personnel-portrait${picked&&!worker&&!isGuard?' is-picked':''}${isGuard&&GUARD_LINEUP[a.homeZone||g.zone]?.flip?' is-turned':''}">
    ${worker?workerPortrait(a):icon(art(a))}${worker?'':`<span class="personnel-duty-tag">${esc(s.duty)}</span>`}</div>
@@ -192,12 +199,23 @@ export function teamManageHtml(g,art,selected='',active='combat',{stand=art,abil
     <button class="personnel-secondary" data-team-eat="${esc(a.id)}" ${canOrderCanteenMeal(g,a.id)?'':'disabled hidden'}>ไปกินที่โรงอาหาร</button>`}
    </div>
    ${worker?`<button class="personnel-secondary" data-team-dismiss="${esc(a.id)}">เลิกจ้าง</button>`:isGuide?`<b class="personnel-guard-status">ผู้นำทาง · เดินไปกับทีม</b>`:isGuard?`<b class="personnel-guard-status">${g.guardActive?.()?'พร้อมช่วยรบ':'เฝ้าประตู'}</b>`:
-   `<button class="personnel-pill${picked?'':' gold'}" data-team-party="${esc(memberKey(a))}" aria-pressed="${picked}" ${!picked&&(party.length>=max||why)?'disabled':''} title="${esc(why)}">${picked?'ออกจากทีมต่อสู้':'เข้าทีมต่อสู้'}</button>`}
+   fixed?'':`<button class="personnel-pill${picked?'':' gold'}" data-team-party="${esc(memberKey(a))}" aria-pressed="${picked}" ${!picked&&(party.length>=max||why)?'disabled':''} title="${esc(why)}">${picked?'ออกจากทีมต่อสู้':'เข้าทีมต่อสู้'}</button>`}
    </div></article>`;
  };
- const combat=`<div class="personnel-intro personnel-intro-action"><p>จัดทีมต่อสู้ เพื่อเตรียมรับมือศัตรูที่กำลังมาถึง</p>${done()}</div>
+ const event=frontier?.event;
+ const intro=event?`<div class="personnel-intro personnel-intro-action">
+   <div><strong>${esc(event.title[getLang()]||event.title.th)} · ${esc(t('event.frontierBreach.wave',{wave:1,total:event.waves.length}))}</strong>
+   <div>${esc(t('event.frontierBreach.reward',{coin:event.reward.coin}))}</div></div>
+   <div class="personnel-event-actions"><button data-close data-frontier-back>${esc(t('event.frontierBreach.back'))}</button>
+   <button class="gold" data-frontier-start ${!party.length&&event.k==='frontierBreach'?'disabled':''}>${esc(t('event.frontierBreach.start'))}</button></div>
+ </div>${fixed?frontier.fixedInfo():''}`:`<div class="personnel-intro personnel-intro-action"><p>จัดทีมต่อสู้ เพื่อเตรียมรับมือศัตรูที่กำลังมาถึง</p>${done()}</div>`;
+ const combat=`${intro}
  <div class="personnel-lineup" style="--lineup-columns:${Math.max(4,slots.length)};--lineup-reach:${(fit?.reach||0).toFixed(3)}">${slots.join('')}</div>
  <div class="personnel-roster">${reapers.map(renderCard).join('')}</div>`;
+ if(frontier){
+  const label=fixed?frontier.fixedLabel():`${t('event.frontierBreach.team')} ${party.length}/${max}`;
+  return personnelDialogHtml('combat',label,null,combat,null,label);
+ }
  const staff=`<div class="personnel-intro"><p>กำหนดหน้าที่ของคนงานในโซนนี้</p><p>${wages()}</p>${stock(g)}
  ${canteenBuilt(g)?`<small>อาหารพร้อมเสิร์ฟ ${canteenState(g).meals} ชุด</small>`:''}</div>
  <div class="personnel-grid worker-manage-grid">${workers.map(renderCard).join('')}
