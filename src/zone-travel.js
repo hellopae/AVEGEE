@@ -68,6 +68,8 @@ export function initializeZoneTravel(g, saved = g.zoneTravel) {
       position:a.position&&Number.isFinite(a.position.x)&&Number.isFinite(a.position.y)?{x:a.position.x,y:a.position.y}:null,
       roamTime:Number.isFinite(a.roamTime)&&a.roamTime>=0?a.roamTime:0,
       attempt:Number.isSafeInteger(a.attempt) && a.attempt >= 0 ? a.attempt : 0, pending:null, ...routePlacement(r.id,a) };
+    // A route may remain active while the player is back in town. Older saves resume there.
+    if (a.onRoad === true && !g.pendingRecovery && !g.over) result.active.onRoad = true;
     // Do not resurrect a battle token: combat itself is not persisted by game.snapshot.
   }
   g.zoneTravel = result;
@@ -85,13 +87,14 @@ export function beginDungeon(g, to) {
   const valid=saved&&Number.isInteger(saved.checkpoint)&&saved.checkpoint>=0&&saved.checkpoint<=r.checkpoints.length&&Array.isArray(saved.cleared)&&saved.cleared.length===saved.checkpoint&&saved.cleared.every((id,i)=>r.checkpoints[i]?.id===id);
   s.active=valid?{...structuredClone(saved),position:null,guidePosition:null,pending:null,pendingIndex:null,pendingPatrol:null}:{route:r.id,checkpoint:0,cleared:[],defeated:[],patrolDefeated:[],attempt:0,pending:null};
   Object.assign(s.active,routePlacement(r.id,s.active));
-  if(valid)docket.routeRestored=true;
+  if(valid){delete s.active.onRoad;docket.routeRestored=true;}
   return true;
 }
 /** FB7 GU4: walking out of a zone's gate starts the road at its mouth again, whatever spot the last visit left behind. What was won on it stays. */
 export function restartDungeonAtMouth(g) {
   const a = state(g).active;
   if (!a || busy(g)) return false;
+  delete a.onRoad;
   a.position = a.guidePosition = null;   // the road view then stands Yama on its first point, team and guide beside him
   return true;
 }

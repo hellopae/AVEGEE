@@ -234,14 +234,16 @@ const SKILL_VOICE = new Map([
   'boss-lanternNight', 'boss-scanBeam', 'boss-phishingFlood', 'boss-deleteRow', 'boss-logSweep',
   'boss-colMove4', 'boss-colMove7', 'boss-colMove8', 'boss-colMove9', 'boss-colMove10',
   // VO8: the move on a teammate's card (crewMoveVoiceId) and two quest moves
-  'crew-taan', 'crew-plerng', 'crew-dam', 'crew-kan', 'crew-boon', 'crew-boon-west', 'crew-nira',
+  'crew-taan', 'crew-plerng', 'crew-dam', 'crew-dam-asia', 'crew-kan', 'crew-boon', 'crew-boon-west', 'crew-nira',
   'guard-th', 'guard-asia', 'guard-west', 'guard-cyberhell', 'eyeAwaitingPermission', 'gatekeeperStand',
 ].map(id => [id, bilingual]));
-/** every move id with a recording (the tests check that each has its two files) */
 export const SKILL_VOICE_IDS = Object.freeze([...SKILL_VOICE.keys()]);
-/** VO8: the recording for the move on a teammate's card - every branch shares it, except Grace (the West's "boon", her own take) and the Guards (each zone's
- *  Guard has a move of his own: pass the Guard's home zone) */
-export const crewMoveVoiceId = (kind, zone) => kind === 'guard' ? `guard-${zone}` : kind === 'boon' && zone === 'west' ? 'crew-boon-west' : `crew-${kind}`;
+export function crewMoveVoiceId(kind, zone) {
+  if (kind === 'guard') return `guard-${zone}`;
+  if (kind === 'boon' && zone === 'west') return 'crew-boon-west';
+  if (kind === 'dam' && zone === 'asia') return 'crew-dam-asia';
+  return `crew-${kind}`;
+}
 /** VO8: Yama's cards that speak as the card goes up (his other powers speak from the command itself) */
 export const YAMA_CARD_VOICE = Object.freeze(['mirror', 'roar', 'cooldownClock']);
 function skillVoiceUrl(id, lang) {

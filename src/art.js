@@ -839,7 +839,9 @@ export function drawSoul(ctx, x, y, h, t, tint = '#bfe9ff', sp = 7) {
   if (im) {
     ctx.save();
     ctx.globalAlpha *= 0.93;
-    ctx.drawImage(tintedSoul(im,tint), x - h / 2, y - h + bob, h, h);
+    // The father's long portrait is 2:3. Keep the square fallback at its usual size.
+    const w = sprite && sp === 'soul-satori-father-asia' ? h * im.width / im.height : h;
+    ctx.drawImage(tintedSoul(im,tint), x - w / 2, y - h + bob, w, h);
     ctx.restore();
     if (tint !== '#bfe9ff') {          // รอนานแล้ว — ย้อมแดงเตือน
       ctx.save(); ctx.globalAlpha = 0.28; ctx.globalCompositeOperation = 'source-atop';

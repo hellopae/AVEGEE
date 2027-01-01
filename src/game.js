@@ -4902,6 +4902,8 @@ const API = {
       if (breachFinaleGate(true)) return true;
       B.over = 'win';
       if (B.kind === 'practice') { this.onChange(); return true; }
+      // The win saves its loot before endBattle. Save the defeated foe with it, even on the victory screen.
+      if (B.dungeonToken) resolveDungeonEncounter(this, B.dungeonToken, true);
       // ชุด 28B — จำของก่อนรับรางวัล เพื่อสรุปให้หน้าต่างรางวัลจากส่วนต่างจริง (ไม่เดาแยกตามชนิดศึก)
       const before = { coin:this.coin, inv:{ ...this.inventory }, ab:{ ...this.abilities } };
       const previouslyLocked = this.lockedZoneOneBuilds();
@@ -5403,11 +5405,12 @@ const API = {
     if (lampOwned(this) && lampAllSpent(this)) this.queueNotice('lamp-low');   // T4 NA-3: the first time every flame is spent, said once after the fight
     this.updateActorRecovery();      // KO-CREW: teammates who fell in this battle walk to the tea house now (win, lose or flee), not at the moment they fell
     if(B.dungeonToken){
-      resolveDungeonEncounter(this,B.dungeonToken,B.over==='win');this.mobs=this.mobs.filter(m=>m.dungeonToken!==B.dungeonToken);
+      if (this.zoneTravel.active?.pending) resolveDungeonEncounter(this,B.dungeonToken,B.over==='win');
+      this.mobs=this.mobs.filter(m=>m.dungeonToken!==B.dungeonToken);
       // L5: the single hook for "fled / lost a route fight": step back from the enemy and give it a short rest from chasing.
       if(B.over!=='win')this.retreatFromDungeonFoe(B.dungeonRetreatProgress);
-      this.save();
     }
+    if (B.over === 'lose' && this.zoneTravel.active) delete this.zoneTravel.active.onRoad;
     // QUEST-REWARDS: a quest fight is a story duel — win moves the quest on, lose / flee costs nothing (no penalty, the quest keeps its step).
     // T5'/0 (owner 19 Nov, "every kind of fight"): a LOST quest fight also ends with the tea-house wake-up scene (Nira wakes everybody) - the scene is not a penalty, it only moves Yama there.
     if (B.kind === 'questFight') {
@@ -5439,6 +5442,7 @@ const API = {
     }
     // ชุด 28B — ตั้งก่อน onChange ทุกทางออกของฟังก์ชันนี้ ui.js จะเด้งหน้าต่างรางวัลจากค่านี้ (หลังเรื่องราว/พลังใหม่)
     this.pendingReward = B.over === 'win' && B.summary ? B.summary : null;
+    if (B.dungeonToken) this.save();
     // คุณเป้ 4 ต.ค. 2569: หมดแรงจากศึกนี้ก็กลับไปนอนพักฟื้นเหมือนศึกอื่น
     if (B.kind === 'yama') {
       this.hp = 1;
@@ -6627,6 +6631,14 @@ API.snapshot = function (withEntry = true) {
   this.training = normalizeTraining(this.training);
   const frontier = JSON.parse(JSON.stringify(this.frontier));
   for (const [zone, state] of Object.entries(frontier.zones || {})) state.team = teamIds(state.team, this.roster, zone);
+  const zoneTravel = structuredClone(this.zoneTravel);
+  // A page can close on the result screen, before endBattle starts recovery or displays the receipt.
+  const lostOnRoad = zoneTravel.active?.onRoad && this.battle?.over === 'lose';
+  const pendingRecovery = lostOnRoad
+    ? { zone:this.zone, outfit:this.outfit || this.zone, stage:'return', foe:this.battle.who, bg:this.battle.bg }
+    : this.pendingRecovery;
+  if (zoneTravel.active && (pendingRecovery || this.over)) delete zoneTravel.active.onRoad;
+  const receipt = this.battle?.over === 'win' ? this.battle.summary : this.pendingReward;
   return {
     v: 4, bossJustice:structuredClone(this.bossJustice || {version:1,active:null,ledger:{}}), fireControl:normalizeFireControl(this.fireControl), training: structuredClone(this.training), finalEvent:structuredClone(this.finalEventState()),
     finalBattle:this.isFinalBattle() ? structuredClone(this.battle) : null, rosterVersion: ROSTER_VERSION, roster: snapshotRoster(this.roster),
@@ -6679,13 +6691,14 @@ API.snapshot = function (withEntry = true) {
     gameCompleted: !!this.gameCompleted,
     e1Version:1, sideQuests:structuredClone(this.sideQuests),
     merchantJourney:structuredClone(this.merchantJourney),questPortsOpened:!!this.questPortsOpened,signalChoices:{...this.signalChoices},
-    teaBeds:this.teaBeds, pendingRecovery:this.pendingRecovery,
+    teaBeds:this.teaBeds, pendingRecovery,
+    roadReward:zoneTravel.active?.onRoad && receipt && !receipt.guideZone ? structuredClone(receipt) : null,
     bossCleared: this.bossCleared, bossRetryAt: this.bossRetryAt,
     miniGoals: this.miniGoals, frontier, party:{ ...this.party, members:teamIds(this.party?.members, this.roster, this.zone) }, upgrades:this.upgrades,
     bossGuarding: this.bossGuarding, bossArriveSeen: this.bossArriveSeen || {},
     zoneIntroSeen: this.zoneIntroSeen || {},
     bossArriveFixV10: true,  // Dale ตรวจชุดที่ 10 — marker กันไมเกรต bossArriveSeen ซ้ำ (ดู restore())
-    townMapVersion:2, z4TownVersion:3, zoneTravel:structuredClone(this.zoneTravel),
+    townMapVersion:2, z4TownVersion:3, zoneTravel,
     mapV2FixTh: true,        // ชุดที่ 15b — marker กันรีเซ็ตตำแหน่งบนแผนที่โซน 1 ใหม่ซ้ำ (ดู restore())
     mapV3FixBranches: true,  // ชุดที่ 18D — พิกัดโซน 2–4 ใช้ผังเดียวกับโซน 1
     townSkinMigrated: { ...this.townSkinMigrated },   // M2 T3 — zones whose painted-town skin already moved the save's positions
@@ -6923,7 +6936,8 @@ API.restore = function (d) {
   this.migrateBagCombatItems();
   // รายชื่อปีศาจเดิมมีชนิดที่ถอดออกอยู่ index 3; ทิ้งตัวนั้นและเลื่อนชนิดที่ตามมา
   // เซฟใหม่มี marker กันการเลื่อน index ซ้ำตอนโหลดครั้งถัดไป
-  this.mobs = (d.mobs || []).filter(m => d.mobRosterV18 || m.kind !== 3)
+  // Temporary road foes belong to the discarded battle token, never to the town.
+  this.mobs = (d.mobs || []).filter(m => !m.dungeonToken && (d.mobRosterV18 || m.kind !== 3))
     .map(m => d.mobRosterV18 || m.kind == null || m.kind < 4 ? m : { ...m, kind:m.kind - 1 });
   this.transits = [];
   this.guard = d.guard ? this.roster[rosterId(d.zone || 'th', 'guard')] : null;
@@ -7278,6 +7292,7 @@ API.restore = function (d) {
     }
   }
   initializeZoneTravel(this,d.zoneTravel);
+  if (this.zoneTravel.active?.onRoad && d.roadReward && !this.pendingReward) this.pendingReward = d.roadReward;
   migrateSignal(this,d);
   this.arenaReturnNotice();   // a save already past that point hears it once
   if (savedAtReturnGate && !this.pendingRecovery && !this.nearFrontierGate()) this.walkBackArrived(this.zone);

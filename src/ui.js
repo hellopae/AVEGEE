@@ -3427,7 +3427,7 @@ function playActionCutscene(k, ultimate = null, imageOverride = null, nameOverri
   }
   // FB6: these two kinds of card say the move's name too (a boss with its own moves says it from its skill notice, so those are left alone)
   // VO8: a teammate's card says its move too, and three of Yama's own cards (imageOverride = a story picture or a lamp helper, which have their own lines)
-  const cardVoice = ultimate ? !ultimate.skill && BOSS_ULTIMATE_VOICE[ultimate.name] : !imageOverride && cs && !(cs.kind==='dam' && cs.zone==='asia') && (crewKey === 'guide' ? ESCORT_MOVE_VOICE : crewMoveVoiceId(cs.kind, cs.zone));
+  const cardVoice = ultimate ? !ultimate.skill && BOSS_ULTIMATE_VOICE[ultimate.name] : !imageOverride && cs && (crewKey === 'guide' ? ESCORT_MOVE_VOICE : crewMoveVoiceId(cs.kind, cs.zone));
   if (cardVoice) playSkillVoice(cardVoice, getLang());
   else if (!ultimate && !imageOverride && YAMA_CARD_VOICE.includes(k)) playYamaVoice(k, getLang());
   const img = battleCutscenes.image(src) || (!g.battle ? document.createElement('img') : null);
@@ -10224,15 +10224,20 @@ let rewardAfter = null, rewardOpen = false;
 // FB6 BA7 (owner 23 Dec, f3 / f4): behind the windows after a border or gate fight stands the place Yama is really in - the live border map of this zone,
 // drawn by the same code as the walk (so both map modes, all zones, Yama at his spot), held still. It goes when the walk itself is back or nothing is open.
 let battlePlace = null;
-// True from the first sight of the border road until the gate court, the town or a new game replaces it: windows opened from the road keep the road behind them.
-let borderRoad = false;
-const onBorderRoad = () => borderRoad && !g.pendingRecovery && !!dungeonStatus(g);
+// During startup the saved road waits behind the normal story / notice / reward queue.
+let resumeRoad = null;
+const onBorderRoad = () => !resumeRoad && g.zoneTravel.active?.onRoad === true && !g.pendingRecovery && !!dungeonStatus(g);
 let roadWatch = null;
-const offRoad = () => { borderRoad = false; clearInterval(roadWatch); roadWatch = null; };
-const roadBusy = () => dlg.open || g.battle || g.pendingReward || rewardOpen || storyPlaying || g.storyQueue.length || g.notices.length || g.pendingLevel || g.pendingZone || g.sceneLoading;
+const offRoad = () => {
+  resumeRoad = null;
+  if (g.zoneTravel.active) delete g.zoneTravel.active.onRoad;
+  clearInterval(roadWatch); roadWatch = null;
+};
+const roadBusy = () => dlg.open || !heroProfile.hidden || g.battle || g.pendingReward || rewardOpen || storyPlaying || g.storyQueue.length || g.notices.length || g.pendingLevel || g.pendingZone || g.sceneLoading;
 /** The road is left the moment its window closes on nothing (Esc, X), after a defeat, or once the town has stood bare for a second (a window opened from the road was closed instead of going back). */
 function standOnRoad() {
-  borderRoad = true;
+  resumeRoad = null;
+  g.zoneTravel.active.onRoad = true;
   let quiet = 0;
   clearInterval(roadWatch);
   roadWatch = setInterval(() => {
@@ -10325,7 +10330,12 @@ function openBattleReward() {
     // A replacement receipt owns its own acknowledgement and must not be cleared by this close.
     if (g.pendingReward !== r) { g.onChange(); return; }
     if (r.encounter) { if (!g.acknowledgeFinalReward()) { g.onChange(); return; } }
-    else { if (r.guideZone) { acknowledgeBossGuideGrant(g,r.guideZone); g.save(); } if (r.newPower) { g.seePowerNotice(r.newPower); g.save(); } g.pendingReward = null; }
+    else {
+      if (r.guideZone) acknowledgeBossGuideGrant(g,r.guideZone);
+      if (r.newPower) g.seePowerNotice(r.newPower);
+      g.pendingReward = null;
+      if (r.guideZone || r.newPower || g.zoneTravel?.active?.onRoad) g.save();
+    }
     const next = rewardAfter; rewardAfter = null;
     g.onChange();
     if (next) { if (dlg.open) onDlgClose(next); else next(); }
@@ -10868,7 +10878,13 @@ g.onChange = () => {
     pauseForDlg();
     modal(`<h2>【${esc(tx(ev.title))}】</h2><p style="line-height:var(--leading-body)">${esc(tx(ev.text))}</p>
       <div class="row"><button class="gold" data-close>${tx('รับทราบ')}</button></div>`);
-    }
+    return;
+  }
+  if (resumeRoad && !rewardOpen) {
+    const road = resumeRoad;
+    resumeRoad = null;
+    if (road === g.zoneTravel.active && road.onRoad) openDungeon();
+  }
 };
 
 dlg.addEventListener('close', () => setTimeout(drawCoach, 0));   // ปิดโมดัลแล้วค่อยต่อบทเรียนขั้นถัดไป
@@ -11039,11 +11055,16 @@ function startPlay(fresh) {
     openIntro();
     onDlgClose(() => sceneMusic());
   } else {
+    if (g.zoneTravel.active?.onRoad && dungeonStatus(g) && !g.pendingRecovery) {
+      resumeRoad = g.zoneTravel.active;
+      // The town coordinates still point at the gate, even between startup dialogs.
+      borderGateLatched = true;
+    }
     sceneMusic();
   }
   refresh();
   // B2b: เซฟที่ค้างหน้าต่างรางวัล/ศึกสุดท้ายต้องเด้งกลับมาทันทีหลังกดเล่นต่อ (บนแผนที่ศึกสุดท้ายไม่มีวาระให้ onChange ทำงานเอง)
-  if (g.pendingReward?.encounter || g.isFinalBattle()) g.onChange();
+  if (resumeRoad || g.pendingRecovery || g.pendingReward?.encounter || g.isFinalBattle()) g.onChange();
   last = performance.now();
   requestAnimationFrame(frame);
 }
