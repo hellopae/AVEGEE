@@ -71,15 +71,16 @@ test('PF3: static runs retain their raster at 1.5× while bounded characters red
   assert.ok(weather.style.zIndex>sprites[1].style.zIndex);
 
   layers.depth([yama,rail,nira],{...map,x:-1});
+  assert.equal(paintCounts.rail,1,'FPS53: a small pan only moves the scenery raster');
   layers.depth([yama,rail,nira],{...map,x:-1,w:3500});
-  assert.equal(paintCounts.rail,3,'pan and zoom invalidate the scenery raster');
+  assert.equal(paintCounts.rail,2,'zoom invalidates the scenery raster');
   layers.begin(1590,880,2);
   rail.bounds=[450,300,650,950];
   layers.depth([yama,rail,nira],{...map,x:-1,w:3500});
-  assert.equal(paintCounts.rail,4,'viewport crop invalidates the scenery raster');
+  assert.equal(paintCounts.rail,3,'an unpainted part coming into view invalidates the scenery raster');
   resetAfterGpuLoss();layers.begin(1590,880,2);
   layers.depth([yama,rail,nira],{...map,x:-1,w:3500});
-  assert.equal(paintCounts.rail,5,'GPU reset invalidates the scenery raster');
+  assert.equal(paintCounts.rail,4,'GPU reset invalidates the scenery raster');
   layers.destroy();assert.equal(host.removed,true);
 });
 

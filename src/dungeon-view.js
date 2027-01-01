@@ -1,6 +1,6 @@
 import {warmSunShafts} from './sun-shafts.js';
 import {getGraphicsMode,mapFrameDpr} from './graphics-setting.js';
-import {syncFrontierLayers,frontierSpriteBounds} from './frontier-layers.js';
+import {syncFrontierLayers,frontierSpriteBounds,STILL_PAN} from './frontier-layers.js';
 import {frontierWeatherWeights} from './frontier-fx-mix.js';
 import {BREACH_ART} from './z1-events.js';
 import {drawSnowGround} from './scene-atmosphere.js';
@@ -11,6 +11,7 @@ import {createRouteFlow} from './route-flow.js?v=20261030-b12-fx';
 import {mapActorHeight,routeCharacterScale} from './character-scale.js';
 import {ROUTE_FOREGROUND,drawRouteForeground} from './route-occlusion.js';
 import {loadRouteScenery,drawRouteTerrain,drawSceneryPiece,compareSceneryDepth,visibleScenery,sceneryOpacity,routeSceneryProgress} from './route-scenery.js';
+import {POSE_MS} from './tree-wind.js';
 import {routeLightProfile,routeLighting} from './route-blockout/route-light.js';
 import {junctionLayout,heroSilhouette} from './route-blockout/layout.js';
 import {createFrontierNavigation,prepareFrontierNavigation} from './dungeon-navigation.js';
@@ -766,8 +767,11 @@ function mountWildernessView(container,g,{onFirstFrame,onEncounter=()=>{},onArri
     }
     const animationTime=reduced.matches?0:t;
     light?.begin(cam,viewport,hero,actors.filter(a=>a.kind!=='talk'),animationTime);
+    const pan=layers?STILL_PAN:0;
     if(scenery){
-      for(const piece of visibleScenery(scenery,actors,mapRect,viewport)){
+      // FPS53: the layered renderer also paints the scenery just outside the view, so a pan only moves its raster.
+      const wideMap={...mapRect,x:mapRect.x+pan,y:mapRect.y+pan},wide={width:width+2*pan,height:height+2*pan};
+      for(const piece of visibleScenery(scenery,actors,wideMap,wide)){
         actors.push({p:[0,piece.depth],kind:'scenery',piece,isForeground:true});
       }
     }
@@ -776,7 +780,12 @@ function mountWildernessView(container,g,{onFirstFrame,onEncounter=()=>{},onArri
     // as soon as the destination scale is reached.
     const sceneryFx={time:t,reduced:reduced.matches||!settledScale};
     const paintActor=(ctx,a)=>{
-      if(a.kind==='scenery'){drawSceneryPiece(ctx,a.piece,mapRect,viewport,hero,sceneryFx);return;}
+      if(a.kind==='scenery'){
+        if(!pan){drawSceneryPiece(ctx,a.piece,mapRect,viewport,hero,sceneryFx);return;}
+        ctx.translate(-pan,-pan);
+        drawSceneryPiece(ctx,a.piece,{...mapRect,x:mapRect.x+pan,y:mapRect.y+pan},{width:width+2*pan,height:height+2*pan},hero,sceneryFx);
+        ctx.translate(pan,pan);return;
+      }
       if(a.kind==='foreground'){drawRouteForeground(ctx,image,a.foreground,mapRect);return;}
       const p=screenPoint(a.p);
       if(a.kind==='talk'){
@@ -853,8 +862,10 @@ function mountWildernessView(container,g,{onFirstFrame,onEncounter=()=>{},onArri
           const {x,y,w:pw,h:ph,tree}=a.piece;
           const sways=tree&&!sceneryFx.reduced;
           const variant=sceneryOpacity(a.piece,hero);
+          // FPS53: the wind has a new pose every POSE_MS, not every frame; the trees take turns.
+          const beat=sways&&Math.floor((t+Math.abs(Math.round((x*7919+y*104729)*1000))%POSE_MS)/POSE_MS);
           return {bounds:screenBounds(x,y,x+pw,y+ph,sways?Math.max(pw*mapRect.w,ph*mapRect.h)*.25:2),
-            still:sways?null:a.piece,soft:true,variant,paint:ctx=>paintActor(ctx,a)};
+            still:a.piece,live:!!sways,soft:true,variant:sways?variant+':'+beat:variant,paint:ctx=>paintActor(ctx,a)};
         }
         if(a.kind==='foreground'){
           const xs=a.foreground.polygon.map(p=>p[0]),ys=a.foreground.polygon.map(p=>p[1]);
@@ -905,6 +916,7 @@ function mountWildernessView(container,g,{onFirstFrame,onEncounter=()=>{},onArri
     light?.finish(weather,layers,cam,animationTime);
     if(isWildernessRoute(routeId))drawFrontierAmbient(weather,{time:t,reduced:reduced.matches,x:cam.x,y:cam.y,w:w.w*cam.scale,h:w.h*cam.scale,...routeLayout.ambient,routeLight:!!light,routeId,trailProgress,paused:isPaused(),trees:[],part:'weather'});   // E7: snow / rain / mist over the buildings, trees and people
     drawFrontierWeather(weather,{routeId,trailProgress,time:t,paused:enhanced?isPaused():g.paused,reduced:reduced.matches,x:cam.x,y:cam.y,w:w.w*cam.scale,h:w.h*cam.scale});
+    layers?.present();
     mc.clearRect(0,0,180,110);
     if(maskEpoch!==epoch)paintMask();
     if(scenery&&preview?.naturalWidth){
@@ -986,7 +998,7 @@ function mountWildernessView(container,g,{onFirstFrame,onEncounter=()=>{},onArri
   listen(challengeButton,'click',()=>{if(!g.challengeCanTalk?.())return;target=null;keys.clear();save();onChallenge();});
   listen(root.querySelector('[data-action="menu"]'),'click',()=>{save();onMenu();});
   remember();frame=requestAnimationFrame(tick);canvas.focus();
-  return function destroy(){if(destroyed)return;destroyed=true;onFirstFrame?.();zoom?.destroy();flow?.destroy();save();cancelAnimationFrame(frame);observer?.disconnect();handlers.forEach(fn=>fn());backgrounds.forEach(scene=>{scene.onload=scene.onerror=null;});root.remove();};
+  return function destroy(){if(destroyed)return;destroyed=true;onFirstFrame?.();zoom?.destroy();flow?.destroy();layers?.destroy();layers=null;save();cancelAnimationFrame(frame);observer?.disconnect();handlers.forEach(fn=>fn());backgrounds.forEach(scene=>{scene.onload=scene.onerror=null;});root.remove();};
 }
 
 /** Old active journeys can meet the newly migrated guide without leaving the route. */
