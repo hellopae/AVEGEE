@@ -125,7 +125,7 @@ test('EV11a arrival follows the route over skipped frames, alternates boots, tur
     assert.equal(paint(210,false,zone).direction,'right');
     assert.deepEqual(scales.at(-1),[1,1]);
     assert.equal(paint(240,false,zone).moving,false);
-    assert.equal(images[0][0],zone==='asia' ? 'img/talk/liangang-asia-normal.webp' : artUrl('zone-boss','png',zone));
+    assert.equal(images[0][0],zone==='asia' ? 'img/summon/battle-liangang.webp' : artUrl('zone-boss','png',zone));
   }
   paint(42,true);
   assert.equal(images[0][0],'img/zone-boss.webp');

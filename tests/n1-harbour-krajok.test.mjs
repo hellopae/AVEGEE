@@ -56,7 +56,7 @@ test('N1-4 krajok room: the floor "จุดฝึก" ring/label is gone and ca
 
 test('N1-5 krajok room: adjustable-mirror stand is always in the room; magic mirror appears only after "วางกระจก"', () => {
   const room = read('src/room.js'), ui = read('src/ui.js');
-  assert.match(room, /if \(def\.k === 'krajok'\) \{\n\s+acts\.push\(\{ y: MIRROR_SORT_Y/, 'stand + pane drawn without waiting for placed');
+  assert.match(room, /if \(def\.k === 'krajok'\) \{\n(?:      if\(g\.zone!=='th'\)acts\.push\(\{y:\.218,fn:\(\)=>\{[\s\S]*?\n      \}\}\);\n)?      acts\.push\(\{ y: MIRROR_SORT_Y/, 'stand + pane drawn without waiting for placed');
   assert.match(room, /if \(def\.k === 'krajok' && api\.mirrorState\?\.\(\)\.placed\) \{\n\s+acts\.push\(\{ y: MIRROR_ROOM_LAYOUT\.target\[1\]/, 'magic mirror only when placed');
   assert.match(room, /if \(def\.k === 'krajok' && mirrorObstacle\(P\.x,P\.y\)\)/, 'stand is solid from the start');
   // "ปรับองศา" disabled until placed (and until Yama stands next to the stand)

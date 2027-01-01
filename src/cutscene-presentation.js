@@ -3,6 +3,7 @@ import { loadImage } from './asset-preload.js';
 // Display-only crops: remove painted letterboxes without changing shared assets.
 // Bounds were measured from the shipped images; keep the full content width.
 const CONTENT_ROWS = {
+  'lian-defeat.webp':[0,940], // Asia page 4 has artwork all the way to both edges.
   'story-cyberhell-01-v2.webp':[221,821], 'story-cyberhell-02-v3.webp':[104,640],
   'story-cyberhell-03-v4.webp':[88,632],
   'story-cyberhell-reinforcements-01.webp':[50,890],

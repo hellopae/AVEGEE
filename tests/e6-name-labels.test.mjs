@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import { createGame } from '../src/game.js';
+import { mapBodyDrawn } from '../src/crew-presence.js';
 import { render, UI_SCALE_MAP, CHAR_SCALE_MAP } from '../src/scene.js';
 import { finalGame } from './final-event-helpers.mjs';
 import { finalEventActors } from '../src/final-event.js';
@@ -45,19 +46,28 @@ test('map names and bubble share one size; all name drawing sites use mapName',(
   for(const line of nameLines) assert.match(line,/mapName\(ctx,/);
 });
 
-test('crew names and Nira recovery use dialogue size in all four map zones',()=>{
+test('crew names use dialogue size and resting Nira stays off the map in all four zones',()=>{
   setLang('th');
   for(const zone of ['th','asia','west','cyberhell']) {
     const g=createGame(); g.zone=zone;
     g.zoneEvents.cyberhell={cyberRescue:'cleared',cyberBreach:'cleared'};
     g.zoneEvents.west={westHypnotized:'cleared',westVampireBreach:'cleared'};
     g.refreshZoneEvents();
-    g.niraRest={remaining:7};
     for(const c of g.crew) Object.assign(c,{x:400,y:450,escort:null});
-    const calls=draw(g);
-    for(const c of g.crew) {
-      const text=c.k==='nira'?`${c.name} · 💊 พักฟื้น 7`:c.name;
-      const call=calls.find(c=>c.text===text); nameStyle(call); assert.equal(call.y,460);
+    // e31 รอบ 1: นิรารอยามาปลุกที่ศาลาน้ำชา ไม่แสดงตัว ป้าย หรือจำนวนสำนวน แม้เซฟเก่ามี remaining
+    const nira=g.crewOf('nira');
+    for(const rest of [{waiting:true},{remaining:3},null]) {
+      g.niraRest=rest;
+      assert.equal(mapBodyDrawn(g,nira),!rest,zone);
+      const calls=draw(g);
+      assert.ok(!calls.some(c=>String(c.text).includes('พักฟื้น')),zone);
+      for(const c of g.crew) {
+        if(c===nira && rest) {
+          assert.ok(!calls.some(call=>String(call.text).startsWith(nira.name)),zone);
+          continue;
+        }
+        const call=calls.find(call=>call.text===c.name); nameStyle(call); assert.equal(call.y,460);
+      }
     }
   }
 });

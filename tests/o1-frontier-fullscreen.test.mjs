@@ -14,7 +14,8 @@ globalThis.Image = class {
 globalThis.devicePixelRatio=1;
 globalThis.addEventListener=()=>{};
 globalThis.removeEventListener=()=>{};
-globalThis.requestAnimationFrame=()=>1;
+let nextFrame;
+globalThis.requestAnimationFrame=fn=>{nextFrame=fn;return 1;};
 globalThis.cancelAnimationFrame=()=>{};
 const labels=[],images=[];
 const ctx=new Proxy({fillText(text){labels.push(text);},drawImage(im){images.push(String(im?._src||''));},createRadialGradient:()=>({addColorStop(){}}),createLinearGradient:()=>({addColorStop(){}})},
@@ -154,7 +155,7 @@ test('after the farewell zone 1 captain stays on the upper terrace; other fronti
       const {x,y}=CHALLENGE_STAND[zone],P=frontierSession(zone).player;P.x=x-.06;P.y=y;
       const challenge={hidden:true,style:{},dataset:{}},fw=makeFrontierWalk(canvas(),g,{bg:`img/theme-v4/frontier-${zone}.webp`,kinds:[],wave:1,alive:()=>true,challenge});
       try{
-        await Promise.resolve();fw.start();
+        await Promise.resolve();fw.start();nextFrame(performance.now());
         const stands=zone==='cyberhell';
         // R1: the frontier boss no longer carries a name plate - detect the boss standee (glyph fallback or boss art) instead
         assert.equal(labels.includes('👹')||images.some(s=>/boss/i.test(s)),stands,`${zone}/${mode}: boss drawn at the stand`);

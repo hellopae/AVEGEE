@@ -37,10 +37,12 @@ test('Z2 + N3: the 29 owner feet of Z2-CODE minus the ones the 9 photos of 4 Dec
   setup('asia');
   const trees=L.TOWN_PROP_SITES.filter(p=>p.kind==='tree');
   assert.equal(source.length,29);
-  // FB11 MP1 / MP2 (owner 24 Dec): four marked trees are taken out; MP3 moves two (both by id)
+  // e6, e8 รอบ 2: ตัด asia-tree-19 กับ asia-n3-tree-38 เพิ่มจากสี่ต้นของ FB11
+  const gone=['asia-tree-18','asia-tree-19','asia-n3-tree-15','asia-n3-tree-33','asia-n3-tree-36','asia-n3-tree-38'];
+  assert.deepEqual([...N3.ASIA_FB11_GONE].sort(),gone.sort());
+  for(const id of gone) assert.ok(!trees.some(p=>p.id===id),id);
   const kept=source.map((s,i)=>[s,i]).filter(([,i])=>!N3.ASIA_N3_REPLACED_OLD.includes(i)&&!N3.ASIA_FB11_GONE.includes('asia-tree-'+i));
   const marks=N3.ASIA_N3_TREES.map((m,i)=>[{...m,...N3.ASIA_FB11_MOVED['asia-n3-tree-'+i]},i]).filter(([,i])=>!N3.ASIA_FB11_GONE.includes('asia-n3-tree-'+i));
-  assert.equal(N3.ASIA_FB11_GONE.length,4);
   assert.equal(trees.length,kept.length+marks.length);
   assert.equal(N3.ASIA_N3_TREES.length,56);
   const keys={green:'town-tree-th',red:'town-tree-red-th',white:'town-tree-snow-th',teal:'town-tree-willow'};
@@ -76,7 +78,7 @@ test('Z2: optional willow files fall back; cold pine primary through the actual 
   }
 });
 
-test('Z2 + N3: buildings and houses keep the Zone 1 layout except the ones the owner framed on 4 Dec; dais, lamps and torches retain Zone 1 coordinates and restore',()=>{
+test('Z2 + N3: owner house and station changes are local to Asia and restore on return',()=>{
   setup('th');
   const snap=()=>structuredClone([L.TOWN_STATION_SITES,L.TOWN_DAIS,L.TOWN_HOUSE_SITES,L.TOWN_PROP_SITES.filter(p=>['lamp','torch'].includes(p.kind))]);
   const zone1=snap();
@@ -88,9 +90,11 @@ test('Z2 + N3: buildings and houses keep the Zone 1 layout except the ones the o
     if(N3.ASIA_N3_STATIONS[k]){assert.equal(asia[0][k].bx,N3.ASIA_N3_STATIONS[k].bx,k);assert.equal(asia[0][k].by,N3.ASIA_N3_STATIONS[k].by,k);
       assert.ok(Math.abs(asia[0][k].bw/s.bw-N3.ASIA_N3_STATIONS[k].k)<1e-9,k+' one uniform scale');assert.ok(Math.abs(asia[0][k].mapScale/s.mapScale-N3.ASIA_N3_STATIONS[k].k)<1e-9,k+' sprite scale follows');}
     else assert.deepEqual(asia[0][k],s,k+' unframed station is unchanged');
+  // e17 รอบ 2: หมุนเฉพาะช่อง 7 และขยายตามกรอบที่กำหนด
+  assert.deepEqual(N3.ASIA_N3_HOUSES[7],{x:2331,y:1588,w:229});
   baseline[2].forEach((h,i)=>{
     const n=N3.ASIA_N3_HOUSES[i];
-    if(n){assert.deepEqual([asia[2][i].x,asia[2][i].y,asia[2][i].w],[n.x,n.y,n.w],'house '+i);assert.equal(asia[2][i].key,h.key);assert.equal(asia[2][i].flip,h.flip);}
+    if(n){assert.deepEqual([asia[2][i].x,asia[2][i].y,asia[2][i].w],[n.x,n.y,n.w],'house '+i);assert.equal(asia[2][i].key,h.key);assert.equal(asia[2][i].flip,i===7?!h.flip:h.flip,'flip '+i);}
     else assert.deepEqual(asia[2][i],h,'house '+i+' unframed is unchanged');
   });
   setup('th');assert.deepEqual(snap(),zone1);assert.equal(L.townPathCell(),16);

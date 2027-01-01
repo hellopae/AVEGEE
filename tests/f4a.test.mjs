@@ -18,21 +18,25 @@ test('EV8: the frontier walk restores the waiting boss after team management and
   g.save=()=>true;
   g.zoneCases.th=9;
   g.zoneEvents.th={prisonBreak:'cleared',devaTest:'cleared',frontierBreach:'pending'};
-  // Exercise the actual two return buttons, substituting only the DOM and the walk renderer.
+  // Both closing the team dialog and pressing Start must return to the pending invasion.
   const walk=ui.match(/function openFrontierWalk\([^\n]*?\) \{/)[0];
-  const handlers=ui.slice(ui.indexOf("    dlg.querySelectorAll('[data-frontier-back]')"),
-    ui.indexOf("\n  };\n  paint();\n  openDlg('frontier');"));
+  const frontier=ui.slice(ui.indexOf('function openFrontier('),ui.indexOf('\n}',ui.indexOf('function openFrontier('))+2);
+  const team=ui.slice(ui.indexOf('function openTeamManage('),ui.indexOf('\n}',ui.indexOf('function openTeamManage('))+2);
   const boss=game=>{
-    const back={},start={};
-    const dlg={close(){},querySelectorAll:()=>[back],querySelector:()=>start};
-    let actors=[];
-    runInNewContext(walk+' show(invasionKey); }\n'+handlers,{
-      g:game,dlg,bev:null,thBreach:false,breach:false,fromWalk:true,
-      show:key=>{ actors=breachApproachActors(game.zone,key); }
-    });
-    const invoke=button=>{ actors=[];button.onclick();return actors.find(e=>e.boss); };
-    const waiting=invoke(back);
-    assert.equal(invoke(start)?.id,waiting?.id);
+    const start={};
+    let close,actors;
+    const dlg={firstElementChild:{},close(){close();},querySelectorAll:()=>[],querySelector:selector=>{
+      assert.equal(selector,'[data-frontier-start]');return start;
+    }};
+    const ctx={g:game,dlg,SIGNAL_KEYS:{},pauseForDlg(){},crewArt(){},teamManageHtml:()=>'',bindPersonnelTabs(){},
+      openDlg(){},onDlgClose:fn=>{close=fn;},show:key=>{actors=breachApproachActors(game.zone,key);}};
+    runInNewContext(walk+' show(invasionKey); }\n'+team+'\n'+frontier,ctx);
+    const invoke=action=>{
+      actors=null;ctx.openFrontier(true);action();
+      return actors.find(e=>e.boss);
+    };
+    const waiting=invoke(()=>dlg.close());
+    assert.equal(invoke(()=>start.onclick())?.id,waiting?.id);
     return waiting;
   };
   g.dismissEventAlert('frontierBreach');

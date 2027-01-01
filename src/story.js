@@ -7,7 +7,7 @@ import { weaponCutsceneSrc } from './weapons.js';
 import { Z1_STORIES, TEAM_MOVE_UNLOCK } from './z1-events.js';
 import { BOON_STORIES } from './boon-events.js';   // BN1
 import { Z3_FRONTIER_STORIES } from './z3c-frontier.js';
-import { Z4H_STORY_OVERRIDES } from './z4h-final.js';   // T8d (Rae R2 D 8): the texts of the finale replace the old ones under the same keys
+import { Z4H, Z4H_STORY_OVERRIDES } from './z4h-final.js';   // T8d (Rae R2 D 8): the texts of the finale replace the old ones under the same keys
 // Story panels share the intro comic layout; rewards are granted by game logic.
 const panel = (id, title, line) => ({ image:`img/story-${id}.webp`, title, line });
 // FB8-T2: `voice` = who says a page whose words carry no name (the talk scene shows that figure with an empty plate - no text is added).
@@ -83,10 +83,12 @@ export const STORY = {
 Object.assign(STORY, Z4H_STORY_OVERRIDES);   // T8d: cyber-approach (after wave 3) · cyber-reinforcements · -advance · cyber-control - Rae's text, the same pictures
 /** เรื่อง/คัตซีนตามคีย์ — STORY หลักก่อน แล้วคัตซีนอาวุธ */
 // Preserve the original Thai pages, speaker metadata, getters and existing translations.
-function localizeStory(story) {
+function localizeStory(story, key) {
   if (!story || getLang() !== 'en' || !story.pages) return story;
   return { ...story, title:story.en?.title || sceneText(story.title), pages:story.pages.map(p => {
     const page = { ...p, ...p.en };
+    // The finale has its own bilingual script, including the rulers' broken speech.
+    if (p.en?.line && (Object.hasOwn(Z4H_STORY_OVERRIDES, key) || key === Z4H.archonDownStory || Object.values(Z4H.rulerFree).includes(key))) return page;
     for (const field of ['title','line','badge']) if (page[field]) page[field] = sceneText(page[field]);
     return page;
   }) };
@@ -94,7 +96,7 @@ function localizeStory(story) {
 // FB9-T4: which story a returned object is - the talk scene needs the key to know who stands in its background (talk-stage.js)
 const STORY_KEYS = new WeakMap();
 export const storyKeyOf = story => STORY_KEYS.get(story) || '';
-export const storyOf = key => { const story = localizeStory(storyOfThai(key)); if (story) STORY_KEYS.set(story, key); return story; };
+export const storyOf = key => { const story = localizeStory(storyOfThai(key), key); if (story) STORY_KEYS.set(story, key); return story; };
 const storyOfThai = key => STORY[key] || Z1_STORIES[key] || BOON_STORIES[key] || (key === TEAM_MOVE_UNLOCK ? teamMoveUnlockStory() : key === 'asia-big-fire-unlock' ? bigFireUnlockStory() : null) || SIGNAL_STORIES[key] || (key.startsWith('mrun-') && MERCHANT_STORIES[key.slice(5)] ? {compact:true,title:'พ่อค้าควันทองตามมาถึงแล้ว',pages:[{image:'img/merchant.webp',title:'พ่อค้าควันทอง',line:MERCHANT_STORIES[key.slice(5)]}]} : null) || WEAPON_STORY[key] || bossGuideStory(key);
 
 // Z1-EVENTS: the window shown in the middle of the border boss fight (owner: "หน้าต่างแจ้งเตือน ยามาได้ท่าไม้ตายใหม่"). Name and text are the ability's own.

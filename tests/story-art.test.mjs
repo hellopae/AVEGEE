@@ -10,8 +10,13 @@ globalThis.Image = class {};
 
 test('all story and deva panels exist in the project and preload manifest', () => {
   const panels = Object.values(STORY).flatMap(s => s.pages);
-  assert.equal(panels.length, 28);
+  // รอบ 1 (214b1a60): จบฉากเอเชียที่เหลียงกังพ่ายแพ้ ไม่มีหน้า 5
+  const defeat = 'img/z2-events/lian-defeat.webp';
+  assert.equal(panels.length, 27);
+  assert.equal(STORY.asia.pages.length, 4);
+  assert.equal(STORY.asia.pages[3].image, defeat);
   const catalog=JSON.parse(readFileSync(new URL('../img/preload-catalog.json', import.meta.url), 'utf8'));
+  assert.ok(catalog.zones.asia.includes(defeat));
   for (const p of panels) {
     assert.ok(existsSync(new URL('../' + p.image, import.meta.url)), p.image);
     if (p.image.startsWith('img/deva-intro/')) assert.ok(Object.values(catalog.zones).flat().includes(p.image),p.image);

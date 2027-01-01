@@ -39,7 +39,7 @@ test('SD5 sprites and gift plus only the two SD7 Kuman Thong illustrations ship 
     }
   }
   for (const name of ['art','crew-walk-assets','battle-foe-size','battle-scale','battle-dash'])
-    assert.match(assertModuleRelease('src/'+name+'.js'),/-sd5$/);
+    assert.match(assertModuleRelease('src/'+name+'.js'),/-sd5(?:-[a-z0-9]+)*$/);
 });
 
 test('SD7 uses the same Kuman Thong icon in the lamp bag, summon picker and battle portraits',()=>{
@@ -66,7 +66,7 @@ test('SD7 refreshes the unlocked summon guide, image cache and all affected modu
   assert.ok(guidePageHtml(4,'th',{unlocked:{lamp:true}}).includes('src="'+path+'?v=sd7"'));
   assert.match(read('src/preload.js').toString(),/const CATALOG_VERSION = '[^']+-sd7(?:-[a-z0-9]+)*'/);
   for (const name of ['asset-preload','guide-pages','ui','preload'])
-    assert.match(assertModuleRelease('src/'+name+'.js',undefined,null,{entry:['ui','preload'].includes(name)}),/-sd7(?:-fb5b1)?(?:-sf1)?(?:-cb1)?$/);
+    assert.match(assertModuleRelease('src/'+name+'.js',undefined,null,{entry:['ui','preload'].includes(name)}),/-sd7(?:-fb5b1)?(?:-sf1)?(?:-cb1)?(?:-[a-z0-9]+)*$/);
 });
 
 test('SD5 Eirlin matches the fitted summon with a lone hero, normal crew, a guard and a narrow foe slot',async t=>{

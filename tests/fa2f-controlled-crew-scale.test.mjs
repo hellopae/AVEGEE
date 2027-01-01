@@ -63,8 +63,11 @@ test('FA2f: Van Helsing keeps both calibrated KO lengths after the PG6 sheet rep
 
 test('FA2f: only the ENEMY entries carry the table (our own side draws with the manifest numbers)', () => {
   const ui = readFileSync(join(root, 'src/ui.js'), 'utf8'), cs = readFileSync(join(root, 'src/combat-sprites.js'), 'utf8');
-  assert.equal((ui.match(/bodyHeights:FOE_SIDE_CREW_BODY_HEIGHT\[/g) || []).length, 2, 'the enemy ko entry and the enemy pose entry');
+  const entries = ui.split('\n').filter(l => l.includes('bodyHeights:FOE_SIDE_CREW_BODY_HEIGHT['));
+  assert.equal(entries.length, 3, 'enemy hurt replay, ko and pose');
+  assert.ok(entries.every(l => l.includes('face:foePoseFace(pick,foeAtlasFace)')));
+  assert.match(ui, /_playPose\?\.\(image,\{key:pick\.key,mode:'hurt',startedAt:phaseAt,\s+face:foePoseFace\(pick,foeAtlasFace\),bodyHeights:FOE_SIDE_CREW_BODY_HEIGHT\[pick\.key\]/);
   const team = ui.split('\n').filter(l => /teamAtlasFace\(/.test(l) && /entries\.push/.test(l));
   assert.ok(team.length >= 1 && team.every(l => !/FOE_SIDE_CREW_BODY_HEIGHT/.test(l)), 'our crew entries never get it');
-  assert.match(cs, /a\.foot\.h\/\(a\.frameHeights\?\.\[atlasFrame\]\|\|a\.bodyHeights\?\.\[a\.mode\]\|\|rec\.bodyHeight\)/);
+  assert.match(cs, /a\.foot\.h\/\(a\.frameHeights\?\.\[atlasFrame\]\|\|rec\.frameHeights\?\.\[atlasFrame\]\|\|a\.bodyHeights\?\.\[a\.mode\]\|\|rec\.bodyHeight\)/);
 });

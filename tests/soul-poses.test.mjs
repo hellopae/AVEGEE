@@ -8,7 +8,7 @@ import { SOUL_POSE_FILES, SOUL_CARD_FILES } from '../src/soul-pose-manifest.js';
 import { pressReaction } from '../src/interrogation-ui.js';
 import { readdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
-import { zoneAssets } from '../src/asset-preload.js';
+import { revisedImageUrl, zoneAssets } from '../src/asset-preload.js';
 import {trialSoulNeedsMirror} from '../src/battle-facing.js';
 import {imageMeta} from './helpers/image-meta.mjs';
 const base = 'img/Thai/spirit-officer-th-v2.webp';
@@ -297,7 +297,13 @@ test('FA2: arena() keeps the standing picture on the figure (data-standing-src) 
  assert.match(ui,/foeCombatKeys\(foeStandingOf\(root\),b\.zone\|\|g\.zone,root\.dataset\.controlled==='1'\)/,'the arena asks for keys with the standing picture, not the <img>');
 });
 
-test('TV5 story spirits have both reactions in their own costume and keep their facing through a repaint',()=>{
+test('TV5 story spirits keep their reactions and facing except for the corrected Satori father artwork',()=>{
+ // e4 รอบ 1: ท่าเดิมของพ่อซาโตริผิดสัดส่วน ใช้ภาพยาวทั้งยืน โปรไฟล์ ร้องไห้ และกลัว
+ const long='img/z2-events/soul-satori-father-long.webp';
+ for(const suffix of ['','-profile']){
+  assert.equal(revisedImageUrl('img/z2-events/soul-satori-father-asia'+suffix+'.webp'),long);
+  assert.equal(revisedImageUrl('img/z2-events/soul-guanyin-father-asia'+suffix+'.webp'),'img/z2-events/soul-guanyin-father-asia.webp?v=spirit27');
+ }
  let count=0;
  for(let n=1;n<=4;n++){
   const dir='img/z'+n+'-events/';
@@ -305,12 +311,19 @@ test('TV5 story spirits have both reactions in their own costume and keep their 
    count++;
    for(const pose of ['cry','scared']){
     const path=genericSoulPose(dir+f,pose);
-    assert.equal(path,'img/soul-poses/'+f.slice(0,-5)+'-'+pose+'-v1.webp');
-    assert.equal(trialSoulNeedsMirror(path+'?v=tv5r2'),trialSoulNeedsMirror(dir+f),path);
+    if(dir+f===long){
+     assert.equal(path,null,'keep the corrected standing image');
+     continue;
+    }
+    const costume=f.slice(0,-5);
+    assert.equal(path,'img/soul-poses/'+costume+'-'+pose+'-v1.webp');
+    const loaded=revisedImageUrl(path);
+    assert.equal(loaded.split('?')[0],costume==='soul-satori-father-asia'?long:path,path);
+    assert.equal(trialSoulNeedsMirror(loaded),trialSoulNeedsMirror(dir+f),path);
    }
   }
  }
- assert.equal(count,24);
+ assert.equal(count,25); // 24 costumes plus the long standing variant of Satori's father
 });
 test('TV5 first reveal is relief, fake merit is fear, and a spent line stays silent',()=>{
  for(const key of ['wanthong','redhood','aiscam']){

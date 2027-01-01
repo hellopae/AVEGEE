@@ -44,8 +44,9 @@ test('โซนบูรพาไม่มีคำโปรยประเท�
   assert.ok(g.logs.some(l => /โซนบูรพา · งบตั้งต้น/.test(l.t || l.text || l.msg || JSON.stringify(l))),
     'log ย้ายโซนไม่มีตัวคั่น " — " ค้างเมื่อไม่มีคำโปรย');
   const ui = read('src/ui.js');
-  const bare = ui.split('<small>${esc(z.sub)}</small>').length - 1;
-  const guarded = ui.split('${z.sub ? `<small>${esc(z.sub)}</small>` : \'\'}').length - 1;
+  assert.doesNotMatch(ui, /<small>\$\{esc\(z\.sub\)\}<\/small>/);
+  const bare = ui.split('<small>${esc(zoneSubtitle(z))}</small>').length - 1;
+  const guarded = ui.split('${z.sub ? `<small>${esc(zoneSubtitle(z))}</small>` : \'\'}').length - 1;
   assert.ok(bare > 0 && bare === guarded, 'การ์ดชุดทุกจุดต้องเช็ค z.sub ก่อนแสดง');
 });
 

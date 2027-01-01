@@ -28,7 +28,9 @@ test('six story sheets retain four full transparent frames and fixed foot anchor
   assert.equal(paths.size,6);
 });
 
-test('story standee draws the standing image if the walk sheet fails and uses the registered strip when it loads', async () => {
+test('story standee draws the standing image if the walk sheet fails and uses the registered strip when it loads', async t => {
+  let now = Date.now();
+  t.mock.method(Date, 'now', () => now);
   const loads = new Map();
   globalThis.fetch = async () => ({ok:false});
   globalThis.Image = class {
@@ -48,7 +50,11 @@ test('story standee draws the standing image if the walk sheet fails and uses th
     loads.get(src).onerror();
     assert.notEqual(calls.at(-1)[0].path,src);
     assert.equal(calls.at(-1).length,5);
-    loads.get(src).onload();
+    const failed = loads.get(src);
+    now += 10001; // art.js retries failed requests after ten seconds.
+    drawStandee(ctx,key,12,92,50,125,'👑',-1,true,zone,false);
+    assert.notEqual(loads.get(src),failed);
+    await loads.get(src).onload();
     drawStandee(ctx,key,12,92,50,125,'👑',-1,true,zone,false);
     assert.equal(calls.at(-1)[0].path,src);
     assert.deepEqual(calls.at(-1).slice(1,5),[690,0,690,700]);

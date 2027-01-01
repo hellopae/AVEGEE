@@ -155,7 +155,7 @@ test('BG1 versions follow the two-part prefix and the pinned combat stylesheet p
   for (const name of ['battle-background','battle-floor','battle-light','battle-light-scenes','ui','game','frontier-layout-asia-west','frontier-layout-west-cyberhell']) {
     const prefix = {ui:'asia1-questrewards-qjournal1-history1-personnel1-resources1-play1-road1',game:'asia1-questrewards'}[name];
     const version = assertModuleRelease('src/'+name+'.js',html,null,{entry:name==='ui'});
-    assert.match(version,prefix ? new RegExp('[?]v=20261110-'+prefix+'-bg1-') : /\?v=\d+-\w+-bg1(?:-|$)/);
+    assert.match(version,prefix ? new RegExp('[?]v=(?:r52-)?20261110-'+prefix+'-bg1-') : /\?v=(?:r52-)?\d+-\w+-bg1(?:-|$)/);
   }
   assert.match(assertStylesheetRelease('src/battle-turns.css',html),/\?v=20261106-kocrew-home-slots-bg1-/);
 });

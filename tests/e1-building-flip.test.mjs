@@ -4,14 +4,15 @@ import { STATIONS, STATION_FLIP, syncSceneZone, MAP_BUILDING_SCALE } from '../sr
 import { reviewStationBox, MAP_REVIEW_SIZES } from '../src/map-art-v5.js';
 import {disableTownSkin,enableTownSkin} from '../src/zone-skin.js';
 
-const expected = { th:['krata','dab','tarang','lokan','tea'], asia:['tea','dab'],   // N3b (4 Dec): zone 2 krata back to its art's facing, tea and dab mirrored
+// e2, e14 รอบ 2: เอเชียพลิกสี่แห่ง โดย lokan กับ tea พลิกอยู่แล้วก่อน E1
+const expected = { th:['krata','dab','tarang','lokan','tea'], asia:['tea','dab','lokan','tarang'],
    west:['krata','tea'], cyberhell:['krata'] };
 // Effective pre-E1 draw flags: map-v5 ignored def.flip, while lokan/tea used the legacy renderer.
 const before = { th:[], asia:['lokan','tea'], west:['tarang'], cyberhell:[] };
-const requested = { th:['krata','dab','tarang','lokan','tea'], asia:['lokan','dab'], west:['tarang','krata','tea'], cyberhell:['krata'] };
+const requested = { th:['krata','dab','tarang','lokan','tea'], asia:['dab','tarang'], west:['tarang','krata','tea'], cyberhell:['krata'] };
 const station = key => STATIONS.find(d=>d.k===key);
 
-test('E1: one final flip table toggles exactly the eight requested rendered orientations', () => {
+test('E1: final station orientations and changes from the pre-E1 renderer match each zone', () => {
   assert.deepEqual(STATION_FLIP, expected);
   let toggled = 0;
   for (const zone of Object.keys(expected)) {
@@ -29,7 +30,7 @@ test('E1: one final flip table toggles exactly the eight requested rendered orie
       }
     }
   }
-  assert.equal(toggled,11);   // +1: zone-1 tea mirrored (FB-UI 10 Nov); N3b: zone 2 krata/tea/lokan before E1 -> now tea,dab
+  assert.equal(toggled,11);
   syncSceneZone('th');
 });
 

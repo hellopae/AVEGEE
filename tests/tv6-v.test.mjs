@@ -1,3 +1,4 @@
+import {assertModuleRelease} from './helpers/release-imports.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -53,5 +54,9 @@ test('TV6 fx-soft helpers are deterministic and bounded',()=>{
 
 test('TV6 cache id is shared by the edited modules',()=>{
   const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
-  for (const m of ['fx-soft','battle-ultimate','battle-special','summon-motion','battle-fx','ui']) assert.match(html,new RegExp(`"\\./src/${m}\\.js": "\\./src/${m}\\.js\\?v=[^"]*tv6v(?:-tv6w)?${m==='ui'?'-tv6p2-tv6r3-sd5-sd7':m==='summon-motion'?'-tv6r3':''}(?:-fb5b1)?(?:-sf1)?(?:-cb1)?"`));
+  for (const m of ['fx-soft','battle-ultimate','battle-special','summon-motion','battle-fx','ui']) {
+    const url=assertModuleRelease('src/'+m+'.js',html,null,{entry:m==='ui'});
+    const tags=m==='ui' ? '-tv6v-tv6w-tv6p2-tv6r3-sd5-sd7' : m==='summon-motion' ? '-tv6v-tv6w-tv6r3' : '-tv6v';
+    assert.match(url,new RegExp(tags+'(?:-[a-z0-9]+)*$'),m);
+  }
 });

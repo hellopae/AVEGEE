@@ -20,13 +20,13 @@ test('CB1: every module changed since the live deploy carries the bump tag on al
     const aliases=Object.entries(map).filter(([k])=>k.replace(/\?.*$/,'')===`./${file}`);
     assert.ok(aliases.length>=1,`${file} has an import-map entry`);
     for(const [key,value] of aliases){
-      assert.ok(value.endsWith(TAG),`${key} -> ...${value.slice(-50)} ends with ${TAG}`);
+      assert.ok(value.split('-').includes(TAG.slice(1)),`${key} -> ...${value.slice(-50)} includes ${TAG}`);
       assert.equal(value,aliases[0][1],`${key} shares one release id for ${file}`);
     }
     if(name==='ui')assertModuleRelease(file,html,null,{entry:true});   // entry script == import map, checked by the shared helper
   }
   const entry=html.match(/<script type="module" src="(src\/ui\.js\?v=[^"]+)"/)?.[1];
-  assert.ok(entry&&entry.endsWith(TAG),'the ui.js entry script carries the bump tag');
+  assert.ok(entry&&entry.split('-').includes(TAG.slice(1)),'the ui.js entry script carries the bump tag');
 });
 
 test('CB1: stylesheets changed since the live deploy carry the bump tag',()=>{

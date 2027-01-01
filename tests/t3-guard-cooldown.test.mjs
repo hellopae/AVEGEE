@@ -16,6 +16,6 @@ test('T3/14: one value (60 s) feeds the data, the actor fallback, a reloaded gua
   }
   const ui = readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8');
   assert.match(ui, /const cooldown = GUARD\.helpCdMs % 60000 === 0 \? `\$\{GUARD\.helpCdMs \/ 60000\} นาที`/);
-  assert.match(ui, /<small>คูลดาวน์ \$\{cooldown\}<\/small>/, 'the card uses the computed duration');
+  assert.match(ui, /<small>\$\{getLang\(\)==='en' \? esc\(t\('power\.cooldownLine',\{n:GUARD\.helpCdMs\/1000\}\)\) : 'คูลดาวน์ '\+cooldown\}<\/small>/, 'the card uses the computed duration');
   assert.doesNotMatch(readFileSync(new URL('../src/data.js', import.meta.url), 'utf8'), /helpCdMs:20000/);
 });

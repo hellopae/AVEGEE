@@ -1,3 +1,4 @@
+import {assertModuleRelease,importMap} from './helpers/release-imports.mjs';
 import './helpers/old-town.mjs';
 // Z1-V5-FX2 — canteen picture reaches the player, foam only on the shore, placed lava / glint sprites, 2x ground (v7) + its sprites.
 import test from 'node:test';
@@ -19,8 +20,10 @@ test('canteen: the new picture cannot be hidden by an old browser cache (cache n
   const version = preload.match(/const CATALOG_VERSION = '([^']+)'/)[1];
   assert.ok(/-z1v5-fx3(?:-[a-z0-9]+)*$/.test(version), 'Cache Storage name follows CATALOG_VERSION: a new suffix makes every browser drop avegee-images-<old> (which held the old canteen-th.webp)');
   assert.ok(!html.includes('preload.js?v=20261027-m2-startup-ready-art-atk2-leader-art-food-art-grace-f'), 'entry script + import map moved to the new preload.js release');
-  const refs = [...html.matchAll(/(?<!asset-)preload\.js\?v=([^"]+)"/g)].map(m => m[1]);
-  assert.ok(refs.length >= 3 && new Set(refs.filter(r => r.startsWith('2026'))).size === 1, 'one release id everywhere');
+  const aliases = Object.keys(importMap(html)).filter(k => k.startsWith('./src/preload.js?'));
+  assert.ok(aliases.length, 'retain the versioned preload alias alongside the base mapping and entry');
+  const release = assertModuleRelease('src/preload.js',html,null,{entry:true});
+  assert.match(release, /\?v=(?:r52-)?20261105-[a-z0-9-]+-z1v5(?:-[a-z0-9]+)*$/);
   const l = await import('../src/canteen-art-layout.js');
   assert.equal(l.CANTEEN_ART_FLIP.th, true, 'FX3 (owner 14:10): mirrored again like the old canteen (FX2 had drawn it unmirrored)');
   assert.ok(l.CANTEEN_ART_SCALE_BY_ZONE.th > 1.2 && l.CANTEEN_ART_SCALE_BY_ZONE.th <= 1.6, 'bigger than the old 1.08 so it sits right beside the 118-150 wide houses');

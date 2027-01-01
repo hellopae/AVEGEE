@@ -1,3 +1,4 @@
+import {assertModuleRelease} from './helpers/release-imports.mjs';
 // FB5-B1 (owner clip 20 Dec 23:40): BV1a attack/hurt voices audible + every battle event wired, BV1b the move name slot ("team-name"),
 // BV2 a crew member's drawn cast plays as the card fades, BV3 flame charge = a ram wrapped in fire that bursts ON the foe, BV4 hurt waits for the blow.
 // The moving parts that need a browser (hurt delay, fire on the runner) are measured by scripts/fb5-b1-evidence.py; this file holds the rules and the wiring.
@@ -22,7 +23,7 @@ globalThis.clearTimeout = id => { const i = timers.findIndex(t => t.id === id); 
 const flush = () => { while (timers.length) timers.shift().fn(); };
 globalThis.localStorage = { getItem: () => null, setItem() {} };
 globalThis.Audio = FakeAudio;
-globalThis.document = { hidden: false, addEventListener() {}, removeEventListener() {} };
+globalThis.document = { documentElement:{}, hidden: false, addEventListener() {}, removeEventListener() {} };
 globalThis.addEventListener = () => {};
 globalThis.window = { requestIdleCallback: fn => fn() };
 
@@ -144,7 +145,7 @@ test('BV4: hurt pose / hit points / numbers / sound / voice wait for the blow in
 test('FB5-B1: cache ids carry the bump (-fb5b1 before -cb1) on every touched module', () => {
   const html = readFileSync('index.html', 'utf8');
   for (const m of ['ui', 'sfx', 'battle-fx', 'battle-fx-map']) {
-    const lines = html.split('\n').filter(l => l.includes(`src/${m}.js?v=`) && l.includes('-cb1"'));
-    assert.ok(lines.length >= 1 && lines.every(l => /-fb5b1(?:-sf1)?-cb1"/.test(l)), `${m}.js`);
+    const url = assertModuleRelease('src/'+m+'.js',html,null,{entry:m==='ui'});
+    assert.match(url, /-fb5b1(?:-sf1)?-cb1(?:-[a-z0-9]+)*$/, m);
   }
 });

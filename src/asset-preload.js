@@ -192,7 +192,7 @@ const IMAGE_REVISIONS = [
 ];
 export function revisedImageUrl(path) {
   if (/^img\/(?:z2-events|soul-poses)\/soul-satori-father-asia(?:-profile|-cry-v1|-scared-v1)?\.webp$/.test(path)) return 'img/z2-events/soul-satori-father-long.webp';
-  if (/^img\/(?:z2-events|soul-poses)\/soul-guanyin-father-asia(?:-profile|-cry-v1|-scared-v1)?\.webp$/.test(path)) return 'img/z2-events/soul-guanyin-father-asia.webp?v=spirit27';
+  if (/^img\/z2-events\/soul-guanyin-father-asia(?:-profile)?\.webp$/.test(path)) return 'img/z2-events/soul-guanyin-father-asia.webp?v=spirit27';
   const revision = IMAGE_REVISIONS.find(([pattern]) => pattern.test(path));
   return revision ? `${path}?v=${revision[1]}` : path;
 }

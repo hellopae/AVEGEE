@@ -61,5 +61,9 @@ test('MP3: the trimmer script, the cache query on the layers and the checked-in 
   const room = readFileSync(root + 'src/room.js', 'utf8');
   assert.match(room, /FRONT_CACHE = \{ default:'\?v=[\w-]+'/);
   assert.match(room, /frontCache = FRONT_CACHE\[bgSrc\] \|\| FRONT_CACHE\.default/);
-  assert.match(room, /bgOf\(src \+ frontCache\)/);
+  const cutout = room.slice(room.indexOf('function cutoutLayer(src)'),room.indexOf('let bakesLeft'));
+  assert.match(cutout, /const url = src \+ frontCache;/);
+  assert.match(cutout, /return bgOf\(url\)/);
+  assert.match(room, /const layer = runs \? null : cutoutLayer\(src\);/);
+  assert.match(cutout, /decodedArt\(url\)/);
 });
