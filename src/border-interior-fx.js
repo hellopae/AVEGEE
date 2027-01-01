@@ -7,6 +7,7 @@ import { weatherEnabled } from './map-ambient.js';
 import { gpuLossEpoch } from './gpu-budget.js';   // T1c: the halo sprites are baked canvases - bake them again after a GPU loss
 import { createSceneFluid, loadSceneFxLayout, sceneFxKey, sceneFxFile } from './scene-fluid-fx.js';   // FX2: the painted falls and pools in the view flow
 import { getGraphicsMode } from './graphics-setting.js';
+import { createPictureBlend } from './blend-compose.js';
 
 const rect = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
 /** The three pavilion pictures share one frame: pillars at the sides, lanterns hanging in front of the side openings, a view over the low wall between the middle pillars. */
@@ -85,6 +86,7 @@ function interiorWater(scene, bg, src) {
         const cv = piece.out || piece.layer;
         if (layers.has(cv)) return;
         cv.setAttribute('aria-hidden', 'true'); cv.dataset.interiorFluid = piece.spec.id;
+        cv.dataset.blendSource = piece.out ? 'normal' : piece.spec.blend;
         Object.assign(cv.style, { position:'absolute', pointerEvents:'none', mixBlendMode:piece.out ? 'normal' : piece.spec.blend, opacity:String(piece.out ? 1 : piece.spec.opacity),
           left:x / r.width * 100 + '%', top:y / r.height * 100 + '%', width:w / r.width * 100 + '%', height:h / r.height * 100 + '%' });
         bg.after(cv); layers.add(cv);
@@ -105,6 +107,9 @@ export function mountInteriorFx(scene, bg, src, { reduced = prefersReduced, enab
   bg.after(glowCv);
   scene.append(airCv);   // E7 (owner 3 Dec): snow / leaves / spray fall over the standing figures, the glow stays behind them
   const glowC = glowCv.getContext('2d'), airC = airCv.getContext('2d');
+  glowCv.setAttribute('data-blend-source', 'screen');
+  // FPS54: the screen glow and the water are composed over a copy of the picture on the graphics card (a CSS blend mode made every frame of the page expensive)
+  const blend = createPictureBlend(scene, bg, () => [...scene.querySelectorAll('[data-blend-source]')]);
   let halos, spray, bakedAt = -1;
   const bake = () => { bakedAt = gpuLossEpoch(); halos = { warm:sprite(GLOW_RGB.warm.join(','), false), cool:sprite(GLOW_RGB.cool.join(','), true) }; spray = sprite('255,255,255', true); };
   bake();
@@ -132,6 +137,8 @@ export function mountInteriorFx(scene, bg, src, { reduced = prefersReduced, enab
       glowC.globalAlpha = a; glowC.drawImage(halos[kind] || halos.warm, u * W - rad, v * H - rad, rad * 2, rad * 2);
     });
     glowC.globalAlpha = 1;
+    glowCv.revision = (glowCv.revision || 0) + 1;
+    blend?.update();
     airC.clearRect(0, 0, W, H); airC.save(); clipWindows(airC);
     if (airSpec.leaves) for (let i = 0; i < airSpec.leaves; i++) {
       const L = dropAt(i, t, winBox, { fall:.05, sway:.014, drift:.03 }), s = (4.2 + L.size * 3.4) * (W / 900);
@@ -161,7 +168,7 @@ export function mountInteriorFx(scene, bg, src, { reduced = prefersReduced, enab
   const api = {
     active:true, effects:Object.keys(airSpec), canvases:[glowCv, airCv],
     water,
-    destroy() { dead = true; cancelAnimationFrame(raf); glowCv.remove(); airCv.remove(); water?.destroy(); },
+    destroy() { dead = true; cancelAnimationFrame(raf); blend?.destroy(); glowCv.remove(); airCv.remove(); water?.destroy(); },
   };
   raf = requestAnimationFrame(draw);
   return api;

@@ -69,6 +69,7 @@ function ambient(fire, steady, key, w, h, posY = .5) {
     return c;
   }
   const live = layer(fire), fixed = layer(steady);
+  for (const canvas of [fire,steady]) if (canvas) canvas.revision = (canvas.revision || 0) + 1;
   return scenes[key].points.map(({tone,x,y,r,fx,fy,rx,ry}) => {
     const c = tone === 'fire' ? live : fixed;
     const [core,halo,wide,edge,shine,tail,rim] = palette[tone];
@@ -85,6 +86,7 @@ const gainColor = hex => hex.replace(/[0-9a-f]{2}/gi, channel =>
 
 function impact(canvas, hit, w, h, day) {
   const c = surface(canvas,w,h);
+  canvas.revision = (canvas.revision || 0) + 1;
   // Keep the flash local. Limit the gain even where several targets overlap.
   const [base,hot] = hit.colors.slice(0,2).map(gainColor);
   const alpha = (hit.strong ? .56 : .45) * (day ? .6 : 1) / Math.sqrt(hit.points.length);

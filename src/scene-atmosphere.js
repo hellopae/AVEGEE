@@ -1,5 +1,6 @@
 import {getGraphicsMode,onGraphicsChange} from './graphics-setting.js';
 import {drawMapWeather,drawBiomeWeather,drawSceneLava,weatherEnabled,weatherBudget,viewMetrics,MAP_FX} from './map-ambient.js';
+import {createArenaBlend} from './blend-compose.js';
 import {SCENE_FX,createSceneFluid,loadSceneFxLayout,sceneFxLayoutNow,sceneFxFor,sceneFxKey,sceneFxFile} from './scene-fluid-fx.js';
 export const ATMOSPHERE = Object.freeze({maxCanvasPixels:900000,maxParticles:160,mobileParticles:70,frameMs:33});
 // FB2-1: the two lamps by the civic stair stood on top of the rock (1720,1200 / 2115,1200); moved to the foot of the stair where the owner arrows point (still on blocked margin)
@@ -166,6 +167,7 @@ export function mountSceneAtmosphere(stage,{zone='th',context='battle',battle=nu
   if(ground)ground.hidden=!!scene||lightTrial();
   for(const g of groups.values()){g.canvas.hidden=lightTrial()&&!native;sizeGroup(g);}
   canvas.dataset.pixelBudget=String(canvas.width*canvas.height+(ground?ground.width*ground.height:0)+[...groups.values()].reduce((n,g)=>n+g.canvas.width*g.canvas.height,0));}
+ const blend=createArenaBlend(sceneBackgroundBox);   // FPS54: overlay / screen / color-dodge of the floor without a CSS blend mode
  const observer=typeof ResizeObserver!=='undefined'?new ResizeObserver(resize):null;observer?.observe(world);resize();
  const unsubscribeGraphics=context==='trial'||context==='battle' ? onGraphicsChange(resize) : null;
  if(!settled&&bgKey)loadSceneFxLayout(layoutUrl).then(l=>{settled=true;layout=l;scene=sceneFxFor(l,bgKey);if(scene&&ground)ground.hidden=true;});
@@ -198,6 +200,7 @@ export function mountSceneAtmosphere(stage,{zone='th',context='battle',battle=nu
   if(disposed)return;
   if(battle && battleWeather.get(battle)?.state===state)battleWeather.delete(battle);
   disposed=true;cancelAnimationFrame(frame);observer?.disconnect();unsubscribeGraphics?.();
+  blend.destroy();
   canvas.remove();ground?.remove();
   for(const g of groups.values()){
    g.canvas.remove();
@@ -233,6 +236,7 @@ export function mountSceneAtmosphere(stage,{zone='th',context='battle',battle=nu
  }});
  let resumeAt=0;
  function tick(now){if(disposed)return;const dialog=stage.closest('dialog');if(!world.isConnected||(dialog&&!dialog.open)){destroy();return;}
+  blend.update(world,background);   // lays what the light and water loops painted (one frame behind at most)
   // Leave the reveal and the first character lighting pass a clear frame.
   if(lightBattle() && dialog?.classList?.contains('battle-staging'))resumeAt=now+80;
   if(now<resumeAt){last=now;frame=requestAnimationFrame(tick);return;}
@@ -277,6 +281,7 @@ export function mountSceneAtmosphere(stage,{zone='th',context='battle',battle=nu
     }
    }
    if(!holdGround)groundDrawn=!!(on&&box);
+   if(!holdGround)for(const g of [...groups.values(),{canvas:ground}])if(g.canvas)g.canvas.revision=(g.canvas.revision||0)+1;
    // ---- sky: cloud shadows, leaves, snow / rain / lightning above the figures, cut open over plates and numbers
    if(now-clearAt>60){clearAt=now;measureHoles();}   // a damage number floats: follow it every other frame
    ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,canvas.width,canvas.height);ctx.setTransform(dpr,0,0,dpr,0,0);

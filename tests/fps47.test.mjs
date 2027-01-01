@@ -56,7 +56,7 @@ test('Scene entry modules have one canonical release across aliases',()=>{
   const {imports}=JSON.parse(html.match(/<script type="importmap">([\s\S]*?)<\/script>/)[1]);
   for(const file of ['scene-atmosphere','scene-fluid-fx','ui','room','combat-sprites','nira-combat','yard-masks','battle-scan','battle-scale','battle-fx','battle-fx-tex','battle-light','battle-glow','dash-contact','yama-sword','zone-rooms','town-shade']){
     const key='./src/'+file+'.js';
-    assert.match(imports[key],/fps47(?:-fps48)?(?:-fps49)?(?:-fps50)?(?:-fps51)?$/,file);
+    assert.match(imports[key],/fps47(?:-fps48)?(?:-fps49)?(?:-fps50)?(?:-fps51)?(?:-fps54)?$/,file);
     for(const [alias,url] of Object.entries(imports))if(alias.split('?')[0]===key)assert.equal(url,imports[key]);
   }
 });

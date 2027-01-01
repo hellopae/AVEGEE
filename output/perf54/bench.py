@@ -21,7 +21,7 @@ def ui(route):
     r=route.fetch(); route.fulfill(response=r,body=r.text()+'\nexport const bench={openFrontierWalk,openDungeon,startPlay,refresh,openStation,openBattle,openTrial,openBorderPavilion,openCaveInterior,openChallenge,openTalk,openVerdictScene,setMapZoom,setFullMap,zoomLevel:()=>mapCam.level};')
 
 FREEZE="""{window.addEventListener('visibilitychange',e=>e.stopImmediatePropagation(),true);const raw=window.requestAnimationFrame.bind(window);let frozen=false;const held=[];window.requestAnimationFrame=cb=>raw(t=>{if(frozen)held.push(cb);else cb(t)})
-window.__freeze=on=>{frozen=on;document.documentElement.style.visibility=on?'hidden':'';if(!on)for(const cb of held.splice(0))raw(cb)}}"""
+window.__freeze=(on,hide=true)=>{frozen=on;document.documentElement.style.visibility=on&&hide?'hidden':'';if(!on)for(const cb of held.splice(0))raw(cb)}}"""
 INIT="""localStorage.setItem('avegee.lang','th');localStorage.setItem('avegee.graphics','%s');window.__laf=[];new PerformanceObserver(l=>{for(const e of l.getEntries())__laf.push([Math.round(e.startTime),Math.round(e.duration),e.scripts.map(s=>[s.sourceURL.split('?')[0].split('/').at(-1),s.sourceFunctionName||s.invoker.slice(0,40),Math.round(s.duration)])])}).observe({type:'long-animation-frame'})"""
 
 SETUP="""async()=>{window.u=(await import('./src/ui.js')).bench;window.data=await import('./src/data.js');window.zt=await import('./src/zone-travel.js')
