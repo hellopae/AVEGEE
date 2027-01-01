@@ -32,6 +32,7 @@ import { CHASE, newChase, stepChase, chaseAlerted, chaseInReach } from './dungeo
 import {teamHudHtml,travelHeroHtml} from './team-hud.js';
 import {t, t as tr, getLang} from './i18n.js';
 import {tx} from './story-en.js';
+import {WALK_MAX_CATCHUP_MS} from './walk-motion.js';
 import { talkStage, figureFor } from './talk-stage.js';   // FB9-T4: whoever talks over the road stands on it
 import { drawFigure, roadPeople, roadLooks, standSign } from './talk-stage-view.js';
 import {gpuLossEpoch} from './gpu-budget.js';
@@ -939,9 +940,12 @@ function mountWildernessView(container,g,{onFirstFrame,onEncounter=()=>{},onArri
     points.forEach((v,i)=>{const p=point(v);mc.fillStyle=status.defeated.includes(status.route.checkpoints[i].id)?'#8cffad':'#ff7b71';mc.fillRect(p[0]*180-2,p[1]*110-2,4,4);});
     mc.strokeStyle='#fff9';mc.lineWidth=1;mc.strokeRect((-cam.x)/(w.w*cam.scale)*180,(-cam.y)/(w.h*cam.scale)*110,width/(w.w*cam.scale)*180,height/(w.h*cam.scale)*110);
   }
+  // FPS54: a slow frame still walks its whole real time (it was cut at 50 ms, so Yama walked at a third of his speed at 20 fps).
+  // Small slices keep walls, the chaser and the companions on the same paths; past WALK_MAX_CATCHUP_MS the tab was asleep.
+  const advance=ms=>{do{update(Math.min(50,ms));ms-=50;}while(ms>0&&!destroyed);};
   const tick=t=>{
     if(destroyed)return;
-    const dt=last?Math.min(50,t-last):16;last=t;
+    const dt=last?Math.min(WALK_MAX_CATCHUP_MS,t-last):16;last=t;
     // The loading page is covering an undecoded route. Avoid creating a
     // temporary stack of weather, actor and ground canvases for a blank map.
     if(routeLayout.scenery && !scenery && !sceneryFailed){
@@ -957,7 +961,7 @@ function mountWildernessView(container,g,{onFirstFrame,onEncounter=()=>{},onArri
         onFirstFrame();onFirstFrame=null;firstPaint=null;
       }
     }else{
-      update(dt);if(destroyed)return;
+      advance(dt);if(destroyed)return;
       if(!isPaused()){camera(dt);fxTime+=dt;}
       render(enhanced?fxTime:t).next();
     }
@@ -1169,12 +1173,15 @@ function mountLegacyDungeonView(container,g,{onEncounter=()=>{},onArrival=()=>{}
     DUNGEON_PROGRESS.forEach((v,i)=>{const p=dungeonPoint(v);mc.fillStyle=i<status.checkpoint?'#8cffad':'#ff7b71';mc.fillRect(p[0]*180-2,p[1]*110-2,4,4);});
     mc.strokeStyle='#fff9';mc.lineWidth=1;mc.strokeRect((-cam.x)/(w.w*cam.scale)*180,(-cam.y)/(w.h*cam.scale)*110,width/(w.w*cam.scale)*180,height/(w.h*cam.scale)*110);
   }
+  // FPS54: a slow frame still walks its whole real time (it was cut at 50 ms, so Yama walked at a third of his speed at 20 fps).
+  // Small slices keep walls, the chaser and the companions on the same paths; past WALK_MAX_CATCHUP_MS the tab was asleep.
+  const advance=ms=>{do{update(Math.min(50,ms));ms-=50;}while(ms>0&&!destroyed);};
   const tick=t=>{
     if(destroyed)return;
-    const dt=last?Math.min(50,t-last):16;last=t;
+    const dt=last?Math.min(WALK_MAX_CATCHUP_MS,t-last):16;last=t;
     const nextDpr=mapFrameDpr(canvas,t);
     if(nextDpr!==density){density=nextDpr;resize();}
-    update(dt);camera(dt);render(t);frame=requestAnimationFrame(tick);};
+    advance(dt);if(destroyed)return;camera(dt);render(t);frame=requestAnimationFrame(tick);};
   listen(canvas,'pointerdown',e=>{
     if(g.battle||g.pendingRecovery||dungeonStatus(g)?.pending||cut>0)return;
     canvas.focus();const r=canvas.getBoundingClientRect(),w=world();
