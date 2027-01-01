@@ -7,8 +7,10 @@ src=open(os.path.join(here,'bench.py')).read().split('def scene_list(pg):')[0]
 exec(src.replace("port,outdir,label,mode=sys.argv[1:5]; wanted=sys.argv[5:]\nos.makedirs(os.path.join(outdir,label),exist_ok=True)","mode=os.environ.get('MODE','high')"))
 res=json.load(open(out)) if os.path.exists(out) else {}
 with sync_playwright() as pw, tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as prof:
-    c=pw.chromium.launch_persistent_context(prof,executable_path=BRAVE,headless=False,no_viewport=True,args=['--mute-audio','--start-maximized','--no-first-run','--window-position=0,0','--window-size=1792,1095'],ignore_default_args=['--enable-automation'])
+    c=pw.chromium.launch_persistent_context(prof,executable_path=BRAVE,headless=False,no_viewport=True,args=['--mute-audio','--start-maximized','--no-first-run','--window-position=0,0','--window-size=1792,1095']+os.environ.get('BRAVE_ARGS','').split(),ignore_default_args=['--enable-automation'])
     pg=c.pages[0]; pg.route(re.compile(r'/src/ui\.js'),ui); pg.add_init_script(INIT%mode); pg.add_init_script(FREEZE)
+    if os.environ.get('INITJS'): pg.add_init_script(os.environ['INITJS'])
+    pg.goto('about:blank'); print('renderer',pg.evaluate("()=>{const g=document.createElement('canvas').getContext('webgl',{powerPreference:'default'});return g.getParameter(g.getExtension('WEBGL_debug_renderer_info').UNMASKED_RENDERER_WEBGL)}"),flush=True)
     for sid in scenes:
         kind,*args=sid.split(':')
         for n in range(rounds):

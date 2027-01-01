@@ -126,7 +126,7 @@ def scene_list(pg):
       'courts':[f'{k}:{z}' for z in ZONES for k in ('court','verdict','talk','chat')]}
 
 with sync_playwright() as pw, tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as prof:
-    c=pw.chromium.launch_persistent_context(prof,executable_path=BRAVE,headless=False,no_viewport=True,args=['--mute-audio','--start-maximized','--no-first-run','--window-position=0,0','--window-size=1792,1095'],ignore_default_args=['--enable-automation'])
+    c=pw.chromium.launch_persistent_context(prof,executable_path=BRAVE,headless=False,no_viewport=True,args=['--mute-audio','--start-maximized','--no-first-run','--window-position=0,0','--window-size=1792,1095']+os.environ.get('BRAVE_ARGS','').split(),ignore_default_args=['--enable-automation'])
     pg=c.pages[0]; errs=[]; pg.on('pageerror',lambda e:errs.append(str(e)[:200])); pg.route(re.compile(r'/src/ui\.js'),ui)
     pg.add_init_script(INIT%mode); pg.add_init_script(FREEZE)
     def boot():
