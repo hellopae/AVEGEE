@@ -1,0 +1,782 @@
+[
+  {
+    "id": "1cba4a7fe953eb8a4084",
+    "th": "มีฝีมือเก่งมาก เจ้าน่าจะดูแลโซนนี้ได้",
+    "en": "You’ve got what it takes to run this zone."
+  },
+  {
+    "id": "6491a5569cb37b5f16cc",
+    "th": "ข้ายอมรับฝีมือเจ้าแล้ว ดินแดนข้างหน้ายังรอเจ้าอยู่ มาเถอะ ข้าจะเดินไปส่งเจ้ากับนิราถึงประตูดินแดนใหม่",
+    "en": "You’ve proved yourself. The next realm awaits. Come, I’ll walk you and Nira to the gate."
+  },
+  {
+    "id": "ce9f2597c64fc040b4df",
+    "th": "พามาส่งถึงที่แล้ว ที่เหลือฝากดินแดนนี้ด้วย",
+    "en": "Here we are. I leave this region in your hands."
+  },
+  {
+    "id": "26ce65459acc813b62c1",
+    "th": "ของฝากจากแม่ทัพ",
+    "en": "A Gift from the General"
+  },
+  {
+    "id": "587a7ae303b3f72ce25e",
+    "th": "ของฝากจากพี่ชาย",
+    "en": "A Gift from Your Brother"
+  },
+  {
+    "id": "dc79f342654e1755ed18",
+    "th": "ทุนและชุดสำหรับดินแดนใหม่",
+    "en": "Funds and an Outfit for the New Region"
+  },
+  {
+    "id": "a0c2cb271cbcc7b90b5c",
+    "th": "บอสโซน 4 รับคำตัดสินแล้ว ทั้งสี่โซนกลับคืนสู่ความสงบ",
+    "en": "The Zone 4 boss has accepted the verdict. Peace has returned to all four zones."
+  },
+  {
+    "id": "35a2dbabaddd8c9fd247",
+    "th": "ประสาน",
+    "en": "Team"
+  },
+  {
+    "id": "e7f4c8c637e559f5d731",
+    "th": "พิพากษา",
+    "en": "Judgment"
+  },
+  {
+    "id": "0827d2011b8d992affc9",
+    "th": "ท่านเอง",
+    "en": "You"
+  },
+  {
+    "id": "b19c7252fb7a400f6337",
+    "th": "ลงทัณฑ์ด้วยมือท่านเอง",
+    "en": "Supervise the sentence yourself"
+  },
+  {
+    "id": "c434c2aad7c160149763",
+    "th": "\"คนไม่พอ ข้าลงไปคุมเอง\"",
+    "en": "\"We’re short of hands. I’ll supervise this one myself.\""
+  },
+  {
+    "id": "0247d6d0bb50641a0ef1",
+    "th": "ฟาดกระบอง",
+    "en": "Club Strike"
+  },
+  {
+    "id": "e0ec3a79aad02e8f2035",
+    "th": "โจมตีช่วย",
+    "en": "Assist Attack"
+  },
+  {
+    "id": "cb34109c7bdda42ed9c1",
+    "th": "สะกดจิต — ศัตรูหนึ่งตัวฟาดตัวเองในเทิร์นถัดไป",
+    "en": "Hypnosis · One enemy will strike itself on its next turn."
+  },
+  {
+    "id": "4dc2a2b98748964064e8",
+    "th": "โจมตีหนัก",
+    "en": "Heavy Attack"
+  },
+  {
+    "id": "090556cbe23f2e601cdd",
+    "th": "ในสนามรบ เลือกไอเท็ม → นาฬิกาย้อนเวลา กลับแผนที่แล้วเริ่มชุดการต่อสู้ใหม่จึงใช้ได้อีก",
+    "en": "In battle, choose Items → Magic Clock. Return to the map and start a new battle series to use it again."
+  },
+  {
+    "id": "4ba0ae5f181335440f83",
+    "th": "ในห้องสอบสวน กดกระจกวิเศษ · เมื่อพลังสำรองหมด จะใช้ของในกระเป๋าแทน",
+    "en": "Select Magic Mirror during questioning. Once its charges run out, you’ll use mirrors from your bag."
+  },
+  {
+    "id": "7ea2eec467e3d0bd5e16",
+    "th": "เปิดกระเป๋า กดใช้เพื่อเติมพลังสะกดจิตเมื่อปลดล็อกแล้ว",
+    "en": "Open your bag and select Use to recharge Hypnosis once you’ve unlocked it."
+  },
+  {
+    "id": "4d3d9be0374f8c23e9a2",
+    "th": "เก็บหรือซื้อแล้วเติมพลังเวททันที ใช้ผนึกน้ำแข็งในฉากต่อสู้เมื่อปลดล็อก",
+    "en": "Restores MP as soon as you collect or buy it. Use Ice Seal in battle once unlocked."
+  },
+  {
+    "id": "6dfd0e74416a56d6ae02",
+    "th": "เก็บหรือซื้อแล้วเติมพลังเวททันที กดลูกไฟในฉากต่อสู้",
+    "en": "Restores MP as soon as you collect or buy it. Select Fireball in battle."
+  },
+  {
+    "id": "293117ec881bae3a4b0b",
+    "th": "เก็บไว้ในกระเป๋า — ถ้าบารมีหมดในศึก ระบบจะใช้ให้เอง",
+    "en": "Keep this in your bag. It activates automatically if you run out of HP in battle."
+  },
+  {
+    "id": "a5ee713bcded2f4ad2f1",
+    "th": "ขนนก",
+    "en": "Feather"
+  },
+  {
+    "id": "27fad0b644f82e748aa7",
+    "th": "ที่ประตูสวรรค์ คุยกับบุญแล้วเลือกมอบดอกบัวเพื่อลดกรรม",
+    "en": "Speak to Boon at Heaven’s Gate and offer a lotus to reduce your karma."
+  },
+  {
+    "id": "4fb5616498958a25dc1a",
+    "th": "คุยกับพ่อค้านรก เลือกขายในรายการสินค้า",
+    "en": "Talk to the merchant and select Sell in the item list."
+  },
+  {
+    "id": "ea167b23ee8afd4d984a",
+    "th": "\"ของจากชายแดนมีราคาเสมอ ถ้าท่านยังกลับออกมาได้\"",
+    "en": "\"Goods from the frontier always fetch a price. If you make it back, that is.\""
+  },
+  {
+    "id": "d2e8cc936c24611a6179",
+    "th": "บารมีสูงสุด 110 · พลังเวทสูงสุด 48 · โจมตีแรงขึ้น",
+    "en": "Max HP 110 · Max MP 48 · Increased attack power"
+  },
+  {
+    "id": "149af8e69ce2a290f440",
+    "th": "เบี้ยกรรม +300 · บารมีสูงสุด 120 · พลังเวทสูงสุด 56",
+    "en": "+300 Karma coins · Max HP 120 · Max MP 56"
+  },
+  {
+    "id": "5ab32f26fecd744d4f51",
+    "th": "บารมีสูงสุด 130 · พลังเวทสูงสุด 64 · เบี้ยกรรม +500",
+    "en": "Max HP 130 · Max MP 64 · +500 Karma coins"
+  },
+  {
+    "id": "364172b281c9c0611287",
+    "th": "บารมีสูงสุด 140 · พลังเวทสูงสุด 72",
+    "en": "Max HP 140 · Max MP 72"
+  },
+  {
+    "id": "57d0b74472fd31b8243c",
+    "th": "พญายมมองมาจากบัลลังก์ \"คิวมันยาวขึ้นทุกวาระนะ เจ้าเห็นหรือเปล่า\"",
+    "en": "Lord Yama looks down from his throne. \"The queue grows longer every turn. Have you noticed?\""
+  },
+  {
+    "id": "257e4c712f0cc80f0e9a",
+    "th": "\"ข้าเตือนเจ้าไปแล้วครั้งหนึ่ง\" — ท่านพูดโดยไม่หันมามอง",
+    "en": "\"I’ve already warned you once,\" he says without turning around."
+  },
+  {
+    "id": "e1e882b1f413f96338a0",
+    "th": "\"อีกครั้งเดียว ข้าจะลงไปคุมเอง\" คราวนี้ท่านลุกจากบัลลังก์จริง ๆ",
+    "en": "\"One more time and I’ll take over.\" This time he rises from his throne."
+  },
+  {
+    "id": "1c88fc3b769c1c86d7cc",
+    "th": "สิ่งที่ต้องทำคือระบายคิว — ออกหมายส่งเข้าสถานีให้ทัน · ",
+    "en": "Clear the queue by issuing warrants promptly. "
+  },
+  {
+    "id": "38bb117ebb1a28360757",
+    "th": "สถานีเต็มก็สร้างเพิ่ม หรือขังไว้ในตะรางก่อน · ",
+    "en": "If the stations are full, build more or hold souls in the cells. "
+  },
+  {
+    "id": "c34ae80557fafcddeaed",
+    "th": "ตัดสินให้ตรงกรรมแล้วระเบียบจะไต่ขึ้นเอง",
+    "en": "Match each sentence to the deed and Order will rise."
+  },
+  {
+    "id": "9e150d50609cc69897cc",
+    "th": "พญายมมองลงมาจากบัลลังก์ครั้งหนึ่ง แล้วไม่พูดอะไร",
+    "en": "Lord Yama glances down from his throne without a word."
+  },
+  {
+    "id": "9ff7f98ba5bfe75b99e1",
+    "th": "พญายมลุกจากบัลลังก์ — \"อีกสำนวนเดียวนะ\" แล้วปล่อยลูกไฟลงมาเตือนหนึ่งลูก",
+    "en": "Lord Yama rises from his throne. \"One more case.\" He sends a warning fireball your way."
+  },
+  {
+    "id": "cd1217999128afdfd667",
+    "th": "\"ข้าดูมาสามสำนวนแล้ว\"",
+    "en": "\"I’ve watched you judge three cases now.\""
+  },
+  {
+    "id": "22ecdb09342c02ab8072",
+    "th": "พญายมยกฝ่ามือขึ้นครั้งเดียว โดยไม่ลุกจากบัลลังก์",
+    "en": "Lord Yama raises one hand without leaving his throne."
+  },
+  {
+    "id": "11be79df7d7c2873d634",
+    "th": "\"ลุกขึ้น แล้วอ่านสำนวนให้จบก่อนตัดสิน\" — ท่านลุกขึ้นได้ แต่แทบไม่เหลืออะไร",
+    "en": "\"Get up. Read the whole file before you judge.\" You manage to stand, barely."
+  },
+  {
+    "id": "2163b47ebdb792fb4796",
+    "th": "🍳 กระทะทองแดง",
+    "en": "🍳 Copper Cauldron"
+  },
+  {
+    "id": "1573a3f45e452fae9e68",
+    "th": "ยมทูตลากท่านลงไปแช่ในกระทะทองแดงต่อหน้าทุกคน — \"นี่คือสิ่งที่รอเจ้าอยู่ ถ้ายังตัดสินมั่วแบบนี้\" ",
+    "en": "The reapers drag you into the Copper Cauldron in front of everyone. \"Keep judging carelessly and this is what awaits you.\" "
+  },
+  {
+    "id": "51a374787ed5e1162d05",
+    "th": "พญายมพูดแล้วเดินกลับขึ้นบัลลังก์ บารมีท่านเหลือแทบไม่มี ไปพักที่ศาลาน้ำชาก่อนจะกลับมาคุมโซนต่อ",
+    "en": "Lord Yama returns to his throne. You have barely any HP left. Rest at the Tea Pavilion before you resume work."
+  },
+  {
+    "id": "e2831d8fabae4a7f57d8",
+    "th": "ได้รับ {reward}",
+    "en": "Received {reward}"
+  },
+  {
+    "id": "52a10c7fc827f08919f2",
+    "th": "สงกรานต์",
+    "en": "Songkran"
+  },
+  {
+    "id": "efc4fad42bba0969f84f",
+    "th": "เจ็ดวันอันตรายเพิ่งจบ วิญญาณเข้าคิวพรวดเดียวสามดวง",
+    "en": "The seven most dangerous days of Songkran are over. Three souls join the queue at once."
+  },
+  {
+    "id": "aeafe7c2bc6bee96a7cb",
+    "th": "พระธุดงค์เดินผ่าน",
+    "en": "A Wandering Monk"
+  },
+  {
+    "id": "333b3bad46cba9a1a809",
+    "th": "ยมทูตแบ่งเสบียงถวายพระธุดงค์ที่เดินผ่านมา เสียเสบียงไปฟรี ๆ 10 ห่อ",
+    "en": "The reapers give a passing monk 10 packs of supplies."
+  },
+  {
+    "id": "bc6edf382da28360b703",
+    "th": "ญาติทำบุญอุทิศ",
+    "en": "Merit from the Family"
+  },
+  {
+    "id": "84880097a663a89eaed1",
+    "th": "มีวิญญาณหนึ่งดวงในคิวได้ลดกรรมลงหนึ่งขั้น",
+    "en": "A family’s offering reduces one waiting soul’s sentence by one level."
+  },
+  {
+    "id": "1e84208df22e5cb063d8",
+    "th": "ญาติทำบุญอุทิศเมื่อวาน",
+    "en": "This soul’s family dedicated merit to them yesterday."
+  },
+  {
+    "id": "fe956609780bf4129945",
+    "th": "ยมทูตขอขึ้นค่าแรง",
+    "en": "The Reapers Ask for a Raise"
+  },
+  {
+    "id": "4f1c3a71b025e6aaf3be",
+    "th": "กำลังใจทุกคนตก 12 ถ้าไม่รีบให้พัก จะทำงานช้าลง",
+    "en": "Everyone loses 12 morale. Give the crew a break soon or they’ll slow down."
+  },
+  {
+    "id": "f96d62c92e43487f0cb5",
+    "th": "ผีตนดังแหกคุก",
+    "en": "A Famous Ghost Escapes"
+  },
+  {
+    "id": "d7f6c1bdd9139537f639",
+    "th": "มีคดีหนึ่งหลุดกลางคัน ระเบียบตก 8",
+    "en": "A soul escapes before serving the full sentence. Order drops by 8."
+  },
+  {
+    "id": "e00701e334206ec1e83f",
+    "th": "พ่อมาตรวจกะทันหัน",
+    "en": "Father’s Surprise Inspection"
+  },
+  {
+    "id": "e8f9fa9315ccd63e1ad3",
+    "th": "ถ้าระเบียบต่ำกว่า 50 ตอนนี้ จะโดนหักเบี้ยกรรม 120",
+    "en": "If Order is below 50, you lose 120 Karma coins."
+  },
+  {
+    "id": "700f54d0299ef65709aa",
+    "th": "ไปตั้งวงใหม่ทันที คราวนี้กวาดไปทั้งหมู่บ้าน",
+    "en": "They set up another ring at once. This time they swindled a whole village."
+  },
+  {
+    "id": "c109a186902fe6c63905",
+    "th": "ไปเริ่มกับอีกครอบครัวหนึ่ง โดยที่บ้านเก่ายังไม่รู้",
+    "en": "They started another family without telling the first."
+  },
+  {
+    "id": "a197703e52704fd09b75",
+    "th": "ไปลงมือซ้ำอีกครั้ง คราวนี้ไม่มีใครรอด",
+    "en": "They struck again. This time nobody survived."
+  },
+  {
+    "id": "ab5d73f7ddda8c53adec",
+    "th": "ไปปั่นต่อจนอีกบ้านหนึ่งแตกทั้งบ้าน",
+    "en": "They kept spreading rumors until another family fell apart."
+  },
+  {
+    "id": "6697c6192d9acea0d731",
+    "th": "ไปเปิดวงใหญ่กว่าเดิม มีเด็กมัธยมมานั่งด้วย",
+    "en": "They opened a bigger gambling den. Even high school students joined in."
+  },
+  {
+    "id": "621625453bc8c7acf9ef",
+    "th": "ไปทำต่อที่คลองอีกสาย คราวนี้ทั้งหมู่บ้านใช้น้ำไม่ได้",
+    "en": "They polluted another canal. A whole village lost its water supply."
+  },
+  {
+    "id": "da39f0ca2346d671bb4f",
+    "th": "กลับไปเอาเงินก้อนสุดท้ายของแม่จนหมดจริง ๆ",
+    "en": "They went back and took the last of their mother’s savings."
+  },
+  {
+    "id": "a2638cc753d197f6ea62",
+    "th": "น้ำชาร้อน",
+    "en": "Hot Tea"
+  },
+  {
+    "id": "1401858827a9560e018a",
+    "th": "ท่านจิบน้ำชาร้อนหนึ่งอึกแล้วกลับมายืนมั่นคงกว่าเดิม",
+    "en": "A sip of hot tea steadies you."
+  },
+  {
+    "id": "4e3bbf0ca1b9636f1399",
+    "th": "หีบยา",
+    "en": "Medicine Chest"
+  },
+  {
+    "id": "02fc7382cb13eb3a4fad",
+    "th": "ท่านควักเบี้ยกรรมซื้อยาจากยมทูตข้างสนาม — เขาคิดแพงมากและไม่ต่อรอง",
+    "en": "You buy medicine from a reaper at the edge of the battlefield. He charges a fortune and won’t haggle."
+  },
+  {
+    "id": "3460a2a23216443116c6",
+    "th": "ศัตรูแต่ละตัวจะโจมตีฝ่ายตัวเองในเทิร์นถัดไป",
+    "en": "Each enemy attacks its own side on its next turn."
+  },
+  {
+    "id": "ed8a1e30a99999b03bf6",
+    "th": "น้ำมนต์เย็นฉ่ำไหลลงคอ — พลังเวทฟื้นขึ้นมา",
+    "en": "Cool holy water restores your MP."
+  },
+  {
+    "id": "42f81db19a22bde05fda",
+    "th": "น้ำแข็งซัดศัตรูทุกคน เลือดลดคนละ 30 และหยุดนิ่งตลอดหนึ่งรอบเต็ม",
+    "en": "Ice hits every enemy for 30 damage and freezes them for one full round."
+  },
+  {
+    "id": "946178f44b069d3f1b9b",
+    "th": "\"ข้าให้โอกาสเจ้ามาพอแล้ว\"",
+    "en": "\"I’ve given you enough chances.\""
+  },
+  {
+    "id": "1205de6766a986a6d176",
+    "th": "\"ลุกขึ้นสิ ข้าเพิ่งเริ่ม\" — แต่ท่านลุกไม่ไหวแล้ว",
+    "en": "\"Get up. I’m only getting started.\" You can’t get back on your feet."
+  },
+  {
+    "id": "76e4f3eae261dc6c5285",
+    "th": "ท่านฟาดเข้าเต็มแรง พญายมไม่ขยับแม้แต่นิ้วเดียว",
+    "en": "You strike with all your might. Lord Yama doesn’t move a finger."
+  },
+  {
+    "id": "327137be5f414dbec733",
+    "th": "ลูกไฟของท่านดับลงกลางอากาศก่อนถึงตัวท่าน",
+    "en": "Your fireball fizzles out before it reaches him."
+  },
+  {
+    "id": "ffad680e9291ce7819b5",
+    "th": "ท่านล้วงหาของในย่าม แล้วนึกขึ้นได้ว่าของทุกชิ้นในย่ามนี้ท่านก็ได้มาจากท่านผู้นั้น",
+    "en": "You reach into your bag and remember who gave you everything in it."
+  },
+  {
+    "id": "8ff519363d3475c00a4c",
+    "th": "เลือกเป้าหมายในกระเป๋าหรือในศึก",
+    "en": "Choose who to use it on in your bag or during battle."
+  },
+  {
+    "id": "06825ae3aec3e1c47bf2",
+    "th": "\"{i}ขอพูดอะไรสักอย่างได้ไหม{p}ท่าน\"",
+    "en": "\"May I say something, Your Honor?\""
+  },
+  {
+    "id": "a13b602449cb28065ba3",
+    "th": "ซาโตริ: เรื่องนี้เขายังไม่ได้อนุญาตให้ใครรู้ · กรรมท่าน +6",
+    "en": "Satori: They never gave me permission to share this. · Your karma +6"
+  },
+  {
+    "id": "da0bb81b12a1e664eedc",
+    "th": "{i}ยอมรับเรื่องนี้{p}",
+    "en": "I admit it."
+  },
+  {
+    "id": "0f31e5a34603a3bc3946",
+    "th": "บุญข้อนี้ไม่นับ ทำเครื่องหมาย (ไม่นับ) ไว้ในสำนวนแล้ว วาระที่สมควรได้รับจะไม่ถูกลดลงเพราะมันอีก",
+    "en": "This claim is marked “Not counted” in the case file. It won’t shorten the sentence."
+  },
+  {
+    "id": "3b96ce55cd822cdda33c",
+    "th": "คำตัดสินนี้ไม่มีดาวสักดวง",
+    "en": "This verdict earned no stars."
+  },
+  {
+    "id": "84f92ff98a6ec162ea71",
+    "th": "ไม่มีของ / No stock",
+    "en": "No stock"
+  },
+  {
+    "id": "ef829ae91b29d9b4130a",
+    "th": "เฉพาะยมบาท / Yama only",
+    "en": "Yama only"
+  },
+  {
+    "id": "3097353f1de677130fdd",
+    "th": "ใช้ไม่ได้ / Unavailable",
+    "en": "Unavailable"
+  },
+  {
+    "id": "c0ed79e9efa47aca99ee",
+    "th": "เต็มแล้ว / Full",
+    "en": "Full"
+  },
+  {
+    "id": "2b155d5e274825910f7a",
+    "th": "🔥 พลังบ้าคลั่งปกคลุมยมบาทน้อย — การโจมตี 3 ครั้งถัดไปแรงขึ้น",
+    "en": "🔥 Rage surges through Little Yama. His next three attacks deal more damage."
+  },
+  {
+    "id": "55e9802ff7182e282c63",
+    "th": "🌀 สะกดจิตศัตรูทุกคน — ในเทิร์นถัดไปของแต่ละตัวจะหันไปโจมตีฝ่ายตัวเอง",
+    "en": "🌀 All enemies are hypnotized. Each will attack its own side on its next turn."
+  },
+  {
+    "id": "bced2e9b8da6bae4bdd3",
+    "th": "พี่ใหญ่ใช้ดาบเพลิงจนยมบาทน้อยบาดเจ็บ — ยมบาทน้อยรวบพลังไฟแล้วพุ่งชน",
+    "en": "The elder brother’s flaming sword wounds Little Yama. He gathers the flames and charges."
+  },
+  {
+    "id": "cbdcef21475afb279602",
+    "th": "พี่ใหญ่ใช้ดาบเพลิงจนยมบาทน้อยบาดเจ็บ ก่อนใช้จรวดเพลิงพลิกกลับมาชนะ",
+    "en": "Wounded by his brother’s flaming sword, Little Yama turns the fight around with a fiery charge."
+  },
+  {
+    "id": "aaf4c4386582cfca8fa3",
+    "th": "นิรารับท่าไม้ตายแทน ยมบาทน้อยปลุกพลัง Rage และพุ่งโจมตีจนชนะ",
+    "en": "Nira takes the ultimate hit for Little Yama. He unleashes Rage and charges to victory."
+  },
+  {
+    "id": "141eed93c9dee837fb6e",
+    "th": "น้ำแข็งผนึกศัตรูทุกคน หยุดสวนกลับ 1 รอบ",
+    "en": "Ice seals all enemies and stops counterattacks for one round."
+  },
+  {
+    "id": "7daf064cd8b91a286c47",
+    "th": "ศัตรูถูกสะกดจิตและหันไปโจมตีกันเอง",
+    "en": "The hypnotized enemies turn on each other."
+  },
+  {
+    "id": "6463f1cc75cb296b5ac2",
+    "th": "ศัตรูถูกสะกดจิต ฟาดเข้ากับตัวเอง",
+    "en": "The hypnotized enemy strikes itself."
+  },
+  {
+    "id": "81ffa0704841fdd16541",
+    "th": "ทีมถอยมาตั้งหลัก — ไม่เสียความคืบหน้าของภารกิจ กลับไปคุยเพื่อสู้ใหม่ได้",
+    "en": "The team regroups. Your quest progress is safe. Talk again to retry the fight."
+  },
+  {
+    "id": "24a6be9021627a637de2",
+    "th": "ทีมถอยกลับเข้าประตู — ชายแดนยังไม่แตก แต่บารมีท่านหาย 8",
+    "en": "The team retreats through the gate. The frontier holds, but you lose 8 HP."
+  },
+  {
+    "id": "ea656a0bcc8fda0ebccb",
+    "th": "ยมบาทน้อยช่วยหัวหน้าทั้งสี่สาขาให้หลุดจากการควบคุม แล้วชนะบอสสุดท้าย นิราปิดแฟ้มคดีเล่มสุดท้ายลง ยมบาทน้อยปกครองทั้ง 4 โซนด้วยความสงบสุข",
+    "en": "Little Yama frees all four rulers and defeats the final boss. Nira closes the last case file. Little Yama rules all four zones in peace."
+  },
+  {
+    "id": "af743302ead941a03a67",
+    "th": "กด “เปิดศาล” เพื่อรับวิญญาณ รอเรือส่งวิญญาณมาถึง แล้วกด “พิจารณาคดี” เพื่อเข้าสู่หน้าสอบสวน ก่อนสอบสวนครั้งแรก ให้เดินขึ้นไปสร้างกระทะทองแดงด้านบน เพื่อให้มีสถานที่รับวิญญาณหลังออกหมาย",
+    "en": "Select “Open Court” and wait for the ferry to deliver a soul. Select “Judge Case” to enter questioning. Before your first hearing, walk north and build the Copper Cauldron so the soul has somewhere to go once you issue a warrant."
+  },
+  {
+    "id": "60afed3c5f3321d814f7",
+    "th": "ขาว",
+    "en": "White"
+  },
+  {
+    "id": "8dbbe9ce5913a3da1ff3",
+    "th": "ส้ม",
+    "en": "Orange"
+  },
+  {
+    "id": "9ea7fbe3b85ca22f8934",
+    "th": "เทา",
+    "en": "Gray"
+  },
+  {
+    "id": "7e5329a54c24197d5fbd",
+    "th": "ต้องมีตะเกียงวิเศษก่อน / Obtain the magic lamp first",
+    "en": "Obtain the magic lamp first"
+  },
+  {
+    "id": "ea6f4fa205d61397b067",
+    "th": "ตะเกียงเลเวลสูงสุด / Lamp fully upgraded",
+    "en": "Lamp fully upgraded"
+  },
+  {
+    "id": "4cb1fc09394f097fc9a2",
+    "th": "ฝึกผ่านที่หอแห่งนี้แล้ว / Tower cleared",
+    "en": "Tower cleared"
+  },
+  {
+    "id": "a91bad09680c36f38821",
+    "th": "ทัณฑบดี",
+    "en": "Chief Warden"
+  },
+  {
+    "id": "6dabf7afa53d1f6ddb44",
+    "th": "พ่อค้า",
+    "en": "Merchant"
+  },
+  {
+    "id": "2b68ba7d1ef57b308f3a",
+    "th": "กลับมาที่สาขา",
+    "en": "Returning to the branch"
+  },
+  {
+    "id": "903218c2981e59cad792",
+    "th": "เปิดสาขาใหม่",
+    "en": "Opening a new branch"
+  },
+  {
+    "id": "0034256a5cca9008aa04",
+    "th": "สิ่งที่ควรรู้",
+    "en": "What to know"
+  },
+  {
+    "id": "7f5e0acd4fae65b6abb4",
+    "th": "ที่ไหน / Where",
+    "en": "Where"
+  },
+  {
+    "id": "0176700ceb745ae036f8",
+    "th": "ใครคุม / Keeper",
+    "en": "Keeper"
+  },
+  {
+    "id": "34dfcfe8019e61929891",
+    "th": "ระดับทัณฑ์ / Intensity",
+    "en": "Intensity"
+  },
+  {
+    "id": "15cf0247093c40ca9488",
+    "th": "ในกระเป๋า",
+    "en": "In your bag"
+  },
+  {
+    "id": "0645f3c59ec469807954",
+    "th": "ในคลังเสบียง",
+    "en": "In storage"
+  },
+  {
+    "id": "78e83e48189fd4978f1a",
+    "th": "ข้าวปั้น / Rice Ball",
+    "en": "Rice Ball"
+  },
+  {
+    "id": "af7a9b6898357696ffbe",
+    "th": "ฟันดาบ / Sword slash",
+    "en": "Sword Slash"
+  },
+  {
+    "id": "8ecacaaca8a08aa859aa",
+    "th": "โจมตี / Attack",
+    "en": "Attack"
+  },
+  {
+    "id": "c08db956b1050e350546",
+    "th": "ไอเท็ม / Items",
+    "en": "Items"
+  },
+  {
+    "id": "1cceae3d19ba379e60ad",
+    "th": "ป้องกัน / Defend",
+    "en": "Defend"
+  },
+  {
+    "id": "fbbb5494b381790fad2f",
+    "th": "พ่อ",
+    "en": "Father"
+  },
+  {
+    "id": "6f8a0047cc5a9a61d60c",
+    "th": "ท่าพิเศษ / Special",
+    "en": "Special"
+  },
+  {
+    "id": "25b0729f3c9f6f95697b",
+    "th": "ถ้ำ",
+    "en": "Cave"
+  },
+  {
+    "id": "29b7df97dbc8d3ad02af",
+    "th": "ทางเข้าเส้นทางชายแดน",
+    "en": "Frontier entrance"
+  },
+  {
+    "id": "1efe5f36a7c490d1e7f4",
+    "th": "รับสำนวนแรก",
+    "en": "Take your first case"
+  },
+  {
+    "id": "c5e59666cc1fb450956b",
+    "th": "ออกไปแผนที่",
+    "en": "Return to the map"
+  },
+  {
+    "id": "f4b1b2a30114f6265a49",
+    "th": "สาขาที่ทิ้งไว้ถูกเก็บไว้ให้ ย้ายกลับมาเมื่อไหร่ก็ยังอยู่",
+    "en": "Your other branches stay as you left them. You can return at any time."
+  },
+  {
+    "id": "bb145c4660306c87d988",
+    "th": "เริ่มงาน",
+    "en": "Begin work"
+  },
+  {
+    "id": "e73b8e8633d01a89ae3b",
+    "th": "เปิดสาขาใหม่ให้ท่านแล้ว",
+    "en": "A new branch is open"
+  },
+  {
+    "id": "2d115f917e7fa31cc985",
+    "th": "ครั้งแรกเดินออกชายแดนไปเอง จากนั้นนั่งเรือลุงแจวที่ท่าเรือไปกลับได้",
+    "en": "Walk through the frontier on your first visit. After that, take Lung Chaew’s boat."
+  },
+  {
+    "id": "3c5058f63a70fba55cf3",
+    "th": "ครั้งหน้าไม่มีเตือนแล้ว พ่อจะลงมาเอง",
+    "en": "That was your last warning. Next time, Father will come down here himself."
+  },
+  {
+    "id": "92b9f158f136f4b7275e",
+    "th": "ตรวจการ — ผ่าน",
+    "en": "Inspection passed"
+  },
+  {
+    "id": "79d0a56d58945a4cb84d",
+    "th": "ตรวจการ — ไม่ผ่าน",
+    "en": "Inspection failed"
+  },
+  {
+    "id": "2b92e28e9c18bdf96b27",
+    "th": "พิพากษา — ส่งลงทัณฑ์",
+    "en": "Verdict · Carry out the sentence"
+  },
+  {
+    "id": "1163618e371ce56f45c8",
+    "th": "พักคดี",
+    "en": "Suspend the case"
+  },
+  {
+    "id": "d8f8ddf193dfdbbbe2e2",
+    "th": "ขังตะรางไว้ก่อน",
+    "en": "Hold in the cells"
+  },
+  {
+    "id": "940b170a029967c50413",
+    "th": "เทวดาผู้คุม",
+    "en": "Deva Warden"
+  },
+  {
+    "id": "6129b2846a7f98c1d2d1",
+    "th": "หัวหน้าสาขาบูรพา",
+    "en": "Ruler of the East"
+  },
+  {
+    "id": "7ef0995cb671cf963515",
+    "th": "หัวหน้าสาขาปัจฉิม",
+    "en": "Ruler of the West"
+  },
+  {
+    "id": "ef5f08e6ff3368014872",
+    "th": "หัวหน้านรกเครือข่าย",
+    "en": "Ruler of Cyberhell"
+  },
+  {
+    "id": "7fa2845dc119224e603a",
+    "th": "จอมข้อมูลไซเบอร์",
+    "en": "Cyber Data Lord"
+  },
+  {
+    "id": "3047f3bead62d141a070",
+    "th": "เครือข่ายข้อมูล · ความทรงจำ · อาชญากรรมดิจิทัล",
+    "en": "Data networks · Memories · Digital crime"
+  },
+  {
+    "id": "370377b8740fef649a2d",
+    "th": "หัวหน้าโซน 4 · ผู้ดูแลบัลลังก์ไซเบอร์",
+    "en": "Zone 4 Ruler · Keeper of the Cyber Throne"
+  },
+  {
+    "id": "459051616b3b7435964c",
+    "th": "ไปทีละโซน",
+    "en": "One Zone at a Time"
+  },
+  {
+    "id": "36d8705cad7b52bf488a",
+    "th": "เริ่มสู้ AI Scammer Robot",
+    "en": "Battle begins against AI Scammer Robot"
+  },
+  {
+    "id": "9117055a1556586e91f0",
+    "th": "เลือดเหลือครึ่ง AI Scammer Robot",
+    "en": "AI Scammer Robot at half HP"
+  },
+  {
+    "id": "bfbd4610460c3e9a33e4",
+    "th": "นิรา เลือดเหลือครึ่ง",
+    "en": "Nira at half HP"
+  },
+  {
+    "id": "0c3fd22d17918805e08d",
+    "th": "WATSON-03 เลือดเหลือครึ่ง",
+    "en": "WATSON-03 at half HP"
+  },
+  {
+    "id": "9a2fa77cb1122de2f5d8",
+    "th": "เริ่มสู้ ลูแปง",
+    "en": "Battle begins against Lupin"
+  },
+  {
+    "id": "05df416415dbf8ba116a",
+    "th": "เลือดเหลือครึ่ง ลูแปง",
+    "en": "Lupin at half HP"
+  },
+  {
+    "id": "d80b0b801dd813325cde",
+    "th": "HOME-67 เลือดเหลือครึ่ง",
+    "en": "HOME-67 at half HP"
+  },
+  {
+    "id": "8db0e336da53462e2f73",
+    "th": "คนงาน: \"ไม่เป็นไรครับ ผมไม่รีบ\"",
+    "en": "Worker: \"It’s all right. I’m in no hurry.\""
+  },
+  {
+    "id": "d2bce73a439f674d02a6",
+    "th": "แสงม่วง",
+    "en": "Violet light"
+  },
+  {
+    "id": "2d036cc00da4f151af3e",
+    "th": "ฝึกที่หอนี้ผ่านไปแล้ว",
+    "en": "You have already cleared this tower."
+  },
+  {
+    "id": "24ee14d97ba87f31f445",
+    "th": "หัวหน้าจะตรวจและลงโทษท่านด้วยตนเอง",
+    "en": "The ruler will review your work and punish you in person."
+  },
+  {
+    "id": "dc3933a367e0c4b2188c",
+    "th": "เส้นสายข้อมูลไหลแทนแม่น้ำ วิญญาณทุกดวงทิ้งร่องรอยไว้ แม้สิ่งที่ลบบนโลกไปแล้วก็ยังถูกบันทึกอยู่ที่นี่",
+    "en": "Streams of data flow in place of rivers. Every soul leaves a trace. Even what was erased on Earth is recorded here."
+  }
+]

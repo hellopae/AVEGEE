@@ -1,3 +1,5 @@
+import {prepareAtlas} from './battle-scan.js';
+import {decodedArt} from './decoded-art.js';
 import { tx } from './story-en.js';
 // The traveling party is explicit: ordinary border patrols retain their selected team.
 // Retain the export name for existing Nira animation callers; expeditions also include the guide.
@@ -59,33 +61,46 @@ export function stripNeighbourLeaks(data, width, height, cols = 4, rows = 4, thr
   }
   return erased;
 }
-const sheetCache = new Map();
+const sheetCache = new Map(), readySheets = new Map();
+export {loadSheet as warmNiraCombat};
 function loadSheet(zone) {
   const source = niraCombatSheet(zone);
-  if (!sheetCache.has(source)) sheetCache.set(source,new Promise(resolve => {
-    const image = new Image();
-    image.onload = () => {
-      if (!image.naturalWidth || image.naturalWidth % 4 || image.naturalHeight % 4) return resolve(null);
+  if (!sheetCache.has(source)) {
+    const ready = niraSheetIsV2(zone) ? prepareAtlas(source) : Promise.resolve(null);
+    sheetCache.set(source,ready.then(frames => {
+      if (!frames) return loadLocalSheet(zone,source);
+      const {source:image,blob,width,height}=frames;
+      return {source:image,reference:URL.createObjectURL(blob),width,height};
+    }).then(frames => {
+      if (frames) readySheets.set(source,frames);
+      return frames;
+    }));
+  }
+  return sheetCache.get(source);
+}
+function loadLocalSheet(zone,source) {
+  return new Promise(resolve => {
+    decodedArt(source).then(image => {
+      const width = image.naturalWidth || image.width, height = image.naturalHeight || image.height;
+      if (!width || width % 4 || height % 4) return resolve(null);
       // Runtime frame extraction keeps the formation's alpha measurement and
       // portrait sizing working with the same single-frame <img> contract.
       const canvas = document.createElement('canvas');
-      canvas.width = image.naturalWidth / 4; canvas.height = image.naturalHeight / 4;
+      canvas.width = width / 4; canvas.height = height / 4;
       const ctx = canvas.getContext('2d');
       // O2 I: drop the neighbour-cell leaks (see stripNeighbourLeaks) from an in-memory copy; unreadable canvas = use the sheet as is.
       let source = image;
       if (!niraSheetIsV2(zone)) try {
-        const whole = document.createElement('canvas'); whole.width = image.naturalWidth; whole.height = image.naturalHeight;
-        const wctx = whole.getContext('2d'); wctx.drawImage(image,0,0);
+        const whole = document.createElement('canvas'); whole.width = width; whole.height = height;
+        const wctx = whole.getContext('2d',{willReadFrequently:true}); wctx.drawImage(image,0,0);
         const pixels = wctx.getImageData(0,0,whole.width,whole.height);
         if (!niraSheetIsV2(zone) && stripNeighbourLeaks(pixels.data,whole.width,whole.height)) { wctx.putImageData(pixels,0,0); source = whole; }
       } catch {}
       // A stable idle cell supplies the formation's alpha box even during a wide cast.
       ctx.drawImage(source,0,0,canvas.width,canvas.height,0,0,canvas.width,canvas.height);
       canvas.toBlob(blob => resolve(blob && { source, reference:URL.createObjectURL(blob), width:canvas.width, height:canvas.height }));
-    };
-    image.onerror = () => resolve(null); image.src = source;
-  }));
-  return sheetCache.get(source);
+    }).catch(() => resolve(null));
+  });
 }
 
 /** holdUntil (optional) = () => epoch ms before which the hurt row must not start (a full-screen cutscene card is covering the arena). */
@@ -97,7 +112,8 @@ export function mountNiraCombatSprite(stage, zone, battle, phase, refit, holdUnt
   const hurt = phase === 'foe' && (hurtIds.has('nira')||hurtIds.has('global:nira')||(battle.dmg?.crew>0&&battle.dmg?.hitActor?.k==='nira'));
   const pose = niraActing ? battle.helper.pose || 'attack' : hurt ? 'hurt' : 'idle';
   const start = poseAt, reduced = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-  loadSheet(zone).then(frames => {
+  const cached = readySheets.get(niraCombatSheet(zone));
+  function mount(frames) {
     if (!frames || !image.isConnected) return;
     // O2/P9: facing. v2 sheets are drawn facing RIGHT, toward the enemies, in every row, so every pose opts out of the squad's ally mirror
     // (.face-native). A v1 sheet only had attack/heal facing right; its idle and hurt rows look LEFT, so they keep the ally mirror.
@@ -111,7 +127,9 @@ export function mountNiraCombatSprite(stage, zone, battle, phase, refit, holdUnt
     if (!niraPoseFacesRight(zone,pose)) canvas.style.transform = 'scaleX(-1)';
     image.after(canvas);
     const ctx = canvas.getContext('2d');
-    image.addEventListener('load',() => refit?.(),{once:true});
+    // A resident sheet installs before the initial formation measurement.
+    // Only a late swap needs a second fit after its reference loads.
+    if (!cached) image.addEventListener('load',() => refit?.(),{once:true});
     image.src = frames.reference;
     image.style.visibility = 'hidden';
     let previous = -1;
@@ -130,7 +148,9 @@ export function mountNiraCombatSprite(stage, zone, battle, phase, refit, holdUnt
       if (!reduced || waiting) setTimeout(tick, waiting ? Math.min(150, hold-now) : 150 - (now-(hold || start)) % 150);
     };
     tick();
-  });
+  }
+  if (cached) mount(cached);
+  else loadSheet(zone).then(mount);
 }
 
 export function playNiraHealingCutscene(dialog, zone, fallback, duration = 1300, onDone = null, decodedImage = undefined) {

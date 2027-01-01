@@ -396,7 +396,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Deva Warden"
   },
   {
     "id": "33a7692ea45a1b561f7b",
@@ -443,7 +444,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Ruler of the East"
   },
   {
     "id": "7ef0995cb671cf963515",
@@ -458,7 +460,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Ruler of the West"
   },
   {
     "id": "ef5f08e6ff3368014872",
@@ -473,7 +476,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Ruler of Cyberhell"
   },
   {
     "id": "7fa2845dc119224e603a",
@@ -488,7 +492,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Cyber Data Lord"
   },
   {
     "id": "0a464854ce650418a872",
@@ -519,7 +524,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Data networks · Memories · Digital crime"
   },
   {
     "id": "659d29dff72de3eb3199",
@@ -678,7 +684,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Streams of data flow in place of rivers. Every soul leaves a trace. Even what was erased on Earth is recorded here."
   },
   {
     "id": "9816364bfddbe5c8dba2",
@@ -725,7 +732,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Zone 4 Ruler · Keeper of the Cyber Throne"
   },
   {
     "id": "22e580ba74316fa1bfe0",
@@ -932,7 +940,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "One Zone at a Time"
   },
   {
     "id": "594ecc6bf62a8b711f16",
@@ -1411,7 +1420,7 @@
     "template": false,
     "variables": [],
     "status": "has_en",
-    "en": "Nira: \"This signal counts in the order of the zones, sir: one, two, three, four. But those counted this time were only the frontier demons. I fear this was only a trial run.\"\nYama: \"A trial on people I have already beaten. So who will he try next?\"\nNira: \"Those who decide for all four branches, sir. I would rather not say the name.\""
+    "en": "Nira: \"Sir, the signal counts the zones in order. One, two, three, four. This time it counted only the frontier demons. I’m afraid that was a trial run.\"\nYama: \"He tested it on people I’ve already defeated. Who’s next?\"\nNira: \"The ones who pass judgment for all four branches, sir. I’d rather not say their names.\""
   },
   {
     "id": "cab552c56c87fb1dd1a5",
@@ -1443,7 +1452,7 @@
     "template": false,
     "variables": [],
     "status": "has_en",
-    "en": "Trojan-9: \"I will keep guarding this back door. This time I will close it from the inside myself. If that hand reaches out again, I will tell you first.\"\nYama: \"Thank you. Then let us go, Nira.\""
+    "en": "Trojan-9: \"I’ll guard this back door. This time I’ll seal it from the inside. If that hand reaches out again, you’ll be the first to know.\"\nYama: \"Thank you. Let’s go, Nira.\""
   },
   {
     "id": "03e2ea6da8113206d2b1",
@@ -1474,7 +1483,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Sysop: \"My father is Taan, the warden in Suvarnabhumi. We haven’t spoken in ten years. He forges shackles by hand. I ban accounts with a tap. We do things differently, but neither of us can undo what we’ve done.\""
   },
   {
     "id": "aae402ce796477e965e0",
@@ -1489,7 +1499,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Sysop: \"I followed up on every order I ever issued. It filled a whole notebook. Would you take it to Father? He struggles with the words. Perhaps you could read it to him.\""
   },
   {
     "id": "59bfa920b2905d560e74",
@@ -1504,7 +1515,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Taan: \"What’s that boy of mine got to say that takes so many pages? I’m no good at wrestling with words… All right, read it to me. I can’t sit through it. I’ll stand.\""
   },
   {
     "id": "2cfbc79ce156cf1bbd18",
@@ -1519,7 +1531,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "**[Read the whole book]** → When you finish the book, Taan says, \"He saw it through with every last one of them. Thirty years I’ve been forging shackles, and I’ve never once gone to see how anyone fared after they got out.\""
   },
   {
     "id": "e1580ff1433774ad59ea",
@@ -1534,7 +1547,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "**[Read only the last page]** → After hearing the last page, Taan says, \"‘Dad, you don’t have to read the whole thing.’ …That boy knows me well.\""
   },
   {
     "id": "601ecfad5c2c29a798e5",
@@ -1549,7 +1563,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Taan: \"Take him this little hammer handle. I made it for him when he was small. Tell him a heavy hand only teaches people to hate you. Stay to see how they turn out, though, and maybe the lesson will stick.\""
   },
   {
     "id": "08c3435d37298a6ba47d",
@@ -1564,7 +1579,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Sysop: \"I can see the marks of Father’s hand on the handle. It’s been so long since I saw those hands. Thank you for taking him my notebook and bringing this back.\""
   },
   {
     "id": "f0018cf4be80fe6b859a",
@@ -1627,7 +1643,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Turbo: \"My twin brother Plerng lives in Suvarnabhumi. He was born three minutes before me, so I always have to beat him. But when it comes to apologizing to the people we hurt, we’re both just as slow.\""
   },
   {
     "id": "f402276f5a52c90e5c8e",
@@ -1642,7 +1659,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Turbo: \"Would you give him this sheet? All I managed to write was ‘I can’t bring myself to write an apology.’\""
   },
   {
     "id": "96b9ad2118906b07a2c4",
@@ -1657,7 +1675,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Plerng: \"I’ve started eighteen letters of apology to the owner of the row house. I haven’t finished one. My twin got it all into one line. He’s got me beat. Will you take a look? Which one should I actually send?\""
   },
   {
     "id": "2d542bfa9b0e257462b2",
@@ -1672,7 +1691,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "**[The shortest letter, just one line]** → Plerng takes your advice and sends the one-line letter. \"One line is enough? …I bet my twin Turbo would’ve written it that way too.\""
   },
   {
     "id": "3b31eaef38b6c9c167ab",
@@ -1687,7 +1707,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "**[The longest letter, still unfinished]** → Plerng sends the longest draft, unfinished as it is. \"You can send it before it’s done? …I’ll give that a try.\""
   },
   {
     "id": "3b52439ca728d3416038",
@@ -1702,7 +1723,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Turbo: \"Plerng probably slipped a joke in at the end, just like I would. Right? …Only this time, I meant every word. Thanks for passing it on.\""
   },
   {
     "id": "349212db9505fb53639c",
@@ -1765,7 +1787,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Cipher: \"My big brother Kan lives in Suvarnabhumi. The quiet one with round glasses. I’ve sent out so many warnings, and nobody reads to the end. This report is for him. So is the last line, if he gets that far.\""
   },
   {
     "id": "5314b7cbc960a80d6d5b",
@@ -1780,7 +1803,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Kan: \"Every page of this report puts events in perfect order. By my rule, that makes it a lie. But I know my little brother. He rehearses every word because he’s afraid of getting it wrong. I know what that’s like.\""
   },
   {
     "id": "30f4f17d55f5e15571e4",
@@ -1795,7 +1819,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "**[Have him read the last line in front of you]** → Kan reads the last line aloud. \"‘I practiced writing this line twelve times, Kan. Thank you for teaching me to read to the very end.’ …I never told him that my rule about perfect order once led me astray.\""
   },
   {
     "id": "dec19ebaf7e24e76f736",
@@ -1810,7 +1835,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "**[Let him read it alone]** → Kan takes the report aside. \"I’ll read it on my own… You don’t need to see my face when I do.\""
   },
   {
     "id": "c7390f51a804a0acd204",
@@ -1825,7 +1851,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Kan writes his brother a single line in reply. \"A story told in perfect order isn’t always a lie.\""
   },
   {
     "id": "b9c3a768d2ce3960b7dd",
@@ -1840,7 +1867,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Cipher: \"I’m keeping that line he wrote back. I don’t have to practice reading it anymore.\""
   },
   {
     "id": "3c882a60a445205fa07a",
@@ -1903,7 +1931,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Darknet: \"Dam in Suvarnabhumi is my big brother. I kept a ledger of every gigabyte I sold from the charity’s data archive. I bet he kept track of every sack too. We’ve never compared our books. Would you take him mine?\""
   },
   {
     "id": "e65f676ce82e55eb700b",
@@ -1918,7 +1947,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Dam: \"I did write down every sack. That ledger keeps me up at night. I’ve checked it against my brother’s. Our shortfalls match line for line, even though we were counting different things.\""
   },
   {
     "id": "503ef051f9427b1d8287",
@@ -1933,7 +1963,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "**[Have Dam write “Let’s keep counting together” at the end]** → Dam writes at the end of his brother’s ledger. \"There… Just one line. Why does it weigh so much?\""
   },
   {
     "id": "2eef0408696d3a724ba3",
@@ -1948,7 +1979,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "**[Have Dam return the ledger without writing in it]** → Dam hands the ledger back without writing in it. \"I can’t write it yet… Please tell him I read it.\""
   },
   {
     "id": "33eb0d43f779038ceb4a",
@@ -1963,7 +1995,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "(Write) Darknet: \"‘Let’s keep counting together.’ …I won’t be counting alone anymore.\""
   },
   {
     "id": "122109ff2fb27bebce47",
@@ -1978,7 +2011,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "(Leave blank) Darknet: \"He didn’t write anything, but there’s an inky fingerprint on the last page. I know he read it.\""
   },
   {
     "id": "4c2c74c19a6175469b6c",
@@ -2041,7 +2075,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "WATSON-03: \"Little Yama, sir. I have one outstanding query. I have assumed gate duty, but my instructions do not specify what a guard should do when no one passes through. Kumphan in Suvarnabhumi stood watch before I did. Would you ask him for me?\""
   },
   {
     "id": "d400318e98082f2caa2c",
@@ -2056,7 +2091,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Kumphan: \"That tin fellow sent you to ask me? …I’m nobody’s teacher. Ahem. Tell him you keep watch even if nobody comes. They never give you advance notice. Take him this red cloth too. I’ve had it since before you were born. On quiet nights he’ll know there’s someone else standing watch.\""
   },
   {
     "id": "42549a6af22d760ca1cf",
@@ -2071,7 +2107,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "**[Have him tie the cloth around his arm]** → WATSON-03: \"I have tied it around my arm beside the recording panel. It obscures one line of text. After due consideration, I have decided to leave it there. Please inform Kumphan that I received both the cloth and his answer.\""
   },
   {
     "id": "d65a5293c21f8687f08e",
@@ -2086,7 +2123,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "**[Have him tie the cloth to the gate]** → WATSON-03: \"I have tied it to the gate. Anyone passing through will know this gate has a guard. And if no one passes through, I will see it myself.\""
   },
   {
     "id": "18a297d241e5f1de9864",
@@ -2346,7 +2384,7 @@
     "template": false,
     "variables": [],
     "status": "has_en",
-    "en": "The four lords are free. Yama and his ready team step into the deciding battle with the Inspector of Zone 4, Archon-Zero."
+    "en": "The four lords are free. Yama and his team face Archon-Zero, the Inspector of Zone 4, in one final battle."
   },
   {
     "id": "7fc0b43f9bf6e403a00a",
@@ -2394,7 +2432,7 @@
     "template": false,
     "variables": [],
     "status": "has_en",
-    "en": "The great boss has fallen and everyone is free. But he must still answer for his own karma at the dais of judgment."
+    "en": "Archon-Zero has fallen. Everyone is free, but he must still answer for his deeds at the judgment dais."
   },
   {
     "id": "20cce67fbe44e768f616",
@@ -2442,7 +2480,7 @@
     "template": false,
     "variables": [],
     "status": "has_en",
-    "en": "Yama governs all four zones in peace, with Nira, his father and the lords of Zones 2 to 4 watching over them at his side."
+    "en": "Peace returns to all four zones. Yama rules with Nira, his father and the other three lords at his side."
   },
   {
     "id": "a1cbdd511dfb6d11710c",
@@ -9969,7 +10007,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Battle begins against AI Scammer Robot"
   },
   {
     "id": "9117055a1556586e91f0",
@@ -9984,7 +10023,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "AI Scammer Robot at half HP"
   },
   {
     "id": "b1c3cf5961fe797826ea",
@@ -10015,7 +10055,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Nira at half HP"
   },
   {
     "id": "0c3fd22d17918805e08d",
@@ -10030,7 +10071,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "WATSON-03 at half HP"
   },
   {
     "id": "c945709df9c5fd7ac810",
@@ -10173,7 +10215,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Battle begins against Lupin"
   },
   {
     "id": "05df416415dbf8ba116a",
@@ -10188,7 +10231,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Lupin at half HP"
   },
   {
     "id": "d80b0b801dd813325cde",
@@ -10203,7 +10247,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "HOME-67 at half HP"
   },
   {
     "id": "1830af213cfa9678702a",
@@ -10334,7 +10379,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Worker: \"It’s all right. I’m in no hurry.\""
   },
   {
     "id": "fbe7a48e9ca333bf70d1",
@@ -11164,7 +11210,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Violet light"
   },
   {
     "id": "cbeeb4963f0af7a22cdf",

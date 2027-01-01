@@ -38,12 +38,19 @@ const mod = (n, d) => ((n % d) + d) % d;
 // ------------------------------------------------------------------------------------------------ silhouettes
 const SW = 256, SH = 128;
 const vhash = (x, y, s) => frac(Math.sin(x * 12.9898 + y * 78.233 + s * 37.719) * 43758.5453);
-function vnoise(x, y, s) {
+// fbm samples the same four grid corners thousands of times per silhouette.
+// The largest octave spans 0..38.7. Cache its 40x40 lattice during this bake.
+function noiseGrid(seed) {
+  const grid = new Float64Array(40*40);
+  for (let y=0; y<40; y++) for (let x=0; x<40; x++) grid[y*40+x] = vhash(x,y,seed);
+  return grid;
+}
+function vnoise(x, y, grid) {
   const x0 = Math.floor(x), y0 = Math.floor(y), fx = x - x0, fy = y - y0, u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy);
-  const a = vhash(x0, y0, s), b = vhash(x0 + 1, y0, s), c = vhash(x0, y0 + 1, s), d = vhash(x0 + 1, y0 + 1, s);
+  const i = y0*40+x0, a = grid[i], b = grid[i+1], c = grid[i+40], d = grid[i+41];
   return (a * (1 - u) + b * u) * (1 - v) + (c * (1 - u) + d * u) * v;
 }
-const fbm = (x, y, s) => vnoise(x, y, s) * .55 + vnoise(x * 2.1, y * 2.1, s + 3) * .3 + vnoise(x * 4.3, y * 4.3, s + 7) * .15;
+const fbm = (x, y, s) => vnoise(x, y, s[0]) * .55 + vnoise(x * 2.1, y * 2.1, s[1]) * .3 + vnoise(x * 4.3, y * 4.3, s[2]) * .15;
 /** The lobes of one silhouette: [cx, cy, rx, ry] in 0..1 of the sprite.  Zone style + variant decide the shape. */
 function lobes(zone, variant) {
   const h = k => hash(variant * 97.3 + k * 13.7 + (zone === 'asia' ? 1 : zone === 'west' ? 2 : 3) * 331), out = [];
@@ -62,11 +69,15 @@ function lobes(zone, variant) {
 /** Alpha field (0..1) and thickness of one silhouette at SW x SH, with a ragged noisy edge. */
 function field(zone, variant) {
   const L = lobes(zone, variant), a = new Float32Array(SW * SH), seed = variant * 5 + (zone === 'asia' ? 1 : zone === 'west' ? 2 : 3) * 11;
+  const grids = [seed,seed+3,seed+7].map(noiseGrid);
   const edge = zone === 'cyberhell' ? .5 : zone === 'asia' ? .18 : .3;
   for (let y = 0; y < SH; y++) for (let x = 0; x < SW; x++) {
     const u = x / SW, v = y / SH; let f = 0;
-    for (const [cx, cy, rx, ry] of L) { const d = Math.hypot((u - cx) / rx, (v - cy) / ry); if (d < 1.4) f = Math.max(f, 1 - d * d * .5 - .0); }
-    f += (fbm(u * 9, v * 9, seed) - .5) * edge;
+    for (let j=0; j<L.length; j++) {
+      const l=L[j], dx=(u-l[0])/l[2], dy=(v-l[1])/l[3], d2=dx*dx+dy*dy;
+      if (d2 < 1.96) f = Math.max(f, 1 - d2*.5);
+    }
+    f += (fbm(u * 9, v * 9, grids) - .5) * edge;
     if (zone === 'west') f *= smooth(.98, .74, v);                         // flat base
     const border = Math.min(smooth(.02, .2, u), smooth(.98, .8, u), smooth(.02, .18, v), smooth(.98, .82, v));   // never touches the sprite edge: no hard rectangle
     a[y * SW + x] = Math.min(1, Math.max(0, smooth(.06, .62, f))) * border;
@@ -75,9 +86,18 @@ function field(zone, variant) {
 }
 const NV = 3;   // silhouettes per zone (each also baked mirrored)
 const mk = () => { const c = document.createElement('canvas'); c.width = SW; c.height = SH; return c; };
-function bake(zone, variant, kind, flip) {
+// Mirrored copies and shadows use the same immutable alpha as the lit cloud.
+const fields = new Map();
+function bake(zone, variant, kind, original) {
   const c = mk(), g = c.getContext('2d'); if (!g || typeof g.createImageData !== 'function') return null;
-  const a = field(zone, variant), im = g.createImageData(SW, SH), fx = ZONE_CLOUD_FX[zone];
+  c.aspect = SW / SH;
+  if (original) {
+    g.translate(SW, 0); g.scale(-1, 1); g.drawImage(original, 0, 0);
+    return c;
+  }
+  const key = zone + '|' + variant;
+  if (!fields.has(key)) fields.set(key,field(zone,variant));
+  const a = fields.get(key), im = g.createImageData(SW, SH), fx = ZONE_CLOUD_FX[zone];
   for (let y = 0; y < SH; y++) for (let x = 0; x < SW; x++) {
     const i = y * SW + x, o = i * 4, al = a[i];
     if (kind === 'shadow') { im.data[o + 3] = Math.round(al * 255); continue; }
@@ -97,9 +117,7 @@ function bake(zone, variant, kind, flip) {
     }
     g.restore();
   }
-  let out = c;
-  if (flip) { const f = mk(), fg = f.getContext('2d'); fg.translate(SW, 0); fg.scale(-1, 1); fg.drawImage(c, 0, 0); out = f; }
-  out.aspect = SW / SH; return out;
+  return c;
 }
 // sprites are baked one per call (a frame each), never all at once: ~32k px of field per silhouette
 const baked = {};
@@ -111,7 +129,7 @@ function sprites(zone, kind) {
   if (typeof document === 'undefined') return false;
   if (!b) b = baked[key] = { state: 'building', list: [], n: 0 };
   try {
-    const v = b.n >> 1, flip = !!(b.n & 1), s = bake(zone, v, kind, flip);
+    const v = b.n >> 1, flip = !!(b.n & 1), s = bake(zone, v, kind, flip ? b.list[b.n-1] : null);
     if (!s) { b.state = 'failed'; return false; }
     b.list.push(s); b.n++;
     if (b.n >= NV * 2) b.state = 'ready';

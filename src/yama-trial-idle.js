@@ -6,6 +6,8 @@
 // Any failure = the painting simply stays (still). Reduced motion = the painting stays (still).
 import { yamaAnimationSrc, yamaAnimationStyle, animationFrame } from './yama-animation.js?v=20261015-live-v1';
 import { BOOK_LABELS, mirrorBookLabel } from './yama-book-label.js';
+import {forgePose,drawForge,warmForge,forgeFrame} from './yama-forge.js';
+import {yamaFit} from './yama-fit.js';
 
 // FB2-v1: the four atlas poses are four separate drawings (crown/horns/robe redrawn each time, head and robe sit 1-4 px apart),
 // so the old cycle 0 -> 1 -> 2 -> 3 -> 0 popped drawing-to-drawing four times per cycle and read as a stutter on every blink.
@@ -193,8 +195,8 @@ export async function buildIdleFrames(style, painting) {
   const keep = async (key, source, sx, sy, at, into = urls) => {
     const c = document.createElement('canvas'); c.width = outW; c.height = outH;
     c.getContext('2d').drawImage(source, sx, sy, FRAME_W, FRAME_H, dx + at.dx, dy + at.dy, FRAME_W, FRAME_H);
-    // the drawn poses are encoded on the spot: toBlob waits for idle time (~140 ms a frame here) and the chin pose was not ready at 5 s
-    const url = into === urls ? await toUrl(c) : c.toDataURL('image/png'); if (!url) return false; into[key] = url;
+    // Encode drawn poses asynchronously as a batch so the sheet is ready together.
+    const url = await toUrl(c); if (!url) return false; into[key] = url;
     try { const im = new Image(); im.src = url; await im.decode(); held.push(im); } catch { /* decoding early is only a smoothness aid */ }   // no blank frame on the first swap
     return true;
   };
@@ -206,9 +208,34 @@ export async function buildIdleFrames(style, painting) {
   for (const [name, file] of Object.entries(TRIAL_POSE_FILES)) load(file.replace('{style}', style)).then(async sheet => {
     if (!sheet) return;
     const got = {}, readable = readableSheet(style, sheet);
-    for (let f = 0; f < COLS; f++) if (!await keep(name + f, readable, f * FRAME_W, 0, { dx:0, dy:0 }, got)) return;
+    const complete = await Promise.all(Array.from({length:COLS}, (_,f) =>
+      keep(name + f, readable, f * FRAME_W, 0, { dx:0, dy:0 }, got)));
+    if (!complete.every(Boolean)) return;
     Object.assign(urls, got);
   }).catch(() => {});
+  // Match the painting's registration and keep the cover readable after the CSS mirror.
+  const fit=yamaFit(style).book[0];
+  for (const name of ['nod',...Object.keys(POSE_STEPS)]) {
+    const pending=warmForge(style,name);
+    if(!pending)continue;
+    pending.then(async()=>{
+      const meta=forgePose(style,name,'down',0)?.meta;
+      if(!meta)return;
+      const got={};
+      let ms=0;
+      for(const span of meta.durations){
+        const pose=forgePose(style,name,'down',ms);
+        if(!pose)return;
+        const cell=canvasOf(FRAME_W,FRAME_H);
+        const ctx=cell.getContext('2d',{willReadFrequently:true});
+        drawForge(ctx,pose,fit.footX,fit.footY,fit.height);
+        if(BOOK_LABELS[style])turnLabel(ctx,BOOK_LABELS[style].frame,0);
+        if(!await keep(pose.frame,cell,0,0,{dx:0,dy:0},got))return;
+        ms+=span;
+      }
+      urls[name+'Forge']={meta,frames:got};
+    }).catch(()=>{});
+  }
   return urls;
 }
 
@@ -247,7 +274,15 @@ function tick() {
     const thinking = Object.keys(POSE_WAITS).find(name => key.startsWith(name));
     if (thinking && played[thinking]?.idle !== idleSince) played[thinking] = { at:now, idle:idleSince };
     dozing = now - idleSince >= DOZE_AFTER_MS;
-    if (img.dataset.yamaIdleFrame !== key) { img.src = urls[key] || urls.pose0; img.dataset.yamaIdleFrame = key; }
+    const gesture=thinking || (key.startsWith('open')?'nod':key.startsWith('thumbsUp')?'thumbsUp':key.startsWith('doze')?'doze':null);
+    let picture=urls[key] || urls.pose0;
+    const forge=gesture && urls[gesture+'Forge'];
+    if(forge && !(act?.pose==='wake'&&now-act.at<WAKE_MS)){
+      const elapsed=thinking ? now-idleSince-POSE_WAITS[thinking] : gesture==='doze' ? (now-idleSince-DOZE_AFTER_MS)%DOZE_CYCLE_MS : now-(act?.at??now);
+      picture=forge.frames[forgeFrame(forge.meta,elapsed)] || picture;
+    }
+    if(img.src!==picture)img.src=picture;
+    img.dataset.yamaIdleFrame=key;
   }
   if (live.size) timer = setTimeout(tick, 70);
 }

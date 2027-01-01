@@ -11,9 +11,19 @@ function cel(g,img,[sx,sy,w,h],x,y,k,pivot=w/2,base=h){
   if(img.naturalWidth)g.drawImage(img,sx,sy,w,h,x-pivot*k,y-base*k,w*k,h*k);
 }
 
-export function trainee(zone,actor){
+// The instructions are visible before the timer starts. Decode only the
+// chosen trainee or rope team and let the panel own those same sheets.
+export function prepareDrillCast(key,zone,actor,outfit){
+  const cast=key==='lan'?trainee(zone,actor,outfit):key==='lokan'?ropeCast(zone,outfit):null;
+  if(cast) for(const image of new Set(Object.values(cast))) {
+    image?.decode?.().catch(()=>{}); // the panel can still draw after a late load
+  }
+  return cast;
+}
+
+export function trainee(zone,actor,outfit){
   const role=actor?.k||actor||'yama';
-  const home=actor?.homeZone;
+  const home=role==='yama' && zones.includes(outfit) ? outfit : actor?.homeZone;
   const z=Math.max(0,zones.indexOf(home && home!=='global'?home:zone));
   const i=Math.max(0,roles.indexOf(role));
   if(!z&&!i)return {lift:sheet('lan-yama-lift'),carry:sheet('lan-yama-carry')};
@@ -44,14 +54,19 @@ export function drawTrainee(g,a,x,y,height,{lift,stride=0,steps=0,carry=false}){
   cel(g,a.image,box,x,y,k);
 }
 
-export function ropeCast(zone){
-  const z=Math.max(0,zones.indexOf(zone));
-  if(!z)return {holders:sheet('lokan-rope-cast'),hero:sheet('lokan-yama-jump')};
-  const id='rope'+z;
-  if(z===2)return {z,hero:sheet('west-yama-v2'),holders:sheet('rope2-v2'),poses:frames.rope2};
-  const hero=sheet(id+'-v2');
-  return {z,hero,extra:sheet('jump-v2'),holders:z===3?sheet('tech-v2'):hero,
-    poses:frames[z===3?'tech':id],jump:frames[id][2]};
+export function ropeCast(zone,outfit){
+  // Keep the local rope team and their grip positions when Yama changes clothes.
+  const team=Math.max(0,zones.indexOf(zone));
+  const z=zones.includes(outfit)?zones.indexOf(outfit):team;
+  const holderId=['lokan-rope-cast','rope1-v2','rope2-v2','tech-v2'][team];
+  const heroId=['lokan-yama-jump','rope1-v2','west-yama-v2','rope3-v2'][z];
+  const holders=sheet(holderId),hero=holderId===heroId?holders:sheet(heroId);
+  const cast={z,hero,holders,poses:[null,frames.rope1,frames.rope2,frames.tech][team]};
+  if(z===1||z===3){
+    cast.extra=sheet('jump-v2');
+    cast.jump=frames['rope'+z][2];
+  }
+  return cast;
 }
 
 const originalGrips=[[[194,150.5],[207,124],[205.5,79]],[[66,151.5],[51,129],[54,74]]];
@@ -60,7 +75,7 @@ export function swingFrame(angle){
 }
 export function drawHolder(g,cast,side,x,y,height,angle){
   const frame=swingFrame(angle);
-  if(!cast.z){
+  if(!cast.poses){
     const k=height/188;
     cel(g,cast.holders,[side*512,frame*220,256,220],x,y,k,128,210);
     const [dx,dy]=originalGrips[side][frame];

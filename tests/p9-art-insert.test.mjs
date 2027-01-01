@@ -39,7 +39,7 @@ test('P9 Nira: v2 faces right in every pose so nothing is mirrored by the squad;
 });
 
 test('P9 cache-bust: nira-combat.js retains -p9 and includes TV5',()=>{
-  assert.match(html,/"\.\/src\/nira-combat\.js": "\.\/src\/nira-combat\.js\?v=[^"]*-p9-tv5r1a"/);
+  assert.match(html,/"\.\/src\/nira-combat\.js": "\.\/src\/nira-combat\.js\?v=[^"]*-p9-tv5r1a(?:-|")/);
 });
 
 // output of: python3 -I scripts/measure-worker-fit.py <zone>   (row mean alpha height px; v1 standing height of the same zone)

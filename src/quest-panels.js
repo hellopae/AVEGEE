@@ -107,9 +107,11 @@ export function questLine(q,raw){
  const text=tx(line);
  if(text!==line||!q.kin)return text;
  for(const branch of q.dialogue.flat()){
-   if(!branch.startsWith('**[')||!branch.endsWith('→ '+raw))continue;
+   // questDialogue removes choice labels, including the parenthesized replies.
+   const label=/^(?:\*\*\[.*?\]\*\*\s*→|\([^)]+\))\s*/;
+   if(!label.test(branch)||branch.replace(label,'')!==raw)continue;
    const reply=tx(branch);
-   if(reply!==branch)return reply.replace(/^\*\*\[.*?\]\*\*\s*→\s*/,'');
+   if(reply!==branch)return reply.replace(label,'');
  }
  return line;
 }

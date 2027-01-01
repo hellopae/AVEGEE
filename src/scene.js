@@ -1,3 +1,5 @@
+import {drawBellChime,drawBellReach} from './yama-bell.js';
+import {forgePose,drawForge,forgeSide} from './yama-forge.js';
 import {awaitingWorkerHandoff} from './worker-meal-motion.js';
 import {isTalkBoxOpen} from './talk-box.js';   // TK3b: no speech bubbles over the crew while the talk box is open
 import {mapChat, teamFace} from './talk.js';   // TF1 (O2): the chat on the map - who looks at whom
@@ -28,7 +30,8 @@ import { drawTownTerrain, townTerrainImage } from './town-terrain.js?v=k1d';
 import { drawTownFlow } from './town-flow.js?v=n4';
 import { drawTownFluidFx, townFluidFxClock } from './town-fluid-fx.js?v=v5fx';
 import { boatLane, boatPatrolTarget, stepBoat, boatWake } from './ferry-geometry.js';   // E2: the closed-court boat drifts to and fro, with a wake
-import { HARBOUR_BELLS } from './boatman.js';
+import { HARBOUR_BELLS, BELL_SCALE, BELL_CONTACT_MS } from './boatman.js';
+import { mapFrameDpr } from './graphics-setting.js';
 import { mapDprCap } from './graphics-setting.js';   // GFX-1110
 import { addGroundSpriteLayers } from './town-ground-sprites.js';
 import { addBridgeRailFrontLayers, setRailHero } from './town-bridge-rail-front.js';
@@ -119,9 +122,9 @@ export function mapViewport(width, height, bw, bh, camera) {
 /** Resize only when viewport or DPR changes, never once per animation frame. */
 // Backing-store density of the map canvas comes from the Graphics setting (High = 2, Performance = 1.5); ?mapdpr=1..2 in the URL still wins (see graphics-setting.js).
 // Measured on an Intel UHD 630 at a 1792x958 window: DPR 2 = 6.9 MP per full-screen pass, 1.5 = 3.9 MP.
-export function prepareMapCanvas(ctx) {
+export function prepareMapCanvas(ctx, t) {
   const cv = ctx.canvas, view = mapViews.get(cv);
-  const dpr = Math.min(mapDprCap(), globalThis.devicePixelRatio || 1);
+  const dpr = mapFrameDpr(cv, t, Math.min(mapDprCap(), globalThis.devicePixelRatio || 1));
   const width = view ? Math.max(1, Math.round(view.width * dpr)) : SCENE.w;
   const height = view ? Math.max(1, Math.round(view.height * dpr)) : SCENE.h;
   if (cv.width !== width) cv.width = width;
@@ -140,9 +143,14 @@ export function prepareMapCanvas(ctx) {
  *  resampling every frame costs ~4x frame time at DPR 2. Resample each (image, source rect, device size)
  *  once with 'high' quality, then blit the cached canvas ~1:1. Only plain scale/translate draws qualify. */
 const SPRITE_CACHE_MAX = 900;
-let spriteCache = new WeakMap(), spriteCacheCount = 0;
-// T1c: every downscaled sprite is a canvas - all blank after a GPU loss
-registerGpuLossReset('scene-sprite-cache', () => { spriteCache = new WeakMap(); spriteCacheCount = 0; });
+const SPRITE_PIXELS_MAX = 12 * 1024 * 1024;
+let spriteCache = new WeakMap(), spritePixels = 0;
+// Keep only the small copies, never strong references to source images.
+// Evict cold entries individually so a new zone cannot invalidate every pose.
+const recentSprites = new Map();
+registerGpuLossReset('scene-sprite-cache', () => {
+  spriteCache = new WeakMap(); recentSprites.clear(); spritePixels = 0;
+});
 export const spriteCacheStats = { built: 0, hits: 0 };
 function installSpriteCache(ctx) {
   const raw = ctx.drawImage;
@@ -159,6 +167,13 @@ function installSpriteCache(ctx) {
     if (!decoded) return raw.call(this, im, ...a);
     let sx = 0, sy = 0, sw = im.naturalWidth || im.width, sh = im.naturalHeight || im.height, dx, dy, dw, dh;
     if (a.length === 4) [dx, dy, dw, dh] = a; else [sx, sy, sw, sh, dx, dy, dw, dh] = a;
+    // Reject off-screen sprites before allocating a downsampled copy. Shadows
+    // and filters can extend beyond the image rectangle, so keep those draws.
+    const x = dx*m.a+m.e, y = dy*m.d+m.f, right = x+dw*m.a, bottom = y+dh*m.d;
+    if ((Math.max(x,right)<-2 || Math.min(x,right)>this.canvas.width+2 ||
+         Math.max(y,bottom)<-2 || Math.min(y,bottom)>this.canvas.height+2) &&
+        this.globalCompositeOperation==='source-over' && this.shadowColor==='rgba(0, 0, 0, 0)' &&
+        (!this.filter || this.filter==='none')) return;
     const pw = Math.abs(dw * m.a), ph = Math.abs(dh * m.d);
     if (pw < 1 || ph < 1 || !(im instanceof HTMLImageElement || im.__sprite) || (sw <= pw * 1.4 && sh <= ph * 1.4)) return plain(this, im, a);
     const qw = Math.ceil(pw / 2) * 2, qh = Math.ceil(ph / 2) * 2, key = `${sx},${sy},${sw},${sh},${qw},${qh}`;
@@ -166,13 +181,26 @@ function installSpriteCache(ctx) {
     if (!per) { per = new Map(); spriteCache.set(im, per); }
     let c = per.get(key);
     if (!c) {
-      if (spriteCacheCount >= SPRITE_CACHE_MAX) { spriteCache = new WeakMap(); spriteCacheCount = 0; per = new Map(); spriteCache.set(im, per); }
+      if (qw * qh > SPRITE_PIXELS_MAX) return plain(this, im, a);
+      while (recentSprites.size >= SPRITE_CACHE_MAX || spritePixels + qw * qh > SPRITE_PIXELS_MAX) {
+        const old = recentSprites.keys().next().value;
+        const entry = recentSprites.get(old);
+        entry.per.delete(entry.key);
+        recentSprites.delete(old);
+        spritePixels -= entry.pixels;
+      }
       c = document.createElement('canvas'); c.width = qw; c.height = qh;
       const g2 = c.getContext('2d');
       g2.imageSmoothingEnabled = true; g2.imageSmoothingQuality = 'high';
       g2.drawImage(im, sx, sy, sw, sh, 0, 0, qw, qh);
-      per.set(key, c); spriteCacheCount++; spriteCacheStats.built++;
-    } else spriteCacheStats.hits++;
+      per.set(key, c); spriteCacheStats.built++;
+      recentSprites.set(c, {per,key,pixels:qw*qh});
+      spritePixels += qw*qh;
+    } else {
+      const entry = recentSprites.get(c);
+      recentSprites.delete(c); recentSprites.set(c, entry);
+      spriteCacheStats.hits++;
+    }
     return plain(this, c, [0, 0, qw, qh, dx, dy, dw, dh]);
   };
 }
@@ -336,7 +364,7 @@ export function drawMapMob(ctx, m, key, h, t, zone, reduced) {
 }
 
 export function render(ctx, g, t, hover, sel, cameraView = null) {
-  prepareMapCanvas(ctx);
+  prepareMapCanvas(ctx, t);
   setMapCharScale(g.zone);
 
   // ฉากใหม่ของโซนมาก่อนภาพในโฟลเดอร์รุ่นเก่า
@@ -513,18 +541,16 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
     if(!g.mapTravel)projection.watch(g.player.x,g.player.y,HERO_H,t);   // R1: trees over Yama fade when they are drawn
   }
   const bell=town && g.harbourBellAvailable?.() ? HARBOUR_BELLS[g.zone] : null;
+  const ringing = bell && g.bellCall?.elapsed != null;
+  const sinceStrike = ringing ? g.bellCall.elapsed - BELL_CONTACT_MS : Infinity;
+  const swing = !reduced && sinceStrike >= 0 && sinceStrike < 900
+    ? Math.sin(sinceStrike/72) * .27 * (1 - sinceStrike/900) : 0;
   if (bell) at(bell.y, () => {
     const post = img(`bell-post-${g.zone}`), chime = img(`bell-${g.zone}`);
-    const scale = .1193, left = bell.x - 256*scale, top = bell.y - 768*scale;
+    const scale = BELL_SCALE, left = bell.x - 256*scale, top = bell.y - 768*scale;
     if (post) ctx.drawImage(post,left,top,512*scale,768*scale);
     if (!chime) return;
-    const elapsed = (g.harbourBellAt || 0) > 0 ? performance.now() - g.harbourBellAt : Infinity;
-    const swing = !reduced && elapsed < 900 ? Math.sin(elapsed/72) * .27 * (1 - elapsed/900) : 0;
-    ctx.save();
-    ctx.translate(left + bell.hook[0]*scale,top + bell.hook[1]*scale);
-    ctx.rotate(swing);
-    ctx.drawImage(chime,-128*scale,0,256*scale,256*scale);
-    ctx.restore();
+    drawBellChime(ctx,chime,bell,swing,ringing ? g.player : null,sinceStrike,reduced);
   });
   if(town&&g.zone==='th'){
     const lamp=img('town-prop-lamp-gold');
@@ -1055,13 +1081,41 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
   // ตัวละครอื่นกับอาคารยังเรียงตามพิกัด y กันเองเหมือนเดิม
   const paintHero=(c,shadow=true)=>{
     if(shadow)light?.underHero?.(c,P.x,P.y,HERO_H);
+    if (ringing) {
+      heroDirection = 'right';
+      const reach = Math.max(0,Math.min(1,g.bellCall.elapsed/BELL_CONTACT_MS,(720-sinceStrike)/260));
+      const blend = reach*reach*(3-2*reach);
+      drawBellReach(c,P,bell,sinceStrike,swing,reduced,blend,g.outfit || g.zone);
+      c.save();
+      c.translate(P.x,P.y); c.rotate(reduced ? 0 : .045*blend); c.translate(-P.x,-P.y);
+      // Frame zero leaves the far hand free. The live arm above follows the
+      // clapper every repaint, including between the recorded pull poses.
+      const book = blend>0 && forgePose(g.outfit||g.zone,'ring','right',0);
+      if (book) {
+        if (shadow) drawContactShadow(c,P.x,P.y,HERO_H);
+        drawForge(c,book,P.x,P.y,HERO_H);
+      } else drawHeroWalk(c,P.x,P.y,HERO_H,0,1,heroDirection,false,t,shadow);
+      c.restore();
+      return;
+    }
     const swinging = g.swingUntil && Date.now() < g.swingUntil;
     const walking = t < heroMovingUntil;
-    if (!swinging && drawHeroWalk(c, P.x, P.y, HERO_H, walking ? heroWalkDistance : 0, P.face, heroDirection,undefined,undefined,shadow)) return;
+    if (swinging && !reduced) {
+      const pose=forgePose(g.outfit||g.zone,'slash',forgeSide(P.face),580-(g.swingUntil-Date.now()),g.weapons?.equipped);
+      if (pose) {
+        if(shadow)drawContactShadow(c,P.x,P.y,HERO_H);
+        drawForge(c,pose,P.x,P.y,HERO_H);
+        return;
+      }
+    }
+    const gait=walking && P.tx!=null && !reduced?'run':walking;
+    if (!swinging && drawHeroWalk(c, P.x, P.y, HERO_H, walking ? heroWalkDistance : 0, P.face, heroDirection,gait,undefined,shadow)) return;
     drawStandee(c, swinging ? poseOr('hero-yama-atk', 'hero-yama') : 'hero-yama',
                 P.x, P.y, HERO_H, t, '👑', P.face, walking && !swinging,null,shadow);
   };
-  if(!g.mapTravel && !onStage)at(isTownZone(g.zone) ? depth(P.x,P.y) : Infinity, () => {
+  // The pier is in front of the roots. Keep the raised hand and cord visible.
+  if (ringing && !g.mapTravel && !onStage) at(Infinity, () => paintHero(ctx));
+  else if(!g.mapTravel && !onStage)at(isTownZone(g.zone) ? depth(P.x,P.y) : Infinity, () => {
     if (light && !cyberLit && actorInView(P.x,P.y,HERO_H)) clipActor(P.x,P.y,HERO_H,paintHero);
     else shade(P.x, P.y, HERO_H, paintHero);
   });
@@ -1081,7 +1135,7 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
   // before the occlusion hint and the late UI.
   if (light) at(Infinity, () => light.finish(HERO_H));
   if(projection&&!g.mapTravel&&!onStage&&actorInView(P.x,P.y,HERO_H))at(Infinity,()=>{
-    const alpha=projection.silhouette(P.x,P.y,HERO_H,t);
+    const alpha=ringing ? 0 : projection.silhouette(P.x,P.y,HERO_H,t);
     if(alpha){
       ctx.save();ctx.globalAlpha=alpha;
       light?.underSilhouette(P.x,P.y,HERO_H);

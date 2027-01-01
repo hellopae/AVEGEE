@@ -125,7 +125,8 @@ dialog.hudwrap[open]:has([data-room=krajok] #mg-ov.station-scene:not([hidden])){
 [data-room=sawan] .station-scene .tr-hold.ready{box-shadow:0 0 16px #fff2b4;border-color:white}
 [data-room=sawan] .station-scene .tr-hold[aria-disabled=true]{opacity:.65}
 
-.station-scene:has(.lan-carry-canvas) .mg-stage{position:static;justify-content:flex-end;padding-bottom:clamp(14px,9vh,100px)}
+.station-scene:has(.lan-carry-canvas) .mg-stage{position:static;justify-content:space-between;padding-bottom:clamp(12px,4vh,48px)}
+.station-scene:has(.lan-carry-canvas) .mg-stage>p{margin:0 auto auto}
 .station-scene:has(.lan-carry-canvas) :is(.mg-head,.mg-stage>p,.training-action){z-index:1}
 #mg-ov.station-scene .mg-stage canvas.lan-carry-canvas{
   position:absolute;inset:0;pointer-events:none;

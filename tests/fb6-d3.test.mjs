@@ -101,10 +101,21 @@ for(const zone of zones){
     let seated=false,stood=false;room.meditate(()=>seated=true);await Promise.resolve();
     for(let i=0;i<70&&!seated;i++)room.tick(100);
     assert.ok(seated);
+    let restY,seatY;
     for(const pose of [0,6,11]){
       calls.length=0;room.breathPose(pose);room.tick(16);
-      const hero=calls.findIndex(([src])=>src?.includes('meditate-sd'));
-      assert.ok(hero>=0);assert.equal(calls[hero][1],pose*1500/12);
+      const hero=calls.findIndex(([src])=>src?.includes(zone==='th'?'meditate-sd':'pray-'+zone+'.webp'));
+      assert.ok(hero>=0);
+      if(zone==='th')assert.equal(calls[hero][1],pose*1500/12);
+      else {
+        const top=calls[hero],base=calls[hero+1];
+        assert.equal(base[0],top[0]);
+        assert.equal(top[1],0);assert.equal(top[3],1500);
+        assert.equal(base[2],top[4]);
+        assert.ok(Math.abs(top[6]+top[8]-base[6])<1e-6,'the robe stays joined');
+        if(pose===0){restY=top[6];seatY=base[6]}
+        else {assert.ok(top[6]<restY);assert.equal(base[6],seatY)}
+      }
       if(zone==='th'){
         const pavilion=calls.findIndex(([src])=>src?.includes('sawan-pavilion'));
         assert.ok(pavilion>=0&&pavilion<hero);
@@ -120,7 +131,7 @@ test('RV2b saved drill rewards use the battle banner, icon, totals and return bu
   const g={zone:'th',hpMax:100,hp:100,mpMax:64,mp:64,inventory:{},save:()=>true};
   LAMP.ensureMagic(g).lamp.owned=true;
   const render=runInNewContext(ui.slice(ui.indexOf('function drillResultHtml('),ui.indexOf('function openStation(k,'))+';drillResultHtml',
-    {...mastery,g,LAMP,esc:s=>s,getLang:()=> 'th',itemImg:()=>'<img src="img/item-food.webp">'});
+    {...mastery,g,LAMP,tx:s=>s,traineeName:()=>'Yama',esc:s=>s,getLang:()=> 'th',itemImg:()=>'<img src="img/item-food.webp">'});
   for(const [k,amount,detail] of [['sawan','+3','67 MP'],['lan','+5','105'],['lokan','+5%','Lv 2'],['krajok','Lv 1','ตะเกียงวิเศษ'],['sawan','×1','ห่อเสบียง']]){
     const receipt=mastery.saveDrillWin(g,k),state=JSON.stringify(g),html=render(k,receipt,true);
     assert.ok(html.includes('reward-banner')&&html.includes('reward-actions'));
@@ -155,11 +166,12 @@ test('RV2b station host pays once, ignores duplicate results and returns to the 
   for(const k of ['sawan','lan','lokan','krajok']){
     const g={zone:'th',stations:[{}],inventory:{},mp:64,mpMax:64,hp:100,hpMax:100,save:()=>true};
     LAMP.ensureMagic(g).lamp.owned=true;
-    const back={focus(){}},head={prepend(){}},stage={append(b){this.start=b;},querySelector:key=>key==='.drill-start'?stage:back};   // FB11 KJ1: the start button stands inside the start page's frame
+    const back={focus(){},remove(){}},head={prepend(){}},stage={append(b){this.start=b;},querySelector:key=>key==='.drill-start'?stage:back};   // FB11 KJ1: the start button stands inside the start page's frame
     const ov={classList:{add(){},remove(){}},style:{setProperty(){},removeProperty(){}},
       querySelector:key=>key==='.mg-stage'?stage:key==='.mg-head'?head:{}};
     let end,locked,seated;
     const context={...mastery,g,k,LAMP,tx:s=>s,txName:s=>s,esc:s=>s,getLang:()=> 'th',t:s=>s,sfx(){},mine:()=>true,
+      prepareDrillCast:()=>null,strengthPicker:()=>()=>null,traineeName:()=>"Yama",
       drills:{[k]:{tip:'',name:k}},document:{baseURI:'https://example.test/',createElement:()=>({})},
       stationHere:()=>g.stations[0],dlg:{querySelector:()=>ov},R:{lock:v=>locked=v,meditate:f=>seated=f,standFromMeditation:f=>f()},
       URL,stBg:()=>'',mgOpen:false,panels(){},lightMirrorRoom(){},mirrorCharge:null,heroFace(){},artUrl(){},mountDrillLight:()=>null,
@@ -167,7 +179,7 @@ test('RV2b station host pays once, ignores duplicate results and returns to the 
     runInNewContext(definitions+';openStationDrill()',context);
     seated?.();stage.start.onclick();end({completed:true});end({completed:true});
     assert.match(stage.innerHTML,/reward-row/);assert.equal(g.inventory.food,undefined);
-    assert.equal(k==='krajok'?LAMP.lampSlotCount(g):mastery.drillRank(g,k),1);
+    assert.equal(k==='krajok'?LAMP.lampSlotCount(g):k==='lan'?mastery.strengthRank(g,null):mastery.drillRank(g,k),1);
     assert.ok(locked);back.onclick();assert.ok(!locked&&ov.hidden&&!context.mgOpen);
   }
 });

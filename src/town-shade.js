@@ -10,6 +10,7 @@
 // Relation to town-lighting.js (Codex): that file grades the painted ground and owns emissive lava + torch glow.
 // This file never re-grades anything; it only multiplies a dark, soft shadow on top of the graded ground, and the
 // torch pillars it lights are casters here too (their sprite comes from the same resolver the scenery draws with).
+import {townSample} from './town-startup.js';
 import { stationBox } from './art.js';
 import { TOWN_PROP_SITES, TOWN_HOUSE_SITES, TOWN_DAIS, TOWN_SIZE, onTownLayoutChange, townPaintFloorAt as townFloorAt } from './town-layout.js?v=k1d';
 import { floorGrid, shadowBox } from './tree-shadow-clip.js';
@@ -36,26 +37,49 @@ function silhouette(art, level) {          // level: 'tight' (~192 px) | 'soft' 
   const sc = (level === 'soft' ? 40 : 192) / Math.max(aw, ah);
   const c = document.createElement('canvas');
   c.width = Math.max(2, Math.ceil(aw * sc)); c.height = Math.max(2, Math.ceil(ah * sc));
-  const p = c.getContext('2d'); p.imageSmoothingEnabled = true; p.imageSmoothingQuality = 'high';
-  p.drawImage(art, 0, 0, c.width, c.height);
+  // A canvas chooses its backing on the first getContext call. The contour
+  // and field passes read pixels, so avoid blocking on a GPU round trip.
+  const p = c.getContext('2d', { willReadFrequently:true }); p.imageSmoothingEnabled = true; p.imageSmoothingQuality = 'high';
+  p.drawImage(townSample(art,192), 0, 0, c.width, c.height);
   p.globalCompositeOperation = 'source-in'; p.fillStyle = 'rgb(255,255,255)'; p.fillRect(0, 0, c.width, c.height);
   per[level] = c; return c;
 }
 // Painted sprites carry transparent margins, so the anchor point (x,y) can sit well below the visible base
 // (the rock floated ~30 units above its anchor). Shadow and contact shade must follow the VISIBLE base.
 const baseCache = new WeakMap();
+const BASE_SIZE = 96;
+// Read all newly loaded feet in one pass per batch. Reading even a tiny
+// canvas back after each draw can require a separate GPU sync per sprite.
+function measureBases(images) {
+  const N = BASE_SIZE, batch = 16;
+  if (!images.length) return;
+  const c = document.createElement('canvas');
+  c.width = N; c.height = N*Math.min(batch,images.length);
+  const p = c.getContext('2d',{willReadFrequently:true});
+  for (let start=0; start<images.length; start+=batch) {
+    const count = Math.min(batch,images.length-start);
+    p.clearRect(0,0,c.width,c.height);
+    for(let i=0;i<count;i++) p.drawImage(townSample(images[start+i],N),0,i*N,N,N);
+    let pixels;
+    try { pixels=p.getImageData(0,0,N,N*count).data; } catch { return; }
+    for(let i=0;i<count;i++) {
+      const base = measureBase(pixels.subarray(i*N*N*4,(i+1)*N*N*4),N);
+      if(base)baseCache.set(images[start+i],base);
+    }
+  }
+}
 export function baseOf(art) {
-  let r = baseCache.get(art); if (r) return r;
-  const N = 96, c = document.createElement('canvas'); c.width = c.height = N;
-  const p = c.getContext('2d', { willReadFrequently:true }); p.drawImage(art, 0, 0, N, N);
-  let d; try { d = p.getImageData(0, 0, N, N).data; } catch { return { b:1, cx:.5, wf:.5 }; }
+  if(!baseCache.has(art))measureBases([art]);
+  return baseCache.get(art) || { b:1, cx:.5, wf:.5 };
+}
+function measureBase(d,N) {
   let bot = -1;
   for (let y = N - 1; y >= 0 && bot < 0; y--) for (let x = 0; x < N; x++) if (d[(y * N + x) * 4 + 3] > 40) { bot = y; break; }
-  if (bot < 0) return { b:1, cx:.5, wf:.5 };
+  if (bot < 0) return null;
   let x1 = N, x2 = -1;
   for (let y = Math.max(0, bot - 12); y <= bot; y++) for (let x = 0; x < N; x++) if (d[(y * N + x) * 4 + 3] > 40) { if (x < x1) x1 = x; if (x > x2) x2 = x; }
-  r = { b:(bot + 1) / N, cx:(x1 + x2 + 1) / 2 / N, wf:(x2 - x1 + 1) / N };
-  baseCache.set(art, r); return r;
+  return { b:(bot + 1) / N, cx:(x1 + x2 + 1) / 2 / N, wf:(x2 - x1 + 1) / N };
+
 }
 /** Visible ground contact of a sprite anchored at (x,y), drawn w x h, optionally mirrored: {x,y,w}. */
 export function visibleBase(art, x, y, w, h, flip = false) {
@@ -162,7 +186,7 @@ function bakeContour(c, level) {
     const alpha = new Uint8Array(sw * sh); for (let i = 0; i < alpha.length; i++) alpha[i] = px[i * 4 + 3];
     const r = contourShadowPixels(alpha, sw, sh, contourProfile(c.art), c);
     const cv = document.createElement('canvas'); cv.width = r.W; cv.height = r.H;
-    const p = cv.getContext('2d'), img = p.createImageData(r.W, r.H); img.data.set(r.data); p.putImageData(img, 0, 0);
+    const p = cv.getContext('2d', { willReadFrequently:true }), img = p.createImageData(r.W, r.H); img.data.set(r.data); p.putImageData(img, 0, 0);
     baked = { canvas:cv, x:r.x, y:r.y, w:r.W / BAKE, h:r.H / BAKE };
   } catch { baked = null; }
   per.set(key, baked); return baked;
@@ -258,6 +282,13 @@ function rebuildField() {
 export function updateTownShade(resolve, houseKey, stations, propArt) {
   const s = sig(resolve, houseKey, stations, propArt);
   if (s === signature) return;
+  const pending = new Set();
+  const add = art => { if(art && !baseCache.has(art)) pending.add(art); };
+  for(const p of TOWN_PROP_SITES)add(treeArt(p,resolve,propArt));
+  TOWN_HOUSE_SITES.forEach((_,i)=>add(resolve(houseKey(i)) || resolve('town-house-th')));
+  for(const d of stations)add(stationBox(d)?.im);
+  add(resolve('town-judgment-th'));
+  measureBases([...pending]);
   signature = s; casters = listCasters(resolve, houseKey, stations, propArt); rebuildField(); scheduleContourWarm();
 }
 // PERF-1110: a building's contour shadow is baked on its first visible frame (a 80-160 ms main-thread stall each, 3-4 of them while walking through the town).
@@ -271,11 +302,17 @@ function scheduleContourWarm() {
   for (const c of casters) if (c.floorClip) todo.push([c, 'clip']);   // E3b: the floor-clipped shadow of each tree is baked in the same idle slots
   const step = () => {
     warmTimer = 0;
+    if (!todo.length || typeof document === 'undefined') return;
+    // The town is covered. Do not bake its next shadow into an arena or room frame.
+    if (document.querySelector?.('#dlg[open]')) {
+      warmTimer = setTimeout(step, 350);
+      return;
+    }
     const next = todo.shift(); if (!next) return;
     try { if (next[1] === 'clip') { if (next[0].clipBake === undefined) next[0].clipBake = bakeClipped(next[0]); } else bakeContour(next[0], next[1]); } catch { /* the on-demand path reports it */ }
     warmTimer = setTimeout(step, 120);   // leave several frames between two bakes
   };
-  warmTimer = setTimeout(step, 600);
+  if (todo.length) warmTimer = setTimeout(step, 600);
 }
 onTownLayoutChange(() => { signature = ''; });   // M2: casters follow the placed objects of the active zone layout
 export const townShadeStats = () => ({ casters:casters.length, field:!!fieldAlpha });
@@ -341,7 +378,7 @@ export function auditShadowOverhang({ floorOf = shadowFloorFor(activeTownZone(),
     if (c.kind !== 'sprite') continue;
     q.save();
     if (c.flip) { q.translate(c.x + c.left + c.w / 2, 0); q.scale(-1, 1); q.translate(-(c.x + c.left + c.w / 2), 0); }
-    q.drawImage(c.art, c.x + c.left, c.y + c.top, c.w, c.h); q.restore();
+    q.drawImage(townSample(c.art,192), c.x + c.left, c.y + c.top, c.w, c.h); q.restore();
   }
   const sh = p.getImageData(0, 0, W, H).data, bd = q.getImageData(0, 0, W, H).data;
   const floor = new Uint8Array(W * H);
@@ -365,7 +402,11 @@ export function auditShadowOverhang({ floorOf = shadowFloorFor(activeTownZone(),
 function drawClippedTreeShadows(ctx, x0, y0, x1, y1) {
   for (const c of casters) {
     if (!c.floorClip) continue;
-    if (c.clipBake === undefined) c.clipBake = bakeClipped(c);
+    if (c.clipBake === undefined) {
+      const b = casterBox(c), pad = CLIP_CELL*2 + 2;
+      if (b.x+b.w+pad<x0 || b.x-pad>x1 || b.y+b.h+pad<y0 || b.y-pad>y1) continue;
+      c.clipBake = bakeClipped(c);
+    }
     const k = c.clipBake;
     if (!k) { paintShadowLayers(ctx, c); continue; }
     if (k.x + k.w < x0 || k.x > x1 || k.y + k.h < y0 || k.y > y1) continue;

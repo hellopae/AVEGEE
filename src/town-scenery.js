@@ -42,7 +42,7 @@ function tintedArt(image,biome) {
   let c=per.get(biome);
   if(!c){
     c=document.createElement('canvas');c.width=image.naturalWidth;c.height=image.naturalHeight;
-    const p=c.getContext('2d');p.filter=filter;p.drawImage(image,0,0);
+    const p=c.getContext('2d',{willReadFrequently:true});p.filter=filter;p.drawImage(image,0,0);
     c.__sprite=true; // scene.js downscale cache may treat this canvas like an image
     c.__treeSrc=image.__srcUrl||image.currentSrc||image.src; // E3a: tree-sway.js finds the clump data of the picture this copy was made from
     per.set(biome,c);

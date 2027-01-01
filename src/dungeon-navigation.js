@@ -1,35 +1,41 @@
 // Pixel mask navigation. No DOM or game state; positions remain normalized {x,y} in saves.
-export function createFrontierNavigation({cols,rows,runs},corridor,footprint=0,keyClearanceBounds=null) {
+const gridIndex=(cols,rows)=>p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite)&&p[0]>=0&&p[1]>=0&&p[0]<1&&p[1]<1?Math.floor(p[1]*rows)*cols+Math.floor(p[0]*cols):-1;
+
+// Build typed arrays only. The worker hands their buffers to the same
+// pathfinder used on platforms without module workers.
+export function buildFrontierGrid({cols,rows,runs},corridor,footprint=0) {
   const cells=new Uint8Array(cols*rows);let offset=0,on=0;
   for(const run of runs){if(on)cells.fill(1,offset,offset+run);offset+=run;on^=1;}
   if(offset!==cells.length)throw new Error('Invalid frontier mask dimensions');
   // Inset both banks before building the flood fill. The centre of a character
   // can be on a road pixel while the outside foot is already through a railing.
-  // Two sliding windows, so the cost is independent of the footprint size.
+  // Erode the actual runs, skipping the empty banks. A footprint must
+  // fit on this row and on every row up to half its width above and below.
   function inset() {
-    const surface = cells.slice();
-    const pass = (lines, length, stride, radius) => {
-      const old = surface.slice();
-      for (let line=0; line<lines; line++) {
-        const start = stride === 1 ? line*cols : line;
-        let sum = 0;
-        for (let x=0; x<length+radius; x++) {
-          if (x<length) sum += old[start+x*stride];
-          if (x>2*radius) sum -= old[start+(x-2*radius-1)*stride];
-          if (x>=radius) surface[start+(x-radius)*stride] = Number(sum===2*radius+1);
-        }
+    const horizontal=new Uint8Array(cells.length), surface=new Uint8Array(cells.length);
+    const radius=Math.ceil(footprint/2);
+    for(let y=0;y<rows;y++){
+      const start=y*cols,row=cells.subarray(start,start+cols);
+      for(let x=row.indexOf(1);x>=0;){
+        const gap=row.indexOf(0,x);
+        const end=gap<0?cols:gap;
+        if(end-x>2*footprint)horizontal.fill(1,start+x+footprint,start+end-footprint);
+        if(gap<0)break;
+        x=row.indexOf(1,gap);
       }
-    };
-    pass(rows,cols,1,footprint);
-    pass(cols,rows,cols,Math.ceil(footprint/2));
+    }
+    const margin=radius*cols;
+    for(let i=horizontal.indexOf(1,margin);i>=0 && i<cells.length-margin;i=horizontal.indexOf(1,i+1)){
+      let d=cols;
+      while(d<=margin && horizontal[i-d] && horizontal[i+d])d+=cols;
+      if(d>margin)surface[i]=1;
+    }
     return surface;
   }
   const interior = footprint ? inset() : null;
-  const index=p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite)&&p[0]>=0&&p[1]>=0&&p[0]<1&&p[1]<1?Math.floor(p[1]*rows)*cols+Math.floor(p[0]*cols):-1;
-  const point=i=>[(i%cols+.5)/cols,(Math.floor(i/cols)+.5)/rows];
-  const neighbors=(i,fn)=>{const x=i%cols;if(x)fn(i-1);if(x<cols-1)fn(i+1);if(i>=cols)fn(i-cols);if(i<cells.length-cols)fn(i+cols);};
+  const index=gridIndex(cols,rows);
   const cellProgress=new Float64Array(cells.length);cellProgress.fill(Infinity);
-  const queue=new Int32Array(cells.length),visited=new Uint8Array(cells.length);let head=0,tail=0;
+  const queue=new Int32Array(cells.length);let head=0,tail=0;
   const lengths=corridor.slice(1).map((p,i)=>Math.hypot(p[0]-corridor[i][0],p[1]-corridor[i][1])),total=lengths.reduce((a,b)=>a+b,0);
   let distance=0;
   // All centerline cells are sources. Breadth-first expansion assigns branch cells the
@@ -38,18 +44,76 @@ export function createFrontierNavigation({cols,rows,runs},corridor,footprint=0,k
     const a=corridor[k],b=corridor[k+1],steps=Math.ceil(Math.hypot((b[0]-a[0])*cols,(b[1]-a[1])*rows)*2);
     for(let j=0;j<=steps;j++){
       const u=j/steps,i=index([a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u]);
-      if(i>=0&&cells[i]&&!visited[i]){visited[i]=1;queue[tail++]=i;cellProgress[i]=(distance+lengths[k]*u)/total;}
+      if(i>=0&&cells[i]&&cellProgress[i]===Infinity){queue[tail++]=i;cellProgress[i]=(distance+lengths[k]*u)/total;}
     }
     distance+=lengths[k];
   }
-  while(head<tail){const i=queue[head++];neighbors(i,j=>{if(cells[j]&&!visited[j]){visited[j]=1;cellProgress[j]=cellProgress[i];queue[tail++]=j;}});}
+  // Preserve left/right/up/down order for equal-length paths.
+  function visit(j,value){
+    if(cells[j]&&cellProgress[j]===Infinity){cellProgress[j]=value;queue[tail++]=j;}
+  }
+  while(head<tail){
+    const i=queue[head++],x=i%cols,value=cellProgress[i];
+    if(x)visit(i-1,value);
+    if(x<cols-1)visit(i+1,value);
+    if(i>=cols)visit(i-cols,value);
+    if(i<cells.length-cols)visit(i+cols,value);
+  }
+  return {cells,interior,cellProgress};
+}
+
+export async function prepareFrontierNavigation(mask,corridor,footprint,bounds){
+  let grid, worker, timer;
+  if(typeof Worker==='function' && globalThis.location?.protocol!=='file:'){
+    try {
+      worker=new Worker(new URL('./dungeon-navigation-worker.js?v=fps49',import.meta.url),{type:'module'});
+      grid=await new Promise((resolve,reject)=>{
+        timer=setTimeout(reject,4000);
+        worker.onerror=reject;
+        worker.onmessageerror=reject;
+        worker.onmessage=e=>resolve(e.data);
+        worker.postMessage({mask,corridor,footprint});
+      });
+    } catch { /* Native builds can disallow workers. Use the same grid locally. */ }
+    finally { clearTimeout(timer); worker?.terminate(); }
+  }
+  return createFrontierNavigation(mask,corridor,footprint,bounds,grid);
+}
+
+export function createFrontierNavigation(mask,corridor,footprint=0,keyClearanceBounds=null,grid=null) {
+  const {cols,rows}=mask;
+  const {cells,interior,cellProgress}=grid || buildFrontierGrid(mask,corridor,footprint);
+  let queue;
+  const index=gridIndex(cols,rows);
+  const point=i=>[(i%cols+.5)/cols,(Math.floor(i/cols)+.5)/rows];
+  const neighbors=(i,fn)=>{const x=i%cols;if(x)fn(i-1);if(x<cols-1)fn(i+1);if(i>=cols)fn(i-cols);if(i<cells.length-cols)fn(i+cols);};
   const allowed=(i,limit)=>i>=0&&!!cells[i]&&cellProgress[i]<=limit;
   const walkable=(p,limit=1)=>allowed(index(p),limit);
   const progress=p=>cellProgress[index(p)]??Infinity;
   function snap(p,limit=1){
     if(walkable(p,limit))return [...p];
     const target=Array.isArray(p)&&p.every(Number.isFinite)?p:corridor[0];let best=-1,dist=Infinity;
-    for(let i=0;i<cells.length;i++)if(allowed(i,limit)){const q=point(i),d=((q[0]-target[0])*cols)**2+((q[1]-target[1])*rows)**2;if(d<dist){dist=d;best=i;}}
+    // Check rows nearest the save point first. Preserve row-major tie
+    // breaking even when a later row was visited first.
+    const start=Math.max(0,Math.min(rows-1,Math.floor(target[1]*rows)));
+    const scan=y=>{
+      if(y<0||y>=rows)return false;
+      const dy2=(((y+.5)/rows-target[1])*rows)**2;
+      if(dy2>dist)return false;
+      const offset=y*cols;
+      for(let x=0;x<cols;x++){
+        const i=offset+x;
+        if(!allowed(i,limit))continue;
+        const d=(((x+.5)/cols-target[0])*cols)**2+dy2;
+        if(d<dist || (d===dist && i<best)){dist=d;best=i;}
+      }
+      return true;
+    };
+    scan(start);
+    for(let step=1;step<rows;step++){
+      const up=scan(start-step),down=scan(start+step);
+      if(!up&&!down)break;
+    }
     return best<0?null:point(best);
   }
   function clear(a,b,limit=1,margin=null){
@@ -137,6 +201,7 @@ export function createFrontierNavigation({cols,rows,runs},corridor,footprint=0,k
     if(!walkable(from,limit)||!walkable(to,limit))return [];
     if(shortcut(from,to,limit,margin))return [to];
     const start=index(from),end=index(to),parent=new Int32Array(cells.length);parent.fill(-1);
+    queue??=new Int32Array(cells.length);
     let h=0,t=0;queue[t++]=start;parent[start]=start;
     while(h<t&&parent[end]<0){const i=queue[h++];neighbors(i,j=>{if(parent[j]<0&&allowed(j,limit)&&(!margin||margin[j])){parent[j]=i;queue[t++]=j;}});}
     if(parent[end]<0)return [];

@@ -207,7 +207,7 @@ export const SIGNAL_STORIES = {
         "image": "img/story-sig/story-cyberhell-signal-04.webp",
         "en": {
           "title": "A Count Not Yet Finished",
-          "line": "Nira: \"This signal counts in the order of the zones, sir: one, two, three, four. But those counted this time were only the frontier demons. I fear this was only a trial run.\"\nYama: \"A trial on people I have already beaten. So who will he try next?\"\nNira: \"Those who decide for all four branches, sir. I would rather not say the name.\""
+          "line": "Nira: \"Sir, the signal counts the zones in order. One, two, three, four. This time it counted only the frontier demons. I’m afraid that was a trial run.\"\nYama: \"He tested it on people I’ve already defeated. Who’s next?\"\nNira: \"The ones who pass judgment for all four branches, sir. I’d rather not say their names.\""
         }
       },
       {
@@ -216,7 +216,7 @@ export const SIGNAL_STORIES = {
         "image": "img/story-sig/story-cyberhell-signal-04.webp",
         "en": {
           "title": "Closed From the Inside",
-          "line": "Trojan-9: \"I will keep guarding this back door. This time I will close it from the inside myself. If that hand reaches out again, I will tell you first.\"\nYama: \"Thank you. Then let us go, Nira.\""
+          "line": "Trojan-9: \"I’ll guard this back door. This time I’ll seal it from the inside. If that hand reaches out again, you’ll be the first to know.\"\nYama: \"Thank you. Let’s go, Nira.\""
         }
       }
     ]

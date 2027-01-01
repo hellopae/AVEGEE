@@ -1,3 +1,4 @@
+import {getGraphicsMode} from './graphics-setting.js';
 import {gpuLossEpoch} from './gpu-budget.js';
 
 /** Bounds include the lean, walk frame overhang and contact shadow. */
@@ -72,6 +73,10 @@ function createFrontierLayers(input) {
     const w=Math.round(width*scale),h=Math.round(height*scale);
     place(layer,[0,0,w,h],density,z);
     const ctx=clear(layer,w,h,scale);
+    // The layer has just been placed. Reading clientWidth here would force
+    // layout for the entire stack of translated scenery and actor canvases.
+    ctx.weatherWidth=w/density;
+    ctx.weatherHeight=h/density;
     ctx.imageSmoothingQuality='low';
     return ctx;
   }
@@ -95,7 +100,7 @@ function createFrontierLayers(input) {
         place(ground,[-padX,-padY,bw,bh],dpr,0);
         const ctx=clear(ground,bw,bh,scale);
         ctx.imageSmoothingEnabled=true;
-        ctx.imageSmoothingQuality='high';
+        ctx.imageSmoothingQuality=getGraphicsMode()==='performance'?'low':'high';
         paint(ctx,{...map,x:(x+padX)/scale,y:(y+padY)/scale},{width:bw/scale,height:bh/scale},scale);
       }
       place(ground,[x-groundX-padX,y-groundY-padY,w+2*padX,h+2*padY],dpr,0);
@@ -161,7 +166,7 @@ function createFrontierLayers(input) {
         for(const item of sprites){
           ctx.save();
           ctx.imageSmoothingEnabled=item.smoothing??true;
-          ctx.imageSmoothingQuality='high';
+          ctx.imageSmoothingQuality=getGraphicsMode()==='performance'?'low':'high';
           item.paint(ctx);
           ctx.restore();
         }
@@ -183,7 +188,7 @@ function createFrontierLayers(input) {
           const ctx=clear(layer,w,h,scale,x,y);
           for(const item of run){
             ctx.imageSmoothingEnabled=item.smoothing??true;
-            ctx.imageSmoothingQuality='high';
+            ctx.imageSmoothingQuality=getGraphicsMode()==='performance'?'low':'high';
             item.paint(ctx);
           }
           layer.key=key;

@@ -12,6 +12,7 @@ const { SIGNAL_STORIES } = await import('../src/e1-content.js');
 const { RAW_BOUTS } = await import('../src/z4a-raw.js');
 const { BOUTS, COL_EVENTS } = await import('../src/z4b-colosseum.js');
 const { ZONES } = await import('../src/data.js');
+const { QUEST_FIGHT_SYSTEM_TEXT } = await import('../src/quest-fights.js');
 const { NIRA_WAKE_LINE } = await import('../src/tea-recovery.js');
 const { LUPIN_LET_GO, Z4L_MOVE } = await import('../src/z4f-lupin.js');
 const { Z4S_VOICE_MOVE } = await import('../src/z4e-sala.js');
@@ -75,8 +76,8 @@ test('the polished one-line texts cover the locked harbour and the lost quest fi
     assert.equal(t('harbour.locked'), 'The harbour has been locked from outside. No boat can sail until the lord of each zone is freed from control. Walk back through the frontiers, one zone at a time.');
   } finally { setLang('th'); }
   assert.ok(ui.includes('QUEST_FIGHT_SYSTEM_TEXT.loseNoteTeaEn'));
-  const q = src('quest-fights.js');
-  assert.ok(q.includes('แพ้ไม่เสียอะไร ความคืบหน้าของภารกิจยังอยู่ครบ · ไปพักที่ศาลาน้ำชาก่อน แล้วกลับมาคุยเพื่อสู้ใหม่ได้') && q.includes('A defeat costs you nothing, and your quest progress is kept.'));
+  assert.equal(QUEST_FIGHT_SYSTEM_TEXT.loseNoteTea, 'แพ้ไม่เสียอะไร ความคืบหน้าของภารกิจยังอยู่ครบ · ไปพักที่ศาลาน้ำชาก่อน แล้วกลับมาคุยเพื่อสู้ใหม่ได้');
+  assert.equal(QUEST_FIGHT_SYSTEM_TEXT.loseNoteTeaEn, 'You lose nothing and keep your quest progress. Rest at the Tea Pavilion, then return and speak to the quest giver to try again.');
   for (const f of readdirSync(new URL('../src/', import.meta.url))) if (f.endsWith('.js')) assert.ok(!src(f).includes('ผู้ครอบงำ'), f);
   assert.ok(src('z4g-raw.js').includes('ผู้ถูกควบคุมของแต่ละโซนพ่าย'));   // Trojan-9's line (the one deliberate edit of the copy; scripts/extract-rae-z4g.py does it too)
 });

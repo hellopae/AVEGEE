@@ -4,12 +4,13 @@ import {spawnSync} from 'node:child_process';
 import {mkdtempSync, mkdirSync, cpSync, readFileSync, writeFileSync, rmSync, existsSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
+import {fileURLToPath} from 'node:url';
 import {foeCombatKeys, resolveFoePose} from '../src/foe-combat.js';
 import {RECIPE_IDS, RECIPE_META} from '../src/battle-fx-map.js';
 import {IMPLEMENTED_RECIPES} from '../src/battle-fx.js';
 
 // FA2: scripts/add-foe-combat.py registers drawn enemy sheets without touching any other record; the arena then finds them.
-const root = new URL('..', import.meta.url).pathname;
+const root = fileURLToPath(new URL('..', import.meta.url));
 const py = (cwd, args) => spawnSync('python3', ['-I', join(root, 'scripts/add-foe-combat.py'), ...args], {encoding:'utf8', cwd});
 const sheet = (file, w, h) => { mkdirSync(join(file, '..'), {recursive:true}); spawnSync('python3', ['-I', '-c', `
 from PIL import Image

@@ -1,3 +1,4 @@
+import { paintGlow } from './battle-glow.js';
 import { SKILL_FX } from './combat-skill-assets.js';
 import {registerGpuLossReset} from './gpu-budget.js';
 // M2: texture manager for battle effects.
@@ -129,7 +130,9 @@ export const blendOf = key => defOf(key)?.blend || 'lighter';
 export const cellsOf = key => TEX[key]?.cells || 1;
 
 // ---------------------------------------------------------------- tiny drawing helpers (init-time only, never per frame)
-const mk = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; };
+const mk = (w, h) => {
+  if (typeof document === 'undefined') return new OffscreenCanvas(Math.max(1,Math.round(w)),Math.max(1,Math.round(h)));
+  const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; };
 const rgba = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
 const WHITE = [255, 255, 255];
 const COLORS = {
@@ -434,7 +437,7 @@ GEN['fx-foe-impact-red'] = (c, W, H) => jagged(c, W, H, 9, 1, .2, 12, [255, 150,
 GEN['fx-foe-dark-orb'] = (c, W, H) => { glow(c, W / 2, H / 2, W / 2, [[0, 'rgba(60,10,90,.95)'], [.5, 'rgba(110,30,150,.7)'], [.8, 'rgba(220,50,120,.5)'], [1, 'rgba(255,60,120,0)']]); glow(c, W / 2, H / 2, W * .18, [[0, 'rgba(255,200,255,.8)'], [1, 'rgba(255,100,200,0)']]); };
 GEN['fx-aura-rage'] = (c, W, H) => {
   const r = rng(3); glow(c, W / 2, H * .6, W * .5, [[0, 'rgba(255,120,40,.35)'], [1, 'rgba(255,60,20,0)']]);
-  for (let i = 0; i < 9; i++) { const t = document.createElement('canvas'); t.width = 96; t.height = 192; flame(t.getContext('2d'), 96, 192, 20 + i, (i % 3 - 1) * .2); const s = .8 + r() * .8, x = W * (.2 + .6 * i / 8); c.drawImage(t, x - 48 * s, H * (.98) - 192 * s * (1.2 + r() * .4) * .75, 96 * s, 192 * s * (1.2 + r() * .4) * .75); }
+  for (let i = 0; i < 9; i++) { const t = mk(96,192); flame(t.getContext('2d'), 96, 192, 20 + i, (i % 3 - 1) * .2); const s = .8 + r() * .8, x = W * (.2 + .6 * i / 8); c.drawImage(t, x - 48 * s, H * (.98) - 192 * s * (1.2 + r() * .4) * .75, 96 * s, 192 * s * (1.2 + r() * .4) * .75); }
   c.globalCompositeOperation = 'destination-out'; const g = c.createLinearGradient(0, H * .78, 0, H); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,1)'); c.fillStyle = g; c.fillRect(0, H * .78, W, H * .22); c.globalCompositeOperation = 'source-over';   // soft base, no hard edge on the ground line
 };
 GEN['fx-clock-ring'] = (c, W, H) => {
@@ -514,46 +517,94 @@ GEN['fx-fire2-streak-c'] = f2streak(13);
 const records = new Map();
 let suffix = '';
 // T1c: the gradient stand-in canvases are blank after a GPU loss (the real pictures are <img> / CPU canvases): make them again on the next use
-registerGpuLossReset('battle-fx-tex', () => { for (const r of records.values()) r.procCanvas = null; });
+registerGpuLossReset('battle-fx-tex', () => { for (const r of records.values()) { r.procCanvas?.close?.(); r.procCanvas = null; } });
 /** optional cache-bust query, e.g. '?v=m2' */
 export const setTexSuffix = s => { suffix = s || ''; };
 
-function proc(key) {
-  const d = TEX[key]; if (!d || !GEN[key] || typeof document === 'undefined') return null;
+export function proceduralTexture(key) {
+  const d = TEX[key]; if (!d || !GEN[key] || (typeof document === 'undefined' && typeof OffscreenCanvas !== 'function')) return null;
   const k = Math.min(1, 384 / Math.max(d.w, d.h)), c = mk(d.w * k, d.h * k); GEN[key](c.getContext('2d'), c.width, c.height); return c;
 }
-function transparentLightTexture(image,key){
-  if(TEX[key]?.blend!=='lighter')return image;
-  try{
-    const c=mk(image.naturalWidth,image.naturalHeight),x=c.getContext('2d',{willReadFrequently:true});
-    x.drawImage(image,0,0);const frame=x.getImageData(0,0,c.width,c.height),d=frame.data;
-    // The supplied glow/slash textures use an opaque black matte. Canvas
-    // "lighter" keeps that matte's alpha, so it becomes a black rectangle
-    // when the effect canvas is composited over the arena. Turn luminance into
-    // coverage while retaining the painted colour.
-    // `unmatte` (HIT2): also lift the colour by the same coverage, so that coverage x colour is the painted pixel again. Over the arena this shows like a screen blend:
-    // the faint edges of the picture never darken a bright floor.
-    const unmatte=!!TEX[key].unmatte;
-    for(let i=0;i<d.length;i+=4){
-      const light=Math.max(d[i],d[i+1],d[i+2]);
-      if(unmatte&&light){const k=255/light;d[i]*=k;d[i+1]*=k;d[i+2]*=k;}
-      d[i+3]=Math.round(d[i+3]*light/255);
+// Decode and remove the black matte away from the attack frame. A recipe
+// can still use its procedural cell while the real texture is being prepared.
+const pendingGlow = new Map();
+let glowWorker, idleTimer, workerFailed = false;
+function stopWorker() {
+  glowWorker?.terminate();
+  glowWorker = null;
+  clearTimeout(idleTimer);
+}
+function settleGlow(key, result) {
+  const job = pendingGlow.get(key);
+  if (!job) { result?.close(); return; }
+  pendingGlow.delete(key);
+  clearTimeout(job.timer);
+  if (result && TEX[key]?.procOnly) {
+    if (job.record.procCanvas) result.close();
+    else job.record.procCanvas = result;
+  } else if (result) {
+    if (FLIP[key]) job.record.im = result;
+    else job.record.realCanvas = result;
+    job.record.ok = true;
+  } else job.fallback();
+  if (!pendingGlow.size && glowWorker) idleTimer = setTimeout(stopWorker, 4000);
+}
+function prepareGlow(record, src, fallback) {
+  if (workerFailed || typeof Worker !== 'function' || typeof OffscreenCanvas !== 'function' ||
+      typeof createImageBitmap !== 'function' || !/^https?:$/.test(globalThis.location?.protocol))
+    return fallback();
+  const key = record.key;
+  try {
+    clearTimeout(idleTimer);
+    if (!glowWorker) {
+      glowWorker = new Worker(new URL('./battle-glow.js?v=fps47',import.meta.url), {type:'module'});
+      glowWorker.onmessage = ({data}) => settleGlow(data.key, data.result);
+      glowWorker.onmessageerror = glowWorker.onerror = () => {
+        workerFailed = true;
+        stopWorker();
+        for (const id of pendingGlow.keys()) settleGlow(id);
+      };
     }
-    x.putImageData(frame,0,0);return c;
-  }catch{return image;}
+    glowWorker.postMessage({key, decodeOnly:!!FLIP[key] || TEX[key]?.blend !== 'lighter', url:src ? new URL(src,document.baseURI).href : null, unmatte:!!TEX[key]?.unmatte});
+    pendingGlow.set(key, {record, fallback, timer:setTimeout(() => settleGlow(key), 15000)});
+  } catch {
+    workerFailed = true;
+    if (!pendingGlow.size) stopWorker();
+    fallback();
+  }
 }
 /** FX1: decode (and, on a GPU canvas, upload) a 2048-px flipbook atlas right after it loads, so its first frame in a battle does not pay for it. */
-function warmFlip(im) { try { mk(1, 1).getContext('2d').drawImage(im, 0, 0, 1, 1, 0, 0, 1, 1); } catch { /* the first real draw decodes it */ } }
+export function warmProcedural(key) {
+  const r = record(key);
+  if (!r.procCanvas && !pendingGlow.has(key)) prepareGlow(r,null,()=>texCell(key));
+}
+function warmFlip(im) {
+  if (im.decode) { im.decode().catch(()=>{}); return; }
+  try { mk(1, 1).getContext('2d').drawImage(im, 0, 0, 1, 1, 0, 0, 1, 1); } catch { /* the first real draw decodes it */ } }
 function record(key) {
   let r = records.get(key);
   if (r) return r;
   r = { key, im:null, ok:false, failed:false, procCanvas:null };
   records.set(key, r);
   if (typeof Image === 'function' && !TEX[key]?.procOnly) {
-    r.im = new Image();
-    r.im.onload = () => { if (r.im.naturalWidth > 0) {r.realCanvas=FLIP[key]?null:transparentLightTexture(r.im,key);r.ok = true; if (FLIP[key]) warmFlip(r.im);} };   // flipbooks already carry a real alpha channel: no black-matte conversion (and no 8 MB getImageData)
-    r.im.onerror = () => { r.failed = true; };
-    r.im.src = `${defOf(key)?.path || `${FX_DIR}${key}.webp`}${suffix}`;
+    const src = `${defOf(key)?.path || `${FX_DIR}${key}.webp`}${suffix}`;
+    const glow = !FLIP[key] && TEX[key]?.blend === 'lighter';
+    function load() {
+      r.im = new Image();
+      r.im.onload = () => {
+        if (!r.im.naturalWidth) return;
+        if (glow) {
+          try { r.realCanvas = paintGlow(mk(r.im.naturalWidth,r.im.naturalHeight), r.im, TEX[key].unmatte); }
+          catch { r.realCanvas = r.im; }
+        }
+        r.ok = true;
+        if (FLIP[key]) warmFlip(r.im);
+      };
+      r.im.onerror = () => { r.failed = true; };
+      r.im.src = src;
+    }
+    if (glow || FLIP[key] || TEX[key]?.path?.startsWith('img/skills-v1/fx/')) prepareGlow(r, src, load);
+    else load();
   }
   return r;
 }
@@ -565,7 +616,7 @@ export function texCell(key, cell = 0) {
     const f = d.flip, i = Math.max(0, Math.min(f.frames - 1, cell | 0)), pad = f.pad || 0;
     return { src:r.im, sx:(i % f.cols) * f.cell + pad, sy:Math.floor(i / f.cols) * f.cell + pad, sw:f.cell - pad * 2, sh:f.cell - pad * 2, real:true, blend:d.blend || 'lighter' };
   }
-  let src = r.ok ? (r.realCanvas||r.im) : (r.procCanvas ||= proc(key));
+  let src = r.ok ? (r.realCanvas||r.im) : (r.procCanvas ||= proceduralTexture(key));
   if (!src) return null;
   const W = src.naturalWidth || src.width, H = src.naturalHeight || src.height, n = d?.cells || 1, cw = W / n;
   return { src, sx:Math.floor(cell % n) * cw, sy:0, sw:cw, sh:H, real:r.ok, blend:d?.blend || 'lighter' };

@@ -11,6 +11,7 @@
 
 /** ภาพฝั่งเราที่วาดหันขวามาอยู่แล้ว → ห้ามพลิก */
 export const TEAM_DRAWN_FACING_RIGHT = new Set([
+  'char-musashi-asia', // The standing art faces right. The sword atlas faces left.
   'hero-yama-west', 'hero-yama-west-atk-R',
   'zone-boss-guide', 'crew-guard-asia', 'guard-vanhelsing-west', 'guard-watson03', 'crew-boon-west-f',
   'char-home67', // The revised map and battle standee faces right, like his walking frames.
@@ -27,6 +28,7 @@ export const TEAM_DRAWN_FACING_RIGHT = new Set([
 
 /** ภาพศัตรูที่วาดหันขวามา → พลิกให้หันซ้ายเข้าหาทีมเรา */
 export const FOE_DRAWN_FACING_RIGHT = new Set([
+  'char-musashi-asia', // The standing art faces right. The sword atlas faces left.
   'mob-gaki-asia', 'mob-pret', 'mob-pret2',
   // FB2-9 (คุณเป้ 13 พ.ย. "ในหน้าต่อสู้ วิญญาณหันหน้าไปทางอื่น"): วิญญาณ spirit-<ชนิด>-<โซน> ที่วาดหน้าหันขวา (3/4 เห็นหูซ้าย ตามองไปขวา)
   // ฉากสู้วิญญาณอยู่ขวา ทีมเราอยู่ซ้าย → ต้องพลิกให้หันซ้าย · ตัดสินจากภาพจริงทีละไฟล์ (ใบที่หันตรง/หันซ้ายอยู่แล้วไม่ขึ้นทะเบียน)

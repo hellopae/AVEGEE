@@ -294,8 +294,8 @@ export function setWeatherEnabled(on) {
 export function biomeBudget(ctx, W, H, maximum = 160) {
   const canvas = ctx?.canvas;
   const dpr = Math.max(1, globalThis.devicePixelRatio || 1);
-  const width = canvas?.clientWidth || (canvas?.width ? canvas.width / dpr : W);
-  const height = canvas?.clientHeight || (canvas?.height ? canvas.height / dpr : H);
+  const width = (Number.isFinite(ctx?.weatherWidth) && ctx.weatherWidth) || canvas?.clientWidth || (canvas?.width ? canvas.width / dpr : W);
+  const height = (Number.isFinite(ctx?.weatherHeight) && ctx.weatherHeight) || canvas?.clientHeight || (canvas?.height ? canvas.height / dpr : H);
   return Math.max(24, Math.round(maximum * Math.min(1, width * height / (1100 * 700)) / Math.sqrt(dpr)));
 }
 /** One lightning strike per slot of `storm.period` ms, started somewhere in the first `storm.jitter` ms of the slot.
@@ -566,7 +566,7 @@ export function viewMetrics(ctx,aw,ah){
   if(!m||typeof m!=='object'||!(m.a>0)||!(m.d>0)||!(cv?.width>0)||!(cv?.height>0))return {x:0,y:0,w:aw,h:ah,u:1};
   const x0=Math.max(0,-m.e/m.a),y0=Math.max(0,-m.f/m.d),x1=Math.min(aw,(cv.width-m.e)/m.a),y1=Math.min(ah,(cv.height-m.f)/m.d);
   if(!(x1>x0&&y1>y0))return null;
-  const css=cv.clientWidth||cv.width/(globalThis.devicePixelRatio||1);
+  const css=(Number.isFinite(ctx.weatherWidth)&&ctx.weatherWidth)||cv.clientWidth||cv.width/(globalThis.devicePixelRatio||1);
   return {x:x0,y:y0,w:x1-x0,h:y1-y0,u:(cv.width/css)/m.a};
 }
 /** Wind offset of a drifting field, integrated per canvas so pausing holds it and zooming never makes it jump. */
@@ -628,8 +628,8 @@ function composedClouds(ctx,view,cloud,off,t,bankAt,bank,townAlpha){
 }
 export function weatherViewport(ctx){
   const dpr=globalThis.devicePixelRatio||1;
-  return {width:ctx.canvas?.clientWidth||ctx.canvas?.width/dpr||1440,
-    height:ctx.canvas?.clientHeight||ctx.canvas?.height/dpr||900,dpr};
+  return {width:(Number.isFinite(ctx.weatherWidth)&&ctx.weatherWidth)||ctx.canvas?.clientWidth||ctx.canvas?.width/dpr||1440,
+    height:(Number.isFinite(ctx.weatherHeight)&&ctx.weatherHeight)||ctx.canvas?.clientHeight||ctx.canvas?.height/dpr||900,dpr};
 }
 /** Rectangular exclusions are unioned so overlapping labels cannot punch back
  * through an even-odd clip. All coordinates are in the caller's world space. */

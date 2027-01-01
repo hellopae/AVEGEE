@@ -1,3 +1,5 @@
+import {nextMotion, cancelMotion} from './battle-frame.js';
+import {warmForge} from './yama-forge.js';
 import {redWarning, englishEvent, merchantGreeting, punishmentText, battleLine} from './gameplay-messages.js';
 import { OROCHI_TEXT } from './z2b-orochi.js';
 import { keepsakeNotice, keepsakeTab, keepsakeDetail } from './keepsake-ui.js';
@@ -8,6 +10,7 @@ import { lotusIcon, iconize } from './emoji-safe.js';
 import { arenaMoves, contactMs } from './battle-special.js';
 import { hasSummonMotion, summonAttack, summonContacts, warmSummon, SUMMON_LOAD_MS } from './summon-motion.js';
 import { MAGIC_MIRROR_URL, revisedImageUrl } from './asset-preload.js?v=yama-live-20261015';
+import {prepareDrillCast} from './minigames/training-actors.js';
 import {drills,playDrill} from './minigames/station-drills.js';
 import {mountDrillLight} from './minigames/drill-light.js';
 import { mountMgPause } from './minigames/mg-pause.js';
@@ -45,10 +48,10 @@ import {teamHudHtml,teamManageHtml,travelHeroHtml,travelCompanions,pavilionVital
 import {WORKER_RULES} from './workers.js';
 import {beginMapTravel,advanceMapTravel,finishMapTravel,skipMapTravel,cancelMapTravel} from './map-travel.js';
 import { rewardView, startRewardCount, selectedVisibleFoeId, battleStatuses, specialMoveKey } from './battle-result.js';
-import { cellEdges, pictureEdges, canvasEdges, placed, fitted, posed, union, contactShift, contactFrames } from './dash-contact.js';
+import { warmCellEdges, cellEdges, pictureEdges, canvasEdges, placed, fitted, posed, union, contactShift, contactFrames } from './dash-contact.js';
 import { isMeleeAction, isFlameCharge, chargeTiming, planDash, comboEdge, planCastX, dashTiming, createDashSequence, ALLY_BODY_HEIGHT } from './battle-dash.js';
-import { arenaPending, STAGE_CEILING_MS } from './battle-reveal.js';
-import { releaseHeldPictures, heldPicture } from './battle-bitmaps.js';
+import { arenaPending, STAGE_CEILING_MS, preparePainting, placePainting, parkPainting } from './battle-reveal.js';
+import { releaseHeldPictures, heldPicture, prepareFighter, fighterPicture } from './battle-bitmaps.js';
 import {pendingBossGuideGrant,acknowledgeBossGuideGrant,bossPierRetired,bossGuideCombatant,bossGuidePoseKey} from './boss-guides.js';
 import {boundFrontierKey,bossJusticeCase,bossJusticeActors,bossJusticeActive,bossJusticeStations,bossJusticeCrew,bossJusticeAnswer,interrogateBoss,mirrorBoss,sentenceBoss,releaseBoss,ARENA_STORIES} from './boss-justice.js';
 import {workerSupplyBlocked,bindWorkersPanel,canteenPanelHtml} from './worker-ui.js';
@@ -66,7 +69,7 @@ import { drawTownTerrain } from './town-terrain.js?v=k1d';
 import {openDungeonRoutes,dungeonStatus,harbourDestinations} from './zone-travel.js';
 import {seizedActive,walkBackCavePending,returnGuardPending} from './seized.js';   // T8c
 import {routeBossCave,routeChallengeCamp} from './route-geometry.js';
-import {mountDungeonView,dungeonAtExit,dungeonSceneLoad, pavilionPoses, travelPortrait, travelTeamHud} from './dungeon-view.js';
+import {mountDungeonView,dungeonAtExit,dungeonSceneLoad, prepareDungeonRoute, pavilionPoses, travelPortrait, travelTeamHud} from './dungeon-view.js';
 import { isTownZone, townZoomLevels, townDefaultZoom, townTitle, townSites, townNearbyAction } from './town-map.js?v=l1';
 import { runKrataQte } from './minigames/krata-qte.js?v=minigame-review-20261011-fire-theme-v2';
 import { gateKarma, archiveRecord, archiveCard, GATE_EFFECT_MS, GATE_EFFECT_REDUCED_MS } from './h4-location-ui.js';
@@ -77,6 +80,10 @@ import { mountMirrorCharge, MIRROR_ROOM_LAYOUT, nearMirror } from './mirror-char
 import { westRescuePending, WEST_RESCUE } from './west-events.js';
 import { roomBackground } from './zone-rooms.js';
 import { wideStationRoom } from './room-art-assets.js?v=minigame-review-20261011-j4-n1';
+import { prepareFluidSheets } from './scene-fluid-fx.js';
+import { onActiveTownZone } from './zone-skin.js';
+import { releaseRig } from './entry-rigs.js';
+import { warmCombatRig } from './yama-animation.js?v=20261015-live-v1';
 import { isYamaSwordAttack, mountBattleSword, mountBattleSwordIdle, swordImage, swordSheet, SWORD_FRAME_MS, SWORD_DURATION_MS } from './yama-sword.js?v=20261009-f2-merge-f3-f4-sala-books-mirror-art-book-art-oriverse-25d-g1-g3b';
 import { themeBackground } from './theme-assets.js';
 import { battleBackground, COLOSSEUM_BACKGROUND } from './battle-background.js';
@@ -149,7 +156,7 @@ import { playWatsonBattleScan, playWatsonTrialScan } from './watson-scan-dom.js'
 import { makeRoom, TH_CANTEEN_ROOM } from './room.js?v=minigame-review-20261011';
 import { walkSlices } from './walk-motion.js';
 import { stepTo, nearestWalk, findPath } from './walk.js?v=k1d';
-import { soulKey, artUrl, img, zoneImg, bindZone, bindHeroStyle, warmZone, drawCrewWalk, drawStandee, drawHeroWalk, drawBoat } from './art.js';
+import { releaseRoadWalks, soulKey, artUrl, img, zoneImg, bindZone, bindHeroStyle, warmZone, drawCrewWalk, drawStandee, drawHeroWalk, drawBoat } from './art.js';
 import { DEDICATED_SPIRIT_ART } from './regional-spirits.js';
 import { MINIGAMES } from './minigames/index.js?v=20261009-book-art-g5-h4';   // มินิเกม "เร่งการทำงาน" — ชุดที่ 9 คุณเป้ 24 ก.ย. 2569
 import { makeFrontierWalk, removeSessionEnemy, frontierSceneLoad, standAtRoadMouth, keeperTalkReady } from './frontier.js';   // แผนที่ชายแดน — ข้อ A ชุด 14
@@ -169,7 +176,7 @@ import { HARBOR_ZONES } from './boss-guides.js';
 import { regenMp } from './mp-regen.js';
 import { GATE, ART as GUAN_YU_ART, KEEPER_TALK } from './z2-gate.js';
 import { BOAT_SONG, mountBoatSong, playVerse, recordVerse } from './boat-song.js';   // BS1
-import { BOATMAN, BOATMAN_TEXT, BOAT_SONG_TALK, ART as BOAT_ART, canListen, canSing, heardCount, ensureBoatman, boatLine, VERSE_OF_ZONE, HARBOUR_BELLS, BOAT_POEMS, boatPoem } from './boatman.js';
+import { BOATMAN, BOATMAN_TEXT, BOAT_SONG_TALK, ART as BOAT_ART, canListen, canSing, heardCount, ensureBoatman, boatLine, VERSE_OF_ZONE, HARBOUR_BELLS, bellApproach, BELL_CONTACT_MS, BOAT_POEMS, boatPoem } from './boatman.js';
 import { lt } from './lamp-text.js';
 import * as LAMP from './lamp.js';   // T4: Magic Lamp
 import { mountGuidePages } from './guide-pages.js';   // FB3-MN1: the five handbook pages (boxes + pictures)
@@ -186,7 +193,7 @@ import { Z4L, Z4L_TALK, LUPIN_LET_GO } from './z4f-lupin.js';   // T8b/6
 import { zoneIntroduction, regionalCrewCutscene, travelPath } from './zone-introductions.js';
 import { walkDirection } from './walk-direction.js';
 import { powerCutsceneImage } from './power-cutscene-assets.js';
-import { mountNiraCombatSprite, playNiraHealingCutscene, niraHealingCutscene } from './nira-combat.js';
+import { warmNiraCombat, mountNiraCombatSprite, playNiraHealingCutscene, niraHealingCutscene } from './nira-combat.js';
 import { mountFinalBossCourt } from './boss-court-view.js';
 import { prepareComicImages, bossArrivalScene, ACTION_CUTSCENE_PRESENTATION, createCutsceneReadiness } from './cutscene-presentation.js';
 import { frontierIntroduction } from './narrative-cutscenes.js';
@@ -403,6 +410,10 @@ function updateMapCamera(now, movementMs) {
   const pan = follow && focus === g.player && !g.paused && dt > movementMs && blend < 1
     ? 1 - Math.exp(-movementMs / 130) : blend;
   mapCam.x += (wantX - mapCam.x) * pan; mapCam.y += (wantY - mapCam.y) * pan;
+  // Finish subpixel easing so the terrain and HUD placement caches settle.
+  if (Math.abs(wantX-mapCam.x)<.01) mapCam.x=wantX;
+  if (Math.abs(wantY-mapCam.y)<.01) mapCam.y=wantY;
+  if (Math.abs(zoom-mapCam.z)<.000001) mapCam.z=zoom;
   if (Math.abs(mapCam.z - 1) < 0.002 && zoom === 1) mapCam.z = 1;
   const cw = stage.clientWidth, ch = stage.clientHeight, bw = box.offsetWidth, bh = box.offsetHeight;
   if (!cw || !ch || !bw || !bh) return;
@@ -415,6 +426,8 @@ function updateMapCamera(now, movementMs) {
   const view = mapViewport(cw, ch, bw, bh, mapCam);
   setMapViewport(cv, view);
   mapCam.viewport = view;
+  mapCam.overlayBox={left:sRect.left+view.tx,top:sRect.top+view.ty,width:bw*mapCam.z,height:bh*mapCam.z};
+  mapCam.overlayBox.right=mapCam.overlayBox.left+mapCam.overlayBox.width;
   mapCam.view = {cx:(cw/2-view.tx)/view.sx,cy:(ch/2-view.ty)/view.sy,zoom:mapCam.z};
   // The canvas and vignette have the same rectangle. It changes on resize,
   // while camera movement affects only the world transform and projection.
@@ -545,7 +558,7 @@ setInterval(() => {
 }, 400);
 
 // ---------- ลูป ----------
-let saveAt = 0, townViewFrozen = false;
+let saveAt = 0;
 
 /** LOAD-01b: แผนที่ที่อยู่ใต้กล่องเต็มจอ (ต่อสู้ · สอบสวน · ชายแดน) ยังถูกวาดทุกเฟรมทั้งที่มองไม่เห็น —
  *  บนมือถือกินราว 20 ms ต่อเฟรมแบบไม่มีใครได้เห็น · กล่องที่ทึบและคลุมแคนวาสเกือบทั้งใบ (>= 85% ของพื้นที่ — เดิม 95% แต่กล่องต่อสู้ที่หน้าต่าง 1792x958 คลุมแค่ 90%)
@@ -589,6 +602,7 @@ function frame(now) {
   const dt = Math.min(120, elapsed); last = now;
   g.recordPlayTime(elapsed, started && !document.hidden && !userPaused && !g.over);
   if (!g.paused && !g.over) { keyWalk(dt); g.stepWorld(dt); }   // ตัวละครเดินตามเวลาจริง ไม่ผูกกับวาระ
+  if (g.bellCall) updateBellCall(dt);
   if (!g.paused && !g.over) g.advanceAfterlife(dt);
   perfMonitor?.stage('world');
   if (now > saveAt) { saveAt = now + 4000; g.save(); }
@@ -601,7 +615,7 @@ function frame(now) {
   gpuBudgetTick(now, g.zone);   // T1b: after a stay in a zone, the graphics memory of the other zones is given back
   // Keep the last town frame around full-screen interiors. Simulation and saving run above.
   const coveredTown = dlg.open && (!!g.battle || dlg.matches('.town-interior,.dungeon-dialog,.frontier-map-dialog'));
-  if (!g.assetsLoading && (!g.pendingZone || g.mapTravel?.committed) && (!coveredTown || !townViewFrozen)) {
+  if (!g.assetsLoading && (!g.pendingZone || g.mapTravel?.committed) && !coveredTown) {
     perfMonitor?.stage('simulation');
     syncStageChrome();
     updateMapCamera(now, dt);
@@ -612,7 +626,6 @@ function frame(now) {
     followMarks(); drawAtk(); updateTrialBtn(); updateMobFab(); updateBossFab(); updateLupinFab(); updateFrontierFab(); updateRepairFabs(); updateEnemyPointers(now); updateTalk(); drawPauseTag();
     perfMonitor?.stage('hud');
   }
-  townViewFrozen = coveredTown;
   requestAnimationFrame(frame);
 }
 
@@ -718,7 +731,7 @@ function explainBar(k) {
     `<div class="tline${t === now ? ' on' : ''}"><b>${esc(fmt(t))}</b> · ${esc(tx(t.name))}<div>${esc(tx(t.eff))}</div></div>`).join('');
   if (k === 'hp') return modal(`<h2>❤️ ${en ? t('profile.hp') : 'บารมี'} — ${Math.round(g.hp)}/${g.hpMax}</h2>
     <p style="font-size:var(--text-sm);line-height:var(--leading-body)">
-      ${en ? `Lord Yama’s trust in you is your <b>health (HP)</b>.` : `ความน่าเชื่อถือที่พญายมมีให้ท่าน <b>คือชีวิตของท่านในเกมนี้</b>`}</p>
+      ${en ? `Authority represents Lord Yama’s trust in you. It also serves as your <b>health (HP)</b>.` : `ความน่าเชื่อถือที่พญายมมีให้ท่าน <b>คือชีวิตของท่านในเกมนี้</b>`}</p>
     <div class="tline"><b>${tx('หายเมื่อไหร่')}</b><div>${en ? `You lose HP in battle. If a sentence is at least two levels too harsh but scores 50 or more, a fireball costs you one fifth of your HP. Two consecutive verdicts below 50 trigger a warning fireball that takes a quarter of your HP, leaving at least 15% of your maximum. On the third, Lord Yama intervenes.` : `ลงทัณฑ์เกินกรรมตั้งแต่ 2 ระดับ ทั้งที่คะแนนยังไม่ต่ำกว่า 50 = โดนลูกไฟ บารมีหาย 1 ใน 5 ·
       คำตัดสินแดง (ต่ำกว่า 50) ติดกัน ครั้งที่ 2 ลูกไฟเตือน บารมีหาย 1 ใน 4 (ไม่ต่ำกว่า 15% ของสูงสุด) ครั้งที่ 3 พญายมลงมาเอง ·
       และบารมีที่เสียไปในฉากต่อสู้`}</div></div>
@@ -1364,7 +1377,7 @@ pauseDlg.addEventListener('cancel', e => { e.preventDefault(); finishPause(); })
 dlg.addEventListener('close', () => { setTimeout(() => { if (!dlg.open) g.onChange(); }, 0); });
 // กล่องทั่วไปถูกสร้างจากหลายจุด; วางปุ่มปิดทองไว้ขวาบนทุกครั้งที่วาดใหม่
 new MutationObserver(() => {
-  if (!dlg.open || dlg.classList.contains('yama-verdict') || dlg.classList.contains('defeat-recovery') || dlg.classList.contains('pause-modal') ||
+  if (!dlg.open || dlg.classList.contains('battle-staging') || dlg.classList.contains('yama-verdict') || dlg.classList.contains('defeat-recovery') || dlg.classList.contains('pause-modal') ||
       dlg.classList.contains('final-team-hint') || dlg.classList.contains('story-talk') || dlg.classList.contains('boat-song-stage') ||
       dlg.querySelector('.st-hud') || dlg.classList.contains('event-alert') || dlg.classList.contains('frontier-map-dialog') || dlg.querySelector(':scope > .modal-corner-close') ||
       dlg.querySelector('.settings-close,.trial-close,.bag-close,.personnel-close') ||
@@ -1445,7 +1458,14 @@ function place(d) {
 /** 28A: ปุ่มลอยที่กึ่งกลางตัวเองผูกกับพิกัดฉาก (translate -50%) ต้องไม่ล้นขอบจอ — ปุ่มซ่อมสถานีริมซ้าย/ขวา
  *  เคยโดนตัดครึ่ง · เลื่อนจุดกึ่งกลางเข้ามาให้ทั้งปุ่มอยู่ในส่วนของ #ov ที่เห็นบนจอ (เว้น 8px) */
 function clampInView(d) {
-  const o = ov.getBoundingClientRect(), w = d.offsetWidth;
+  // The camera already measured the overlay. Avoid forcing a full layout
+  // per marker while panning. Re-measure the button when its label changes.
+  const o = mapCam.overlayBox || ov.getBoundingClientRect();
+  const sizeKey = d.__labelKey+'|'+innerWidth+'|'+innerHeight;
+  if(d.__sizeKey!==sizeKey || !d.__width){
+    d.__sizeKey=sizeKey;d.__width=d.offsetWidth;d.__height=d.offsetHeight;
+  }
+  const w = d.__width;
   if (!o.width || !w) return;
   const m = 8, lo = Math.max(o.left, 0) + m + w / 2, hi = Math.min(o.right, innerWidth) - m - w / 2;
   if (hi < lo) { d.style.left = ((lo + hi) / 2 - o.left) / o.width * 100 + '%'; return; }
@@ -1457,7 +1477,7 @@ function clampInView(d) {
   const topMin = 84;
   if (o.height) {
     // ปุ่มที่ยึดขอบล่าง (anchor-top) ขอบบนอยู่สูงกว่าจุดยึดเต็มความสูงปุ่ม + ช่องไฟ 6px
-    const lift = d.classList.contains('anchor-top') ? d.offsetHeight + 6 : d.offsetHeight / 2;
+    const lift = d.classList.contains('anchor-top') ? d.__height + 6 : d.__height / 2;
     const edge = o.top + parseFloat(d.style.top) / 100 * o.height - lift;
     if (edge < topMin) d.style.top = parseFloat(d.style.top) + (topMin - edge) / o.height * 100 + '%';
   }
@@ -1913,6 +1933,7 @@ const townMapCanvas = document.getElementById('town-minimap');
 const townActionButton = document.getElementById('town-action');
 let townHudAt = 0;
 function currentTownAction() {
+  if (g.bellCall) return null;
   if (!started || dlg.open || !heroProfile.hidden) return null;
   const act = townNearbyAction(g, baseMapInteraction(), nearBuild(g,g.player.x,g.player.y));
   if (act) return act;
@@ -1983,7 +2004,7 @@ function updateTownHud(now) {
 /** NPC actions stay on the actual head; nearby building actions stay at the building centre. */
 function updateRepairFabs() {
   const active=started&&!g.over&&!g.battle&&!dlg.open;
-  const near=active?currentMapInteraction():null;
+  const near=active && !g.bellCall ? currentMapInteraction() : null;
   const targets=active?mapInteractions(g,MERCHANT).filter(t=>t.kind==='nira'||t.kind==='merchant'||t.kind==='foreman'):[];
   if(near&&!targets.some(t=>t.id===near.id))targets.push(near);
   for(const f of ov.querySelectorAll('.repairfab'))if(!targets.some(t=>t.id===f.dataset.target))f.remove();
@@ -2007,12 +2028,16 @@ function updateRepairFabs() {
       f.__labelKey=labelKey;
       if(target.kind==='talk')f.innerHTML=`<img class="talk-ico" src="img/ui/icon-talk.webp?v=dr1b1-icons" alt="" width="20" height="20">${esc(label)}`;else f.textContent=label;
     }
-    f.disabled=target.kind==='repair'&&!g.canRepair(target.key);
-    f.dataset.sx=target.bx;f.dataset.sy=target.by;f.classList.toggle('anchor-top', target.anchor === 'top');
+    const disabled=target.kind==='repair'&&!g.canRepair(target.key);
+    if(f.disabled!==disabled)f.disabled=disabled;
     const v=mapCam.viewport;
     const placeKey=`${labelKey}|${target.bx}|${target.by}|${target.anchor}|${v?.tx}|${v?.ty}|${v?.sx}|${v?.sy}|${v?.width}|${v?.height}|${innerWidth}|${innerHeight}`;
-    if(f.__placeKey!==placeKey){f.__placeKey=placeKey;place(f);}
-    if(v?.sx&&v?.sy){const x=target.bx*v.sx+v.tx,y=target.by*v.sy+v.ty;f.hidden=x<0||x>v.width||y<0||y>v.height;}
+    if(f.__placeKey!==placeKey){
+      f.__placeKey=placeKey;
+      f.dataset.sx=target.bx;f.dataset.sy=target.by;f.classList.toggle('anchor-top', target.anchor === 'top');
+      if(v?.sx&&v?.sy){const x=target.bx*v.sx+v.tx,y=target.by*v.sy+v.ty;f.hidden=x<0||x>v.width||y<0||y>v.height;}
+      if(!f.hidden)place(f);
+    }
   }
 }
 
@@ -3061,6 +3086,7 @@ const crewArt = (c, pose = '') => c.k==='summon'
     : c.homeZone === 'th' ? 'img/zone-boss-guide-v2.webp' : artUrl('zone-boss','png',c.homeZone))
   // FB8 MN2: Nira's actor belongs to every zone (homeZone 'global'), so she wears the outfit of the zone on screen
   : artUrl('crew-' + c.k + pose, 'png', c.homeZone === 'global' ? null : c.homeZone) || artUrl('crew-' + c.k, 'png', c.homeZone === 'global' ? null : c.homeZone);
+const damageNumber = (side,v) => v>0 ? `<span class="dmg ${side}">−${v>900?'∞':v}</span>` : '';
 function battleTurnOrderHtml(b) {
   if(!b.turnQueue||b.over)return '';
   const units=g.battleTimeline(),currentRound=b.turnQueue.round;
@@ -3068,7 +3094,7 @@ function battleTurnOrderHtml(b) {
     const c=g.battleActors().find(a=>a.id===u.id);
     return u.side==='foe' ? (bossProfileOverride(u.k,g.zone)||storyFoeArt(u.k)) : u.id==='you'?artUrl('hero-yama-profile'):crewArt(c || {k:u.k},'-profile');
   };
-  const render=(list,next)=>`<section class="${next?'timeline-next':'timeline-active'}"><small>${tx(next?'ลำดับถัดไป / Next':'รอบ '+currentRound+' / Turn')}</small><ol class="battle-turn-queue" aria-label="${tx(next?'ลำดับถัดไป':'ผู้ที่กำลังลงมือ')}">${list.map(u=>`<li class="${u.side} ${next?'':'current'}" title="${esc(txName(u.name))}"><img src="${esc(portrait(u))}" alt="${esc(txName(u.name))}"><b>${esc(txName(u.name))}</b></li>`).join('')}</ol></section>`;
+  const render=(list,next)=>`<section class="${next?'timeline-next':'timeline-active'}"><small>${tx(next?'ลำดับถัดไป / Next':'รอบ '+currentRound+' / Turn')}</small><ol class="battle-turn-queue" aria-label="${tx(next?'ลำดับถัดไป':'ผู้ที่กำลังลงมือ')}">${list.map(u=>`<li class="${u.side} ${next?'':'current'}" title="${esc(txName(u.name))}"><img src="${esc(portrait(u))}"${fighterPicture(portrait(u))} alt="${esc(txName(u.name))}"><b>${esc(txName(u.name))}</b></li>`).join('')}</ol></section>`;
   return `<div class="battle-timeline">${render(units.slice(0,1),false)}${render(units.slice(1,6),true)}</div>`;
 }
 
@@ -3079,6 +3105,13 @@ function defendShieldHtml() {
   return `<span class="defend-shield" role="img" aria-label="${esc(t('battle.defend.on'))}" title="${esc(t('battle.defend.on'))}"></span>`;
 }
 { const im = new Image(); im.onload = () => document.documentElement.classList.add('defend-shield-art'); im.src = 'img/ui/icon-defend-shield.webp?v=dr1b1-icons'; }
+
+function frontierPhase(wave) {
+  const total = ZONE_EVENTS.th.find(x => x.k === 'frontierBreach').waves.length;
+  // The English objective and foe cards count the boss separately.
+  if (getLang() === 'en' && wave === total) return t('event.frontierBreach.bossSub');
+  return t('event.frontierBreach.wave', { wave, total:getLang() === 'en' ? total - 1 : total });
+}
 
 function battleStatusHtml(actor, options = {}) {
   const states = battleStatuses(actor, options);
@@ -3111,8 +3144,7 @@ function arena(title, foe, hp, act, closable, fx, helper, controls = '', squad =
     }
     return hp?.defending?.[id] ? defendShieldHtml() : '';
   };
-  const dmgAt = (side, v) => v > 0
-    ? `<span class="dmg ${side}">−${v > 900 ? '∞' : v}</span>` : '';
+  const dmgAt = damageNumber;
   const bar = (v, max, cls, label) => hp === null ? '' : `
     <span class="hpbar ${cls}"><i style="width:${Math.max(0, Math.min(100, 100 * v / max))}%"></i></span>
     <span class="hpn">${tx(label)} ${Math.round(v)} / ${max}</span>`;
@@ -3196,14 +3228,14 @@ function arena(title, foe, hp, act, closable, fx, helper, controls = '', squad =
         data-foe-id="${esc(f.id)}" data-standing-src="${esc(src)}"${foeIsControlled(f) ? ' data-controlled="1"' : ''} ${f.hp <= 0 ? 'disabled' : ''} aria-current="${selectedId === f.id}" aria-label="${esc(f.who)} ${Math.round(f.hp)}/${f.maxHp}">
         ${hit ? fxAt('foe') + dmgAt('foe', damage ?? hp.dmg?.confuseSelf ?? hp.dmg?.foe ?? 0) : ''}
         ${selectedId === f.id && f.hp > 0 ? `<span class="target-arrow">▼ ${t('event.prisonBreak.target')}</span>` : ''}
-        <img src="${esc(revisedImageUrl(src))}" class="${foeFaceClass(src)}" alt="" onerror="this.onerror=null;this.src='${f.boss ? bossFallback : DEDICATED_SPIRIT_ART.spirit7}'">
+        <img src="${esc(revisedImageUrl(src))}"${fighterPicture(revisedImageUrl(src))} class="${foeFaceClass(src)}" alt="" onerror="this.onerror=null;this.src='${f.boss ? bossFallback : DEDICATED_SPIRIT_ART.spirit7}'">
         ${battleStatusHtml(f)}<span class="plate"><b>${esc(txName(f.who))}</b><span class="sub">${f.hp <= 0 ? t('event.prisonBreak.down') : esc(tx(f.sub || ''))}</span>
           ${bar(f.hp, f.maxHp, 'foe', 'กำลังใจ')}</span>
       </button>`;
     }).join('')}</div>` : `<div ${hp ? `data-foe-id="${esc(hp.foes?.[0]?.id)}" data-standing-src="${esc(foeBase)}"${foeIsControlled(hp.foes?.[0]) ? ' data-controlled="1"' : ''} role="button" tabindex="0" aria-current="${!!selectedId}"` : ''} class="fig foe${hp?.foes?.[0]?.hypno ? ' signal-controlled' : ''}${hp?.foes?.[0]?.boss ? ' boss-foe' : ''}${hp?.foes?.[0]?.hp <= 0 ? ' down' : ''}${hp?.foes?.[0]?.hp <= 0 && foeHasDrawnKo(foeBase, hp.zone || g.zone, !!hp.foes[0].hypno) ? ' foe-ko-atlas' : ''}${act?.lunge === 'foe' && foeHoldsGround(hp, hp.foes?.[0], foeBase) ? cls('foe').replace(' lunge', '') : cls('foe')}${selectedId ? ' selected is-target' : ''}">
       ${selectedId ? `<span class="target-arrow">▼ ${esc(t('event.prisonBreak.target'))}</span>` : ''}
       ${fxAt('foe')}${dmgAt('foe', hp && hp.dmg ? hp.dmg.foe : 0)}
-      <img src="${esc(revisedImageUrl(foeSrc))}" class="${foeFaceClass(foeSrc)}" alt="" onerror="this.onerror=null;this.src='${hp?.foes?.[0]?.boss ? bossFallback : DEDICATED_SPIRIT_ART.spirit7}'">
+      <img src="${esc(revisedImageUrl(foeSrc))}"${fighterPicture(revisedImageUrl(foeSrc))} class="${foeFaceClass(foeSrc)}" alt="" onerror="this.onerror=null;this.src='${hp?.foes?.[0]?.boss ? bossFallback : DEDICATED_SPIRIT_ART.spirit7}'">
       ${hp ? battleStatusHtml(hp.foes?.[0]) : ''}<span class="plate"><b>${esc(txName(foe.name))}</b><span class="sub">${esc(tx(foe.sub || ''))}</span>
         ${bar(hp ? hp.foes?.[0]?.hp : 0, hp ? hp.foes?.[0]?.maxHp : 1, 'foe', 'กำลังใจ')}</span>
     </div>`}
@@ -3657,7 +3689,7 @@ function openTrial(initialError = '', archivedFile = null) {
 
       <div class="hud-body">
         <div class="hud-stage">
-          <span class="trial-case-no">${esc(t('trial.caseNo'))} : ${String(s.id).padStart(3, '0')}</span>
+          <span class="trial-case-no">${esc(t('trial.caseNo'))}${getLang()==='en' ? ' #' : ' : '}${String(s.id).padStart(3, '0')}</span>
           ${trialWheel}
         </div>
 
@@ -4105,9 +4137,10 @@ function openSignalChoice(ev){
   show();
   function show(){
     const en=getLang()==='en', west=ev.k==='signalWest';
-    const call=en ? `Deliver the message · ${west?'Valdric':'The boss'} skips the first turn` : `เรียกคำฝาก · ${west?'วาลดริก':'บอส'}ข้ามเทิร์นแรก`;
+    const pair = ev.k === 'signalAsia' || ev.k === 'signalTh';
+    const call=en ? 'Deliver the message · '+(pair ? 'Both bosses skip their first turn' : (west ? 'Valdric' : 'Trojan-9')+' skips the first turn') : `เรียกคำฝาก · ${west?'วาลดริก':'บอส'}ข้ามเทิร์นแรก`;
     modal(`<h2>${esc(en?ev.title.en||tx(ev.title.th):ev.title.th)}</h2>
-      <p>${en?'His own voice is still there, buried beneath the orders.':'เสียงเดิมของเขายังอยู่ข้างใน เป็นแต่คำสั่งทับอยู่ข้างบน'}</p>
+      <p>${en?(pair ? 'You can still hear their voices beneath the orders.' : 'You can still hear his voice beneath the orders.'):'เสียงเดิมของเขายังอยู่ข้างใน เป็นแต่คำสั่งทับอยู่ข้างบน'}</p>
       <div class="row"><button data-signal="call">${call}</button>
       <button data-signal="rush">${en?'Attack now · +25% coin reward':'บุกทันที · เบี้ยรางวัล +25%'}</button>
       <button data-close>${en?'Keep preparing':'เตรียมตัวต่อ'}</button></div>`,d=>d.querySelectorAll('[data-signal]').forEach(b=>b.onclick=()=>{if(g.startZoneEvent(ev.k,b.dataset.signal))openBattle(afterBreachBattle);}));}
@@ -4179,8 +4212,8 @@ function openNiraOffice() {
     const site = STATIONS.find(d => d.k === (g.stations.some(st => st.def.k === 'tea' && !st.build) ? 'tea' : 'sala'));
     const near = Math.hypot(g.player.x - site.x, g.player.y - site.y) <= 150;
     modal(`<h2>🍵 ${tx('เยี่ยมนิราที่ศาลาน้ำชา')}</h2><img src="img/story-asia-05-v2.webp" alt="${tx('นิราพักฟื้น')}" style="width:100%;border-radius:12px">
-      <p>${getLang()==='en'?'Nira is asleep. Bring Yama to the teahouse to wake her.':'นิรากำลังหลับ ให้ยามาไปปลุกเธอที่ศาลาน้ำชา'}</p>
-      <div class="row"><button id="visit-nira" class="gold">${getLang()==='en'?(near?'Wake Nira':'Walk to the teahouse'):(near?'ปลุกนิรา':'เดินไปศาลาน้ำชา')}</button><button data-close>${t('common.close')}</button></div>`,
+      <p>${getLang()==='en'?'Nira is asleep. Take Yama to the Tea Pavilion to wake her.':'นิรากำลังหลับ ให้ยามาไปปลุกเธอที่ศาลาน้ำชา'}</p>
+      <div class="row"><button id="visit-nira" class="gold">${getLang()==='en'?(near?'Wake Nira':'Walk to the Tea Pavilion'):(near?'ปลุกนิรา':'เดินไปศาลาน้ำชา')}</button><button data-close>${t('common.close')}</button></div>`,
       d => d.querySelector('#visit-nira').onclick = () => { if (!near) { d.close(); g.walkTo(site.x, site.y); } else if (g.visitNira()) { d.close(); refresh(); } });
     return;
   }
@@ -4357,8 +4390,8 @@ function openChallenge(onReturn) {
   const name = getLang() === 'en' ? BOSS_NAMES_EN[zone] : BOSS_NAMES[zone].frontier, done = g.challengeDone(zone);
   const followUp = g.kinFollowUpLines();      // Z2-EVENTS (Rae 7.3): Akura's two extra lines after the chain-commander case, said once
   const lines = (followUp || []).map(row => {
-    const [prefix, ...rest] = row.split(':');
-    return rest.length ? { name:prefix.trim(), text:rest.join(':').trim().replace(/^"(.*)"$/, '$1') } : { name, text:row };
+    const [prefix, ...rest] = tx(row).split(':');
+    return rest.length ? { name:prefix.trim(), text:rest.join(':').trim().replace(/^"(.*)"$/, '$1') } : { name, text:tx(row) };
   });
   if (!CHALLENGE_TALK_NEEDS_GUIDE[zone] || g.bossGuideFollowing()) lines.push({ name, text:t(`challenge.${zone}.talk`) });
   lines.push({ name, text:t(`challenge.${zone}.invite`) });
@@ -4511,7 +4544,7 @@ function openStoryNotice(id) {
       ${victory ? `<p class="keepsake-victory">${esc(victory.text)}</p>` : ''}
       ${speaker ? `<img src="${esc(speaker)}" alt="" onerror="this.remove()">` : ''}<p>${esc(detail ? n.detail : n.text)}</p></div>
       ${n.art ? `<img class="event-alert-foe" src="${esc(revisedImageUrl(n.art))}" alt="" onerror="this.remove()">` : ''}
-      ${buildingArt ? `<img class="event-alert-foe" data-notice-building="${esc(n.building)}" src="${esc(revisedImageUrl(buildingArt))}" alt="${esc(STATIONS.find(st => st.k === n.building)?.name || '')}" onerror="this.remove()">` : ''}
+      ${buildingArt ? `<img class="event-alert-foe" data-notice-building="${esc(n.building)}" src="${esc(revisedImageUrl(buildingArt))}" alt="${esc(tx(STATIONS.find(st => st.k === n.building)?.name || ''))}" onerror="this.remove()">` : ''}
       <div class="event-alert-actions">${n.openKeepsakes ? `<button data-close>${esc(t('keepsake.ok'))}</button>` : ''}${n.openWeapons ? `<button data-close>${esc(t('common.close'))}</button>` : ''}<button class="gold" data-notice-ok>${esc(detail || !n.detail ? (detail ? 'ปิด' : n.button) : n.button)}</button></div></div>`, d => {
       const generation = dlgGen;
       d.querySelector('[data-notice-ok]').onclick = () => {
@@ -4581,13 +4614,14 @@ function showSitaVerdict(k) {
 /** Z1-EVENTS (owner e9): after the frontier event the border boss stands INSIDE the cave. Drawn background per zone (img/z1-events/bg-cave-<zone>.webp),
  *  the boss's own standee on its open floor. Talking to him is the frontier trial, as before. */
 function openCaveInterior(onLeave) {
-  const zone = g.zone, bg = BREACH_ART.caveInterior[zone], name = BOSS_NAMES[zone].frontier;
+  const zone = g.zone, bg = BREACH_ART.caveInterior[zone], name = txName(BOSS_NAMES[zone].frontier);
+  const en = getLang()==='en';
   if (!bg) { openChallenge(onLeave); return; }
   pauseForDlg();
   const sprite = storyFoeArt(zone === 'th' ? 'boss-frontier-th' : `boss-frontier-${zone}`);
-  modal(`<div class="cave-interior"><div class="cave-interior-scene"><img class="cave-interior-bg" src="${esc(bg)}" alt="ในถ้ำ">
-      <img class="cave-interior-boss" src="${esc(sprite)}" alt="${esc(name)}"><img class="cave-interior-yama" src="${esc(artUrl('hero-yama'))}" alt="${esc(HERO_NAME)}"></div>
-    <div class="row"><button data-cave-leave>ออกจากถ้ำ</button><button class="gold" data-cave-talk>💬 คุยกับ${esc(name)}</button></div></div>`, d => {
+  modal(`<div class="cave-interior"><div class="cave-interior-scene"><img class="cave-interior-bg" src="${esc(bg)}" alt="${en?'Inside the cave':'ในถ้ำ'}">
+      <img class="cave-interior-boss" src="${esc(sprite)}" alt="${esc(name)}"><img class="cave-interior-yama" src="${esc(artUrl('hero-yama'))}" alt="${esc(txName(HERO_NAME))}"></div>
+    <div class="row"><button data-cave-leave>${en?'Leave the cave':'ออกจากถ้ำ'}</button><button class="gold" data-cave-talk>💬 ${en?'Talk to ':'คุยกับ'}${esc(name)}</button></div></div>`, d => {
     const fx = mountInteriorFx(d.querySelector('.cave-interior-scene'), d.querySelector('.cave-interior-bg'), bg), shown = dlgGen;
     // the dialog this one replaced still has its 'close' queued (same as the pavilion): only the cave's own close takes the lamps and mist down
     const endFx = () => { if (d.open && shown === dlgGen) return; d.removeEventListener('close', endFx); fx.destroy(); }; d.addEventListener('close', endFx);
@@ -4880,7 +4914,7 @@ function openFrontierWalk(invasionKey = g.breachMarch()?.key || g.breachPending(
   avatar.innerHTML=travelHeroHtml(g,travelPortrait());
   dlg.querySelector('.frw-fullscreen').insertAdjacentHTML('beforeend',travelTeamHud(g));
   let FW = null;
-  const leaveToZone = () => { FW.destroy(); dlg.close(); };
+  const leaveToZone = () => { borderGateLatched = true; FW.destroy(); dlg.close(); };
   const leaveToRoute = to => {
     if(g.bossGuideWaiting?.()){if(HARBOR_ZONES.includes(g.zone)){FW.destroy();openStoryNotice(g.zone==='asia'?HARBOR.remindNotice:YOMATHAT.remindNotice);const back=()=>{if(dlg.open)return;dlg.removeEventListener('close',back);openFrontierWalk();};dlg.addEventListener('close',back);return;}askGuide();return;}   // T5'/2 (Rae 5.6): in Zone 1 he is at the harbor - speak to him first
     if(!to){
@@ -4898,12 +4932,24 @@ function openFrontierWalk(invasionKey = g.breachMarch()?.key || g.breachPending(
     borderGateLatched = true;
     if (!await startMapJourney(to,mode) && mine() && g.zone === zone) openFrontierWalk();
   };
-  const sceneLoad = frontierSceneLoad(g.zone, frontierBg);
+  const sceneLoad = frontierSceneLoad(g.zone, frontierBg, kinds);
   FW = makeFrontierWalk(cv2, g, { bg: frontierBg, kinds, wave, alive: mine, fab, nira, challenge, guide, guardTalk, invasionKey,
     isPaused:()=>pauseDlg.open||userPaused||autoPausePending,
     exits:{gate:leaveToZone, forward:leaveToRoute, back:leaveBack} });
   FW.start();
   holdScene(sceneLoad);
+  // Compute the next trail's grid in the existing navigation worker while
+  // walking to the exit. The actual entry joins the same pending promise.
+  const from = g.zone, nextZone = {th:'asia',asia:'west',west:'cyberhell'}[from];
+  if (nextZone && !invasionKey && getGraphicsMode()==='performance' &&
+      typeof Worker==='function' && globalThis.requestIdleCallback && !globalThis.navigator?.connection?.saveData) {
+    const generation = dlgGen;
+    setTimeout(() => requestIdleCallback(() => {
+      if (generation!==dlgGen || !dlg.open || g.zone!==from || g.battle || g.sceneLoading ||
+          document.hidden || !dlg.classList.contains('frontier-map-dialog')) return;
+      prepareDungeonRoute(from+':'+nextZone)?.catch(()=>{});
+    }), 800);
+  }
   const menu = fn => {
     const zone=g.zone;
     FW.destroy();
@@ -5067,22 +5113,42 @@ function openBattle(after) {
   const B = g.battle;
   if (!B) return;
   if (typeof hideBattlePlace === 'function') hideBattlePlace();   // FB6 BA7: a new fight must not sit on the last one's field
-  warmYamaVoice('battle', getLang());   // VO1: Yama's battle voice is fetched on the first battle, not at game start
-  warmFoeSfx(B.foes?.map(foeSoundGroup));   // SF2: the monster sounds of the groups in this fight
-  if (typeof warmBattleFx === 'function') warmBattleFx();   // SFX2: the recorded blow effects
-  for (const actor of g.battleActors()) for (const skill of [skillForActor(actor), ...questSkillsForActor(actor)]) warmSkillVoice(battleVoiceId(actor, skill), getLang());
-  warmCrewVoice([...g.battleActors().map(crewVoiceGroup), ...(B.foes || []).map(f => foeVoiceGroup(f, g.zone))].filter(Boolean), getLang());
-  for (const foe of B.foes || []) for (const move of foe.skills || []) warmSkillVoice('boss-' + move.id, getLang());
-  for (const actor of g.battleActors()) warmSkillVoice(crewMoveVoiceId(actor.kind || actor.k, actor.homeZone || g.zone), getLang());   // VO8: the names on the team's cards
-  for (const id of [BOSS_ULTIMATE_VOICE[BOSS_ULTIMATE[g.zone]?.name], g.battleActors().some(a => a.guestGuide) && ESCORT_MOVE_VOICE]) if (id) warmSkillVoice(id, getLang());
+  // Keep the first turn ahead of optional audio, KO and cutscene work.
+  // Playback still requests any missing asset immediately.
+  const prepare = [];
+  const drain = () => {
+    if (g.battle !== B || !dlg.open || !prepare.length) return;
+    if (!staging && !phase && !dash && !document.hidden) prepare.shift()();
+    if (prepare.length) setTimeout(drain, getGraphicsMode()==='performance' && !staging ? 150 : 65);
+  };
+  prepare.push(() => { if (typeof warmBattleFx === 'function') warmBattleFx(); });
+  prepare.push(() => { warmFoeSfx(B.foes?.map(foeSoundGroup)); });
+  prepare.push(() => {
+    // Opening every voice take together creates dozens of media pipelines.
+    // Playback still obtains its own element immediately on demand.
+    const takes = [];
+    warmYamaVoice('battle', getLang(), load => takes.push(load));
+    while (takes.length) {
+      const pair = takes.splice(0,2);
+      prepare.push(() => pair.forEach(load => load()));
+    }
+  });
+  prepare.push(() => { for (const actor of g.battleActors()) for (const skill of [skillForActor(actor), ...questSkillsForActor(actor)]) warmSkillVoice(battleVoiceId(actor, skill), getLang()); });
+  prepare.push(() => { warmCrewVoice([...g.battleActors().map(crewVoiceGroup), ...(B.foes || []).map(f => foeVoiceGroup(f, g.zone))].filter(Boolean), getLang()); });
+  prepare.push(() => { for (const foe of B.foes || []) for (const move of foe.skills || []) warmSkillVoice('boss-' + move.id, getLang()); });
+  prepare.push(() => { for (const actor of g.battleActors()) warmSkillVoice(crewMoveVoiceId(actor.kind || actor.k, actor.homeZone || g.zone), getLang()); });
+  prepare.push(() => { for (const id of [BOSS_ULTIMATE_VOICE[BOSS_ULTIMATE[g.zone]?.name], g.battleActors().some(a => a.guestGuide) && ESCORT_MOVE_VOICE]) if (id) warmSkillVoice(id, getLang()); });
   battleCutscenes = createCutsceneReadiness();
   const boxedCards = new Set();
   const warmCardBoxes = sources => {
+    if (g.battle !== B) return;
     const next = sources.find(src => src && !boxedCards.has(src) && battleCutscenes.image(src));
     if (!next) return;
     boxedCards.add(next);
     const later = globalThis.requestIdleCallback || (fn => setTimeout(fn, 60));
-    later(() => void warmSpriteBox(battleCutscenes.image(next))?.then(() => warmCardBoxes(sources)));
+    later(() => {
+      if (g.battle === B) void warmSpriteBox(battleCutscenes.image(next))?.then(() => warmCardBoxes(sources));
+    });
   };
   const finishScenes = TEAM_JUDGMENT_FINISH[B.zone || g.zone] || [];
   // R2 has dedicated combat art for three regional skills. For the rest use
@@ -5105,29 +5171,46 @@ function openBattle(after) {
     sources.push(...(g.battle?.foes || []).flatMap(f => (f.skills || []).map(s => s.image).filter(Boolean)));   // BOSS-SKILLS: the full-screen cards of the foes' moves are decoded before the first one is used
     const all = [...sources, ...g.battleActors().flatMap(a => [skillForActor(a), ...questSkillsForActor(a).filter(k => g.skillUnlocked(a, k))].flatMap(k => actorScenes(k, a)))];
     // FB6 BA2: each card's visible box is read while the fight is idle, not at the moment the card is put up
-    void battleCutscenes.warm(all)?.then?.(() => warmCardBoxes(all));
+    const cards = battleCutscenes;
+    for (const src of all) {
+      if (!src || scheduledCards.has(src)) continue;
+      scheduledCards.add(src);
+      const load = () => void cards.warm([src]).then(() => {
+        if (battleCutscenes === cards && g.battle === B) warmCardBoxes([src]);
+      });
+      if (preparingEntry) prepare.push(load);
+      else load();
+    }
   };
-  warmBattleCutscenes();
-  // Load short falls before the first blow, while the actors are still standing.
-  for (const actor of g.battleActors()) {
-    const zone = actor.homeZone || g.zone;
-    const guardFall = actor.k === 'guard' && ['th', 'asia'].includes(zone);
-    const cyberFall = zone === 'cyberhell' && ['guard', 'taan', 'dam', 'plerng', 'kan', 'boon'].includes(actor.k);
-    if (actor.guestGuide || actor.k === 'nira' || guardFall || cyberFall || actor.id === 'you') void warmAnimatedSprite(allyPoseKey(actor,'ko'),'ko');
-    if (actor.guestGuide) {
-      void warmAnimatedSprite(bossGuidePoseKey(actor),'attack');
-      void warmAnimatedSprite(bossGuidePoseKey(actor),'hurt');
+  const scheduledCards = new Set();
+  let preparingEntry = true;
+  prepare.push(() => {
+    // Load short falls before the first blow, while the actors are still standing.
+    for (const actor of g.battleActors()) {
+      const zone = actor.homeZone || g.zone;
+      const guardFall = actor.k === 'guard' && ['th', 'asia'].includes(zone);
+      const cyberFall = zone === 'cyberhell' && ['guard', 'taan', 'dam', 'plerng', 'kan', 'boon'].includes(actor.k);
+      if (actor.guestGuide || actor.k === 'nira' || guardFall || cyberFall || actor.id === 'you') void warmAnimatedSprite(allyPoseKey(actor,'ko'),'ko');
+      if (actor.guestGuide) {
+        void warmAnimatedSprite(bossGuidePoseKey(actor),'attack');
+        void warmAnimatedSprite(bossGuidePoseKey(actor),'hurt');
+      }
     }
-  }
-  // FB6 BA2: the sheets of the first blows are fetched and decoded while the fight is still being built, not in the middle of a swing
-  for (const actor of g.battleActors()) void warmAnimatedSprite(allyPoseKey(actor,'attack'),'attack');
-  setTimeout(() => { if (g.battle === B) for (const actor of g.battleActors()) warmBlowRows(allyBlowAtlas(actor)); }, 0);   // FB8 VD1 (after this function has run)
-  void whenPoseCatalogReady().then(catalog => {
-    for (const foe of B.foes || []) {
-      const pick = resolveFoePose(catalog, foeCombatKeys(storyFoeArt(foe.sp), B.zone || g.zone, foeIsControlled(foe)), ['attack']);
-      if (pick) { void warmAnimatedSprite(pick.key, pick.mode); setTimeout(() => { if (g.battle === B) warmBlowRows(foeBlowAtlas(pick)); }, 0); }
-    }
-  }).catch(() => {});
+  });
+  setTimeout(drain,50);
+  // Prioritize standing art and formation before analyzing attack cells.
+  // warmBlowRows also requests the sheet, so no second load is needed.
+  prepare.unshift(() => {
+    for (const actor of g.battleActors()) warmBlowRows(allyBlowAtlas(actor));
+  }, () => {
+    void whenPoseCatalogReady().then(catalog => {
+      if (g.battle !== B) return;
+      for (const foe of B.foes || []) {
+        const pick = resolveFoePose(catalog, foeCombatKeys(storyFoeArt(foe.sp), B.zone || g.zone, foeIsControlled(foe)), ['attack']);
+        if (pick) warmBlowRows(foeBlowAtlas(pick));
+      }
+    }).catch(() => {});
+  });
   pauseForDlg();     // ฉากต่อสู้ก็คือกล่องใบหนึ่ง — คืนค่าพักตอนปิดเหมือนกล่องอื่นทุกใบ
   // MUS1: ordinary fights take bgm-battle1 / 2 in turn, bosses their own song (bgm-pick.js); one song for the whole fight
   sceneMusic();
@@ -5135,6 +5218,7 @@ function openBattle(after) {
   // phase = null (นิ่ง) · 'you' (ตาเรา) · 'foe' (ตาเขา) — ระหว่างเล่นจังหวะ ปุ่มถูกล็อก
   // phaseAt = เวลาที่เริ่มจังหวะ ใช้กู้เมื่อจังหวะค้าง (ดู phaseGuard ท้ายฟังก์ชัน)
   let phase = null, fxNow = null, phaseTimer = 0, phaseAt = 0, storyActive = false;
+  let dashFrame = 0;
   let koWaitTimer = 0, koFinishTimer = 0;   // FA2c / FA2d
   // FB6 BA2: the box stays unseen until its picture is decoded and its people are placed (src/battle-reveal.js). No enemy turn starts while it is unseen.
   let staging = false, stagingRun = 0;
@@ -5379,7 +5463,14 @@ function openBattle(after) {
   };
   /** FB8 VD1: the rows of each fighter's blow are read while the fight is being built, not in the middle of the first swing */
   const warmBlowRows = (atlas, mode = 'attack') => atlas && void warmAnimatedSprite(atlas.key, atlas.mode || mode)
-    .then(ok => { if (ok) setTimeout(() => blowProfile(atlas, { l:0, t:0, r:1, b:1 }, poseContactMs(poseDurations(atlas.key, atlas.mode)) || 260), 0); });
+    .then(ok => {
+      if (!ok || g.battle !== B) return;
+      const rec = poseRecord(loadPoseCatalog(), atlas.key, atlas.mode);
+      const anim = rec?.modes?.[atlas.mode], sheet = anim && poseSheet(rec);
+      if (!sheet) return;
+      const ms = poseContactMs(poseDurations(atlas.key, atlas.mode)) || 260;
+      return warmCellEdges(sheet, rec, contactFrames(anim,ms), atlas.face);
+    });
   const foeBlowAtlas = pose => pose ? { key:pose.key, mode:pose.mode, bodyHeight:FOE_SIDE_CREW_BODY_HEIGHT[pose.key]?.[pose.mode], face:(rec, frame) => rec.face === -1 || rec.face === 1 ? rec.face : foeAtlasFace(pose.key, pose.mode, frame) } : null;
   /** the move along x that puts the runner's blow on the target, or null (keep the box rule). `box` = the runner's painted standing picture now. */
   const blowReach = ({ runner, box, atlas, contactMs, targetRoot, targetBox, dy }) => {
@@ -5896,7 +5987,7 @@ function openBattle(after) {
   const alignCombo = (runner, target) => {
     const edge = (root, aimY) => {
       const canvas = root.querySelector(':scope > canvas');
-      const frame = root.dataset.poseFrame ?? canvas?.dataset.frame;
+      const frame = root.dataset.poseFrame ?? canvas?.dataset.drawing ?? canvas?.dataset.frame;
       if (canvas && frame != null) {
         const visible = comboEdge(canvas, frame, camera.rectOf(canvas), aimY);
         if (visible) return visible;
@@ -5957,7 +6048,14 @@ function openBattle(after) {
       ...b.foes.map(f => ({ side:'foe', key:f.id, image:foeImg(f.id) }))
     ].map(async item => { const rect = await measureDash(item.image); return rect ? { ...item, image:undefined, foot:rect.b } : null; }))).filter(Boolean);
     dash = { side, key, depths, actor, chargeKey:ready ? chargeKey : null, chargeMs:0, source:source || { b:0 }, position:origin || { x:0, y:0 }, posed:false, hit:false };
-    fxNow = null; fxHandled = true; if (!displayOnly) { b.dmg = {}; b.mid = null; b.helper = null; } paint();
+    fxNow = null; fxHandled = true; if (!displayOnly) { b.dmg = {}; b.mid = null; b.helper = null; }
+    // The active actor is already fitted and on turn. Keep this formation
+    // for a plain attack until contact. Combos and charges need fresh poses.
+    const primary = action === 'atk' || action === 'strike' || (crew && action === 'crew:' + crew);
+    const reuse = primary && side === 'you' && !displayOnly && !charge && !origin &&
+      !visualSkill && !closingHit && !skillHit && stage.isConnected && stage._beginAttack?.(key);
+    if (reuse) applyDashPosition(stage);
+    else paint();
     // Guard also takes the melee path: show his own cutscene before launching, then pay/hit only at contact.
     const showMeleeCard = !displayOnly && side === 'you' && (action.startsWith('crew:') || ['guard', 'flameCharge'].includes(action));
     if (showMeleeCard) await battleCutscenes.wait(cutsceneSource(cardAction));
@@ -6024,7 +6122,18 @@ function openBattle(after) {
         if (side === 'foe' && !displayOnly) foeSfx('attack', key);   // SF2: the monster starts its strike
         if (crew === 'nira') b.helper = { k:'nira', pose:'attack' };
         fxNow = side === 'you' ? { key:'atk', action, side:'foe', crew } : { key:'foe', side:'you' };
-        paint();
+        // A normal slash begins on the very same runner. Only contact changes
+        // HP, knockouts and the other poses. Leave the camera and actors in place.
+        const idle = swordHit && !displayOnly && !charge && dashRoot()?.querySelector('.yama-sword-idle');
+        if (idle && swordImage(battleHeroStyle(), g.weapons?.equipped)?.naturalWidth) {
+          const arena = idle.closest('.combat-arena');
+          idle.remove();
+          mountBattleSword(arena, battleHeroStyle(), dash.poseAt, g.weapons?.equipped, 1, camera.rectOf);
+        } else if (reuse && actor?.k==='guide' && allyPoseKey(actor,'attack')==='foe:char-musashi-asia') {
+          const atlas=allyPoseKey(actor,'attack');
+          if (!stage._playPose?.(allyImg(key),{key:atlas,mode:'attack',startedAt:dash.poseAt,
+              face:teamAtlasFace(atlas,'attack'),bodyHeights:ALLY_BODY_HEIGHT[atlas],memo:(dash.poseMemo ||= {})})) paint();
+        } else paint();
         if (closingHit) void stageStrike('teamJudgment',allyImg(key),[{id:closingHit.foeId,damage:closingHit.dealt}]);
       },
       onHit:() => {
@@ -6053,7 +6162,7 @@ function openBattle(after) {
         if (!blowBooked) powerSound(side === 'you' ? action : 'foe');
         if (side === 'foe') yamaHurtVoice();   // VO1
         else if (!displayOnly && b.dmg?.foe > 0) foeSfx('hurt', b.dmg.foeId ?? b.dmg.foeHits?.[0]?.id ?? tgtFoeId);   // SF2: the blow lands on the monster (same instant as the number)
-        paint();
+        if (!(reuse && stage.isConnected && updateMeleeHit(stage,b,tgtFoeId))) paint();
         if (side === 'foe' && !displayOnly && typeof guardSparks === 'function') guardSparks(0);   // PX3: the single-fighter strike lands here (after the paint: the figures measured are the ones on screen)
         // Use the actual contact instant; the recipe's own delay must not add a second hit delay.
         cueImpactAtMs = performance.now();
@@ -6073,8 +6182,9 @@ function openBattle(after) {
         if (g.battle) { finishWaveAfterDash(); paint(); if (b.over) sfx(b.over === 'win' ? 'win' : 'lose'); }
       }
     });
+    const runner = dash;
     const tick = () => {
-      if (!dash || g.battle !== b || !dlg.open) { finishCut?.remove(); return; }
+      if (!dash || dash !== runner || g.battle !== b || !dlg.open) { finishCut?.remove(); return; }
       const now = performance.now();
       // A suspended tab must not dispatch pose, impact and the result together.
       if (!userPaused && !pauseDlg.open) elapsed += closingHit || charge ? Math.min(80,now-clockAt) : now-clockAt;
@@ -6084,7 +6194,11 @@ function openBattle(after) {
       // Exclude only the extra hold from the real-time cooldown clock.
       if (finishCut) crewClockAt += finishCut.tick(elapsed, advance);
       else advance(elapsed);
-      if (dash) phaseTimer = setTimeout(tick, 16);
+      if (dash === runner) {
+        if (typeof requestAnimationFrame === 'function' && typeof cancelAnimationFrame === 'function')
+          dashFrame = nextMotion(tick);
+        else phaseTimer = setTimeout(tick, 16);
+      }
     };
     clearTimeout(phaseTimer); tick();
   };
@@ -6102,10 +6216,56 @@ function openBattle(after) {
       if (g.battle !== b || !dlg.open || fxIdle() || ++n > 40) { clearInterval(finaleExitTimer); if (g.battle === b && dlg.open) paint(); }
     }, 150);
   };
+  // The attack tab only changes input state. Keep the fitted arena, poses and FX alive.
+  let syncAttackTargets = null;
+  // Keep the live swing, effect layers and camera at contact. Only a plain
+  // hit on one surviving monster is local. Party changes, status moves,
+  // deaths and scripted encounters use the full renderer.
+  function updateMeleeHit(stage,b,id) {
+    if (!['prisonBreak','mob'].includes(b.kind) || b.over || b.storyInterlude ||
+        !dash?.hit || b.weaponNote || b.dmg?.foeHits?.length>1 || b.dmg?.foe<=0 ||
+        b.dmg?.foeId!==id || b.dmg?.you || b.dmg?.crew || b.dmg?.counterFoeId) return false;
+    const list=b.mid?.foes || b.foes, foe=list.find(f=>f.id===id);
+    const image=foeImg(id), root=image?.closest('.fig.foe');
+    if (!root || !foe || foe.hp<=0 || foe.boss || foe.hypno || foe.summoned ||
+        !Number.isFinite(b.dmg.foe) || !stage.contains(root)) return false;
+    const pick=resolveFoePose(loadPoseCatalog(),foeCombatKeys(foeStandingOf(root),b.zone||g.zone,false),['hurt']);
+    if (pick && !stage._playPose?.(image,{key:pick.key,mode:'hurt',startedAt:phaseAt,
+        face:foePoseFace(pick,foeAtlasFace),bodyHeights:FOE_SIDE_CREW_BODY_HEIGHT[pick.key]})) return false;
+    root.classList.add('struck');
+    root.insertAdjacentHTML('afterbegin',damageNumber('foe',b.dmg.foe));
+    const hp=Math.round(foe.hp),max=foe.maxHp;
+    const name=root.querySelector('.plate b')?.textContent || txName(foe.who);
+    root.setAttribute('aria-label',name+' '+hp+'/'+max);
+    const meter=stage.querySelector('.battle-boss-status .battle-meter');
+    meter?.setAttribute('aria-valuenow',hp);
+    const text=stage.querySelector('.battle-boss-status small');
+    if (text) text.textContent=t('battle.morale')+' '+hp+'/'+max;
+    const plate=root.querySelector('.plate .hpn');
+    if (plate) plate.textContent=tx('กำลังใจ')+' '+hp+' / '+max;
+    for (const bar of [meter?.querySelector('i'),root.querySelector('.hpbar i')])
+      if (bar) bar.style.width=Math.min(100,100*foe.hp/max)+'%';
+    return true;
+  }
+  const refreshCommand = () => { if (!syncAttackTargets?.()) paint(); };
+  // Let the browser lay out the new world before camera/pose measurements.
+  // Only the covered entry may yield. Turn changes still commit in one frame.
   const paint = () => {
+    const work = paintArena(staging && getGraphicsMode() === 'performance');
+    function advance() {
+      const {done,value:stage} = work.next();
+      if (!done) requestAnimationFrame(() => {
+        if (stage.isConnected && dlg.open && g.battle === B) advance();
+      });
+    }
+    advance();
+  };
+  function* paintArena(opening) {
     const b = g.battle;
     if (!b || storyActive) return;
+    syncAttackTargets = null;
     warmBattleCutscenes();
+    preparingEntry = false;
     if (!storyCharge && b.storyInterlude === 'th' && (phase || dash)) return;   // case 15: let Yama's last swing finish first; paint() runs again when it ends
     if (b.storyInterlude === 'th' && b.thUltimate && !b.thUltimateShown) {
       // case 15: his last move (zone-boss-cutscene) wounds Yama, THEN story-th-01..05 plays inside the fight
@@ -6284,7 +6444,7 @@ function openBattle(after) {
     // QUEST-REWARDS: an ultimate won from a quest fight sits next to the trained one (bound to this roster ID only — see combat-skills.js)
     const questSkillChoices = questSkillsForActor(actor).filter(k => g.skillUnlocked(actor, k)).map(skillChoiceFor).join('');
     const newSkillChoice = (unlockedSkill && g.skillUnlocked(actor, unlockedSkill) ? skillChoiceFor(unlockedSkill) : '') + questSkillChoices;
-    const specialChoice = isHelper ? '' : newSkillChoice + battleChoice(special, crewArt(actor, '-profile'), actor.k === 'nira' ? `แสงฟื้นบารมี / Healing light +${g.allyStats(actor).heal}` : crewAbility(actor), !why, getLang()==='en' ? (why ? tx(why.split(' / ')[1] || why) : 'Special') : why ? `${why} / Cooldown or low morale` : 'ท่าพิเศษ / Special').replace('<button', `<button data-crew-action="${esc(crewBattleKey(actor))}"`);
+    const specialChoice = isHelper ? '' : newSkillChoice + battleChoice(special, crewArt(actor, '-profile'), actor.k === 'nira' ? (getLang()==='en' ? `${t('power.nira.name')} +${g.allyStats(actor).heal}` : `แสงฟื้นบารมี / Healing light +${g.allyStats(actor).heal}`) : crewAbility(actor), !why, getLang()==='en' ? (why ? tx(why.split(' / ')[1] || why) : 'Special') : why ? `${why} / Cooldown or low morale` : 'ท่าพิเศษ / Special').replace('<button', `<button data-crew-action="${esc(crewBattleKey(actor))}"`);
     const attacks = isYama ? battleChoice('atk', attackIcon, 'ฟันดาบ / Sword slash', true, g.weapons?.equipped ? t(`weapon.${g.weapons.equipped}.name`) + (weaponCd?.cd ? ` · ⏳${weaponCd.cd}` : '') : '')
       : battleChoice('strike', 'img/fx-slash.webp', 'โจมตี / Attack', true) + (actor.k === 'nira' ? '' : specialChoice);
     const pending = b.command;
@@ -6363,6 +6523,11 @@ function openBattle(after) {
         <h3 id="summon-title">${esc(lt('battle.title'))}</h3>${rows}${note ? `<p class="summon-note">${esc(note)}</p>` : ''}
         <div class="flee-actions"><button data-summon-cancel>${esc(lt('battle.cancel'))}</button><button class="gold" data-summon-call ${summonPick ? '' : 'disabled'}>${esc(lt('battle.call'))}</button></div></div></div>`;
     })();
+    // Keep decoded portraits through the turn change. A fresh image can
+    // briefly show an empty card even if the same URL was just displayed.
+    const portraits = '.battle-turn-queue li > img, .battle-portrait > img';
+    const previousFaces = Array.from(dlg.querySelectorAll(portraits))
+      .filter(img => img.complete && img.naturalWidth);
     dlg.innerHTML =
       arena(b.kind === 'practice' ? t('practice.title') : b.kind === 'yama' ? (getLang()==='en'?'Lord Yama intervenes':'พญายมลงมาเอง')
           // ข้อ G คุณเป้เจอ 25 ก.ย. 2569 — โซน 2-4 เป็นหัวหน้าที่บัลลังก์ของโซนนั้นลงมาเอง ไม่ใช่ "พ่อ" ของโซน 1
@@ -6372,7 +6537,7 @@ function openBattle(after) {
           : b.kind === 'zoneBoss' ? getLang()==='en'?`${tx(g.zoneDef().name)} · Boss`:`บอส${g.zoneDef().name}`
           : b.kind === 'frontier' ? getLang()==='en'?`Hell Frontier — Wave ${b.wave}`:`ชายแดนนรก — ระลอกที่ ${b.wave}`
           // Count the boss row too, as on the frontier team screen.
-          : b.kind === 'frontierBreach' ? `${t('event.frontierBreach.title')} · ${t('event.frontierBreach.wave',{wave:b.wave,total:ZONE_EVENTS.th.find(x => x.k === 'frontierBreach').waves.length})}`
+          : b.kind === 'frontierBreach' ? `${t('event.frontierBreach.title')} · ${frontierPhase(b.wave)}`
           : b.kind === 'zoneEvent' ? (() => { const ev = ZONE_EVENTS[b.zone]?.find(x => x.k === b.eventKey); return g.isFinalBattle(b) ? finalBannerLabel(b.encounter, b.wave, getLang()) : `${zoneEventText(ev?.title)}${ev?.waves ? ` · Wave ${b.wave}/${ev.waves.length}` : ''}`; })()
           : b.kind === 'devaTest' ? t('event.devaTest.title')
           : b.kind === 'prisonBreak' ? t('event.prisonBreak.title')
@@ -6390,8 +6555,13 @@ function openBattle(after) {
       </div>${prep}${prepLayer}${summonLayerHtml}`;
 
     const stage = dlg.querySelector('.combat-arena');
+    // Keep the covered arena on the same compositor layer when the dialog
+    // reveals it. The next turn replaces this temporary opening stage.
+    if (opening) stage.style.willChange='opacity';
+    if (getGraphicsMode()==='performance') placePainting(stage);
     stage.dataset.battleKind = b.kind; dlg.firstElementChild.repaintLanguage=()=>{ if (!phase && !dash && !storyActive && !b.over && !b.commandBusy && g.battle===b) paint(); };
     if (storyCharge) stage.querySelector('.fig.you')?.insertAdjacentHTML('beforeend', '<i class="story-flame" aria-hidden="true"></i>');
+    if (opening) yield stage;
     camera.attach(stage);
     // E7-4 (a): in the case-10 fight WATSON-03 scans when the AI Scammer Robot speaks its opening line and again at the half-way line; the scan is the same 20 frames as on the map
     if (b.eventKey === Z4S.eventKey && b.guardGuest && !b.over && g.guardActive()) {
@@ -6399,10 +6569,14 @@ function openBattle(after) {
       if (!seen.start) { seen.start = true; playWatsonBattleScan(); } else if (b.halfSaid && !seen.half) { seen.half = true; playWatsonBattleScan(); }
     }
     // Hold the existing weather layer while the ultimate owns the frame budget.
-    if (b.sceneBiome !== 'water-cave') mountSceneAtmosphere(stage,{zone:g.zone,context:'battle',
-      paused:()=>userPaused || document.hidden || !!arenaMotion || !!ultimateStyles[skillView?.move] || ultimateActive(),
-      busy:()=>!!(dash || phase)   // FB8 VD1: a blow is being played
-    });
+    if (b.sceneBiome !== 'water-cave') {
+      const weather = () => mountSceneAtmosphere(stage,{zone:g.zone,context:'battle',battle:b,
+        paused:()=>userPaused || document.hidden || !!arenaMotion || !!ultimateStyles[skillView?.move] || ultimateActive(),
+        busy:()=>!!(dash || phase)
+      });
+      weather();
+      if (opening) yield stage;
+    }
     applyDashPosition(stage);
     if (!phase) clearMoveName(); else renderMoveName();
     attachBattleFx(stage); stage.classList.toggle('fx-handled', fxHandled && !!phase);
@@ -6412,6 +6586,7 @@ function openBattle(after) {
     // HY1: the hypnosis recipe (Yama's power, or Kan in the team) has its own sheet - fetched only when this battle can cast it
     try { if (g.abilities?.hypno || g.battleCrew().some(c => c.k === 'kan')) prepareFlipbooks(['hypno']); } catch (e) { /* the old look plays */ }
     stage.insertAdjacentHTML('beforeend', acts);
+    if (opening) yield stage;
     // FB3-EV5: the helper's last act is done - it goes back into the lamp (the squad member plays .is-leaving) and says its closing line; a repaint when the effect is over drops it from the team
     { const gone = b.summoned?.leaving && !b.over ? b.summoned : null, left = gone ? LAMP.SUMMON_LEAVE_MS - (Date.now() - gone.leaving) : 0;
       if (left > 0) {
@@ -6420,7 +6595,11 @@ function openBattle(after) {
         clearTimeout(farewellTimer); farewellTimer = setTimeout(() => { if (g.battle === b && dlg.open && !phase) paint(); }, left + 40);
       } }
     heldPicture(swordImage(battleHeroStyle(), g.weapons?.equipped));   // FB6 BA2: the slash sheet is decoded before the first swing
-    prepareCastFire(battleHeroStyle(), g.weapons?.equipped);   // T2b: only the outfit Yama wears now (the other three sheets are never fetched)
+    const warmFire = () => prepareCastFire(battleHeroStyle(), g.weapons?.equipped);
+    // Avoid decoding two additional fire sheets while the standing team
+    // is being measured. A cast requested sooner still starts its own load.
+    if (opening) prepare.splice(2,0,warmFire);
+    else warmFire();
     if (phase === 'you' && isYamaCastFire(fxNow) && castFireLive(battleHeroStyle(), Date.now(), g.weapons?.equipped)) {
       mountBattleCastFire(stage, battleHeroStyle(), { weapon:g.weapons?.equipped, rectOf:camera.rectOf, reduced:castReduced(), onDone:() => mountBattleSwordIdle(stage, battleHeroStyle(), camera.rectOf, g.weapons?.equipped) });
     }
@@ -6481,6 +6660,13 @@ function openBattle(after) {
         el.querySelector('.plate b').textContent = name;
         el.setAttribute('aria-label', `${name} ${Math.round(f.hp)}/${f.maxHp}`);
       });
+    }
+    if (previousFaces.length) {
+      for (const img of stage.querySelectorAll(portraits)) {
+        // A repeated foe needs a separate node for every turn slot.
+        const i = previousFaces.findIndex(old => old.isEqualNode(img));
+        if (i >= 0) img.replaceWith(previousFaces.splice(i,1)[0]);
+      }
     }
     // 28A: ปุ่มจบศึก (data-fin) ตอนชนะ ย้ายออกจากกล่อง .pad ตามภาพที่คุณเป้ชี้
     //  - วิญญาณขัดขืนตัวเดียว (ลากเข้าสถานี) → ลอยเหนือหัววิญญาณเป้าหมาย (ผูกกับ .fig.foe จึงตามตัวไปทุกขนาดจอ)
@@ -6561,12 +6747,13 @@ function openBattle(after) {
         root.style.setProperty('--fall-delay', (koSince(b,key) - Date.now()) + 'ms');
       }
     }
+    if (opening) yield stage;
     const souls = typeof fadeSoulBodies === 'function' ? fadeSoulBodies(b, view) : [];   // PX3
+    mountNiraCombatSprite(stage,g.zone,b,phase,fitTeam,()=>{const at=foeFlinchAt();if(at!=null)return at;const cut=dlg.querySelector('.action-cutscene');return cut?Date.now()+Math.max(0,Math.round(ACTION_CUT_MS*.88)-(Date.now()-phaseAt)):0;},dash?.poseAt || phaseAt || Date.now());
     fitTeam();
     aimFoeLunge();   // FB3-BT8a: every repaint builds fresh elements (the animation restarts), so the measured distance is handed to them each time, after the layout is back
     if (typeof warmGhosts === 'function') warmGhosts(b, view);
     for (const soul of souls) sendSoulUp(b, soul);
-    mountNiraCombatSprite(stage,g.zone,b,phase,fitTeam,()=>{const at=foeFlinchAt();if(at!=null)return at;const cut=dlg.querySelector('.action-cutscene');return cut?Date.now()+Math.max(0,Math.round(ACTION_CUT_MS*.88)-(Date.now()-phaseAt)):0;},dash?.poseAt || phaseAt || Date.now());
     if (dash) stage.querySelectorAll('.lunge').forEach(el => el.classList.remove('lunge'));
     cameraSync(b, !!(b.over || prepOn || (b.devaStrike && !phase)), activeKey);
     // FB8-T3: Kuroha's arrival - no commands, no enemy turn; it starts once Yama's blow has been played out
@@ -6621,6 +6808,12 @@ function openBattle(after) {
         const ko=koInfo.get(c.id), koMode=ko?.pose&&(ko.phase==='fall'||ko.phase==='down');
         const mode=koMode?'ko':phase==='foe'&&hits.has(c.id)?'hurt':attacking?'attack':'idle';
         const atlasKey=allyPoseKey(c,mode);
+        // Musashi has drawn attack/hurt/KO cels, but stands in his
+        // original picture. Never block reveal on a non-existent idle cel.
+        if (mode==='idle' && !poseRecord(animSprites,atlasKey,mode)?.modes?.idle) {
+          if (atlasKey==='foe:char-musashi-asia') entries.push({root,key:atlasKey,standingOnly:true});
+          continue;
+        }
         const memo = mode === 'attack' && dash?.posed ? (dash.poseMemo ||= {}) : undefined;   // FB8 FT1: every cell of the blow is shown
         entries.push({root,key:atlasKey,bodyHeights:ALLY_BODY_HEIGHT[atlasKey],memo,face:teamAtlasFace(atlasKey,mode),mode,startedAt:mode==='ko'?koSince(b,c.id):mode==='idle'?key.length*271:mode==='hurt'?flinchStart():(dash?.poseAt||(crewCast.phaseAt===phaseAt?crewCast.at:phaseAt))});
       }
@@ -6641,7 +6834,13 @@ function openBattle(after) {
         const attacking=phase==='foe'&&(!dash||dash.posed)&&(!attacker||id===attacker),mine=b.dmg?.counterFoeId===id;   // the move / ultimate on the battle belongs to the foe that just acted
         const modes=foeModeChain({struck:root.classList.contains('struck'),attacking,skill:mine?foeSkillOf(b,id):null,ultimate:mine?b.ultimate:null});
         const pick=resolveFoePose(animSprites,keys,modes);
-        if(!pick)continue;
+        if(!pick){
+          // Several small monsters have hurt cells but no idle sheet.
+          // Measure their standing foot now, before the first contact.
+          const hurt=resolveFoePose(animSprites,keys,['hurt']);
+          if(hurt)entries.push({root,key:hurt.key,standingOnly:true});
+          continue;
+        }
         const {key,mode}=pick,wail=mode==='group'&&!!b.ultimate?.noCard;
         entries.push({root,key,mode,face:foePoseFace(pick,foeAtlasFace),bodyHeights:FOE_SIDE_CREW_BODY_HEIGHT[key],memo:dash?.posed&&dash.side==='foe'&&dash.key===id&&mode!=='idle'&&mode!=='hurt'?(dash.poseMemo||={}):undefined,startedAt:mode==='idle'?key.length*331:mode==='hurt'?hurtStart():foeActionStart(pick,wail),...(mode==='idle'||mode==='hurt'?{}:{settle:0})});   // FA2c: a drawn move ends on its last frame, then the foe stands again (combat-sprites.js `settle`)
       }
@@ -6651,9 +6850,19 @@ function openBattle(after) {
       const align = dash?.posed && dash.stop?.ally.combo
         ? alignCombo(dashRoot(), foeImg(dash.stop.tgtFoeId)?.closest('.fig.foe')) : null;
       mountCombatSprites(stage,entries.map(e=>({...e,root:camRoot(e.root)})),align);
-      if (stage._placeTags) { requestAnimationFrame(() => requestAnimationFrame(stage._placeTags)); setTimeout(stage._placeTags, 320); }   // FB6 EV10: again once the pose canvases are drawn
+      if (stage._placeTags) { const place = () => stage._placeTags?.(); requestAnimationFrame(() => requestAnimationFrame(place)); setTimeout(place, 320); }   // FB6 EV10: again once the pose canvases are drawn
     });
-    if (typeof ResizeObserver === 'function') { const ro = new ResizeObserver(() => { if (stage.isConnected) fitTeam(); else ro.disconnect(); }); ro.observe(stage); }
+    if (typeof ResizeObserver === 'function') {
+      const ro = new ResizeObserver(() => {
+        if (!stage.isConnected) return ro.disconnect();
+        // Observation fires once even without a resize. The first fit may
+        // still be waiting for art, and will read the current size itself.
+        if (!stage._fitSize) return;
+        const {width, height} = stage.getBoundingClientRect();
+        if (width !== stage._fitSize.width || height !== stage._fitSize.height) fitTeam();
+      });
+      ro.observe(stage);
+    }
     stage.querySelector('[data-battle-pause]')?.addEventListener('click', () => openPause(true));
     stage.querySelector('[data-arena-settings]').title = t('battle.settings');
     stage.querySelector('[data-arena-settings]').setAttribute('aria-label', t('battle.settings'));
@@ -6695,57 +6904,88 @@ function openBattle(after) {
       el.onclick = activate;
       el.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); activate(); } };
     });
-    dlg.querySelectorAll('[data-foe-id]').forEach(el => {
-      const foe = b.foes.find(f => f.id === el.dataset.foeId);
-      const available = !!(choosingTarget && foe && foe.hp > 0 && !b.over && !phase);
-      el.classList.toggle('choose-target', choosingTarget && available);
-      el.setAttribute('aria-disabled', String(!available));
-      if (choosingTarget && available) {
-        el.querySelector('.target-arrow')?.remove();
-        el.insertAdjacentHTML('beforeend', `<span class="target-prompt">${getLang() === 'en' ? 'Choose target' : 'เลือกเป้าหมาย'}</span>`);
-      }
-      const activate = () => {
-        if (!available || phase || !g.selectFoe(el.dataset.foeId)) return;
-        if (choosingTarget) {b.commandTarget=el.dataset.foeId;executeCommand(pending,'you');}
-        else paint();
-      };
-      el.onclick = activate;
-      if (el.tagName !== 'BUTTON') el.onkeydown = e => {
-        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); activate(); }
-      };
-    });
-    // FB6 EV10: the tag sits just above the DRAWN figure of each enemy (the box of a tall enemy is much lower than its picture), never outside the frame
-    if (choosingTarget && !phase) {
-      stage._placeTags = () => {
-        if (!stage.isConnected) return;
-        const frame = camera.rectOf(stage), top = frame.top + 4, queue = stage.querySelector('.timeline-next');
-        const q = queue ? camera.rectOf(queue) : null;
-        for (const root of stage.querySelectorAll('.fig.foe.choose-target')) {
-          const tag = root.querySelector('.target-prompt'), still = spriteRectSync(root.querySelector('img:not(.fx)'));
-          const head = poseTop(root.querySelector('canvas.combat-pose-atlas'), camera.rectOf) || still;
-          if (!tag || !head) continue;
-          const box = camera.rectOf(root), w = tag.offsetWidth, h = tag.offsetHeight;
-          const mid = Math.max(frame.left + w / 2 + 4, Math.min(frame.right - w / 2 - 4, (head.l + head.r) / 2));
-          const floor = q && mid + w / 2 > q.left && mid - w / 2 < q.right ? q.bottom + 4 : top;
-          Object.assign(tag.style, { bottom:'auto', left:`${mid - box.left}px`, top:`${Math.max(floor, head.t - h - 6) - box.top}px` });
+    function bindFoeTargets(pending, choosingTarget) {
+      const selectedId = selectedVisibleFoeId({...view, choosingTarget});
+      stage._placeTags = null;
+      dlg.querySelectorAll('[data-foe-id]').forEach(el => {
+        const foe = b.foes.find(f => f.id === el.dataset.foeId);
+        const selected = !!foe && foe.id === selectedId;
+        el.classList.toggle('selected', selected);
+        el.classList.toggle('is-target', selected);
+        el.setAttribute('aria-current', String(selected));
+        el.querySelector('.target-prompt')?.remove();
+        const available = !!(choosingTarget && foe && foe.hp > 0 && !b.over && !phase);
+        el.classList.toggle('choose-target', choosingTarget && available);
+        el.setAttribute('aria-disabled', String(!available));
+        if (choosingTarget && available) {
+          el.querySelector('.target-arrow')?.remove();
+          el.insertAdjacentHTML('beforeend', `<span class="target-prompt">${getLang() === 'en' ? 'Choose target' : 'เลือกเป้าหมาย'}</span>`);
         }
-      };
-      stage._placeTags();
-      stage._battleSpriteFit?.then(stage._placeTags);
+        const activate = () => {
+          if (!available || phase || !g.selectFoe(el.dataset.foeId)) return;
+          if (choosingTarget) {b.commandTarget=el.dataset.foeId;executeCommand(pending,'you');}
+          else paint();
+        };
+        el.onclick = activate;
+        if (el.tagName !== 'BUTTON') el.onkeydown = e => {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); activate(); }
+        };
+      });
+      // FB6 EV10: the tag sits just above the DRAWN figure of each enemy (the box of a tall enemy is much lower than its picture), never outside the frame
+      if (choosingTarget && !phase) {
+        stage._placeTags = () => {
+          if (!stage.isConnected || !stage._placeTags) return;
+          const frame = camera.rectOf(stage), top = frame.top + 4, queue = stage.querySelector('.timeline-next');
+          const q = queue ? camera.rectOf(queue) : null;
+          const positions = [];
+          for (const root of stage.querySelectorAll('.fig.foe.choose-target')) {
+            const tag = root.querySelector('.target-prompt'), still = spriteRectSync(root.querySelector('img:not(.fx)'));
+            const head = poseTop(root.querySelector('canvas.combat-pose-atlas'), camera.rectOf) || still;
+            if (!tag || !head) continue;
+            const box = camera.rectOf(root), w = tag.offsetWidth, h = tag.offsetHeight;
+            const mid = Math.max(frame.left + w / 2 + 4, Math.min(frame.right - w / 2 - 4, (head.l + head.r) / 2));
+            const floor = q && mid + w / 2 > q.left && mid - w / 2 < q.right ? q.bottom + 4 : top;
+            positions.push([tag, { bottom:'auto', left:`${mid - box.left}px`, top:`${Math.max(floor, head.t - h - 6) - box.top}px` }]);
+          }
+          for (const [tag, style] of positions) Object.assign(tag.style, style);
+        };
+        stage._placeTags();
+        stage._battleSpriteFit?.then(() => stage._placeTags?.());
+      }
     }
+    bindFoeTargets(pending, choosingTarget);
 
     const wheel = dlg.querySelector('.actor-wheel');
     const anchor = stage.querySelector(`.fig[data-crew-pick="${isYama ? 'you' : crewBattleKey(actor)}"], .battle-squad [data-crew-pick="${isYama ? 'you' : crewBattleKey(actor)}"]`);
-    wheel?.addEventListener('keydown', e => { if (e.key === 'Escape' && !phase && g.cancelBattleCommand()) {commandPanel=null;paint();} });
     if (wheel?.classList.contains('battle9-menu')) {
-      const setCommand = action => { selectBattleCommand(b,action,segments.find(v=>v.action===action)?.label.split(' / ')[0]);paint(); };
+      const attack = wheel.querySelector('[data-command="attack"]');
+      if (attack && !commandPanel && (!pending || pending === attack.dataset.primaryAction)) {
+        stage._beginAttack = key => {
+          if (!wheel.isConnected || !wheel.classList.contains('targeting') ||
+              key !== activeKey || stage.dataset.formation !== 'perspective' || b.over) return false;
+          bindFoeTargets(null,false);
+          wheel.remove();
+          stage.classList.add('fx-handled');
+          syncAttackTargets = null;
+          return true;
+        };
+        syncAttackTargets = () => {
+          if (!wheel.isConnected || g.battle !== b || b.commandBusy || phase || dash || b.over ||
+              commandPanel || (b.command && b.command !== attack.dataset.primaryAction)) return false;
+          wheel.classList.toggle('targeting', !!b.command);
+          attack.setAttribute('aria-pressed', String(!!b.command));
+          bindFoeTargets(b.command, !!b.command);
+          return true;
+        };
+      }
+      const setCommand = action => { selectBattleCommand(b,action,segments.find(v=>v.action===action)?.label.split(' / ')[0]);refreshCommand(); };
       wheel.querySelectorAll('[data-command]').forEach(button => button.onclick = () => {
         if(phase||button.disabled)return;
         if(button.dataset.command==='summon'){commandPanel=null;g.cancelBattleCommand();summonLayer=true;summonPick=null;paint();return;}   // T4: opens the "อัญเชิญ" window
         if(button.dataset.primaryAction){commandPanel=null;
           const action=button.dataset.primaryAction;
           if(action==='defend'||(action==='helper:move'&&helperMoveNeedsNoTarget()))executeCommand(action,'you');   // FB3-EV5: a group / team move of a lamp helper has no target to pick
-          else if(b.command===action){g.cancelBattleCommand();paint();}       // L2: same button again = cancel
+          else if(b.command===action){g.cancelBattleCommand();refreshCommand();}       // L2: same button again = cancel
           else setCommand(action);}
         else {g.cancelBattleCommand();commandPanel=commandPanel===button.dataset.command?null:button.dataset.command;paint();}
       });
@@ -7296,9 +7536,11 @@ function openBattle(after) {
     dash?.finishCut?.remove();
     clearMoveName();
     camera.detach();
+    parkPainting();
     releaseHeldPictures();   // FB6 BA2: the fight's decoded sheets go back (src/battle-bitmaps.js)
     battleUI = null;
     lastBattleEnd = Date.now();
+    cancelMotion(dashFrame);
     clearTimeout(phaseTimer); clearTimeout(koWaitTimer); clearTimeout(koFinishTimer); koFinishTimer = 0;
     healTimers.forEach(clearTimeout);
     stopBattleFx();
@@ -7325,13 +7567,13 @@ function openBattle(after) {
 
   const noEsc = e => {
     if (storyActive || (g.battle && !g.battle.over)) e.preventDefault();
-    if (!phase && g.battle?.command && g.cancelBattleCommand()) paint();
+    if (!phase && g.battle?.command && g.cancelBattleCommand()) refreshCommand();
   };
   // L2: cancel a chosen command with Esc or right-click (keydown first so the browser's own dialog-close never races us)
   const cancelGesture = e => {
     if (e.type === 'keydown' && e.key !== 'Escape') return;
     if (!g.battle || g.battle.over || phase) return;
-    if (g.battle.command && g.cancelBattleCommand()) { e.preventDefault(); paint(); }
+    if (g.battle.command && g.cancelBattleCommand()) { e.preventDefault(); refreshCommand(); }
   };
   dlg.addEventListener('keydown', cancelGesture);
   dlg.addEventListener('contextmenu', cancelGesture);
@@ -7404,7 +7646,32 @@ function openBattle(after) {
       if(button)updateSpecial(button,g.guardHelpWhy(),g.guard);
     }
   },1000);
-  battleUI = () => { staging = true; paint(); openDlg('rpg'); showWhenReady(); };
+  battleUI = () => {
+    staging = true;
+    // Publish the modal before building the formation. The map loop can
+    // stop immediately and the compositor owns the loading indicator.
+    if (!B.over && !B.storyInterlude && !B.devaStrike && getGraphicsMode() === 'performance') {
+      dlg.replaceChildren();
+      openDlg('rpg battle-staging');
+      const generation = dlgGen;
+      const pictures = new Set((B.foes || []).map(f=>revisedImageUrl(storyFoeArt(f.sp))));
+      if (!g.weapons?.equipped) warmForge(battleHeroStyle(),'guard');
+      const ready = Promise.all([
+        preparePainting(battleBackground(g.zone,B,g.player,g.zoneTravel?.active?.route)),
+        ...Array.from(pictures,prepareFighter)
+      ]);
+      const limit = new Promise(resolve => setTimeout(resolve, 150));
+      Promise.race([ready,limit]).then(() => requestAnimationFrame(() => {
+        if (generation !== dlgGen || !dlg.open || g.battle !== B) return;
+        paint();
+        showWhenReady();
+      }));
+    } else {
+      paint();
+      openDlg('rpg');
+      showWhenReady();
+    }
+  };
   battleUI();
   dlg.addEventListener('cancel', noEsc);
   dlg.addEventListener('close', onClose);
@@ -7699,9 +7966,17 @@ function openDungeon() {
   if(!dungeonStatus(g)||g.battle||g.pendingRecovery)return;
   hideBattlePlace();standOnRoad();
   let destroy=null;
-  const sceneLoad=dungeonSceneLoad(g);
+  const loadArt=dungeonSceneLoad(g);
+  let onFirstFrame;
+  const firstFrame=loadArt && getGraphicsMode()==='performance'
+    ? new Promise(resolve=>{onFirstFrame=resolve;}) : null;
+  const sceneLoad=firstFrame ? async progress=>{
+    await loadArt(progress);
+    await firstFrame;
+  } : loadArt;
   modal('<div id="dungeon-root"></div>',d=>{
     destroy=mountDungeonView(d.querySelector('#dungeon-root'),g,{
+      onFirstFrame,
       onGuide:()=>{destroy?.();destroy=null;runBossGuideStory('welcome',()=>openDungeon());},
       onMerchant:()=>{destroy?.();destroy=null;openMerchant();   // T3/2: the same shop as in town; closing it puts Yama back on the route
         const back=()=>{if(dlg.open)return;dlg.removeEventListener('close',back);if(dungeonStatus(g)&&!g.battle&&!g.pendingRecovery)openDungeon();};
@@ -7812,12 +8087,49 @@ function openBoatSong({ first }) {
   else sing();
 }
 function openHarbour() {
-  if (!g.atHarbour() || g.battle) return;
+  if (g.bellCall || !g.atHarbour() || g.battle || g.mapTravel) return;
   if (!g.zoneTravel.ports[g.zone]) g.activatePort();
-  if (g.harbourBellAvailable()) {
-    g.harbourBellAt = performance.now(); sfx('gong');
+  if (!g.harbourBellAvailable()) return showHarbourMenu();
+
+  pendingTalk = null;
+  const bell = HARBOUR_BELLS[g.zone];
+  const p = g.player;
+  // Approach from the land side. Keep the hand clear of the post.
+  if (!g.walkTo(...bellApproach(bell)) && !g.walkTo(bell.x, bell.y)) {
+    g.log('ตรงนั้นเดินไปไม่ถึง', 'bad');
+    return;
   }
-  showHarbourMenu();
+  warmForge(g.outfit || g.zone,'ring');
+  g.bellCall = { zone:g.zone, tx:p.tx, ty:p.ty, elapsed:null };
+}
+
+function updateBellCall(dt) {
+  const call = g.bellCall, p = g.player;
+  if (g.over || g.battle || dlg.open || g.mapTravel || g.zone !== call.zone || !g.harbourBellAvailable() ||
+      (p.tx != null && (p.tx !== call.tx || p.ty !== call.ty))) {
+    g.bellCall = null;
+    return;
+  }
+  if (g.paused || p.tx != null) return;
+  if (call.elapsed == null) {
+    if (Math.hypot(p.x-call.tx,p.y-call.ty) > 18 || !g.atHarbour()) {
+      g.bellCall = null;
+      return;
+    }
+    p.face = 1;
+    call.elapsed = 0;
+    return;
+  }
+  const before = call.elapsed;
+  call.elapsed += dt;
+  if (before < BELL_CONTACT_MS && call.elapsed >= BELL_CONTACT_MS) {
+    g.harbourBellAt = performance.now();
+    sfx('harbourBell');
+  }
+  if (call.elapsed >= BELL_CONTACT_MS + 900) {
+    g.bellCall = null;
+    showHarbourMenu();
+  }
 }
 function showHarbourMenu(mode = 'bell') {
   const destinations = harbourDestinations(g), open = g.harbourBellAvailable();
@@ -8668,6 +8980,7 @@ cv.onclick = e => {
 
 /** คลิกโซนบนฉาก — ใช้ร่วมกันทั้งสองมุมมอง */
 function onSceneClick(sx, sy) {
+  g.bellCall = null;
   pendingTalk = null;                         // แตะที่อื่น = ยกเลิกการเดินเข้าหาตัวละครที่จะคุย
   if (hitFrontier(g, sx, sy)) {
     const near = Math.hypot(g.player.x - FRONTIER.x, g.player.y - FRONTIER.y) <= FRONTIER.reach;
@@ -8797,6 +9110,7 @@ function keyWalk(dt) {
   if (KEY.w || KEY.arrowup) dy -= 1;
   if (KEY.s || KEY.arrowdown) dy += 1;
   if (!dx && !dy) return;
+  g.bellCall = null;
   pendingTalk = null;                              // เดินเอง = ยกเลิกการเดินเข้าหาตัวละครที่จะคุย
   const d = Math.hypot(dx, dy);
   for (const ms of walkSlices(dt)) {
@@ -9282,6 +9596,7 @@ function openStation(k, emergency = false, atPractice = false) {
     const teardown = () => {
       if (closed) return;
       closed = true; stop?.(); releasePause();
+      R?.practiceSword(false);
       if (session) g.cancelTraining(session.id);
       R?.lock(false); mgOpen = false; trainingQuit = null;
       ov.classList.remove('mg-train');
@@ -9347,10 +9662,10 @@ function openStation(k, emergency = false, atPractice = false) {
         stop = runTraining(stage, { station:sk, session, alive:mine, paused:() => g.paused,
           zone:g.zone, weapon:()=>g.weapons?.equipped,
           heroStyle:session.actorId === HERO_TRAINING_ID ? g.outfit || g.zone : null,
-          onSword:() => { g.swingUntil = Date.now() + SWORD_DURATION_MS; },
+          onSword:() => R.practiceSword(true),
           onAbandon:teardown, onResult:result => {
             const receipt = g.finishTraining(result);
-            stop?.(); releasePause(); pauseButton.hidden = true;
+            stop?.(); releasePause(); R.practiceSword(false); pauseButton.hidden = true;
             if (!receipt) { teardown(); return; }
             session = null;
             const next = receipt.next == null ? 'MAX' : receipt.next;
@@ -9402,7 +9717,12 @@ function openStation(k, emergency = false, atPractice = false) {
     // FB11 KJ1 (owner e46): the how-to, the reward and the button stand in one frame, not as loose lines over the room picture.
     stage.innerHTML='<div class="drill-start"><p>'+esc(tx(def.tip))+'</p><p>'+esc(tx(zoneClaimed(g,k)?itemRewardText:prizes[k]))+' · Lv '+rank+'</p></div>';
     const pick=k==='lan'?strengthPicker(stage.querySelector('.drill-start p:last-child')):()=>null;
-    if(k==='lan')stage.querySelector('.drill-start p:last-child').remove();
+    const loadCast=()=>prepareDrillCast(k,zone,pick(),g.outfit || zone);
+    let cast=loadCast();
+    if(k==='lan'){
+      stage.querySelector('.drill-start p:last-child').remove();
+      stage.querySelector('.strength-picker').onchange=()=>{ cast=loadCast(); };
+    }
     let stop=null,closed=false,settled=false,paused=false;
     const light=k==='lokan'||k==='lan'?mountDrillLight(ov,zone,k,k==='lan'?'img/minigames/yard-'+zone+'.webp':stBg(k)):null;   // FB12-MG1: the lit floor the people stand on
     const pause=document.createElement('button');
@@ -9442,7 +9762,7 @@ function openStation(k, emergency = false, atPractice = false) {
         const back=stage.querySelector('.reward-actions button');
         back.onclick=close;
         back.focus({preventScroll:true});
-      },close,k==='krajok'?{zone,treasure:mirrorCharge?.placedItem()}:{zone,light,trainee:pick(),breathPose:R.breathPose,hero:heroFace(),left:artUrl('crew-kan'),right:artUrl('crew-nira')},()=>paused);
+      },close,k==='krajok'?{zone,treasure:mirrorCharge?.placedItem()}:{zone,light,cast,trainee:pick(),breathPose:R.breathPose,hero:heroFace(),left:artUrl('crew-kan'),right:artUrl('crew-nira')},()=>paused);
     };
   }
 
@@ -9465,7 +9785,7 @@ function openStation(k, emergency = false, atPractice = false) {
     ov.classList.add('g5-overlay');
     ov.classList.toggle('g5-stoke',!training);
     const close=()=>{ minigameQuit?.(); minigameQuit=null; ov.hidden=true; ov.classList.remove('g5-overlay','g5-stoke'); R.walkTo(...R.pos().slice(0,2)); R.lock(false); mgOpen=false; if (mine()) panels(); };
-    minigameQuit=runKrataQte(ov,{g,st,room:R,training,portraitFor:actor=>artUrl(actor==='yama'?'hero-yama-profile':'crew-plerng-profile','png',g.zone),alive:()=>mine() && g.stations.includes(st),onClose:close,mountPause:minigamePause});
+    minigameQuit=runKrataQte(ov,{g,st,room:R,training,portraitFor:actor=>actor==='yama'?artUrl('hero-yama-profile','png',g.outfit || g.zone):artUrl('crew-plerng-profile','png',g.zone),alive:()=>mine() && g.stations.includes(st),onClose:close,mountPause:minigamePause});
     panels();
   }
 
@@ -9536,7 +9856,7 @@ function openStation(k, emergency = false, atPractice = false) {
       try {
         trainee=choose();
         cleanup = game.run(stage, {
-          zone, trainee,
+          zone, trainee, outfit:g.outfit || zone,
           held: () => !!mgPause?.paused(),
           level: stx.speedLv || 0, alive: () => !closed && active(), paused: () => g.paused,
           reward: () => Math.max(0,Math.min(8,100-g.order)),
@@ -9673,12 +9993,12 @@ function openStation(k, emergency = false, atPractice = false) {
     recoveryControls.querySelector('#st-skip-recovery').onclick = () => { R.skipRecovery(); recoveryControls.remove(); };
     onDlgClose(R.skipRecovery);
   }
-  let wasNear = null, wasTrainingNear = null, wasSitting = false, wasRising = false, wasSleeping = R.sleeping();
+  let wasNear = R.inReach(), wasTrainingNear = R.inTrainingReach(), wasSitting = false, wasRising = false, wasSleeping = R.sleeping();
   const exit = roomExit(k, g.zone, room);
   // P5: ไม่มีปุ่ม "ออกไปแผนที่" แล้ว — เดินถึงวงทางออกบนพื้น (บันไดล่างของห้อง) = ออกเลย
   // latch: เข้าห้องแล้วยืนตรงทางออกอยู่ (ห้องส่วนใหญ่เกิดที่ทางออกเอง) ไม่เด้งออก ต้องเดินออกจากวงก่อน
   // ไม่ออกระหว่าง: มินิเกม/หอทะเบียน (R.isLocked) · ฝึก · หลับ · ต่อสู้
-  R.exitSpot = { x: exit.x, y: exit.y, reach: exit.reach ?? ROOM_EXIT_REACH, label: 'ออกไปแผนที่' };
+  R.exitSpot = { x: exit.x, y: exit.y, reach: exit.reach ?? ROOM_EXIT_REACH, label: tx('ออกไปแผนที่') };
   let exitLatched = true;
   let wasMirrorNear=false;
   R.onFrame = near => {
@@ -9700,7 +10020,7 @@ function openStation(k, emergency = false, atPractice = false) {
       const val = dlg.querySelector('#st-hp-value'); if (val) val.textContent = `${num}/${g.hpMax}`;
       const hud = dlg.querySelector('#st-hud-hp'); if (hud) hud.style.setProperty('--hp', pct);
       const outer = document.querySelector('#res-hp-chip');
-      if (outer) outer.innerHTML = `❤️ บารมี ${barHtml} <b>${num}</b>`;
+      if (outer) outer.innerHTML = `❤️ ${getLang()==='en'?'HP':'บารมี'} ${barHtml} <b>${num}</b>`;
     }
     // T5'/0: Nira runs in (drawn in the room, room.js) and says ONE line - shown as a bubble at the foot of the scene from the moment she arrives until everybody is up
     const beat = R.recoveryBeat?.();
@@ -9980,7 +10300,7 @@ function openBattleReward() {
   for (const id of model.weapons) rows.push(`<div class="reward-row power">${weaponImg(id)}<span><b>${esc(t(`weapon.${id}.name`))}</b><small>${esc(t('weapon.reward.hint'))}</small></span></div>`);
   // FB13-CS1b (owner 27 Dec, e11 / e23): a power learnt in this fight is told here, with a small icon - what it does and how to use it
   const learnt = r.newPower ? ABILITY_REWARDS[r.newPower] : null, words = learnt && (getLang() === 'en' && learnt.en || learnt);
-  const newPower = learnt ? `<section class="reward-newpower" data-reward-newpower><img src="${esc(learnt.icon || learnt.image)}" alt=""><div><h3>${esc(t('reward.newPower', { name:t('power.' + r.newPower) }))}</h3><p><b>${esc(t('reward.newPower.what'))}</b> ${esc(words.text)}</p><p><b>${esc(t('reward.newPower.how'))}</b> ${esc(words.howTo)}</p></div></section>` : '';
+  const newPower = learnt ? `<section class="reward-newpower" data-reward-newpower><img src="${esc(learnt.icon || learnt.image)}" alt=""><div><h3>${esc(t('reward.newPower', { name:t('power.' + r.newPower) }))}</h3><p><b>${esc(t('reward.newPower.what'))}</b> ${esc(tx(words.text || learnt.text))}</p><p><b>${esc(t('reward.newPower.how'))}</b> ${esc(tx(words.howTo || learnt.howTo))}</p></div></section>` : '';
   for (const k of model.abilities) if (k !== r.newPower) rows.push(`<div class="reward-row power">${ABILITY_FX[k] ? `<img src="${ABILITY_FX[k]}" alt="">` : '<span class="badge">+</span>'}<span><b>${esc(tx(COMBAT_SKILLS[k]?.name) || t('power.' + k))}</b><small>${esc(t('reward.power'))}</small></span></div>`);
   if (!r.guideZone && !rows.length && !newPower) rows.push(`<div class="reward-none">${esc(t('reward.noDrop'))}</div>`);
   modal(`${r.background && !atGate ? `<img class="reward-world-image" src="${esc(r.background)}"${roadPosition ? ` style="object-position:${roadPosition}"` : ''} alt="${esc(t('reward.background'))}">` : ''}<section class="reward-world-panel">
@@ -10546,8 +10866,8 @@ g.onChange = () => {
   if (g.pendingEvent) {
     const ev = g.pendingEvent; g.pendingEvent = null;
     pauseForDlg();
-    modal(`<h2>【${esc(ev.title)}】</h2><p style="line-height:var(--leading-body)">${esc(ev.text)}</p>
-      <div class="row"><button class="gold" data-close>รับทราบ</button></div>`);
+    modal(`<h2>【${esc(tx(ev.title))}】</h2><p style="line-height:var(--leading-body)">${esc(tx(ev.text))}</p>
+      <div class="row"><button class="gold" data-close>${tx('รับทราบ')}</button></div>`);
     }
 };
 
@@ -10619,10 +10939,89 @@ function revealTitle(slow = false) {
 }
 
 /** เริ่มเล่นจริง — เรียกได้ครั้งเดียว */
+// Only prepare the active party. Yield between sheets and abandon speculative
+// work as soon as a dialog, battle or zone transition takes priority.
+let releaseArenaSheets, warmPartyTimer;
+function schedulePartyWarmup() {
+  clearTimeout(warmPartyTimer);
+  if (globalThis.requestIdleCallback) warmPartyTimer = setTimeout(warmPartyAtRest, 1500);
+}
+onActiveTownZone(() => {
+  releaseArenaSheets?.();
+  releaseArenaSheets = null;
+  releaseRig('combat');
+  releaseRoadWalks();
+  if (started) schedulePartyWarmup();
+});
+function warmPartyAtRest() {
+  if (!started || document.hidden || dlg.open || g.battle || g.assetsLoading || g.pendingZone) return;
+  const zone = g.zone, party = g.battleActors();
+  const style = battleHeroStyle(), weapon = g.weapons?.equipped;
+  const jobs = [
+    () => whenPoseCatalogReady(),
+    () => warmCombatRig(style,weapon),
+    () => {
+      const bg = new Image();
+      bg.decoding = 'async';
+      const src = battleBackground(zone,{},g.player);
+      if (getGraphicsMode()!=='performance') bg.src = src;
+      releaseArenaSheets?.();
+      releaseArenaSheets = prepareFluidSheets(src,true);
+      return bg.src ? bg.decode?.() : preparePainting(src);
+    },
+    () => prepareSwordRing(weapon),
+    () => prepareCastFire(style,weapon),
+    async () => {
+      const sheet = swordImage(style,weapon);
+      await sheet?.decode?.();
+      heldPicture(sheet);
+    }
+  ];
+  for (const actor of party) {
+    jobs.push(() => {
+      const src = actor.id === 'you' ? heroFace() : revisedImageUrl(crewArt(actor));
+      if (!src) return;
+      const image = new Image();
+      image.decoding = 'async';
+      image.src = src;
+      return warmSpriteBox(image);
+    });
+    if (actor.k === 'nira') jobs.push(async () => {
+      const frames = await warmNiraCombat(zone);
+      if (!frames || g.battle || g.zone !== zone) return;
+      const reference = new Image();
+      reference.src = frames.reference;
+      await warmSpriteBox(reference);
+    });
+    else if (actor.id !== 'you') jobs.push(() => warmAnimatedSprite(allyPoseKey(actor,'idle'),'idle'));
+    jobs.push(() => warmAnimatedSprite(allyPoseKey(actor,'attack'),'attack'));
+  }
+  // Decode just the current command icons. Large images used at icon
+  // scale can otherwise be decoded together at the first menu paint.
+  for (const src of [
+    'img/ui/icon-setting2.webp?v=dr1b1-icons','img/ui/icon-close.webp?v=dr1b1-icons',
+    weapon ? weaponIconSrc(weapon) : baseSwordIconSrc, 'img/fx-fireball.webp',
+    ...['tea','health','holyWater'].map(k=>ITEMS[k]?.img).filter(Boolean).map(id=>artUrl(id)||`img/${id}.webp`)
+  ]) jobs.push(() => {
+    if (!src) return;
+    const icon = new Image();
+    icon.decoding = 'async';
+    icon.src = src;
+    return icon.decode?.();
+  });
+  const next = async () => {
+    if (!started || g.zone !== zone || document.hidden || dlg.open || g.battle || g.assetsLoading || g.pendingZone) return;
+    try { await jobs.shift()(); } catch { /* combat retries on demand */ }
+    if (jobs.length) setTimeout(() => requestIdleCallback(next), 60);
+  };
+  requestIdleCallback(next);
+}
+
 function startPlay(fresh) {
   if (started) return;
   started = true;
   unlock();                                  // เบราว์เซอร์ยอมให้เล่นเสียงได้หลังการกดครั้งแรกเท่านั้น
+  schedulePartyWarmup();
   warmHitArt();                              // HIT2: the punch / claw pictures are here before the first blow
   splashDone = true;
   splashVideo.pause();
@@ -10652,11 +11051,13 @@ function startPlay(fresh) {
 /** โลโก้หน้าปกมีสองไฟล์แยกภาษา (ข้อ A.1) — สลับ src ตรงๆ ไม่ต้องวาดใหม่ทั้งหน้า */
 const titleLogoUrl = lang => lang === 'en' ? 'img/ui/logo-eng.webp' : 'img/ui/logo-th.webp';
 function applyTitleLang() {
-  const logo = $('#title-logo');
-  const src = titleLogoUrl(getLang());
-  if (logo) logo.src = src;
-  const splashLogo = $('#splash-logo');
-  if (splashLogo) splashLogo.src = src;
+  const lang = getLang();
+  const src = titleLogoUrl(lang);
+  for (const logo of [$('#title-logo'), $('#splash-logo')]) {
+    if (!logo) continue;
+    logo.alt = lang === 'en' ? 'Avegee — CEO of Hell' : 'อเวจี — CEO of Hell';
+    logo.src = src;
+  }
   const enterLogo = $('#enter-logo');
   if (enterLogo) enterLogo.src = src;
 }

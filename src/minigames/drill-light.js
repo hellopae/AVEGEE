@@ -1,3 +1,4 @@
+import { graphicsProfile } from '../graphics-setting.js';
 // FB12-MG1 (owner 25 Dec: "Yama, Nira and Kan have no light and no shadow on the floor"): in a minigame drawn over a room picture
 // the floor is lit by that room's own lamps and everybody on it throws the same shadow as in the station room
 // (route-blockout/room-light.js, floor shadow from scene-style.js). The light is painted once per size - no per-frame cost.
@@ -30,7 +31,7 @@ export function mountDrillLight(overlay, zone, key, src) {
   const paint = () => {
     const width = canvas?.clientWidth, height = canvas?.clientHeight;
     if (!width || !height || !image.complete || !image.naturalWidth) return;
-    const ratio = Math.min(2, globalThis.devicePixelRatio || 1), size = `${width}x${height}@${ratio}`;
+    const ratio = Math.min(graphicsProfile().mapDprCap, globalThis.devicePixelRatio || 1), size = `${width}x${height}@${ratio}`;
     if (size === painted) return;
     painted = size;
     canvas.width = Math.round(width * ratio); canvas.height = Math.round(height * ratio);

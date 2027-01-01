@@ -1,13 +1,33 @@
+import {decodedArt} from './decoded-art.js';
+import {getGraphicsMode} from './graphics-setting.js';
 import {LossWeakMap} from './gpu-budget.js';
 import {drawSwayingTree} from './tree-sway.js';   // E5: the trees of border 3-4 sway like the town trees (clump data: img/tree-clumps/<piece.sway>.json)
 const loadedScenery=new WeakMap();
 
+// The first railing can otherwise upload a multi-megapixel atlas for a
+// single small occluder. Keep only the masks encountered on this walk.
+const localMasks=new LossWeakMap();
+export function maskSlice(atlas,mask,scale=1){
+  const cached=localMasks.get(mask);
+  if(cached)return cached;
+  const [u,v]=mask.source;
+  if(typeof OffscreenCanvas!=='function'||getGraphicsMode()!=='performance')return {image:atlas,u,v};
+  const w=mask.w*scale,h=mask.h*scale;
+  const image=new OffscreenCanvas(w,h);
+  const ctx=image.getContext('2d',{willReadFrequently:true});
+  if(!ctx)return {image:atlas,u,v};
+  ctx.drawImage(atlas,u*scale,v*scale,w,h,0,0,w,h);
+  const slice={image,u:0,v:0};
+  localMasks.set(mask,slice);
+  return slice;
+}
+
 function loadPiece(piece,width,height,unit=1){
-  const image=new Image();
-  // E5: a layer with `sway:'<data stem>'` is a tree picture of its own (alpha cut-out): tree-sway.js finds its clump data by that name, whatever the file is called
-  if(piece.sway)image.__treeSrc=piece.sway+'.webp';
-  image.src=piece.src;
-  return image.decode().then(()=>{
+  return decodedArt(piece.src).then(image=>{
+    // The moving forest mask looks up the painted layer by its asset URL.
+    // ImageBitmap has no src of its own. Keep it separate from the sway stem.
+    if(!('src' in image))image.src=piece.src;
+    if(piece.sway)image.__treeSrc=piece.sway+'.webp';
     const whole={
     image,
     x:piece.x/width,y:piece.y/height,w:piece.w/width,h:piece.h/height,
@@ -130,12 +150,21 @@ export function sceneryOpacity(piece,hero){
 const sceneryDone=new WeakSet(),sceneryCount=new WeakMap();
 /** FB6-T1: pictures of a route decoded so far (for the loading page's bar); `ready` once the whole scene can be drawn. */
 export const routeSceneryProgress=scenery=>({ready:sceneryDone.has(scenery),done:sceneryCount.get(scenery)||0,total:scenery.tiles.length+scenery.layers.length+(scenery.detail?.length||0)});
+let currentScenery;
 export function loadRouteScenery(scenery){
+  // A bitmap owns its pixels. Keep only the current route in the cache.
+  // Existing views retain their own references until they are closed.
+  if(currentScenery && currentScenery!==scenery){
+    loadedScenery.delete(currentScenery);
+    sceneryDone.delete(currentScenery);
+    sceneryCount.delete(currentScenery);
+  }
+  currentScenery=scenery;
   if(loadedScenery.has(scenery))return loadedScenery.get(scenery);
   sceneryCount.set(scenery,0);
   const {size:[width,height],tiles,layers,detail=[],treeUnit=1}=scenery;
   const load=piece=>{
-    const result=loadPiece(piece,width,height,treeUnit).then(loaded=>{sceneryCount.set(scenery,sceneryCount.get(scenery)+1);return loaded;});
+    const result=loadPiece(piece,width,height,treeUnit).then(loaded=>{if(loadedScenery.get(scenery)===pending)sceneryCount.set(scenery,sceneryCount.get(scenery)+1);return loaded;});
     if(!scenery.backdrop?.has(piece))return result;
     // Preserve the relative paint order of overlapping colour strips.
     return result.then(loaded=>{
@@ -143,10 +172,21 @@ export function loadRouteScenery(scenery){
       return loaded;
     });
   };
-  const pending=Promise.all([Promise.all(tiles.map(load)),Promise.all(layers.map(load)),Promise.all(detail.map(load))])
+  // Limit simultaneous full-resolution decodes without changing depth order.
+  // A failed attempt must not continue publishing progress into a retry.
+  const pieces=[...tiles,...layers,...detail], decoded=new Array(pieces.length);
+  let cursor=0;
+  async function worker(){
+    while(cursor<pieces.length){
+      const index=cursor++;
+      decoded[index]=await load(pieces[index]);
+    }
+  }
+  const pending=Promise.all(Array.from({length:Math.min(5,pieces.length)},worker))
+    .then(()=>[decoded.slice(0,tiles.length),decoded.slice(tiles.length,tiles.length+layers.length),decoded.slice(tiles.length+layers.length)])
     .then(([terrain,foreground,detail])=>prepareScenery({terrain:terrain.flat(),foreground:foreground.flat(),detail:detail.flat()},width,height))
-    .then(ready=>{sceneryDone.add(scenery);return ready;})
-    .catch(error=>{loadedScenery.delete(scenery);throw error;});
+    .then(ready=>{if(loadedScenery.get(scenery)===pending)sceneryDone.add(scenery);return ready;})
+    .catch(error=>{cursor=pieces.length;if(loadedScenery.get(scenery)===pending)loadedScenery.delete(scenery);throw error;});
   loadedScenery.set(scenery,pending);
   return pending;
 }
@@ -157,7 +197,7 @@ const TERRAIN_CACHE_PIXELS=16_000_000;
 function drawTerrainImage(ctx,piece,x,y,w,h){
   const {image,source}=piece;
   if(source){
-    const [sx,sy,sw,sh]=source,iw=image.naturalWidth,ih=image.naturalHeight;
+    const [sx,sy,sw,sh]=source,iw=image.naturalWidth||image.width,ih=image.naturalHeight||image.height;
     ctx.drawImage(image,sx*iw,sy*ih,sw*iw,sh*ih,x,y,w,h);
   }else ctx.drawImage(image,x,y,w,h);
 }
@@ -202,7 +242,7 @@ export function drawRouteTerrain(ctx,pieces,map,viewport,dpr,stable){
         if(cache.pixels+pixels<=TERRAIN_CACHE_PIXELS){
           tile=document.createElement('canvas');tile.width=width;tile.height=height;
           const raster=tile.getContext('2d');
-          raster.imageSmoothingEnabled=true;raster.imageSmoothingQuality='high';
+          raster.imageSmoothingEnabled=true;raster.imageSmoothingQuality=getGraphicsMode()==='performance'?'low':'high';
           drawTerrainImage(raster,piece,0,0,width,height);
           cache.pixels+=pixels;built=true;
         }
@@ -212,7 +252,7 @@ export function drawRouteTerrain(ctx,pieces,map,viewport,dpr,stable){
       cache.tiles.delete(piece);cache.tiles.set(piece,tile);
       ctx.drawImage(tile,ox+left,oy+top);
     }else{
-      ctx.imageSmoothingQuality='high';
+      ctx.imageSmoothingQuality=getGraphicsMode()==='performance'?'low':'high';
       drawTerrainImage(ctx,piece,ox+left,oy+top,width,height);
     }
   }

@@ -1,3 +1,7 @@
+import {decodedArt} from './decoded-art.js';
+import {YARD_MASKS} from './yard-masks.js';
+import {ROOM_CUTOUT_BOUNDS} from './room-cutout-bounds.js';
+import { getGraphicsMode, graphicsProfile } from './graphics-setting.js';
 import {canteenRoomFrame,WAIT_SPOTS,ASIA_CANTEEN_ROOM,asiaCanteenMotion} from './canteen-room-motion.js';
 export {canteenServerPoint,ASIA_CANTEEN_ROOM,asiaServerPoint,ASIA_CANTEEN_ROOM as WEST_CANTEEN_ROOM,westServerPoint} from './canteen-room-motion.js';
 import {roomBlockout,roomFades} from './route-blockout/room-floor.js';
@@ -6,7 +10,7 @@ import {bakeCutout,stampRects} from './cutout-stamp.js';
 import {drawShackles,shackleSheet} from './route-blockout/room-shackles.js';
 import {roomLighting} from './route-blockout/room-light.js';
 import { MAGIC_MIRROR_URL } from './asset-preload.js';
-import {residentRoom} from './zone-rooms.js';
+import {residentRoom, residentBackdrop} from './zone-rooms.js';
 import { LAN_LAYERS, TARANG_LAMPS, TH_TERRACES } from './room-art-assets.js?v=minigame-review-20261011-j4-n1';
 import {advanceWorkerMealMotions,projectWorkerMealMotion} from './worker-meal-motion.js';
 import {punishmentLevel} from './punishment.js';
@@ -20,6 +24,7 @@ import { gateArrivals, gateKarma, GATE_EFFECT_MS, gateEffectPose, drawGateEffect
 import { actorStanding } from './actor-recovery.js';
 import { drawYamaSword, SWORD_DURATION_MS } from './yama-sword.js?v=20261009-f2-merge-f3-f4-sala-books-mirror-art-book-art-oriverse-25d-g1-g3b';
 import { drawYamaTea, warmYamaTea, yamaTeaSleepOffset } from './yama-animation.js?v=20261015-live-v1';
+import { warmForge, forgePose, drawForge } from './yama-forge.js';
 import { fitSoulName, soulNameplateWidth } from './soul-nameplate.js';
 import { drawAnimatedSprite } from './combat-sprites.js?v=night-v1';
 import { potLayout, drawPotSoul } from './pot-souls.js';
@@ -362,8 +367,39 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
     stamps.set(src,stamp);
     return stamp;
   }
+  // The cyber yard has 21 full-size layers, but on the backdrop path
+  // only their binary coverage reaches the actor canvas. Expand a cut on
+  // first use, not on entry. The colour path still uses the original art.
+  function yardStamp(src, runs, [top,bottom,left,right]) {
+    const epoch = gpuLossEpoch();
+    const old = stamps.get(src);
+    if (old?.epoch === epoch) return old.canvas;
+    const canvas = document.createElement('canvas');
+    canvas.width = right-left;
+    canvas.height = bottom-top;
+    const ctx = canvas.getContext('2d');
+    const mask = ctx.createImageData(canvas.width,canvas.height);
+    const pixels = new Uint32Array(mask.data.buffer);
+    for (let i=0; i<runs.length; i+=2) pixels.fill(0xffffffff,runs[i],runs[i]+runs[i+1]);
+    ctx.putImageData(mask,0,0);
+    stamps.set(src,{epoch,canvas});
+    return canvas;
+  }
   // PF6: rooms that draw their cutouts onto the actor canvas (Zone 1) keep a cropped, already-brightened copy of each.
   const baked = new Map();
+  const cutouts = new Map();
+  function cutoutLayer(src) {
+    const url = src + frontCache;
+    if (!ROOM_CUTOUT_BOUNDS[src] || typeof createImageBitmap !== 'function') return bgOf(url);
+    if (!cutouts.has(src)) {
+      cutouts.set(src, null);
+      decodedArt(url).then(image => {
+        if (dead) image.close?.();
+        else cutouts.set(src, image);
+      }).catch(() => { /* keep the missing layer absent */ });
+    }
+    return cutouts.get(src);
+  }
   let bakesLeft = 0;
   function litStamp(src,source,left,top,brightness){
     const epoch=gpuLossEpoch();
@@ -371,7 +407,7 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
     if(old?.source===source && old.epoch===epoch && old.brightness===brightness)return old;
     if(!bakesLeft || !globalThis.document?.createElement)return null;   // one new copy a frame: opening a room must not stall
     bakesLeft--;
-    const stamp={...bakeCutout(source,left,top,brightness),source,brightness};
+    const stamp={...bakeCutout(source,left,top,brightness,src),source,brightness};
     baked.set(src,stamp);
     return stamp;
   }
@@ -438,7 +474,14 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
    *  sitting=true ระหว่างนั่ง: ล็อกไม่ให้เดิน เติม MP ด้วยเวลาจริง (ไม่ผ่าน g.step() ที่พักไปพร้อมกล่องโมดัล)
    *  ลุกเองอัตโนมัติเมื่อเต็ม · ผู้เล่นกด "ลุกขึ้น" เองก่อนเต็มก็ได้ (ui.js เรียก api.setSit(false)) */
   const canSit = def.k === 'tea';
-  if (canSit) warmYamaTea(g.outfit || g.zone);
+  const roomOutfit = g.outfit || g.zone;
+  warmForge(roomOutfit,'idle');
+  warmForge(roomOutfit,'walk');
+  if (def.k==='krata') warmForge(roomOutfit,'fire');
+  if (canSit) {
+    warmYamaTea(roomOutfit);
+    warmForge(roomOutfit,'hop');
+  }
   let sitting = false, sitRise = null;
   let lying = false, sleepElapsed = 0, recoverySleep = false, sleepStartHp = 0, sleepHoldMs = 0;
   // Keep the seated cast for drawing after releaseRecoveryTeam returns them to the map.
@@ -466,11 +509,12 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
   // ข้อ 7 ใบงานชุดที่ 9 (มินิเกม "เร่งการทำงาน") — ระหว่างมินิเกมเปิดทับอยู่ ห้องนี้ต้อง
   // "เดินต่อได้ตามปกติแต่ไม่รับอินพุตซ้ำ" กันเว้นวรรค/ลูกศรของห้องไปชนกับปุ่มของมินิเกม
   // (คีย์บอร์ดผูกกับ window ทั้งคู่ ปิดจาก CSS อย่างเดียวไม่พอ) ui.js เรียก api.lock(true/false)
-  let locked = false;
+  let locked = false, nextCoveredPaint = 0;
   // The cushion lies beyond the walkable floor. Only the scripted last step may cross its edge.
   const cushion = ({th:[.854,.579],asia:[.841,.503],west:[.865,.5],cyberhell:[.855,.576]})[g.zone] || [.854,.579];
   const beside = [.78,.72];
-  const meditationArt = g.zone!=='th'?'img/minigames/pray-'+g.zone+'.webp':'img/minigames/hero-yama-meditate-sd.webp';
+  const meditationFrames = roomOutfit==='th' ? 12 : 1;
+  const meditationArt = meditationFrames===1?'img/minigames/pray-'+roomOutfit+'.webp':'img/minigames/hero-yama-meditate-sd.webp';
   let meditation = null;
   function stepMeditation(dt) {
     const m = meditation;
@@ -481,9 +525,7 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
       const stride = Math.min(distance,walkStridePx(unit()*.15,dt));
       if (distance) {
         P.x += dx*stride/distance; P.y += dy*stride/distance;
-        walkDist += stride;
-        direction = walkDirection(dx*box.w,dy*box.h,direction);
-        P.face = dx < 0 ? -1 : 1;
+        trackStep(dx*box.w,dy*box.h,stride,false);
       }
       if (stride >= distance) m.path.shift();
       if (!m.path.length && m.phase === 'rise') {
@@ -503,6 +545,14 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
   let stokeFx = null, held = false;
   // แอนิเมชันเดิน — ใช้สไปรท์เดินชุดเดียวกับบนแผนที่ (art.js drawHeroWalk) เฟรมเปลี่ยนตามระยะที่เดินจริง
   let walkDist = 0, simClock = 0, movedSim = -1e9, direction = 'down';
+  // Accumulate in body lengths so resizes and room art loading cannot change the step.
+  function trackStep(dx,dy,stride,auto) {
+    if (mirrorRoom) dx = -dx;
+    walkDist += stride / (unit()*HERO_H);
+    direction = walkDirection(dx,dy,direction);
+    if (Math.abs(dx) > .15) P.face = dx < 0 ? -1 : 1;
+    P.running = auto && !prefersReducedMotion();
+  }
   // F1 — "กำลังเดิน" นับด้วยนาฬิกาของการเดินเอง (ไม่ใช่นาฬิกาเฟรม) เฟรมช้า/กระตุกจะได้ไม่สลับท่ายืน↔ท่าเดินมั่ว
 
   // ---- พิกัดสัดส่วน (0-1 ของภาพฉาก) → พิกเซลบน canvas ----
@@ -588,6 +638,7 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
   const clear = plan?.clear ?? walkSegmentInside;
   let bends=[];
   function targetFloor(x,y){
+    if (!prefersReducedMotion()) warmForge(g.outfit || g.zone,'run');
     [P.tx,P.ty]=snap(x,y);
     if(plan)bends=plan.route([P.x,P.y],[P.tx,P.ty]);
   }
@@ -622,9 +673,13 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
   let jump = null;   // { from:[x,y], to:[x,y], start, then:'sit'|'sleep' }
   function startJump(to, then) {
     warmYamaTea(g.outfit || g.zone);
-    jump = { from:[P.x, P.y], to:[...to], start:performance.now(), then };
+    movedSim=-Infinity;
+    P.running=false;
+    const dx=px(to[0])-px(P.x),dy=py(to[1])-py(P.y);
+    jump = { from:[P.x, P.y], to:[...to], start:performance.now(), then, direction:walkDirection(dx,dy,direction) };
+    warmForge(g.outfit || g.zone,then);
     P.tx = null; P.ty = null;
-    if (Math.abs(to[0] - P.x) > .004) P.face = to[0] < P.x ? -1 : 1;
+    if (Math.abs(dx) > .004*box.w) P.face = dx < 0 ? -1 : 1;
   }
   function land() {
     const j = jump; jump = null; if (!j) return;
@@ -670,6 +725,9 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
     beginSleep(emergency); return true;
   }
   function beginSleep(emergency) {
+    movedSim=-Infinity;
+    P.running=false;
+    warmForge(g.outfit || g.zone,'wake');
     lying = true; recoverySleep = emergency;
     sleepElapsed = emergency && g.pendingRecovery?.stage === 'wake' ? RECOVERY_LIE_MS : 0;    // a save made while Nira was coming replays her arrival
     wakeTeam = null; departureMs = 0;
@@ -774,8 +832,10 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
       else if (clear(bx, by, bx, ny, inArea)) P.y = ny;
       else P.tx = null;
       const stepPx = Math.hypot((P.x - bx) * box.w, (P.y - by) * box.h);
-      if (stepPx > 0.05) { walkDist += stepPx; direction = walkDirection((P.x - bx) * box.w * (mirrorRoom ? -1 : 1), (P.y - by) * box.h, direction); movedSim = simClock; }
-      if (Math.abs(dx) > 0.001) P.face = (mirrorRoom ? -dx : dx) < 0 ? -1 : 1;
+      if (stepPx > 0.05) {
+        trackStep((P.x-bx)*box.w,(P.y-by)*box.h,stepPx,P.tx!=null);
+        movedSim = simClock;
+      }
     }
     const ii = g.items.findIndex(it => it.from === def.k);
     if (ii >= 0 && room.item && Math.hypot(P.x - room.item[0], (P.y - room.item[1]) * 0.75) < 0.055) {
@@ -783,6 +843,8 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
     }
   }
 
+  const performanceYard = () => plan?.zone === 'cyberhell' && def.k === 'lan' && getGraphicsMode() === 'performance';
+  let yardFrames = 0;
   function draw(t, st) {
     // ขนาดจริงของ canvas ต้องตามกรอบที่ CSS จัดให้ ไม่งั้นภาพถูกยืดผิดสัดส่วน
     // (ตั้ง width/height ไว้ตายตัวใน HTML แล้วปล่อยให้ CSS ยืด = ฉากบิดทั้งใบ)
@@ -791,7 +853,10 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
     // ทุกขนาด (ตัวละคร ตัวหนังสือ หลอด) คิดเป็นสัดส่วนของ U ซึ่งมาจากกรอบภาพจริง
     // จอ dpr เท่าไหร่ก็ได้สัดส่วนเดียวกัน — เคยตั้ง transform แล้วมีจุดที่ผสมหน่วยกัน
     // จนตัวละครใหญ่ผิดขนาดหลายเท่า (เจ้าของเจอ 10 ก.ย. 2569: วิญญาณล้นทั้งจอ)
-    const dpr = Math.min(2, devicePixelRatio || 1);
+    const cap = graphicsProfile().mapDprCap;
+    // One backing pixel per CSS pixel for the Performance yard layers.
+    const yard = performanceYard();
+    const dpr = Math.min(yard ? 1 : cap, devicePixelRatio || 1);
     const rect = cv.getBoundingClientRect();
     const bw = Math.max(64, Math.round((rect.width || cv.clientWidth || 640) * dpr));
     const bh = Math.max(64, Math.round((rect.height || cv.clientHeight || 420) * dpr));
@@ -843,7 +908,7 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
       const drawRoomLayer = (layer, target = ctx) => {
         target.save();
         if (mirrorRoom) { target.translate(box.ox * 2 + box.w, 0); target.scale(-1, 1); }
-        target.drawImage(layer, sx, sy, sw, sh, box.ox, box.oy, box.w, box.h);
+        target.drawImage(layer === bg ? residentBackdrop(bgSrc) || bg : layer, sx, sy, sw, sh, box.ox, box.oy, box.w, box.h);
         target.restore();
       };
       const bf = room.bright || brightOf(bg, bgSrc);
@@ -880,7 +945,9 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
           backdropImage = bg;
           backdropEpoch = epoch;
         }
-        roomFx.update(box, t, { bg, backdrop, actors:cv, paused:locked, gamePaused:g.paused });
+        // First present the room and the hero, then allocate the weather
+        // surfaces. Input and actor simulation run on every frame.
+        if (!yard || ++yardFrames > 2) roomFx.update(box, t, { bg, backdrop, actors:cv, paused:locked, gamePaused:g.paused });
         const weather = roomFx.surface();
         const layerChanged = weather !== weatherLayer;
         if (layerChanged) {
@@ -918,14 +985,19 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
       }
       const roomOccluder = (src,depth) => {
         if (!src) return;
-        const layer = bgOf(src + frontCache);
-        if (layer?.naturalWidth !== bg.naturalWidth || layer.naturalHeight !== bg.naturalHeight) return;
         const rows = plan?.layerRows?.[src];
-        const cut = stamps && backdropCtx && (!terraceMotion || rows[3]-rows[2] < sw/2) ? roomStamp(src,layer,rows)
+        const runs = stamps && backdropCtx && rows && sw === 1716 && sh === 917 && YARD_MASKS[src];
+        const layer = runs ? null : cutoutLayer(src);
+        if (!runs && (!layer || (layer.naturalWidth || layer.width) !== bg.naturalWidth || (layer.naturalHeight || layer.height) !== bg.naturalHeight)) return;
+        const cut = runs ? {get canvas(){return yardStamp(src,runs,rows);},left:rows[2],top:rows[0]}
+          : stamps && backdropCtx && (!terraceMotion || rows[3]-rows[2] < sw/2) ? roomStamp(src,layer,rows)
           : sheet && flames.cut(src,layer,sheet);
         // The painted pixels on the CPU: the occlusion test samples these (PF6: never hand it a GPU canvas).
-        const painted = cut ? target => target.drawImage(cut.canvas,box.ox+cut.left*box.w/sw,box.oy+cut.top*box.h/sh,
-          cut.canvas.width*box.w/sw,cut.canvas.height*box.h/sh) : target => drawRoomLayer(layer,target);
+        const painted = cut ? target => {
+          const canvas = cut.canvas;
+          target.drawImage(canvas,box.ox+cut.left*box.w/sw,box.oy+cut.top*box.h/sh,
+            canvas.width*box.w/sw,canvas.height*box.h/sh);
+        } : target => drawRoomLayer(layer,target);
         return () => {
           const filtered = Math.abs(bf - 1) > 0.02 && canFilter();
           const stamp = !bakedCuts ? litStamp(src,cut?.canvas || layer,cut?.left || 0,cut?.top || 0,filtered ? bf : 1) : null;
@@ -1497,16 +1569,25 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
           ctx.save();
           ctx.globalAlpha *= 1-seated;
           const height = h*(1-.22*blend);
-          if (!drawHeroWalk(ctx,x,y,height,walking ? walkDrawDistance(walkDist,h) : 0,P.face,walking ? direction : 'down',walking,t))
+          if (!drawHeroWalk(ctx,x,y,height,walking ? walkDrawDistance(walkDist,1) : 0,P.face,walking ? direction : 'down',walking,t,shadow))
             drawStandee(ctx,'hero-yama',x,y,height,t,'👑',P.face);
           ctx.restore();
         }
         if (seated > 0) {
-          const cell = sheet.naturalWidth/(g.zone==='th'?12:1), height = U*.117, width = height*cell/sheet.naturalHeight;
+          const cell = sheet.naturalWidth/meditationFrames, height = U*.117, width = height*cell/sheet.naturalHeight;
           ctx.save();
           ctx.globalAlpha *= seated;
           ctx.translate(x,y);ctx.scale(-1,1);
-          ctx.drawImage(sheet,g.zone==='th'?pose*cell:0,0,cell,sheet.naturalHeight,-width/2,-height*.98,width,height);
+          // Regional sheets have a single pose. Keep the knees on the cushion
+          // and lift the shoulders with the same breath cue as the Thai strip.
+          if (meditationFrames===1) {
+            const lift=prefersReducedMotion()?0:height*.028*pose/11;
+            const top=-height*.98;
+            const lower=Math.round(sheet.naturalHeight*.76);
+            const seam=height*lower/sheet.naturalHeight;
+            ctx.drawImage(sheet,0,0,cell,lower,-width/2,top-lift,width,seam+lift);
+            ctx.drawImage(sheet,0,lower,cell,sheet.naturalHeight-lower,-width/2,top+seam,width,height-seam);
+          } else ctx.drawImage(sheet,pose*cell,0,cell,sheet.naturalHeight,-width/2,-height*.98,width,height);
           ctx.restore();
         }
         return;
@@ -1525,7 +1606,7 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
         const lift = Math.sin(Math.PI * p);
         ctx.save(); drawContactShadow(ctx, px(x), py(y), U * HERO_H * (1 - .3 * lift)); ctx.restore();
         const outfit = g.outfit || g.zone;
-        if (!prefersReducedMotion() && drawYamaTea(ctx, outfit, 'hop', px(x), py(y), U * HERO_H, p * JUMP_MS, P.face)) return;
+        if (!prefersReducedMotion() && drawYamaTea(ctx, outfit, 'hop', px(x), py(y), U * HERO_H, p * JUMP_MS, P.face, jump.direction)) return;
         const tucked = p >= .12 && p <= .88 && img('ferry-yama-jump', outfit);
         const height = U * HERO_H * (tucked ? .9 : 1) * (1 + .04 * lift);
         drawStandee(ctx, tucked ? 'ferry-yama-jump' : 'hero-yama', px(x), py(y) - lift * U * .075,
@@ -1607,18 +1688,28 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
       }
       if (sitting && drawYamaTea(ctx, g.outfit || g.zone, 'sit', px(P.x), py(P.y), U * HERO_H,
         prefersReducedMotion() ? 0 : t, P.face)) return;
-      const swinging = !sitting && def.k !== 'krajok' && g.swingUntil && Date.now() < g.swingUntil;
+      const swingUntil = P.swingUntil || g.swingUntil;
+      const swinging = !sitting && def.k !== 'krajok' && swingUntil && Date.now() < swingUntil;
       const sitKey = 'hero-yama-tea-clean';
-      const haveSitArt = !!img('hero-yama-tea-clean');
+      const haveSitArt = sitting && !!img('hero-yama-tea-clean');
       const key = sitting ? (haveSitArt ? sitKey : 'hero-yama')
                 : swinging && img('hero-yama-atk') ? 'hero-yama-atk' : 'hero-yama';
       // เดินอยู่จริง (ขยับตำแหน่งในช่วง 120ms ที่ผ่านมา) → ใช้สไปรท์เดิน 4 เฟรมเหมือนบนแผนที่
       // สไปรท์เดินวาดหันซ้าย drawHeroWalk พลิกให้ตามทิศ P.face เอง · ไม่มีไฟล์เดินก็ถอยไปท่ายืนเด้งเดิม
       const moving = !sitting && !swinging && simClock - movedSim < WALK_GRACE_MS;
       const heroH = U * HERO_H;
+      if (swinging && P.stoking && stokeFx && !prefersReducedMotion()) {
+        const cast=forgePose(roomOutfit,'fire',P.face<0?'left':'right',t-stokeFx.at);
+        if (cast) {
+          if (shadow) drawContactShadow(ctx,px(P.x),py(P.y),heroH);
+          drawForge(ctx,cast,px(P.x),py(P.y),heroH);
+          return;
+        }
+      }
       if (swinging && ['dab','ngiw'].includes(def.k) && drawYamaSword(ctx, g.outfit || g.zone, px(P.x), py(P.y), heroH,
-          SWORD_DURATION_MS - (g.swingUntil - Date.now()), P.face, g.weapons?.equipped)) return;
-      if (!(!sitting && !swinging && drawHeroWalk(ctx, px(P.x), py(P.y), heroH, moving ? walkDrawDistance(walkDist, heroH) : 0, P.face, direction, moving, P.heroDepth ? idleTime : undefined, shadow))) {
+          SWORD_DURATION_MS - (swingUntil - Date.now()), P.face, g.weapons?.equipped)) return;
+      const gaitMode=moving && P.running ? 'run' : moving;
+      if (!(!sitting && !swinging && drawHeroWalk(ctx, px(P.x), py(P.y), heroH, moving ? walkDrawDistance(walkDist, 1) : 0, P.face, direction, gaitMode, P.heroDepth ? idleTime : t, shadow))) {
         const gait = Math.floor(t / 180) % 4;
         const hop = moving && gait % 2 ? U * 0.010 : 0;
         const breath = sitting && haveSitArt && !prefersReducedMotion() ? (1 - Math.cos(t * Math.PI / 1400)) * .009 : 0;
@@ -1754,7 +1845,7 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
         // The light map pulses every 60 ms. A stationary player can reuse
         // the existing layer between pulses, including the exit opening.
         const tick=Math.floor(motionTime/60);
-        const cacheFrame=terraceMotion || plan.zone==='cyberhell';
+        const cacheFrame=terraceMotion || plan.zone==='cyberhell' || graphicsProfile().frameIntervalMs > 0;
         if (!cacheFrame || lightFrame?.tick!==tick || lightFrame.x!==P.x || lightFrame.y!==P.y ||
             lightFrame.exit!==api.exitSpot || lightFrame.epoch!==backdropEpoch) {
           c.clearRect(0,0,w,h);
@@ -1769,10 +1860,11 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
       const age=t-stokeFx.at;
       if (age > 2200) stokeFx=null;
       else {
-        const f=Math.min(1,age/650), targetX=px(pots.cx[1]), targetY=py(pots.fireY);
+        const launch=stokeFx.launch;
+        const f=Math.max(0,Math.min(1,(age-launch)/650)), targetX=px(pots.cx[1]), targetY=py(pots.fireY);
         const startX=px(P.x), startY=py(P.y)-U*HERO_H*.55;
-        if (stokeFx.hit) drawFire(ctx,startX+(targetX-startX)*f,startY+(targetY-startY)*f,U*.065,t,1);
-        if (age > 500) pots.cx.forEach(x=>drawFire(ctx,px(x),py(pots.fireY)+U*.04,U*(stokeFx.hit?.09:.035),t,stokeFx.hit?5:2));
+        if (stokeFx.hit && age>=launch) drawFire(ctx,startX+(targetX-startX)*f,startY+(targetY-startY)*f,U*.065,t,1);
+        if (age > launch+500) pots.cx.forEach(x=>drawFire(ctx,px(x),py(pots.fireY)+U*.04,U*(stokeFx.hit?.09:.035),t,stokeFx.hit?5:2));
       }
     }
     if (!backdropCtx) roomFx.drawTop(ctx, box);   // E7: no DOM backdrop (the room is not in the st-room column) - the snow / rain is blitted last, over the people
@@ -1790,7 +1882,19 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
     if(def.k==='tea')g.updateActorRecovery();
     step(dt);
     if (api.onFrame) api.onFrame(inReach());
-    draw(now, api.st);
+    // Keep the room simulation and input at display rate. Only sample the
+    // dimmed backdrop occasionally. These drills animate the room itself.
+    const covered = locked && !meditation && !stokeFx && def.k !== 'krata' && def.k !== 'krajok'
+      && cv.closest?.('.st-hud')?.querySelector('#mg-ov:not([hidden])');
+    // These drills have their own opaque room painting and lighting.
+    // Keep movement and callbacks above running, resume drawing on close.
+    const hiddenByDrill = covered && (def.k === 'lan' || def.k === 'lokan')
+      && covered.classList.contains('station-scene');
+    const activeSword = (def.k==='dab'||def.k==='ngiw') && P.swingUntil > Date.now();
+    if (!hiddenByDrill && (!covered || activeSword || now >= nextCoveredPaint)) {
+      draw(now, api.st);
+      nextCoveredPaint = covered && !activeSword ? now + 250 : 0;
+    }
     raf = requestAnimationFrame(frame);
   }
 
@@ -1816,7 +1920,16 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
     krataApproach: room.act,
     hold(on) { held = !!on; },
     walkTo(x,y) { for (const key of Object.keys(KEY)) KEY[key]=false; targetFloor(x,y); },
-    stokeEffect(hit) { stokeFx={at:performance.now(),hit}; g.swingUntil=Date.now()+900; },
+    // A station action belongs to this room. It must not follow Yama outside.
+    practiceSword(active) { P.swingUntil=active ? Date.now()+SWORD_DURATION_MS : 0; },
+    stokeEffect(hit) {
+      const pots=potLayout(bgSrc);
+      if (pots) P.face=px(pots.cx[1])<px(P.x)?-1:1;
+      const cast=!prefersReducedMotion() && forgePose(roomOutfit,'fire',P.face<0?'left':'right',0);
+      P.stoking=!!cast;
+      stokeFx={at:performance.now(),hit,launch:cast?cast.meta.events[0].ms:0};
+      P.swingUntil=Date.now()+(cast?cast.meta.durations.reduce((a,b)=>a+b,0):900);
+    },
     st: null,               // สถานีที่กำลังเปิดอยู่ (ผู้เรียกอัปเดตให้)
     onAct: null,            // กดเว้นวรรคตอนยืนถึง
     onPracticeProp: null,
@@ -1887,7 +2000,13 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
      *  (แนวเดียวกับ G.step() ที่เกมเปิดไว้ให้อยู่แล้ว) */
     tick(dt = 16) { step(dt); if (api.onFrame) api.onFrame(inReach()); draw(performance.now(), api.st); },
     start() {
-      draw(performance.now(), api.st);   // วาดใบแรกทันที — ก่อนหน้านี้กรอบภาพยังไม่ถูกคำนวณ
+      if (performanceYard() && backdropCtx) {
+        // Compute picking coordinates synchronously, draw on the next RAF.
+        const rect = cv.getBoundingClientRect();
+        cv.width = Math.max(64,Math.round(rect.width));
+        cv.height = Math.max(64,Math.round(rect.height));
+        box = roomImageBox(cv.width,cv.height,plan.width,plan.height,canSit || room.cover);
+      } else draw(performance.now(), api.st);
       raf = requestAnimationFrame(frame); //  แตะฉากก่อนเฟรมแรกจะได้พิกัดเพี้ยน
     },
     destroy() {
@@ -1896,6 +2015,8 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
       for(const fx of pending) {if(fx.walk)releaseWorkerEscort(g,fx.walk);fx.done();}
       dead = true;
       roomFx.destroy();
+      for (const layer of cutouts.values()) layer?.close?.();
+      cutouts.clear();
       if (backdropCtx) { weatherLayer?.remove(); topLayer?.remove(); lightLayer?.remove(); backdrop.remove(); Object.assign(cv.style, previousCanvasStyle); }
       cancelAnimationFrame(raf);
       removeEventListener('keydown', onKey);

@@ -139,7 +139,8 @@ test('An active road alone cannot replace the town, border gate, colosseum, wate
     assert.equal(bg({kind:'zoneEvent',eventKey:'colS3'}),COLOSSEUM_BACKGROUND);
     assert.equal(bg({kind:'zoneEvent',sceneBiome:'water-cave'}),'img/z1-events/bg-cave-asia.webp');
     const yard='img/rooms-wide/'+zone+'-dab.webp';
-    assert.equal(bg({kind:'practice',worldBackground:yard}),yard);
+    assert.equal(bg({kind:'practice',worldBackground:yard}),'img/minigames/yard-'+zone+'.webp');
+    assert.equal(battleBackground(zone,{kind:'zoneEvent',challenge:true,worldBackground:yard},{}),yard);
   }
   for(const sceneBiome of ['border','cave']){
     const url=battleBackground('th',{kind:'zoneEvent',sceneBiome,dungeonToken:'th:asia:2:1'});
@@ -152,7 +153,9 @@ test('An active road alone cannot replace the town, border gate, colosseum, wate
 test('BG1 versions follow the two-part prefix and the pinned combat stylesheet prefix',()=>{
   const html=readFileSync('index.html','utf8');
   for (const name of ['battle-background','battle-floor','battle-light','battle-light-scenes','ui','game','frontier-layout-asia-west','frontier-layout-west-cyberhell']) {
-    assert.match(assertModuleRelease('src/'+name+'.js',html,null,{entry:name==='ui'}),/\?v=\d+-\w+-bg1(?:-|$)/);
+    const prefix = {ui:'asia1-questrewards-qjournal1-history1-personnel1-resources1-play1-road1',game:'asia1-questrewards'}[name];
+    const version = assertModuleRelease('src/'+name+'.js',html,null,{entry:name==='ui'});
+    assert.match(version,prefix ? new RegExp('[?]v=20261110-'+prefix+'-bg1-') : /\?v=\d+-\w+-bg1(?:-|$)/);
   }
   assert.match(assertStylesheetRelease('src/battle-turns.css',html),/\?v=20261106-kocrew-home-slots-bg1-/);
 });

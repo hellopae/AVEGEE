@@ -3,6 +3,7 @@ import { waitingEvents } from './npc-stand.js';
 import { isTownZone } from './zone-skin.js';
 import { westRescuePending, WEST_RESCUE } from './west-events.js';
 import { t } from './i18n.js';
+import { txName } from './story-en.js';
 import { devaMapActors, prisonEventBurning } from './deva-map.js';
 import { finalEventActors, finalRestSpot } from './final-event.js';
 import { topOf, bodyBoxOf } from './art.js';
@@ -103,5 +104,5 @@ export function mapInteractions(g, merchant) {
  *  @param {Array} targets  จาก talk.js talkTargets() · @param {number} headH ความสูงตัวละครบนฉาก (px ฉาก) */
 export function talkInteractions(targets, headH) {
   return targets.map(tg => ({ id:`talk:${tg.id}`, key:tg.id, kind:'talk', x:tg.x, y:tg.y,
-    bx:tg.x, by:tg.y - headH * tg.top - 6, anchor:'top', label:t('talk.with', { name:tg.name }) }));
+    bx:tg.x, by:tg.y - headH * tg.top - 6, anchor:'top', label:t('talk.with', { name:txName(tg.name) }) }));
 }

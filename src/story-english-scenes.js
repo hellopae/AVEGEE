@@ -10,13 +10,13 @@ const lines = new Map([
   ["พ่อค้า: \"ข้าวิ่งตามท่านมาถึงประตูแสงของที่นี่ เทวดาผู้คุมเรียกตรวจของข้า ของข้าข้ามแดนมาสามโซน ตรวจไม่ผ่านสักชิ้น\"\nนิรา: \"คนที่ผ่านครบสี่โซนมีแค่ท่านยามา ดิฉัน แล้วก็ท่านค่ะ\"\nพ่อค้า: \"ถูกต้อง หลายคนที่ท่านเจอหน้าเหมือนกัน บ้างเป็นญาติกัน บ้างโตมาด้วยกัน ส่วนข้ากับแม่นางนี่แหละที่เดินมาเองทั้งหมด\"\nพ่อค้า: \"เรื่องหนี้ที่ข้าติดท่าน ข้าจำไว้นะ\"","Merchant: “I followed you all the way to the Gate of Light. The celestial guards inspected my wares. Three borders those goods have crossed, and not one item passed inspection.”\nNira: “Only three of us have made it through all four realms. Lord Yama, you and me.”\nMerchant: “Exactly. Some of the familiar faces you’ve seen belong to relatives, others to people who grew up together. You and I, miss, we walked every step ourselves.”\nMerchant: “And I haven’t forgotten what I owe you.”"],
   ["ผู้ตรวจการยอมรับฝีมือ","The Inspector’s Approval"],
   ["เหลียนกัง","Lian Gang"],
-  ["เหลียนกัง: “มีฝีมือเก่งมาก เจ้าน่าจะดูแลโซนนี้ได้”","Lian Gang says, “Well done. I think you’re ready to look after this realm.”"],
+  ["เหลียนกัง: “มีฝีมือเก่งมาก เจ้าน่าจะดูแลโซนนี้ได้”","Lian Gang: “Well fought. I think you’re ready to take charge of this realm.”"],
   ["เซเวอริน","Severin"],
-  ["เซเวอริน: “มีฝีมือเก่งมาก เจ้าน่าจะดูแลโซนนี้ได้”","Severin says, “Well done. I think you’re ready to look after this realm.”"],
+  ["เซเวอริน: “มีฝีมือเก่งมาก เจ้าน่าจะดูแลโซนนี้ได้”","Severin: “Impressive. I believe this realm would be in good hands with you.”"],
   ["ออกเดินทางสู่ดินแดนใหม่","On to the Next Realm"],
-  ["เซเวอริน: “ข้ายอมรับฝีมือเจ้าแล้ว ดินแดนข้างหน้ายังรอเจ้าอยู่ มาเถอะ ข้าจะเดินไปส่งเจ้ากับนิราถึงประตูดินแดนใหม่”","Severin says, “You’ve proved yourself. The next realm awaits. Come, I’ll walk you and Nira to the gate.”"],
+  ["เซเวอริน: “ข้ายอมรับฝีมือเจ้าแล้ว ดินแดนข้างหน้ายังรอเจ้าอยู่ มาเถอะ ข้าจะเดินไปส่งเจ้ากับนิราถึงประตูดินแดนใหม่”","Severin: “You’ve proved yourself. The next realm awaits. Come, I’ll escort you and Nira to the gate.”"],
   ["คำฝากฝังหน้าประตู","Parting Words at the Gate"],
-  ["เซเวอริน: “พามาส่งถึงที่แล้ว ที่เหลือฝากดินแดนนี้ด้วย”","Severin says, “This is as far as I go. I leave this realm in your hands.”"],
+  ["เซเวอริน: “พามาส่งถึงที่แล้ว ที่เหลือฝากดินแดนนี้ด้วย”","Severin: “Here we are, at the gate. I leave this realm in your care.”"],
   ["ของฝากสำหรับดินแดนใหม่","A Gift for the Journey"],
   ["เซเวอรินมอบเงิน 1200 เบี้ยกรรม และชุดประจำดินแดนใหม่ให้ยามา","Severin gives Yama 1,200 karma coins and an outfit for the next realm."],
   [
@@ -73,7 +73,7 @@ const lines = new Map([
   ],
   [
     "นิราไปพักที่ศาลาน้ำชา แวะไปเยี่ยมเธอได้ พัก 3 วาระก็จะหายและกลับมาช่วยงานตามเดิม\nยมบาทน้อย: \"พักก่อนนะ นิรา\"\nนิรา: \"ค่ะ ท่านคะ ดิฉันฝากแฟ้มไว้กับท่านสามวาระเท่านั้นนะคะ\"",
-    "Nira is resting at the teahouse. You can visit her there. She'll recover and return to work in three terms.\nYama: \"Get some rest, Nira.\"\nNira: \"Yes, sir. I'm leaving these files with you for just three terms, mind you.\""
+    "Nira is resting at the Tea Pavilion. You can visit her there. She'll recover and return to work in three terms.\nYama: \"Get some rest, Nira.\"\nNira: \"Yes, sir. I'm leaving these files with you for just three terms, mind you.\""
   ],
   [
     "โซน 3 · ของขวัญจากผู้พ่ายแพ้",
@@ -457,7 +457,7 @@ const lines = new Map([
   ],
   [
     "บิดา: \"ซาโตริ ข้าไม่เคยบอกเจ้าเลยว่า ข้ากลัวเจ้าที่สุดตั้งแต่เจ้าอ่านใจได้\"\nซาโตริ: \"ข้ารู้ครับท่านพ่อ ข้ารู้มาตั้งแต่อายุแปดขวบ ข้าแค่ไม่เคยถามว่าท่านอยากให้ข้ารู้หรือเปล่า\"\nบิดา: \"ไม่อยาก ... แต่ข้าไม่เคยรู้จะขอให้เจ้าหยุดอย่างไร\"\nซาโตริ: \"ตอนนี้ข้าหยุดแล้วครับ ข้าขอส่งท่านไปถึงที่ที่ท่านต้องไปด้วยตัวเอง\"\nบรรยาย: ซาโตริเดินเคียงบิดาไปถึงปากทางโดยไม่เอื้อมมือไปแตะ แล้วยืนมองจนลับตา",
-    "Father: \"Satori, I never told you this. From the day you could read minds, you frightened me more than anyone.\"\nSatori: \"I know, Father. I've known since I was eight. I just never asked whether you wanted me to know.\"\nFather: \"I didn't... but I never knew how to ask you to stop.\"\nSatori: \"I've stopped now. Let me walk with you to where you have to go.\"\nNarration: Satori walks beside his father to the passage without reaching for him. He watches until his father disappears from sight."
+    "Satori’s Father: \"Satori, I never told you this. Once you could read minds, I feared you more than anyone.\"\nSatori: \"I know, Father. I've known since I was eight. I just never asked whether you wanted me to know.\"\nSatori’s Father: \"I didn’t… but I never knew how to ask you to stop.\"\nSatori: \"I’ve stopped now, Father. Let me walk the rest of the way with you.\"\nNarration: Satori walks beside his father to the entrance without touching him. He stands there until his father is out of sight."
   ],
   [
     "แม่ทัพยอมรับ",
@@ -533,7 +533,42 @@ const lines = new Map([
   ],
   [
     "บิดา: \"ซาโตริ ข้าไม่เคยบอกเจ้าเลยว่า ข้ากลัวเจ้าที่สุดตั้งแต่เจ้าอ่านใจได้\"\nซาโตริ: \"ข้ารู้ครับท่านพ่อ ข้ารู้มาตั้งแต่อายุแปดขวบ ข้าแค่ไม่เคยถามว่าท่านอยากให้ข้ารู้หรือเปล่า\"\nบิดา: \"ไม่อยาก ... แต่ข้าไม่เคยรู้จะขอให้เจ้าหยุดอย่างไร\"\nซาโตริ: \"ตอนนี้ข้าหยุดแล้วครับ ข้าขอส่งท่านไปถึงที่ที่ท่านต้องไปด้วยตัวเอง\"\nบรรยาย: ซาโตริเดินเคียงบิดาไปถึงปากทางโดยไม่เอื้อมมือไปแตะ แล้วยืนมองจนลับตา\nซาโตริ: \"ถ้าวันหน้าท่านต้องการคนอ่านสำนวน ข้ายังอยู่ที่บูรพาครับ\"",
-    "Father: \"Satori, I never told you this. From the day you could read minds, you frightened me more than anyone.\"\nSatori: \"I know, Father. I've known since I was eight. I just never asked whether you wanted me to know.\"\nFather: \"I didn't... but I never knew how to ask you to stop.\"\nSatori: \"I've stopped now. Let me walk with you to where you have to go.\"\nNarration: Satori walks beside his father to the passage without reaching for him. He watches until his father disappears from sight.\nSatori: \"If you ever need a case reader, you can find me in the East.\""
+    "Satori’s Father: \"Satori, I never told you this. Once you could read minds, I feared you more than anyone.\"\nSatori: \"I know, Father. I've known since I was eight. I just never asked whether you wanted me to know.\"\nSatori’s Father: \"I didn’t… but I never knew how to ask you to stop.\"\nSatori: \"I’ve stopped now, Father. Let me walk the rest of the way with you.\"\nNarration: Satori walks beside his father to the entrance without touching him. He stands there until his father is out of sight.\nSatori: \"If you ever need a case reader, you can find me in the East.\""
   ]
 ]);
-export const sceneText = value => lines.get(value) ?? value;
+// Editorial pass for English rows imported from generated scripts. Keep the raw bilingual files intact.
+const revisions = new Map([
+  ["Three waves of demons have fallen, yet hundreds of Archon-Zero's servants still stand before you. Take the coin and items from each wave and prepare to go on.", "Three waves of demons have fallen, yet hundreds of Archon-Zero’s servants still bar your way. Collect the coins and items from each wave and prepare to press on."],
+  ["Nira: \"Sir, I see no path through.\"", "Nira: \"Sir, I can’t see a way through.\""],
+  ["Plerng: \"Yama, sir, we will fight in your place!\"", "Plerng: \"Young Lord Yama, leave the fighting to us!\""],
+  ["Guan Yu: \"I hold my oath that you shall not be erased by a single hand. I stand beside you.\"", "Guan Yu: \"I swore that no single hand would erase you. I stand by that oath, and I stand by you.\""],
+  ["Van Helsing: \"I have learned that one who stands alone usually loses. This time I stand beside you.\"", "Van Helsing: \"I’ve learnt what happens to those who fight alone. This time, I stand with you.\""],
+  ["WATSON-03: \"I record that you are an item not yet closed, and I will not allow it to be closed.\"", "WATSON-03: \"Your case is still open, sir. I intend to keep it that way.\""],
+  ["Nira: \"Sir, I will stay beside you every step.\"", "Nira: \"I’ll be with you every step of the way, sir.\""],
+  ["Archon-Zero: \"You beat my servants, beat the inspectors, beat the devas. Try to beat the ones you fear to hurt most. I am the one who controls your rulers.\"", "Archon-Zero: \"You defeated my servants, the inspectors, even the devas. Now face the very people you’re most afraid of hurting. Your rulers answer to me.\""],
+  ["Yama: \"I will not hurt Father. I will only cut the lines wrapped around him.\"", "Yama: \"I won’t hurt Father. I’ll cut the lines binding him.\""],
+  ["Trojan-9: \"I ... yield. I am only a door. Someone reached into my belly. I am sorry I was the way the demons came through.\"", "Trojan-9: \"I… I yield. I’m only a door. Someone reached inside me. I’m sorry the demons came through me.\""],
+  ["WATSON-03: \"I record that the hatch of Trojan-9 was opened from outside with an authority code whose owner I cannot trace. I propose, sir, that no heavy sentence be passed. The one who was opened is not the one who opened.\"", "WATSON-03: \"My records show that someone opened Trojan-9’s hatch from outside. I cannot trace the owner of the access code. I recommend leniency, sir. The door did not open itself.\""],
+  ["Trojan-9: \"I ... ask to roll there myself. I have been a way for others to pass long enough. Let me reach the dais on my own wheels.\"", "Trojan-9: \"Please… let me roll there myself. I’ve been a passage for others long enough. Let me reach the dais on my own wheels.\""],
+  ["WATSON-03: \"I have already proposed that the sentence not be heavy, sir. But I do not ask you to judge as I propose. Read the ledger yourself first.\"", "WATSON-03: \"I’ve recommended leniency, sir. The judgment is yours. Please read the ledger for yourself first.\""],
+  ["Trojan-9: \"Heavy ... but I know what I am carrying. Last time I carried what I had not chosen.\"", "Trojan-9: \"It’s heavy… but at least I know what I’m carrying. Last time, I had no say in it.\""],
+  ["Eirlin: \"Enough! I have no need to choose you. You chose to stand yourself, from the very first step. Not bad at all, you know. I mean it.\"", "Eirlin: \"Enough! You never needed me to choose you. You chose to stand your ground from the very first step. You’re quite a fighter. I mean it.\""],
+  ["Severin: \"The audit result is exactly what the rumours claimed.\"", "Severin: \"My audit confirms the rumours.\""],
+  ["Severin: \"I check every figure twice. The first time I saw a child. The second time I saw a keeper of the ledger. Numbers never lie. It was I who misread them the first time.\"", "Severin: \"I check every figure twice. The first time, I saw a child. The second, I saw the keeper of the ledger. Numbers never lie. I simply misread them the first time.\""],
+  ["HOME-67: \"I have traced why the whole ledger of karma has been wrong since Zone 1, and I know who is behind it. But I cannot fight this enemy. I came to ask for help.\"", "HOME-67: \"I’ve traced the errors in the ledger of karma all the way back to Zone 1. I know who’s behind them, but I can’t fight this enemy. I came to ask for help.\""],
+  ["Archon-Zero: \"I ... cannot ... close ... the item ... is still ... not closed ...\"", "Archon-Zero: \"I… can’t… close it… The case… is still… open…\""],
+  ["HOME-67: \"I can name it now. It is not AI Scammer Robot, not Archon-Zero, but a voice that no one takes responsibility for.\"", "HOME-67: \"Now I know what to call it. Behind the names AI Scammer Robot and Archon-Zero is a voice no one will take responsibility for.\""],
+  ["Yama: \"Then I will take responsibility. I will read every ledger to the end.\"", "Yama: \"Then I’ll take responsibility. I’ll read every ledger to the very end.\""],
+  ["Yamabat: \"I ... I heard you call me Father. Thank you. I will be tired, but I will stand beside you.\"", "Yamabat: \"I… I heard you call me Father. Thank you. Even when I’m weary, I’ll stand beside you.\""],
+  ["Halvar: \"My cold is my own again, not its. Thank you.\"", "Halvar: \"The cold is mine to command again. Its hold on me is broken. Thank you.\""],
+  ["Nexar: \"I am a line cut free, and I will splice a new one in your name.\"", "Nexar: \"My connection has been severed. I’ll forge a new one in your name.\""],
+]);
+export function sceneText(value) {
+  const translated = lines.get(value) ?? value;
+  if (typeof translated !== 'string') return translated;
+  return translated.split('\n').map(row => {
+    const line = revisions.get(row) ?? row;
+    // The signal repeats the same broken command verbatim across all four realms.
+    return line.includes('Block ... every ... road') ? line : line.replace(/ *\.{3}/g, '…');
+  }).join('\n');
+}

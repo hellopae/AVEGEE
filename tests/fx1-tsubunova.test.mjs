@@ -36,11 +36,12 @@ test('FX1: every flipbook sheet exists, has an alpha channel, 256 px cells, and 
   }
 });
 
-test('FX1: flipbooks are not in TEX_KEYS (no idle prewarm / warmAllFx of ~3 MB atlases) and are loaded by one explicit preload', () => {
+test('FX1: flipbooks are not in TEX_KEYS (no idle prewarm / warmAllFx of ~3 MB atlases) and are preloaded one at a time', () => {
   for (const k of FLIP_KEYS) assert.ok(!TEX_KEYS.includes(k), k);
   assert.deepEqual([...FLIPBOOK_KEYS].sort(), ['fx-tn-hexshield', 'fx-tn-icecrystal', 'fx-tn-lotus']);   // the always-fetched set stays the FX1 three; later sheets load on demand (FX2a)
   const fx = text('src/battle-fx.js');
-  assert.match(fx, /preloadTex\(FLIPBOOK_KEYS\)/);
+  assert.match(fx, /preloadTex\(\[FLIPBOOK_KEYS\[i\+\+\]\]\)/);
+  assert.match(fx, /if \(i < FLIPBOOK_KEYS.length\) setTimeout\(next,/);
 });
 
 test('FX1: the three moves play their flipbook (keys wired in the recipes / the helper move / the UI)', () => {

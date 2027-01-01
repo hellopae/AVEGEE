@@ -1,3 +1,4 @@
+import { ROOM_CUTOUT_BOUNDS } from './room-cutout-bounds.js';
 // PF6: Zone 1 rooms drew every painted cutout over the whole 2812 x 1505 canvas with a brightness filter, every frame
 // (about twenty full-screen passes in the canteen: the GPU could not keep 60). Bake each cutout once - cropped to its
 // painted pixels, brightness applied - and draw only that rectangle. Same pixels, a fraction of the work.
@@ -23,11 +24,14 @@ export function paintedBounds(data, width, height, pad = 2) {
 }
 
 const bounds = new WeakMap();
-function imageBounds(image) {
+function imageBounds(image, src) {
+  const known = ROOM_CUTOUT_BOUNDS[src];
+  if (known && known[0] === (image.naturalWidth || image.width) && known[1] === (image.naturalHeight || image.height))
+    return known.slice(2);
   if (!bounds.has(image)) {
     const canvas = document.createElement('canvas');
-    canvas.width = image.naturalWidth;
-    canvas.height = image.naturalHeight;
+    canvas.width = image.naturalWidth || image.width;
+    canvas.height = image.naturalHeight || image.height;
     const c = canvas.getContext('2d', { willReadFrequently:true });
     c.drawImage(image, 0, 0);
     bounds.set(image, paintedBounds(c.getImageData(0, 0, canvas.width, canvas.height).data, canvas.width, canvas.height));
@@ -36,8 +40,8 @@ function imageBounds(image) {
 }
 
 /** `source` is a loaded picture, or a canvas already cropped to its paint (its place in the picture is left, top). */
-export function bakeCutout(source, left, top, brightness) {
-  const rect = source.naturalWidth ? imageBounds(source) : [0, 0, source.width, source.height];
+export function bakeCutout(source, left, top, brightness, src) {
+  const rect = source.naturalWidth || (typeof ImageBitmap !== 'undefined' && source instanceof ImageBitmap) ? imageBounds(source, src) : [0, 0, source.width, source.height];
   const [l, t, r, b] = rect || [0, 0, 1, 1];
   const canvas = document.createElement('canvas');
   canvas.width = r - l;

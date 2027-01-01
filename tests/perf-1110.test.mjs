@@ -14,7 +14,7 @@ test('battle box over the map: opaque boxes covering >= 85% stop the full-rate m
 
 test('vignette: off-screen rect paints nothing; on-screen rect is one stretched blit of the baked gradient (no per-frame gradient shader)', async () => {
   const oldDoc = globalThis.document, made = [], calls = [];
-  globalThis.document = { createElement: () => { const c = { width: 0, height: 0, getContext: () => ({ createRadialGradient: () => ({ addColorStop() {} }), fillRect() {} }) }; made.push(c); return c; } };
+  globalThis.document = { documentElement:{}, createElement: () => { const c = { width: 0, height: 0, getContext: () => ({ createRadialGradient: () => ({ addColorStop() {} }), fillRect() {} }) }; made.push(c); return c; } };
   try {
     const { drawVignette } = await import('../src/art.js');
     const ctxAt = (e, f) => ({ canvas: { width: 3584, height: 1916 }, getTransform: () => ({ a: 3.74, d: 3.74, b: 0, c: 0, e, f }),
@@ -48,8 +48,8 @@ test('ground bake: the tile URL goes to the worker (fetch + decode off the main 
 
 test('index.html: the changed modules carry the PERF-1110 cache-bust id', () => {
   const html = read('index.html'), map = JSON.parse(html.match(/<script type="importmap">([\s\S]*?)<\/script>/)[1]).imports;
-  for (const k of ['terrain-detail', 'art', 'town-shade', 'town-lighting', 'ui', 'scene']) assert.match(map[`./src/${k}.js`], /\?v=20261110-(perf(-fbui)?|gfx|battlefx|questrewards)(-w1112)?(-cook1)?(-poses)?(-homegate)?(-clouds|-cmix)?(-z3fog)?(-z234)?(-bossskills)?(-questdamb)?(-cardscared)?(-t1bugs)?(-f3)?(-t2map)?(-[a-z0-9]+)*$/, k);
-  assert.match(html, /<script type="module" src="src\/ui\.js\?v=20261110-(perf(-fbui)?|gfx|battlefx|questrewards)(-w1112)?(-cook1)?(-poses)?(-homegate)?(-bossskills)?(-questdamb)?(-cardscared)?(-t1bugs)?(-f3)?(-t2map)?(-[a-z0-9]+)*">/);
+  for (const k of ['terrain-detail', 'art', 'town-shade', 'town-lighting', 'ui', 'scene']) assert.match(map[`./src/${k}.js`], /\?v=20261110-(perf(-fbui)?|gfx|battlefx|questrewards|asia1-questrewards)(-w1112)?(-cook1)?(-poses)?(-homegate)?(-clouds|-cmix)?(-z3fog)?(-z234)?(-bossskills)?(-questdamb)?(-cardscared)?(-t1bugs)?(-f3)?(-t2map)?(-[a-z0-9]+)*$/, k);
+  assert.match(html, /<script type="module" src="src\/ui\.js\?v=20261110-(perf(-fbui)?|gfx|battlefx|questrewards|asia1-questrewards)(-w1112)?(-cook1)?(-poses)?(-homegate)?(-bossskills)?(-questdamb)?(-cardscared)?(-t1bugs)?(-f3)?(-t2map)?(-[a-z0-9]+)*">/);
 });
 
 test('map canvas density: scene.js asks graphics-setting for the cap (High = 2 by default, ?mapdpr=1..2 still wins)', () => {
@@ -67,7 +67,7 @@ test('a town building is baked at backing density and reused through camera pans
     naturalHeight=40;
     set src(value){this.url=value;this.onload();}
   };
-  globalThis.document={createElement(){
+  globalThis.document={documentElement:{},createElement(){
     const canvas={getContext:()=>({drawImage:(...args)=>rasters.push({canvas,args})})};
     return canvas;
   }};

@@ -60,7 +60,7 @@ test('zone transition pauses before opening arrival and repeated change events d
   const g = { pendingZone:{k:'asia',name:'บูรพา'},outfit:'th',paused:false,zoneIntroSeen:{} };
   const ctx = { g, started:true, preloadZone:(...args) => { calls.push(args); return new Promise(r => { finish = r; }); },
     refresh:()=>calls.push('refresh'), openZoneArrival:z => calls.push(z.k), zoneIntroduction:()=>true,
-    bossModal:()=>calls.push('return'), setTimeout(){} };
+    getLang:()=>'th', bossModal:()=>calls.push('return'), setTimeout(){} };
   vm.createContext(ctx); vm.runInContext(ui.slice(start,end), ctx);
   g.onChange(); g.onChange();
   assert.equal(g.paused, true); assert.equal(g.assetsLoading, true);

@@ -1,3 +1,5 @@
+import {nextWeapon} from './battle-frame.js';
+import {drawForge,forgePose,warmForge} from './yama-forge.js';
 // T2b (17 Dec 2569) — Yama's open-palm cast (YC1, drawn by Codex) in the battle scene.
 // Six frames of 640x640, feet anchor (240,570), facing right, no effect in the picture: the fireball (battle-fx.js R.fire) is drawn on top of it.
 //   frame:  0 guard   1 draw back   2 charge (palm open)   3 release (palm pushed out)   4 follow through   5 back to guard
@@ -56,6 +58,7 @@ function loadSheet(style, weapon) {
   return sheets.get(src);
 }
 export function prepareCastFire(style, weapon = null) {
+  if (!weapon) warmForge(style,'fire');
   style = castFireStyle(style);
   const sheet = loadSheet(style, weapon);
   if (sheet.ok) heldPicture(sheet.im);   // FB6 BA2: ready before the cast, not decoded at it
@@ -120,18 +123,20 @@ export function mountBattleCastFire(stage, style, { weapon = null, rectOf = el =
       const x0 = r.left - ar.left + (r.width - w) / 2, y0 = r.top - ar.top + r.height - h;
       const dpr = rasterScale(h, canvasScale()), width = Math.ceil(w * 3 * dpr), height = Math.ceil(h * 2 * dpr);
       const flipped = getComputedStyle(standing).transform.startsWith('matrix(-1'), center = flipped ? 1 - box.center : box.center;
-      const frame = castFireFrame(elapsed, m, reduced), key = `${frame}|${w}|${h}|${flipped}|${dpr}`;
+      const pose = !reduced && forgePose(style,'fire','right',elapsed,weapon);
+      const frame = pose?'forge-'+pose.frame:castFireFrame(elapsed, m, reduced), key = `${frame}|${w}|${h}|${flipped}|${dpr}`;
       Object.assign(canvas.style, { left:`${x0 - w}px`, top:`${y0 - h}px`, width:`${w * 3}px`, height:`${h * 2}px` });
       if (key !== last) {
         if (canvas.width !== width) canvas.width = width;
         if (canvas.height !== height) canvas.height = height;
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; ctx.clearRect(0, 0, width / dpr, height / dpr);
         const s = h * (box.bottom - box.top) / unit;   // the visible height of the standing reference = `unit` sheet pixels
-        ctx.drawImage(heldPicture(rec.im), frame * cw, 0, cw, ch, w * (1 + center) - ax * s, h * (1 + box.bottom) - ay * s, cw * s, ch * s);
+        if (!drawForge(ctx,pose,w*(1+center),h*(1+box.bottom),unit*s))
+          ctx.drawImage(heldPicture(rec.im), frame * cw, 0, cw, ch, w * (1 + center) - ax * s, h * (1 + box.bottom) - ay * s, cw * s, ch * s);
         last = key; canvas.dataset.frame = String(frame);
       }
     }
-    requestAnimationFrame(render);
+    nextWeapon(render);
   };
   render();
   return true;

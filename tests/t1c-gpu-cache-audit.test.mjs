@@ -11,6 +11,13 @@ const MAKES=/createElement\(\s*['"]canvas['"]\s*\)|new OffscreenCanvas|createIma
 const WIRED=/gpu-budget\.js/;
 // reviewed: these make canvases but need no loss reset - the reason is the contract
 const REVIEWED={
+ 'battle-glow.js':'worker transfers the finished bitmap to the effects owner, retaining no canvas',
+ 'battle-scan-worker.js':'temporary fitting scans return numbers or transfer ownership of the prepared atlas',
+ 'decoded-art.js':'codec only, each caller owns the returned drawable',
+ 'town-startup.js':'small CPU-only collision and shadow samples (willReadFrequently), weakly keyed by original image',
+ 'tree-label-worker.js':'temporary CPU readback, transfers only label bytes and closes the input',
+ 'tree-sway-worker.js':'one CPU readback per split, transfers RGBA arrays and closes the clone',
+ 'zone-rooms.js':'retains source images and decoded file pixels for one zone, releases them on zone change, no rendered surfaces',
  'action-cutscene-fx.js':'live canvas, repainted every animation frame',
  'battle-fx.js':'live effect layer, repainted every animation frame (its textures: battle-fx-tex.js, wired)',
  'deva-strike.js':'live canvas of the arrival scene, cleared and repainted on every tick, removed when the scene ends',

@@ -167,6 +167,6 @@ test('SF1/SF2: cache ids carry -sf1 before -cb1 on the two touched modules', () 
   const html = readFileSync('index.html', 'utf8');
   for (const m of ['ui', 'sfx']) {
     const lines = html.split('\n').filter(l => l.includes(`src/${m}.js?v=`));
-    assert.ok(lines.length >= 1 && lines.every(l => /-fb5b1-sf1-cb1"/.test(l)), `${m}.js`);
+    assert.ok(lines.length >= 1 && lines.every(l => /-fb5b1-sf1-cb1(?:-|")/.test(l)), `${m}.js`);
   }
 });

@@ -7,7 +7,7 @@ import { Z3_ART_KEY } from './z3d-cases.js';   // T7b/3
 import { Z3_KIN_ART_KEY } from './z3g-kin.js';   // T7c/6
 import { Z4_ART_KEY } from './z4b-colosseum.js';   // T8a/2
 import { Z4C_ART_KEY } from './z4c-cases.js';   // T8b
-import { startupImage } from './town-startup.js';
+import { startupImage, townSample, prepareTownSamples } from './town-startup.js';
 import {yamaFit} from './yama-fit.js';
 import {drawNiraRigWalk, niraRigRegion} from './nira-rig-walk.js';
 import { drawContactShadow } from './scene-style.js';
@@ -24,6 +24,10 @@ import { enemyWalkReady, enemyVerticalReady } from './enemy-walk-assets.js';
 import { DEDICATED_SPIRIT_ART, regionalSpiritAliases } from './regional-spirits.js';
 import { crewWalkSheet, storyWalkSheet, eventVerticalWalk } from './crew-walk-assets.js';
 import { heroWalkSheet } from './hero-walk-assets.js';
+import {warmRig,decodedRig,releaseRig} from './entry-rigs.js';
+import {warmForge} from './yama-forge.js';
+import {NIRA_RIG_WALK} from './nira-rig-assets.js';
+import {yamaPoseSrc} from './yama-animation.js?v=20261015-live-v1';
 import { drawYamaBook } from './yama-animation.js?v=20261015-live-v1';
 import {LossMap,LossWeakMap,registerGpuCache,registerGpuLossReset} from './gpu-budget.js';
 
@@ -196,7 +200,11 @@ function load(src) {
   if (old && (!old.failedAt || Date.now() - old.failedAt < 10000)) return old;
   const el = new Image(); el.__srcUrl = src;
   const rec = { el, ok: false, failedAt:0 };
-  el.onload = () => { rec.ok = true; };
+  el.onload = async () => {
+    const prepared = prepareTownSamples(src,el);
+    if (prepared) await prepared;
+    if (!rec.failedAt) rec.ok = true;
+  };
   el.onerror = () => { rec.ok = false; rec.failedAt = Date.now(); };
   el.src = revisedImageUrl(src);
   CACHE.set(src, rec);
@@ -323,7 +331,7 @@ export function footOf(def) {
   const c = document.createElement('canvas');
   c.width = N; c.height = N;
   const cx = c.getContext('2d', { willReadFrequently: true });
-  cx.drawImage(im, 0, 0, N, N);
+  cx.drawImage(townSample(im, N), 0, 0, N, N);
   let d;
   try { d = cx.getImageData(0, 0, N, N).data; } catch { footCache.set(ck, null); return null; }
   const solid = (x, y) => d[(y * N + (box.flip ? N - 1 - x : x)) * 4 + 3] > 40;
@@ -359,7 +367,7 @@ export function bodyBoxOf(def) {
   const c = document.createElement('canvas');
   c.width = N; c.height = N;
   const cx = c.getContext('2d', { willReadFrequently: true });
-  cx.drawImage(im, 0, 0, N, N);
+  cx.drawImage(townSample(im, N), 0, 0, N, N);
   let d;
   try { d = cx.getImageData(0, 0, N, N).data; } catch { bodyCache.set(ck, null); return null; }
   let x1 = N, y1 = N, x2 = -1, y2 = -1;
@@ -396,7 +404,7 @@ export function blockRectsOf(def) {
   const c = document.createElement('canvas');
   c.width = N; c.height = N;
   const cx = c.getContext('2d', { willReadFrequently: true });
-  cx.drawImage(im, 0, 0, N, N);
+  cx.drawImage(townSample(im, N), 0, 0, N, N);
   let d;
   try { d = cx.getImageData(0, 0, N, N).data; } catch { blockCache.set(ck, null); return null; }
   const solid = (x, y) => d[(y * N + (box.flip ? N - 1 - x : x)) * 4 + 3] > 40;
@@ -466,7 +474,7 @@ export function topOf(def) {
   const c = document.createElement('canvas');
   c.width = N; c.height = N;
   const cx = c.getContext('2d', { willReadFrequently: true });
-  cx.drawImage(im, 0, 0, N, N);
+  cx.drawImage(townSample(im, N), 0, 0, N, N);
   let d;
   try { d = cx.getImageData(0, 0, N, N).data; } catch { topCache.set(ck, null); return null; }
   let top = -1;
@@ -668,6 +676,40 @@ export function drawVerticalWalk(ctx, key, x, y, h, distance, direction, zone = 
   return drawVerticalWalkFrame(ctx, vertical, x, y, h, distance, direction, story);
 }
 
+// Keep the current road's walk strips decoded, including the directions
+// that are first seen when a patrol turns. Original images supply geometry.
+const roadStrips = new Set();
+export function releaseRoadWalks() {
+  for (const path of roadStrips) releaseRig(path);
+  roadStrips.clear();
+  releaseRig('road-nira');
+}
+export function warmRoadWalks(keys) {
+  if (typeof createImageBitmap !== 'function') return;
+  const zone = zoneOf(), paths = new Set();
+  for (const key of ['crew-nira',...keys]) {
+    if (enemyWalkReady(key)) paths.add(artUrl(key+'-walk'));
+    if (key === 'crew-nira' || enemyVerticalReady(key)) paths.add(artUrl(key+'-walk-vertical'));
+  }
+  for (const path of roadStrips) if (!paths.has(path)) {
+    releaseRig(path);
+    roadStrips.delete(path);
+  }
+  const style = heroStyleOf() || zone;
+  const work = [warmForge(style,'idle'),warmForge(style,'walk'),
+    warmRig('book',yamaPoseSrc(style,'book')),warmRig('road-nira',NIRA_RIG_WALK[zone]?.src)];
+  for (const path of paths) if (path) {
+    load(path);
+    roadStrips.add(path);
+    work.push(warmRig(path,path));
+  }
+  return Promise.all(work);
+}
+function walkPicture(image) {
+  const path=image.__srcUrl;
+  return (roadStrips.has(path) && decodedRig(path,path)) || image;
+}
+
 export function drawEnemyVerticalWalk(ctx, key, x, y, h, distance, direction) {
   if ((direction !== 'down' && direction !== 'up') || !enemyVerticalReady(key)) return false;
   return drawVerticalWalkFrame(ctx, img(`${key}-walk-vertical`), x, y, h, distance, direction);
@@ -708,7 +750,7 @@ function drawVerticalWalkFrame(ctx, vertical, x, y, h, distance, direction, stor
     drawYomathatStep(ctx, vertical, phase, direction === 'up', x, footY, drawH);
     return true;
   }
-  ctx.drawImage(vertical, phase * cellW, direction === 'up' ? cellH : 0, cellW, cellH,
+  ctx.drawImage(walkPicture(vertical), phase * cellW, direction === 'up' ? cellH : 0, cellW, cellH,
     x - width / 2, footY - drawH, width, drawH);
   return true;
 }
@@ -764,7 +806,7 @@ function drawWalkFrame(ctx, im, sheet, frame, x, y, h, face, shadow = true) {
   ctx.save(); ctx.translate(x, footY);
   const direction = face < 0 ? -1 : 1;
   ctx.scale(sheet?.rightFacing === false ? -direction : direction, 1);
-  ctx.drawImage(im, box.x, box.y, box.w, box.h, -drawW / 2 + (box.ox || 0) * pixelScale,
+  ctx.drawImage(walkPicture(im), box.x, box.y, box.w, box.h, -drawW / 2 + (box.ox || 0) * pixelScale,
     -drawH + (box.oy || 0) * pixelScale, box.w * pixelScale, box.h * pixelScale);
   ctx.restore();
 }

@@ -1,3 +1,4 @@
+import { getGraphicsMode } from './graphics-setting.js';
 import { ultimateStyles, elements, drawUltimate, ultimateWarmTasks } from './battle-ultimate.js';
 import { drawSpecial, contactMs } from './battle-special.js';
 import { drawSummon, drawSummonPose, hasSummonMotion, isStationarySummon, summonContacts, summonFxSource } from './summon-motion.js';
@@ -6,7 +7,7 @@ import { SKILL_FX } from './combat-skill-assets.js';
 // M2: battle effect engine — one canvas over the arena, a pooled particle system and a recipe per move (see battle-fx-map.js).
 // Performance rules: single canvas, no ctx.filter / shadowBlur, <= MAX_PARTICLES live particles, requestAnimationFrame only while
 // something is playing. Camera: shake/dim/focus go through the adapter below (M1 camera plugs in with setBattleCamera()).
-import { texCell, preloadTex, setTexSuffix, TEX_KEYS } from './battle-fx-tex.js?v=m2';
+import { TEX, warmProcedural, texCell, preloadTex, setTexSuffix, TEX_KEYS } from './battle-fx-tex.js?v=m2';
 import { recipeFor, slashColorOf, RECIPE_IDS, RECIPE_META, powerVisual, FOE_RANK_FX, ZONE_HIT_HUE, FIRE_CHARGE_MS, FIRE_FLIGHT_MS } from './battle-fx-map.js?v=m2';
 
 export const MAX_PARTICLES = 300;
@@ -86,12 +87,32 @@ export function attachBattleFx(stage) {
 }
 
 /** Build every stand-in texture in small idle slices (a few per tick) so the first effect never hitches on texture creation. Once per page. */
-let warmed = false;
+let warmed = false, nextTexture = 0, nextSoft = 0;
 function prewarm() {
   if (warmed) return; warmed = true;
-  const keys = TEX_KEYS.slice(); let i = 0, j = 0;
+  const keys = TEX_KEYS.slice(); let i = nextTexture, j = nextSoft;
   const soft = ultimateWarmTasks();   // TV6-V: the soft-light textures are built here too, so no ultimate pays for them on its first frame
-  const slice = () => { const t0 = now(); while (i < keys.length && now() - t0 < 6) texCell(keys[i++], 0); while (i >= keys.length && j < soft.length && now() - t0 < 9) soft[j++](); if (i < keys.length || j < soft.length) setTimeout(slice, 30); };
+  const slice = () => {
+    const light = getGraphicsMode() === 'performance';
+    if (E.stage?.isConnected === false || E.stage?.closest?.('dialog')?.open === false) {
+      nextTexture = i; nextSoft = j; warmed = false;
+      return;
+    }
+    // Building unrelated moves during a dash stalls the current hit. Assets for
+    // a requested move are still fetched immediately by texCell.
+    if (light && (E.stage?.closest?.('dialog.battle-staging') || E.items.length || E.sched.length || pLive)) { setTimeout(slice,100); return; }
+    const t0 = now(), limit = light ? i+2 : keys.length;
+    while (i < keys.length && i < limit && now()-t0 < (light?3:6)) {
+      const key = keys[i++];
+      // Loading the real art is enough. Generating a temporary gradient
+      // for each file before it can load stalls the first attack.
+      if (TEX[key].procOnly) warmProcedural(key);
+      else if (light) preloadTex([key]);
+      else texCell(key,0);
+    }
+    while (i >= keys.length && j < soft.length && now()-t0 < (light?3:9)) soft[j++]();
+    if (i < keys.length || j < soft.length) setTimeout(slice, light?60:30);
+  };
   setTimeout(slice, 300);
 }
 
@@ -123,13 +144,27 @@ export function prepareFlipbooks(moveIds) {
 export const HIT_ART_KEYS = Object.freeze(['fx-punch-impact', 'fx-punch-shock', 'fx-punch-streaks', 'fx-claw-rake', 'fx-claw-rake-jade']);
 export function warmHitArt() { setTexSuffix('?v=m3'); preloadTex(HIT_ART_KEYS); }
 let flipbooksLoading = false;
-function preloadFlipbooks() { if (flipbooksLoading) return; flipbooksLoading = true; setTimeout(() => preloadTex(FLIPBOOK_KEYS), 1200); }
+function preloadFlipbooks() {
+  if (flipbooksLoading) return;
+  flipbooksLoading = true;
+  let i = 0;
+  const next = () => {
+    if (E.stage?.isConnected === false || E.stage?.closest?.('dialog')?.open === false) { flipbooksLoading = false; return; }
+    if (getGraphicsMode()==='performance' && (E.items.length || E.sched.length || pLive || E.stage?.closest?.('dialog.battle-staging'))) {
+      setTimeout(next,160);
+      return;
+    }
+    preloadTex([FLIPBOOK_KEYS[i++]]);
+    if (i < FLIPBOOK_KEYS.length) setTimeout(next,180);
+  };
+  setTimeout(next,1200);
+}
 
 function sizeCanvas(force) {
   const st = E.stage; if (!st || !E.canvas) return;
   const cs = E.camera?.size ? E.camera.size() : null;
   const w = (cs && cs.w) || st.clientWidth || 1, h = (cs && cs.h) || st.clientHeight || 1;
-  let dpr = Math.min(FX_TUNE.dprCap, (typeof devicePixelRatio === 'number' && devicePixelRatio) || 1);
+  let dpr = Math.min(getGraphicsMode() === 'performance' ? 1 : 2, FX_TUNE.dprCap, (typeof devicePixelRatio === 'number' && devicePixelRatio) || 1);
   dpr *= E.res;   // adaptive resolution: drops below 1 only when frames run long (see frame())
   while (w * h * dpr * dpr > 2.6e6 && dpr > .5) dpr -= .1;
   if (!force && w === E.w && h === E.h && dpr === E.dpr) return;

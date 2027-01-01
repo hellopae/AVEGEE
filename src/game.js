@@ -5362,7 +5362,7 @@ const API = {
         this.zoneEvents[B.zone][B.eventKey] = 'pending';
         if (B.eventKey === Z3_FRONTIER.eventKey || B.eventKey === Z4T.eventKey) this.benchLockedGuard();   // T7/2: the guest Guard goes back until the fight is won
         this.hp = 1;
-        B.talk = B.zone==='th' && getLang()==='en' ? (loseEv?.loseText?.en?.text || 'Rest at the tea house, then return to try again.') : loseEv?.loseText?.text || `${loseEv?.title.th || 'ศัตรู'}ยังรออยู่ที่ชายแดน — ไปพักศาลาน้ำชาแล้วกลับมาท้าสู้ใหม่`;
+        B.talk = B.zone==='th' && getLang()==='en' ? (loseEv?.loseText?.en?.text || 'Rest at the Tea Pavilion, then try again.') : loseEv?.loseText?.text || `${loseEv?.title.th || 'ศัตรู'}ยังรออยู่ที่ชายแดน — ไปพักศาลาน้ำชาแล้วกลับมาท้าสู้ใหม่`;
         say(B.talk);
       } else if (B.kind === 'questFight') {
         say('ทีมถอยมาตั้งหลัก — ไม่เสียความคืบหน้าของภารกิจ กลับไปคุยเพื่อสู้ใหม่ได้');

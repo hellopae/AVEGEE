@@ -6861,7 +6861,7 @@
     "template": false,
     "variables": [],
     "status": "has_en",
-    "en": "Liang Gang is almost spent, but catches Yama off guard with a finishing move.\nLiang Gang: \"The battlefield gives you no time to prepare.\""
+    "en": "Lian Gang is almost spent, but catches Yama off guard with a finishing move.\nLian Gang: \"The battlefield gives you no time to prepare.\""
   },
   {
     "id": "a2dc87bd7c903f424d30",
@@ -6955,7 +6955,7 @@
     "template": false,
     "variables": [],
     "status": "has_en",
-    "en": "Yama lunges forward in a fury and defeats Liang Gang.\nLiang Gang: \"I never meant to hurt her. Forgive me.\""
+    "en": "Yama lunges forward in a fury and defeats Lian Gang.\nLian Gang: \"I never meant to hurt her. Forgive me.\""
   },
   {
     "id": "2b96edd164f2b40aaeb3",
@@ -9064,7 +9064,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "The gate guardian asks to test you"
   },
   {
     "id": "67149d554dad94559405",
@@ -11295,7 +11296,7 @@
     "template": false,
     "variables": [],
     "status": "has_en",
-    "en": "Liang Gang Arrives"
+    "en": "Lian Gang Arrives"
   },
   {
     "id": "7d7bc3e4f5696566e898",
@@ -11311,7 +11312,7 @@
     "template": false,
     "variables": [],
     "status": "has_en",
-    "en": "Liang Gang Arrives"
+    "en": "Lian Gang Arrives"
   },
   {
     "id": "34f3181f4b4bd85b2bdb",
@@ -11327,7 +11328,7 @@
     "template": false,
     "variables": [],
     "status": "has_en",
-    "en": "Narration: Armour clatters in measured rhythm. An older man in dark armour halts before you. A heavy chain at his waist is his only weapon.\nLiang Gang: \"I am Liang Gang, Eastern General of the Chain. I have guarded this land since before you were born. Before you take charge of the ledger, you must convince me you can protect this land.\"\nLiang Gang: \"This chain has never bound anyone without a warrant. It shields the weak from bullies.\"\nYama: \"I understand. I came to keep the ledger in order, not to take anything from you.\"\nLiang Gang: \"There is room here. I’ll try to keep everyone safe. Begin.\""
+    "en": "Narration: Armour clatters in measured rhythm. An older man in dark armour halts before you. A heavy chain at his waist is his only weapon.\nLian Gang: \"I am Lian Gang, Eastern General of the Chain. I have guarded this land since before you were born. Before you take charge of the ledger, you must convince me you can protect this land.\"\nLian Gang: \"This chain has never bound anyone without a warrant. It shields the weak from bullies.\"\nYama: \"I understand. I came to keep the ledger in order, not to take anything from you.\"\nLian Gang: \"There is room here. I’ll try to keep everyone safe. Begin.\""
   },
   {
     "id": "21788306cbe362609b11",
@@ -11420,7 +11421,7 @@
     "template": false,
     "variables": [],
     "status": "has_en",
-    "en": "Liang Gang: \"I concede. The moment you have someone to protect, you grow stronger. You’ve beaten me.\"\nNarration: Liang Gang winds his chain around his belt, stands and bows to Yama.\nLiang Gang: \"There are other lands beyond this one. I will be at the pier. Come to me when you are ready.\""
+    "en": "Lian Gang: \"I concede. The moment you have someone to protect, you grow stronger. You’ve beaten me.\"\nNarration: Lian Gang winds his chain around his belt, stands and bows to Yama.\nLian Gang: \"There are other lands beyond this one. I will be at the pier. Come to me when you are ready.\""
   },
   {
     "id": "266806bac58ac3d9b80e",
@@ -11724,7 +11725,7 @@
     "template": false,
     "variables": [],
     "status": "has_en",
-    "en": "Liang Gang, Eastern General of the Chain, approaches from the southern border gate."
+    "en": "Lian Gang, Eastern General of the Chain, approaches from the southern border gate."
   },
   {
     "id": "056c274a2b026ef5447a",
@@ -13833,7 +13834,7 @@
     "template": false,
     "variables": [],
     "status": "has_en",
-    "en": "I will go on keeping the eastern gate, as is my duty. Whenever you call me I will come, and I will always fight for you."
+    "en": "My duty is to guard the Eastern Gate. Whenever you call, I will come and fight by your side."
   },
   {
     "id": "12187cf630f910960a73",
@@ -14233,7 +14234,7 @@
     "template": false,
     "variables": [],
     "status": "has_en",
-    "en": "Guan Yu: \"You who come from the land of Suvarnabhumi. My name is Guan Yu. I keep this eastern gate. Whoever would pass must pass me first.\"\n"
+    "en": "Guan Yu: \"Travellers from Suvarnabhumi, I am Guan Yu, keeper of the Eastern Gate. To pass through it, you must first get past me.\"\n"
   },
   {
     "id": "fdb3a2594068b8cbea9c",
@@ -14393,7 +14394,7 @@
     "template": false,
     "variables": [],
     "status": "has_en",
-    "en": "Guan Yu: \"Okay ... I have seen it. Even when I struck my hardest you meant no harm at all. I am beaten. I accept you.\""
+    "en": "Guan Yu: \"I’ve seen enough. Even when I struck with all my might, you meant me no harm. I yield. You have my respect.\""
   },
   {
     "id": "a7090438ca6a76faf95b",
@@ -14425,7 +14426,7 @@
     "template": false,
     "variables": [],
     "status": "has_en",
-    "en": "Guan Yu: \"You may pass. I will go on keeping the eastern gate, as is my duty. Whenever you call me I will come, and I will always fight for you.\"\n"
+    "en": "Guan Yu: \"You may pass. My duty is to guard the Eastern Gate. Whenever you call, I will come and fight by your side.\"\n"
   },
   {
     "id": "a2b6ca6a85c2824e462b",
@@ -14630,7 +14631,7 @@
     "template": false,
     "variables": [],
     "status": "has_en",
-    "en": "Yomathat: \"I cannot go on. You remember how the branches work? An inspector has the district he looks after. The East is another district. If I walk in, the people there will see an intruder.\"\n"
+    "en": "Yomathat: \"This is as far as I can go. Remember how the branches work? Each inspector has a district. The East lies outside mine. If I cross that gate, they’ll see me as an intruder.\"\n"
   },
   {
     "id": "9803c03624bf0328a2e6",

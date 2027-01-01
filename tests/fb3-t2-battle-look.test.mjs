@@ -3,13 +3,14 @@ import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
 import {readFileSync} from 'node:fs';
 import {join} from 'node:path';
+import {fileURLToPath} from 'node:url';
 import {FOE_TIER, FOE_MAX_ASPECT, KHUNPHAEN_UNITS, foeUnits, planFoeSize} from '../src/battle-foe-size.js';
 import {BATTLE_TRIM, battleTrim, fitAllySizes} from '../src/character-scale.js';
 import {FOE_DRAWN_FACING_RIGHT, foeNeedsMirror, foeFaceClass, foeAtlasFace, ATLAS_IDLE_DRAWN_FACING_RIGHT} from '../src/battle-facing.js';
 import {planBattleFormation} from '../src/battle-formation.js';
 
 // FB3-T2 (owner 26 Nov): size of the enemies (BT2), the standing eyes (BT3), Yama in front (BT6), Boon / the lying Plerng (BT7), the way enemies face (EV2 EV12 EV13).
-const root = new URL('..', import.meta.url).pathname;
+const root = fileURLToPath(new URL('..', import.meta.url));
 const read = f => readFileSync(join(root, f), 'utf8');
 
 test('BT2: outside F4B encounters an ordinary soul is never more than 10 % taller than Boon, ghosts the same, demons a little bigger, bosses bigger again, nothing but the giants reaches 2x', () => {
@@ -86,7 +87,7 @@ test('EV2 EV12 EV13: the enemies drawn facing right are mirrored to face the tea
   }
   for (const f of ['img/mob-werewolf.webp', 'img/mob-pop.webp', 'img/West/boss-frontier-west.webp', 'img/z3-events/boss-cerberus-west.webp', 'img/z3-events/boss-jormungandr-west.webp', 'img/Thai/spirit-girl-th-v2.webp'])
     assert.equal(foeNeedsMirror(f), false, f);
-  for (const k of FOE_DRAWN_FACING_RIGHT) assert.match(k, /^(mob-|spirit-|boss-|col-s|crew-)/, k);
+  for (const k of FOE_DRAWN_FACING_RIGHT) assert.match(k, /^(mob-|spirit-|boss-|col-s|crew-|char-musashi-asia$)/, k);
   assert.equal(foeNeedsMirror('img/West/crew-taan-west.webp'), true, 'a hypnotised teammate drawn facing right is mirrored on the enemy side');
 });
 test('EV13: a boss sheet whose standing frames face right is mirrored for the standing pose only', () => {

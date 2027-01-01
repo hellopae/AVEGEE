@@ -15,8 +15,9 @@ test('station drill CSS receives an absolute room URL under a nested game path',
       style.setProperty = style.set;
       const stBg = key => roomBackground(zone, key);
       assert.ok(stBg(k), zone + '/' + k);
-      runInNewContext(assignment, { ov: { style }, k, stBg, URL, document: { baseURI } });
-      assert.equal(style.get('--room-image'), `url("https://example.org/game/${stBg(k)}")`);
+      runInNewContext(assignment, { ov: { style }, k, zone, stBg, URL, document: { baseURI } });
+      const floor = k === 'lan' ? `img/minigames/yard-${zone}.webp` : stBg(k);
+      assert.equal(style.get('--room-image'), `url("https://example.org/game/${floor}")`);
     }
   }
 });

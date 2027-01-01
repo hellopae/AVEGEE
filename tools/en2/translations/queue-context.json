@@ -1,0 +1,217 @@
+[
+  {
+    "id": "699958bf23d9d5020560",
+    "th": "ยมทูต",
+    "en": "Reaper"
+  },
+  {
+    "id": "a692482c86b1319a3458",
+    "th": "แสงฟื้นบารมี",
+    "en": "Light of Authority"
+  },
+  {
+    "id": "dfab138cad77bf44b588",
+    "th": "กระบองทัณฑ์",
+    "en": "Penal Club"
+  },
+  {
+    "id": "e4b326ac4e7c8a8a3dfd",
+    "th": "เพลิงพิพากษา",
+    "en": "Judgment Flame"
+  },
+  {
+    "id": "59eef50fd8f53d745a06",
+    "th": "คมดาบ",
+    "en": "Keen Blade"
+  },
+  {
+    "id": "e98c221d279e603a481c",
+    "th": "พลังสะกดจิต",
+    "en": "Hypnosis"
+  },
+  {
+    "id": "143ad2af8ee8a0066bce",
+    "th": "ฟื้นบารมี",
+    "en": "Restore HP"
+  },
+  {
+    "id": "01506bc6ef08c150d6a6",
+    "th": "พลังฟื้นฟู",
+    "en": "Restoration"
+  },
+  {
+    "id": "ec2731184c4055cdfcf2",
+    "th": "พลังเวท",
+    "en": "MP"
+  },
+  {
+    "id": "1bfed9cec076365de8f5",
+    "th": "น้ำมนต์",
+    "en": "Holy Water"
+  },
+  {
+    "id": "f26417a85be80249faa4",
+    "th": "ริวจิน",
+    "en": "Ryujin"
+  },
+  {
+    "id": "cb4558c73cae06415e17",
+    "th": "บอสชายแดน",
+    "en": "Frontier boss"
+  },
+  {
+    "id": "c38e5f35440e84e715cf",
+    "th": "มูซาชิ",
+    "en": "Musashi"
+  },
+  {
+    "id": "a514ba529b366f15712d",
+    "th": "HP ฟื้นขึ้นมา",
+    "en": "HP restored"
+  },
+  {
+    "id": "d872ee39276a2b4496e8",
+    "th": "พลังเวทฟื้นขึ้นมา",
+    "en": "MP restored"
+  },
+  {
+    "id": "1f995fdd4bddea01829e",
+    "th": "ถูกเชือกรัด",
+    "en": "Bound by rope"
+  },
+  {
+    "id": "1a4d4e2da806c9bc47b1",
+    "th": "ถูกผ้าปิดปาก",
+    "en": "Mouth sealed"
+  },
+  {
+    "id": "0e9532449a3447f4d188",
+    "th": "เซอร์เบอรัส",
+    "en": "Cerberus"
+  },
+  {
+    "id": "15228f516df6e7696423",
+    "th": "ข้าจะดูแลโซนนี้ให้ ไม่ต้องห่วง",
+    "en": "I will look after this zone for you. Do not worry."
+  },
+  {
+    "id": "fbfffb7d4683c2f18f62",
+    "th": "เหลือง",
+    "en": "Yellow"
+  },
+  {
+    "id": "2b16052f40e2293c9cd5",
+    "th": "ฟ้า",
+    "en": "Blue"
+  },
+  {
+    "id": "5393242bcbfeefe28324",
+    "th": "แพ้ไม่เสียอะไร ความคืบหน้าของภารกิจยังอยู่ครบ · ไปพักที่ศาลาน้ำชาก่อน แล้วกลับมาคุยเพื่อสู้ใหม่ได้",
+    "en": "You lose nothing and keep your quest progress. Rest at the Tea Pavilion, then return and speak to the quest giver to try again."
+  },
+  {
+    "id": "99fd8f5d95ae4f3ac838",
+    "th": "ยอร์มุนกันดร์",
+    "en": "Jörmungandr"
+  },
+  {
+    "id": "54fca7b2ae178604c39f",
+    "th": "บูรพา",
+    "en": "The East"
+  },
+  {
+    "id": "a6840faede517c25b7ab",
+    "th": "สุวรรณภูมิ",
+    "en": "Suvarnabhumi"
+  },
+  {
+    "id": "8fe96f2377257cfff170",
+    "th": "ขอทาน",
+    "en": "Beggar"
+  },
+  {
+    "id": "b5c2032666f2a29d1897",
+    "th": "ปิด",
+    "en": "Close"
+  },
+  {
+    "id": "b560145f4a599c0844f9",
+    "th": "เสบียง",
+    "en": "Rations"
+  },
+  {
+    "id": "399a3e554dd3b5337156",
+    "th": "กรรม",
+    "en": "Karma"
+  },
+  {
+    "id": "7d04e927cb32d9dcc409",
+    "th": "ชุด",
+    "en": "Outfits"
+  },
+  {
+    "id": "1433b9e2d8d5cc76d1eb",
+    "th": "พลัง",
+    "en": "Power"
+  },
+  {
+    "id": "539345e163dbc59f33e6",
+    "th": "ลงโทษ",
+    "en": "Pass sentence"
+  },
+  {
+    "id": "44ae23b9697f8ef9573c",
+    "th": "เลือกที่ไหน · ใครคุม · ระดับทัณฑ์ แล้วกด \"ออกหมาย\"",
+    "en": "Pick station, guard, level, then Issue the Writ"
+  },
+  {
+    "id": "f020b1216030f38650c4",
+    "th": "ไม่ลงโทษ",
+    "en": "Withhold sentence"
+  },
+  {
+    "id": "2479b3e70fdd276eda01",
+    "th": "พักคดีไว้ก่อนเพื่อตรวจสอบ",
+    "en": "Put the case on hold for checking"
+  },
+  {
+    "id": "fa639b2c1925833c6b73",
+    "th": "ยามาตะโนะโอโรจิ",
+    "en": "Yamata no Orochi"
+  },
+  {
+    "id": "f292a081ac750b91daa5",
+    "th": "กลีบบัวขาว · กลีบบัวขาวที่ตกลงกลางลานพิพากษาในวันที่ผู้พิพากษาไม่เอียง",
+    "en": "White lotus petal · A white lotus petal that fell in the judgment court on the day the judge did not lean."
+  },
+  {
+    "id": "17a0c6616fcba6322d16",
+    "th": "เหลียนกัง: \"ข้าไม่ได้ลงมาเพื่อถูกพิพากษา ข้าลงมาเพื่อเห็นเท่านี้ ข้าจะยืนอยู่ที่ท่าเรือนี้ เมื่อเจ้าพร้อม มาหาข้า\"",
+    "en": "Lian Gang: \"I did not come down to be judged. I came down to see this much. I will stand here at the harbor. When you are ready, come to me.\""
+  },
+  {
+    "id": "7218123660548ddbf687",
+    "th": "โลกิ",
+    "en": "Loki"
+  },
+  {
+    "id": "f8cc4a28c85ee0223981",
+    "th": "ความผิดของวาลดริก คือใช้หมอกราตรีสะกดวิญญาณหลายสิบดวงให้หลับเกินวาระ ปล่อยหมอกลอยลงไปถึงลานปัจฉิมจนวิญญาณหลงวน และสะกดยมทูตของผู้ถือบัญชีให้หันอาวุธใส่กัน แม้ไม่มีผู้ใดถึงชีวิต ข้อที่ทำให้หนักคือเขารู้ว่าหมอกลอยไปถึงลานปัจฉิมแล้วเพิกเฉยมานานหลายวัน ความดีที่นำมาหักได้ คือไม่ดื่มเลือดผู้ใดมาสองร้อยปี ไม่ปล่อยให้ผู้เช่าหนาวหรืออด และหมอกของเขาไม่เคยสั่งใครให้ทำร้ายกันค่ะ",
+    "en": "Valdric's offences are these: using the night mist to keep dozens of spirits asleep past their term, letting it drift down to the square of the West until spirits wandered in circles, and binding the ledger-keeper's reapers against one another. No one was killed. What weighs heaviest is that he knew the mist had reached the square of the West and ignored it for days. The good that may be set against it is that he drank no blood for two hundred years, let no tenant go cold or hungry, and that his mist never ordered anyone to harm another."
+  },
+  {
+    "id": "abc971f872a79539a7c9",
+    "th": "ความผิดของโทรจัน-9 คือปล่อยให้ฝาท้องเปิดค้างจนปีศาจสี่ระลอกไหลผ่านชายแดนล่างเข้ามาในโซน 4 และเลือกยืนนำทัพขวางผู้ถือบัญชีเสียเอง ทั้งที่ประตูมีหน้าที่แค่เปิดปิดตามผู้มีสิทธิ์ แต่ข้อที่ทำให้เบาลงคือฝาท้องถูกเปิดจากภายนอกด้วยรหัสสิทธิ์ที่ WATSON-03 ตรวจย้อนไม่พบเจ้าของ ผู้ถูกเปิดไม่ใช่ผู้เปิด ความดีที่นำมาหักได้ คือยอมแพ้ทันทีที่ทรุดเข่า ขอโทษที่เป็นทางให้ปีศาจ และไม่ขัดขวางการตรวจฝาท้องค่ะ",
+    "en": "Trojan-9's offences are these: letting the hatch of his belly stand open until four waves of demons poured through the lower frontier into Zone 4, and choosing to lead the host against the keeper of the ledger himself, when a door has no duty but to open and close for those with the right. What lightens it is that the hatch was opened from outside with an authority code whose owner WATSON-03 could not trace. The one who was opened is not the one who opened. The good that may be set against it is that he yielded the moment he fell to his knees, apologised for being the way the demons came, and did not hinder the inspection of his hatch."
+  },
+  {
+    "id": "c7f2250c5f6ae0121252",
+    "th": "ยมบาทน้อย: \"ผมสั่งทัณฑ์ระดับเบาที่ลานตรากตรำครับ ให้แบกหินก่อกรอบประตูหลังชายแดนล่างที่เปิดค้าง โดยใช้ท้องที่เคยเป็นทางของปีศาจเป็นรถบรรทุกเอง ผมไม่ยกข้อที่เลือกยืนนำทัพให้ แต่เขาถูกเปิดจากข้างนอก ผมจึงไม่สั่งหนัก\"",
+    "en": "Yama: \"I pass a light sentence at the exercise yard. He is to haul stone and raise the frame of the lower frontier's back door, which has stood open, using the belly that once served as the demons' road as his own cart. I do not excuse his choice to lead the host. But he was opened from outside, so I will not make it heavy.\""
+  },
+  {
+    "id": "3db78241aa7d70504ec6",
+    "th": "โทรจัน-9: \"ให้ท้องข้าบรรทุกหินแทนปีศาจ ข้ารับ ... โทษนี้ ข้ามองฝาท้องของตัวเองได้\"",
+    "en": "Trojan-9: \"Let my belly carry stone in place of demons. I accept. ... This sentence lets me look at my own hatch.\""
+  }
+]

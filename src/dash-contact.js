@@ -1,24 +1,14 @@
 // FB8 FT1 / FT2 (owner, 23 Dec: "they rush in and do not reach"): a runner stops where the drawn weapon / hand of its blow meets the PAINTED body of the
 // target - read row by row from the pixels of both pictures. A box-to-box gap cannot do this: a wing tip or a horn sets the box, and the body is far behind it.
 // The maths is pure (profiles in, one number out); only readEdges touches a canvas.
+export {rowEdges} from './battle-scan.js';
+import {canScanOffThread, scanSprite, rowEdges} from './battle-scan.js';
+import {imageBytes} from './asset-preload.js';
 import { LossWeakMap } from './gpu-budget.js';
 
-const ALPHA = 40, STEP = 2;          // stage px between two sampled rows
+const STEP = 2;          // stage px between two sampled rows
 export const CONTACT_SHARE = .35;    // at least this share of the rows that can meet should meet...
 export const CONTACT_PUSH = .12;     // ...but the runner never goes further than this part of its own height past the first touch
-
-/** first and last opaque column of every row of an RGBA block (-1 = an empty row) plus the opaque bounds; null for an empty picture */
-export function rowEdges(data, width, height) {
-  const left = new Int32Array(height).fill(-1), right = new Int32Array(height).fill(-1);
-  let x0 = width, x1 = 0, y0 = height, y1 = 0;
-  for (let y = 0; y < height; y++) {
-    for (let x = 0; x < width; x++) if (data[(y * width + x) * 4 + 3] > ALPHA) { left[y] = x; break; }
-    if (left[y] < 0) continue;
-    for (let x = width - 1; x >= 0; x--) if (data[(y * width + x) * 4 + 3] > ALPHA) { right[y] = x + 1; break; }
-    x0 = Math.min(x0, left[y]); x1 = Math.max(x1, right[y]); y0 = Math.min(y0, y); y1 = y + 1;
-  }
-  return x1 ? { width, height, left, right, x0, x1, y0, y1 } : null;
-}
 
 // Reading pixels back costs tens of ms: a sheet cell is read once per picture, a standing picture once per address (the arena builds a new <img> on every repaint).
 const cellCache = new LossWeakMap(), pictureCache = new Map();
@@ -28,6 +18,34 @@ function readEdges(source, sx, sy, sw, sh, flip = false) {
   if (flip) { c.translate(sw, 0); c.scale(-1, 1); }
   c.drawImage(source, sx, sy, sw, sh, 0, 0, sw, sh);
   try { return rowEdges(c.getImageData(0, 0, sw, sh).data, sw, sh); } catch { return null; }
+}
+
+// Group the sampled cells into one job per sheet. The synchronous hit
+// test below remains authoritative if an attack beats the prefetch.
+const warming = new WeakMap();
+export async function warmCellEdges(sheet, rec, frames, face) {
+  if (!canScanOffThread()) {
+    for (const frame of frames) cellEdges(sheet,rec,frame,face(rec,frame));
+    return;
+  }
+  if (warming.has(sheet)) return;
+  const w=rec.frameWidth, h=rec.frameHeight;
+  const cells=frames.map(frame=>{
+    const side=face(rec,frame);
+    return {key:frame+':'+side, x:frame%rec.cols*w, y:Math.floor(frame/rec.cols)*h, flip:side===-1};
+  }).filter(cell=>!cellCache.get(sheet)?.has(cell.key));
+  if (!cells.length) return;
+  warming.set(sheet,true);
+  try {
+    const source=sheet.src ? await imageBytes(sheet) : await createImageBitmap(sheet);
+    if (!source) return;
+    const results=await scanSprite(source,{w,h},cells);
+    if (!results) return;
+    let cache=cellCache.get(sheet);
+    if (!cache) cellCache.set(sheet,cache=new Map());
+    cells.forEach(({key},i)=>{if(!cache.has(key))cache.set(key,results[i]);});
+  } catch { /* cellEdges can still measure the live picture */ }
+  finally { warming.delete(sheet); }
 }
 
 /** rows of one cell of a loaded pose sheet, mirrored when the arena draws it mirrored (face -1) */

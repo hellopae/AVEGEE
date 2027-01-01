@@ -92,6 +92,40 @@ export function poseOf(meta, tSec, left, top, w, h, lean, amp = 1, minResolution
 
 // ---------- data per picture (loaded once, shared by every tree of that picture) ----------
 const types = new Map();   // stem -> { state:'loading'|'ready'|'off', meta, lab, ins, LW, LH }
+let reader, readerTimer, nextLabel = 0, readerFailed = false;
+const labels = new Map();
+function stopReader() {
+  clearTimeout(readerTimer);
+  reader?.terminate();
+  reader = null;
+  for (const job of labels.values()) { clearTimeout(job.timer); job.resolve(null); }
+  labels.clear();
+}
+function readLabels(url) {
+  if (readerFailed || typeof Worker !== 'function' || typeof OffscreenCanvas !== 'function' ||
+      !/^https?:$/.test(globalThis.location?.protocol)) return null;
+  return new Promise(resolve => {
+    try {
+      clearTimeout(readerTimer);
+      if (!reader) {
+        reader = new Worker(new URL('./tree-label-worker.js?v=fps50',import.meta.url));
+        reader.onerror = reader.onmessageerror = () => { readerFailed = true; stopReader(); };
+        reader.onmessage = ({data:{id,result}}) => {
+          const job=labels.get(id);
+          if (!job) return;
+          labels.delete(id);
+          clearTimeout(job.timer);
+          job.resolve(result);
+          if (!labels.size) readerTimer=setTimeout(stopReader,3000);
+        };
+      }
+      const id=++nextLabel;
+      reader.postMessage({id,url:new URL(url,document.baseURI).href});
+      labels.set(id,{resolve,timer:setTimeout(stopReader,6000)});
+    } catch { readerFailed=true; stopReader(); resolve(null); }
+  });
+}
+
 function loadType(stem) {
   let t = types.get(stem); if (t) return t;
   t = { state:'loading' }; types.set(stem, t);
@@ -100,7 +134,10 @@ function loadType(stem) {
   (async () => {
     try {
       const meta = await (await fetch(`${CLUMP_DIR}${stem}.json`)).json();
-      const img = new Image(); img.src = `${CLUMP_DIR}${stem}.labels.webp`; await img.decode();
+      const url = `${CLUMP_DIR}${stem}.labels.webp`;
+      const decoded = await readLabels(url);
+      if (decoded) { Object.assign(t, decoded, {meta,state:'ready'}); return; }
+      const img = new Image(); img.src = url; await img.decode();
       const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight;
       const g = c.getContext('2d', { willReadFrequently:true }); g.drawImage(img, 0, 0);
       const d = g.getImageData(0, 0, c.width, c.height).data, n = c.width * c.height, lab = new Uint8Array(n), ins = new Uint8Array(n);
@@ -155,11 +192,53 @@ function bakePieces(type, image, set) {
   // E5: the fingerprint grid (16 x 16) is only meaningful on a picture of real size: at about 40 px a tiny tree reads 20+ (measured: town-tree-th-v1 21 at 32 px, 4 at 128 px) and one far-zoom / phone draw switched the tree off for the whole session
   if (pw >= 64 && ph >= 64 && fingerprintGap(type.meta, rgba, pw, ph) > 14) { type.state = 'off'; if (typeof console !== 'undefined') console.warn('tree-sway: the picture of', type.meta.stem, 'is not the one scripts/art/split-tree-clumps.py cut - it stands still until the script is run again'); return false; }
   const cut = splitPieces(rgba, pw, ph, type.lab, type.ins, type.LW, type.LH);
+  return mountPieces(type,set,cut);
+}
+function mountPieces(type,set,cut) {
   const byId = new Map(cut.pieces.map(p => [p.id, toCanvas(p)]));
   set.pieces = { trunk:byId.get(1) || null, clumps:type.meta.pieces.map(p => byId.get(p.id) || null), inside:cut.inside ? toCanvas(cut.inside) : null };
   const extra = cut.pieces.reduce((s, p) => s + p.w * p.h, 0) + (cut.inside ? cut.inside.w * cut.inside.h : 0);
   set.cost += extra; usedPx += extra;
   return true;
+}
+
+// Split only one border tree at a time. The original picture stays on
+// screen while the worker is busy. A stale job never repopulates an evicted
+// set or a cache that was cleared after a GPU reset.
+let cutter, cutting=false, cutterTimer, cutterFailed=false;
+async function splitRouteTree(type,image,set,key) {
+  cutting=true;
+  clearTimeout(cutterTimer);
+  let clone, timeout;
+  try {
+    cutter ??= new Worker(new URL('./tree-sway-worker.js?v=fps49',import.meta.url),{type:'module'});
+    const result = await new Promise((resolve,reject)=>{
+      cutter.onerror=reject;
+      cutter.onmessageerror=reject;
+      cutter.onmessage=e=>resolve(e.data);
+      timeout=setTimeout(reject,4000);
+      const active=cutter;
+      createImageBitmap(image).then(copy=>{
+        if(active!==cutter){copy.close();return;}
+        clone=copy;
+        const {lab,ins,LW,LH,meta}=type;
+        active.postMessage({image:copy,w:set.full.width,h:set.full.height,lab,ins,LW,LH,meta},[copy]);
+        clone=null;
+      }).catch(reject);
+    });
+    if(sets.get(key)!==set)return;
+    if(!result){type.state='off';return;}
+    mountPieces(type,set,result);
+    evict(set);
+  } catch {
+    clone?.close();
+    cutter?.terminate();cutter=null;
+    cutterFailed=true;  // native file URLs and unsupported browsers keep the local bake
+  } finally {
+    clearTimeout(timeout);
+    cutting=false;
+    if(cutter)cutterTimer=setTimeout(()=>{cutter.terminate();cutter=null;},3000);
+  }
 }
 
 // ---------- one state per tree (its lean spring and its current pose) ----------
@@ -216,7 +295,15 @@ export function drawSwayingTree(ctx, image, left, top, w, h, timeMs, worldX, wor
   // device-pixel placement: the copy is baked at pw x ph device pixels, so it goes down 1:1 on whole pixels
   const dl = Math.round(left * sx + m.e), dt = Math.round(top * sy + m.f), L = (dl - m.e) / sx, T = (dt - m.f) / sy;
   const moving = state.moving && ctx.globalAlpha >= .999;   // while the tree is faded (the player stands behind it) the pieces would double up: one plain copy
-  if (moving && !set.pieces && bakesLeft > 0) { bakesLeft--; if (!bakePieces(type, image, set)) return still(); }
+  if (moving && !set.pieces && bakesLeft > 0) {
+    if (!cutterFailed && image.__treeSrc && typeof Worker==='function' && typeof OffscreenCanvas==='function' &&
+        typeof ImageBitmap==='function' && image instanceof ImageBitmap && globalThis.location?.protocol!=='file:') {
+      if (!cutting) { bakesLeft--; void splitRouteTree(type,image,set,key); }
+    } else {
+      bakesLeft--;
+      if (!bakePieces(type,image,set)) return still();
+    }
+  }
   swayStats.pieces++;
   ctx.save(); ctx.imageSmoothingEnabled = false;
   if (!moving || !set.pieces) ctx.drawImage(set.full, L, T, pw / sx, ph / sy);

@@ -21,7 +21,9 @@ test('BA2: the arena is not shown while the background or a figure is missing', 
   assert.equal(arenaPending(null), '');
   assert.equal(backgroundUrl('url("img/a.webp")'), 'img/a.webp');
   assert.ok(STAGE_CEILING_MS <= 3000, 'a failed picture must not hide the fight for long');
-  assert.ok(ui.includes('battleUI = () => { staging = true; paint(); openDlg(\'rpg\'); showWhenReady(); };'));
+  const opening=ui.slice(ui.indexOf('  battleUI = () => {'),ui.indexOf('  battleUI();',ui.indexOf('  battleUI = () => {')));
+  assert.match(opening,/staging = true;[\s\S]*openDlg\('rpg battle-staging'\);[\s\S]*requestAnimationFrame[\s\S]*generation !== dlgGen[\s\S]*paint\(\);\s*showWhenReady\(\);/);
+  assert.match(opening,/paint\(\);\s*openDlg\('rpg'\);\s*showWhenReady\(\);/);
   assert.ok(ui.includes('&&!staging'), 'the foe does not take a turn on a stage nobody can see');
   assert.ok(index.includes('dialog#dlg.battle-staging>:not(.action-cutscene):not(.story-battle-overlay){opacity:.001!important}'));
 });
@@ -150,7 +152,7 @@ test('EV10: the enemy tag is above every sprite and placed over the drawn figure
   assert.ok(index.includes('.arena.combat-arena [data-foe-id] .target-prompt{z-index:60}'));
   assert.ok(ui.includes("const head = poseTop(root.querySelector('canvas.combat-pose-atlas'), camera.rectOf) || still;"));
   assert.ok(ui.includes('Math.max(frame.left + w / 2 + 4, Math.min(frame.right - w / 2 - 4'));
-  assert.ok(ui.includes('setTimeout(stage._placeTags, 320)'), 'placed again once the pose canvases exist');
+  assert.ok(ui.includes('const place = () => stage._placeTags?.()') && ui.includes('setTimeout(place, 320)'), 'placed again once the pose canvases exist');
 });
 
 test('EV13: no boss quote box under a won frontier trial (the line after a loss stays)', () => {

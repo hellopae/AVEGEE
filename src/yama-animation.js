@@ -1,3 +1,5 @@
+import {decodedRig, warmRig} from './entry-rigs.js';
+import {drawForge, forgePose, forgeSide, warmForge} from './yama-forge.js';
 import { eventWeaponSuffix } from './data.js';
 import { revisedImageUrl } from './asset-preload.js?v=yama-live-20261015';
 import {YAMA_POSES} from './yama-pose-assets.js';
@@ -34,6 +36,10 @@ const poses = style => YAMA_POSES[yamaAnimationStyle(style)];
 export function yamaPoseSrc(style, kind, weapon = null) {
   const src = poses(style)[kind].src;
   return kind === 'combat' ? src.replace('.webp', eventWeaponSuffix(weapon) + '.webp') : src;
+}
+export function warmCombatRig(style,weapon) {
+  if (!weapon) warmForge(yamaAnimationStyle(style),'guard');
+  return warmRig('combat',yamaPoseSrc(style,'combat',weapon));
 }
 function combatRecord(style, weapon) {
   const record = imageRecord(yamaPoseSrc(style, 'combat', weapon));
@@ -115,10 +121,21 @@ function drawBookSprite(ctx, image, parts, x, y, h) {
   ctx.drawImage(sprite.canvas, x - left * scale, y - top * scale, width * scale, height * scale);
 }
 
-/** Advance eight walking poses over the old 56-unit full stride; movement speed is unchanged. */
+/** Keep the movement simulation independent of the number of drawings in a stride. */
 export function drawYamaBook(ctx,style,x,y,h,distance,direction,moving,now=performance.now(),shadow=true) {
   const mode=moving?'book-walk':'book-idle';
-  const book=poses(style).book, record=imageRecord(book.src), im=ready(record);
+  const zone=yamaAnimationStyle(style),dir=DIRECTIONS.includes(direction)?direction:'down';
+  const kind=moving==='run'?'run':moving?'walk':'idle';
+  const phase=moving ? (Math.max(0,distance)%56)/56*(kind==='run'?400:800) : now;
+  const pose=forgePose(zone,kind,dir,phase);
+  if (pose) {
+    if (shadow) drawContactShadow(ctx,x,y,h);
+    drawForge(ctx,pose,x,y,h);
+    if(ctx.canvas?.dataset)Object.assign(ctx.canvas.dataset,{yamaAnimation:'book-'+kind,yamaFrame:String(pose.frame+1),yamaDirection:dir,yamaStyle:zone});
+    return true;
+  }
+  const book=poses(style).book, bitmap=decodedRig('book',book.src);
+  const record=bitmap ? null : imageRecord(book.src), im=bitmap || ready(record);
   const row=Math.max(0,DIRECTIONS.indexOf(direction));
   const frame=moving?Math.floor(Math.max(0,distance)/7)%8:animationFrame(now,durations.book);
   if (im) {
@@ -139,8 +156,11 @@ export function drawYamaBook(ctx,style,x,y,h,distance,direction,moving,now=perfo
 export const swordIdleFrame = elapsed => animationFrame(elapsed,durations.sword);
 export function drawYamaSwordIdle(ctx,style,x,y,h,elapsed=performance.now(),face=1,weapon=null) {
   style=yamaAnimationStyle(style);
+  if(drawForge(ctx,forgePose(style,'guard',forgeSide(face),elapsed,weapon),x,y,h))return true;
   const frame=swordIdleFrame(elapsed);
-  const combat=poses(style).combat, record=combatRecord(style,weapon), image=ready(record);
+  const combat=poses(style).combat;
+  const rig=decodedRig('combat',yamaPoseSrc(style,'combat',weapon));
+  const record=rig ? null : combatRecord(style,weapon), image=rig || ready(record);
   if (image) {
     drawPose(ctx,heldPicture(image),[combat.clips.idle[frame]],x,y,h,face);
     return true;
@@ -156,7 +176,9 @@ export function yamaHurtFrame(elapsed) {
   return animationFrame(Math.min(elapsed,549),durations.hurt);
 }
 export function drawYamaHurt(ctx,style,x,y,h,elapsed,face=1,weapon=null) {
-  const combat=poses(style).combat, im=ready(combatRecord(style,weapon));
+  if(drawForge(ctx,forgePose(yamaAnimationStyle(style),'hurt',forgeSide(face),elapsed,weapon),x,y,h))return true;
+  const combat=poses(style).combat;
+  const im=decodedRig('combat',yamaPoseSrc(style,'combat',weapon)) || ready(combatRecord(style,weapon));
   if (!im) return false;
   drawPose(ctx,heldPicture(im),[combat.clips.hurt[yamaHurtFrame(elapsed)]],x,y,h,face);
   return true;
@@ -177,7 +199,10 @@ export function warmYamaTea(style) {
 
 export const yamaTeaSleepOffset = style => poses(style).tea.sleepHalfHeight;
 
-export function drawYamaTea(ctx,style,mode,x,y,h,elapsed=0,face=1) {
+export function drawYamaTea(ctx,style,mode,x,y,h,elapsed=0,face=1,direction=forgeSide(face)) {
+  const pose=forgePose(yamaAnimationStyle(style),mode,direction,elapsed);
+  if (pose && mode==='sit') drawContactShadow(ctx,x,y-h*.018,h);
+  if(drawForge(ctx,pose,x,y,h))return true;
   const tea=poses(style).tea,im=loaded(tea.src);
   if (!im) return false;
   const clip=tea.clips[mode];

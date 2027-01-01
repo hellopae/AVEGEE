@@ -337,6 +337,10 @@ export function drawFluidShader(ctx, st, h) {
   let drawn = 0; st.frame++;
   // pass 1: which pieces need the shader this frame (the others re-blit their last result in Performance graphics)
   const jobs = [], sizes = [];
+  // A newly visible bank can have dozens of pieces. Spread texture uploads
+  // across frames. Until ready the original painted terrain stays visible.
+  let uploads = 0;
+  const uploadLimit = profMs ? 2 : 4;
   for (const sp of st.pieces) {
     const vis = h.intersect(sp.core, view);
     const near = vis || h.intersect(sp.rect, [view[0] - 520, view[1] - 520, view[2] + 1040, view[3] + 1040]);
@@ -346,7 +350,7 @@ export function drawFluidShader(ctx, st, h) {
     sp.seen = time;
     if (wantDetail) requestTownGroundRect(sp.rect);
     if (sp.state !== 'ready') continue;
-    buildGround(st, sp, time, level, wantDetail);
+    if (uploads < uploadLimit && buildGround(st, sp, time, level, wantDetail)) uploads++;
     if (!sp.ground) continue;
     const id = 'shader:' + sp.p.id;
     if (fluidMs) {   // Performance graphics: re-run the shader at most every fluidMs; in between the last result is blitted again at the camera's new place
@@ -365,7 +369,9 @@ export function drawFluidShader(ctx, st, h) {
   if (jobs.length) {
     // pass 2: ONE GL submission for every piece (packed in rows of one canvas), then the blits.  One GL -> 2D hand-over per frame instead of one per piece.
     const pack = packJobs(sizes), gc = st.glCanvas, needW = Math.ceil(pack.w / 64) * 64, needH = Math.ceil(pack.h / 64) * 64;
-    if (gc.width < needW || gc.height < needH) { gc.width = Math.max(gc.width, needW); gc.height = Math.max(gc.height, needH); }
+    // Do not reset both WebGL buffers for each small increase during a pan.
+    if (gc.width < needW) gc.width = Math.ceil(needW / 512) * 512;
+    if (gc.height < needH) gc.height = Math.ceil(needH / 256) * 256;
     gl.disable(gl.SCISSOR_TEST); gl.viewport(0, 0, gc.width, gc.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
     jobs.forEach((job, i) => {
       const slot = pack.slots[i]; if (!slot) return; job.slot = slot;
@@ -394,7 +400,8 @@ export function drawFluidShader(ctx, st, h) {
     if (fluidMs) {
       st.shot = (st.shot || 0) + 1;
       shared = st.shared || (st.shared = { canvas: mk(gc.width, gc.height) });
-      if (shared.canvas.width < gc.width || shared.canvas.height < gc.height) { shared.canvas.width = Math.max(shared.canvas.width, gc.width); shared.canvas.height = Math.max(shared.canvas.height, gc.height); }
+      if (shared.canvas.width < gc.width) shared.canvas.width = gc.width;
+      if (shared.canvas.height < gc.height) shared.canvas.height = gc.height;
       const sg = shared.ctx || (shared.ctx = shared.canvas.getContext('2d'));
       sg.globalCompositeOperation = 'copy'; sg.drawImage(gc, 0, 0); sg.globalCompositeOperation = 'source-over';
       shared.gh = gc.height;

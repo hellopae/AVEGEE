@@ -65,6 +65,14 @@ function noise({ t = 0.12, vol = 0.4, hp = 800, delay = 0 }) {
 /** ตารางเสียงทั้งหมด — ชื่อตรงกับ AUDIO.md */
 const BANK = {
   coin: () => [1568, 2093].forEach((f,i) => tone({f,t:.18,vol:.20,delay:i*.065})),
+  harbourBell: () => {
+    // Two clapper strikes, with the higher partials fading first.
+    for (const [delay, gain] of [[0,1],[.225,.66]]) {
+      for (const [f,t,vol] of [[1046,1.55,.19],[1050,1.2,.075],[2638,.75,.08],[4340,.32,.038]]) {
+        tone({f,t,vol:vol*gain,delay,attack:.003});
+      }
+    }
+  },
   gong:   () => { tone({ f:78,  f2:62,  t:2.4, type:'sine',     vol:0.55 });
                   tone({ f:156, f2:130, t:1.6, type:'triangle', vol:0.22 }); },
   stamp:  () => { noise({ t:0.06, vol:0.5, hp:1400 });
@@ -312,12 +320,21 @@ function voiceEl(url) {
 }
 const voiceOn = () => sfxEnabled() && AUDIO.sfx > 0 && typeof Audio !== 'undefined';
 /** โหลดเสียงพากย์กลุ่มหนึ่งล่วงหน้า ('battle' | 'verdict') — เรียกตอนเข้าศึก/เปิดหน้าสอบสวนครั้งแรก ไม่ใช่ตอนเริ่มเกม */
-export function warmYamaVoice(group, lang = 'th') {
+export function warmYamaVoice(group, lang = 'th', enqueue) {
   if (!voiceOn()) return 0;
   let n = 0;
   for (const ev of VOICE_GROUPS[group] || []) {
     const v = resolveVoice(ev, lang); if (!v) continue;
-    for (const take of v.takes) { try { voiceEl(voiceUrl(v.lang, take)); n++; } catch {} }
+    for (const take of v.takes) {
+      const url=voiceUrl(v.lang,take);
+      if (enqueue) {
+        enqueue(() => {
+          if (!voiceOn()) return;
+          try { voiceEl(url); } catch { /* Playback can retry on demand. */ }
+        });
+        n++;
+      } else try { voiceEl(url); n++; } catch {}
+    }
   }
   return n;
 }

@@ -186,11 +186,17 @@ test('G5 QTE host: waits for walking, uses timing windows, stops after outcome, 
     assert.equal(fire.disabled,true);assert.equal(train._krataSession,null);
     host.querySelector('.mg-x').onclick();assert.equal(closed,1);assert.equal(frame,null);
     for(const zone of ['asia','west','cyberhell']) {
-      train.zone=zone;train.beginFireTraining=()=>({actor:'yama'});train.cancelKrata=()=>{};
+      train.zone=zone;train.outfit=zone;train.beginFireTraining=()=>({actor:'yama'});train.cancelKrata=()=>{};
       stop=runKrataQte(host,{g:train,st,room,training:true,alive:()=>true,onClose:()=>{}});
       body=host.querySelector('.g5-content');
       body.querySelector('.g5-choices').children[0].children[0].onclick();
       assert.ok(body.html.includes(`hero-yama-${zone}-fire-cutscene-v3.webp`));
+      stop();
+      train.outfit='th';
+      stop=runKrataQte(host,{g:train,st,room,training:true,alive:()=>true,onClose:()=>{}});
+      body=host.querySelector('.g5-content');
+      body.querySelector('.g5-choices').children[0].children[0].onclick();
+      assert.ok(body.html.includes('krata-minigame/yama-cutscene.webp'));
       stop();
       stop=runKrataQte(host,{g:train,st,room,training:true,alive:()=>true,onClose:()=>{}});
       body=host.querySelector('.g5-content');

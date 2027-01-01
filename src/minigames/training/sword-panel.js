@@ -1,6 +1,7 @@
 import { t as tr } from '../../i18n.js';
 import { tx } from '../../story-en.js';
-import { drawYamaSword, drawYamaSwordIdle, SWORD_DURATION_MS } from '../../yama-sword.js';
+import { drawYamaSword, drawYamaSwordIdle, swordImage, SWORD_DURATION_MS } from '../../yama-sword.js';
+import { warmForge } from '../../yama-forge.js';
 import { sfx, unlock, AUDIO } from '../../sfx.js';
 import { drawContactShadow } from '../../scene-style.js';
 export const SWORD_THEMES={
@@ -26,6 +27,9 @@ export function mount(host,engine,ctx) {
   const hud=document.createElement('div');hud.className='sword-score';hud.setAttribute('aria-live','polite');
   const board=document.createElement('div');board.className='sword-board';
   const zone=['th','asia','west','cyberhell'].includes(ctx.zone)?ctx.zone:'th';
+  const style=ctx.heroStyle || zone;
+  swordImage(style,ctx.weapon?.());
+  if(!ctx.weapon?.())warmForge(style,'guard');
   const theme=SWORD_THEMES[zone],COLORS=theme.lanes;
   host.style.setProperty('--sword-edge',theme.edge);host.style.setProperty('--sword-text',theme.text);
   const backdrop=new Image();backdrop.src=new URL(`../../../img/minigames/yard-${zone}.webp`,import.meta.url).href;
@@ -36,7 +40,14 @@ export function mount(host,engine,ctx) {
   host.append(hud,board,controls,status);
   const c=canvas.getContext('2d'),log=new Image();log.src='img/minigames/sword-log-v1.webp';
   let point=null,pointer=null,arcs=[],slashAt=-10,beat=-1,lastMessage='',held=new Set();
-  const swing=()=>{if(ctx.frozen())return;slashAt=engine.view().time;ctx.onSword?.();sfx('hit');};
+  // Process every cut/note in the engine, but let the current drawing reach
+  // contact and recovery before starting the next swing.
+  const swing=()=>{
+    if(ctx.frozen())return;
+    const now=engine.view().time;
+    if((now-slashAt)*1000<SWORD_DURATION_MS)return;
+    slashAt=now;ctx.onSword?.();sfx('hit');
+  };
   function note(lane){if(ctx.frozen())return;ctx.input({type:'note',lane});swing();}
   if(!slicing)for(let lane=0;lane<5;lane++) {
     const b=document.createElement('button');b.type='button';b.style.setProperty('--lane',COLORS[lane]);b.textContent=LABELS[lane];b.setAttribute('aria-label',tr('play.lane', {n:lane+1, key:LABELS[lane]}));controls.append(b);
@@ -48,7 +59,7 @@ export function mount(host,engine,ctx) {
   ctx.listen(canvas,'pointerdown',e=>{if(ctx.frozen()||e.button!==0||pointer!==null)return;
     if(!slicing){e.preventDefault();unlock();const p=xy(e),y=Math.max(30,Math.min(500,p.y*560));for(let lane=0;lane<5;lane++)if(p.x*1000>=laneX(lane,y)&&p.x*1000<laneX(lane+1,y)){note(lane);break;}return;}e.preventDefault();unlock();canvas.setPointerCapture(e.pointerId);pointer=e.pointerId;point=xy(e);});
   ctx.listen(canvas,'pointermove',e=>{if(pointer!==e.pointerId||!point||ctx.frozen())return;const p=xy(e),now=engine.view().time;
-    ctx.input({type:'slice',from:point,to:p});if(Math.hypot(p.x-point.x,p.y-point.y)>.014)arcs.push({a:point,b:p,time:now});if(now-slashAt>.14&&Math.hypot(p.x-point.x,p.y-point.y)>.006)swing();point=p;
+    ctx.input({type:'slice',from:point,to:p});if(Math.hypot(p.x-point.x,p.y-point.y)>.014)arcs.push({a:point,b:p,time:now});if(Math.hypot(p.x-point.x,p.y-point.y)>.006)swing();point=p;
   });
   const release=()=>{point=null;pointer=null;held.clear();};
   for(const ev of ['pointerup','pointercancel','lostpointercapture'])ctx.listen(canvas,ev,release);
@@ -60,16 +71,17 @@ export function mount(host,engine,ctx) {
   return {
     update(v,paused){
       if(paused)release();
-      hud.textContent=tr('play.score', {hits:v.hits, miss:v.misses, sec:Math.ceil((slicing?30:34)-v.time)});
+      const rect=canvas.getBoundingClientRect(), aspect=rect.width?1000*rect.height/(560*rect.width):1;
+      const score=tr('play.score', {hits:v.hits, miss:v.misses, sec:Math.ceil((slicing?30:34)-v.time)});
+      if(hud.textContent!==score)hud.textContent=score;
       const msg=paused?tr('play.rest'):v.feedback;if(msg!==lastMessage){status.textContent=tx(msg);lastMessage=msg;}
-      for(const b of controls.querySelectorAll('button'))b.disabled=paused;
+      for(const b of controls.querySelectorAll('button'))if(b.disabled!==paused)b.disabled=paused;
       c.clearRect(0,0,1000,560);
       if(backdrop.complete&&backdrop.naturalWidth){
         const bw=backdrop.naturalWidth,bh=backdrop.naturalHeight,scale=Math.max(1000/bw,560/bh);
         c.drawImage(backdrop,(1000-bw*scale)/2,(560-bh*scale)/2,bw*scale,bh*scale);
       }
       c.fillStyle='#190d1640';c.fillRect(0,0,1000,560);
-      const rect=canvas.getBoundingClientRect(), aspect=rect.width?1000*rect.height/(560*rect.width):1;
       if(!slicing){
         c.fillStyle='#150e2060';c.beginPath();c.moveTo(laneX(0,30),30);c.lineTo(laneX(5,30),30);c.lineTo(laneX(5,500),500);c.lineTo(laneX(0,500),500);c.closePath();c.fill();
         for(let i=0;i<=5;i++)line([[laneX(i,30),30],[laneX(i,500),500]],'#d5ae65aa',2);
@@ -88,11 +100,17 @@ export function mount(host,engine,ctx) {
         const nextBeat=Math.floor(Math.max(0,v.time-.55)/1.05);if(!paused&&nextBeat!==beat){beat=nextBeat;swordBeat(beat%4);}
       }
       const elapsed=(v.time-slashAt)*1000;
+      // The CSS board can be tall and narrow. Reserve room for both the
+      // backswing and the tip without stretching or resizing between poses.
+      const height=Math.min(slicing?230:185,(slicing?282:440)/aspect);
       c.save();c.translate(slicing?190:500,slicing?530:370);c.scale(aspect,1);
-      drawContactShadow(c,0,0,(slicing?230:185)*.9);   // FB12-MG1: he stands on the floor of the room behind him
+      drawContactShadow(c,0,0,height*.9);
       if(!slicing)c.globalAlpha=.85;
-      if(elapsed>=0 && elapsed<SWORD_DURATION_MS)drawYamaSword(c,ctx.heroStyle||zone,0,0,slicing?230:185,elapsed,1,ctx.weapon?.());
-      else if(!drawYamaSwordIdle(c,ctx.heroStyle||zone,0,0,slicing?230:185,v.time*1000,1,ctx.weapon?.()))drawYamaSword(c,ctx.heroStyle||zone,0,0,slicing?230:185,0,1,ctx.weapon?.());c.restore();
+      const striking=elapsed>=0 && elapsed<SWORD_DURATION_MS;
+      if(!striking || !drawYamaSword(c,style,0,0,height,elapsed,1,ctx.weapon?.())){
+        if(!drawYamaSwordIdle(c,style,0,0,height,v.time*1000,1,ctx.weapon?.()))drawYamaSword(c,style,0,0,height,0,1,ctx.weapon?.());
+      }
+      c.restore();
       if(slicing)for(const p of v.logs){c.save();c.translate(p.x*1000,p.y*560);c.scale(aspect,1);c.rotate(p.angle+p.age*.55);const split=p.state==='hit',off=split?(v.time-p.hitAt)*160:0;c.globalAlpha=split?Math.max(0,1-(v.time-p.hitAt)/.4):1;
         if(log.complete&&log.naturalWidth){if(split){c.drawImage(log,0,0,log.width/2,log.height,-85-off,-50,85,100);c.drawImage(log,log.width/2,0,log.width/2,log.height,off,-50,85,100);}else c.drawImage(log,-85,-50,170,100);}
         else {c.fillStyle='#76482b';c.fillRect(-55,-24,110,48);c.fillStyle='#d5a96a';c.beginPath();c.ellipse(-55,0,12,24,0,0,Math.PI*2);c.fill();}c.restore();

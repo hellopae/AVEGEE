@@ -11,7 +11,15 @@ export const SCENE_EFFECTS=Object.freeze({
 });
 const backgrounds=new Map();
 function sceneBackground(world){
- const source=getComputedStyle(world).backgroundImage.match(/url\(["']?(.*?)["']?\)/)?.[1];if(!source)return null;
+ const source=(world.classList?.contains?.('arena-painted') ? world.style.backgroundImage : getComputedStyle(world).backgroundImage).match(/url\(["']?(.*?)["']?\)/)?.[1];if(!source)return null;
+ // The performance arena already owns a full-resolution decoded surface.
+ // Fluid masks can sample it without loading a second copy of the floor.
+ const painting=world.querySelector?.(':scope > canvas.arena-painting');
+ if(painting?.width && painting.height){
+  painting.src=source;painting.complete=true;
+  painting.naturalWidth=painting.width;painting.naturalHeight=painting.height;
+  return painting;
+ }
  if(!backgrounds.has(source)){const image=new Image();image.src=source;backgrounds.set(source,image);}
  return backgrounds.get(source);
 }
@@ -93,13 +101,21 @@ function playerFor(key,scene,layout,background){
  let hit=shared.players.get(key);if(hit&&hit.layout===layout)return hit.player;hit?.player.destroy();
  const player=createSceneFluid(scene,layout,background);shared.players.set(key,{player,layout});return player;
 }
+const battleWeather = new WeakMap();
 /** Mount inside the same camera world as the art. HUD is a sibling; effects never intercept input. */
-export function mountSceneAtmosphere(stage,{zone='th',context='battle',paused=()=>false,busy=()=>false}={}){
- const world=stage?.querySelector(':scope > .cam-world');if(!world)return null;
- if(active.has(world))return active.get(world);mountStyles();acquire();
+export function mountSceneAtmosphere(stage,{zone='th',context='battle',battle=null,paused=()=>false,busy=()=>false}={}){
+ let world=stage?.querySelector(':scope > .cam-world');if(!world)return null;
+ if(active.has(world))return active.get(world);
+ mountStyles();
+ const background=sceneBackground(world);
+ // The battle UI replaces its markup between the command, target and hit.
+ // Reparent the live layers only within this fight and this exact scene.
+ const prior=battle && battleWeather.get(battle);
+ if(prior?.adopt(stage,world,zone,background,paused,busy))return prior.state;
+ acquire();
  const canvas=document.createElement('canvas');canvas.className='scene-atmosphere';canvas.dataset.zone=zone;canvas.dataset.context=context;canvas.setAttribute('aria-hidden','true');world.append(canvas);
  const effects=SCENE_EFFECTS[zone]||SCENE_EFFECTS.th;canvas.dataset.effects=effects.join(',');
- const background=sceneBackground(world),bgKey=sceneFxKey(background?.src||'');
+ const bgKey=sceneFxKey(background?.src||'');
  // painted fluids: the layout decides per picture. Until it has loaded (or for a picture that is not in it) zone 1-2 keep the older colour-keyed lava glints.
  const file=sceneFxFile(bgKey), native=!!file;   // FX1 / FX2: a data file of its own, grounds in picture px
  if(native)nativeMounts.set(bgKey,(nativeMounts.get(bgKey)||0)+1);
@@ -134,9 +150,15 @@ export function mountSceneAtmosphere(stage,{zone='th',context='battle',paused=()
   c.style.clipPath=`inset(${Math.max(0,-box.y-y*k)}px ${Math.max(0,box.x+(x+w)*k-width)}px ${Math.max(0,box.y+(y+h)*k-height)}px ${Math.max(0,-box.x-x*k)}px)`;
   g.ctx?.setTransform(1,0,0,1,-x,-y);
  };
+ const lightBattle = () => context === 'battle' && getGraphicsMode() === 'performance';
  const lightTrial = () => context === 'trial' && getGraphicsMode() === 'performance';
- function resize(){width=Math.max(1,world.clientWidth);height=Math.max(1,world.clientHeight);
-  dpr=Math.min(lightTrial() ? .5 : 1.5,globalThis.devicePixelRatio||1,Math.sqrt(ATMOSPHERE.maxCanvasPixels/(width*height*(ground||native?2:1))));
+ let sizeKey;
+ function resize(){
+  width=Math.max(1,world.clientWidth);height=Math.max(1,world.clientHeight);
+  const key=[width,height,getGraphicsMode(),globalThis.devicePixelRatio,getComputedStyle(world).backgroundPosition].join('|');
+  if(key===sizeKey)return;
+  sizeKey=key;
+  dpr=Math.min(lightTrial() || lightBattle() ? .5 : 1.5,globalThis.devicePixelRatio||1,Math.sqrt(ATMOSPHERE.maxCanvasPixels/(width*height*(ground||native?2:1))));
   fluidDpr=Math.min(1,dpr,Math.sqrt(ATMOSPHERE.maxCanvasPixels/(width*height*2)));
   canvas.width=Math.max(1,Math.floor(width*dpr));canvas.height=Math.max(1,Math.floor(height*dpr));
   groundDrawn=false;   // a resized canvas is empty: it is drawn again even in the middle of a blow
@@ -145,9 +167,26 @@ export function mountSceneAtmosphere(stage,{zone='th',context='battle',paused=()
   for(const g of groups.values()){g.canvas.hidden=lightTrial()&&!native;sizeGroup(g);}
   canvas.dataset.pixelBudget=String(canvas.width*canvas.height+(ground?ground.width*ground.height:0)+[...groups.values()].reduce((n,g)=>n+g.canvas.width*g.canvas.height,0));}
  const observer=typeof ResizeObserver!=='undefined'?new ResizeObserver(resize):null;observer?.observe(world);resize();
- const unsubscribeGraphics=context==='trial' ? onGraphicsChange(resize) : null;
+ const unsubscribeGraphics=context==='trial'||context==='battle' ? onGraphicsChange(resize) : null;
  if(!settled&&bgKey)loadSceneFxLayout(layoutUrl).then(l=>{settled=true;layout=l;scene=sceneFxFor(l,bgKey);if(scene&&ground)ground.hidden=true;});
  /** CSS-px rectangles (world space) of the things that must stay clean; measured through the canvas' own box so the camera zoom does not matter. */
+ // Avoid issuing a Gaussian filter for every label in a full-screen
+ // translucent layer. The soft edge is translation invariant. Keep it
+ // in a small CPU canvas and move it with its label or damage number.
+ const cutouts=new Map();
+ function feather(w,h){
+  const pad=20, iw=Math.ceil(w),ih=Math.ceil(h),key=iw+'x'+ih;
+  if(cutouts.has(key))return cutouts.get(key);
+  const tile=document.createElement('canvas');
+  tile.width=iw+pad*2;tile.height=ih+pad*2;
+  const ink=tile.getContext('2d',{willReadFrequently:true});
+  ink.fillStyle='#000';
+  ink.shadowColor='#000';ink.shadowBlur=10;ink.shadowOffsetX=tile.width;
+  ink.fillRect(pad-8-tile.width,pad-8,iw+16,ih+16);
+  if(cutouts.size>=16)cutouts.delete(cutouts.keys().next().value);
+  cutouts.set(key,tile);
+  return tile;
+ }
  function measureHoles(){
   const cb=canvas.getBoundingClientRect(),k=cb.width>0?width/cb.width:1;holes=[];holeK=k;
   for(const el of world.querySelectorAll(SCENE_CLEAR_SELECTOR)){
@@ -157,6 +196,7 @@ export function mountSceneAtmosphere(stage,{zone='th',context='battle',paused=()
  }
  function destroy(){
   if(disposed)return;
+  if(battle && battleWeather.get(battle)?.state===state)battleWeather.delete(battle);
   disposed=true;cancelAnimationFrame(frame);observer?.disconnect();unsubscribeGraphics?.();
   canvas.remove();ground?.remove();
   for(const g of groups.values()){
@@ -175,7 +215,27 @@ export function mountSceneAtmosphere(stage,{zone='th',context='battle',paused=()
  }
  const state={canvas,ground,destroy,groups,stats:()=>({elapsed:shared.elapsed,width,height,pixels:+canvas.dataset.pixelBudget,disposed,fluid:player?.stats?.()||null,holes:holes.length}),holes:()=>holes};active.set(world,state);
  let weatherVisible=true;
+ if(battle)battleWeather.set(battle,{state,adopt(nextStage,nextWorld,nextZone,nextBackground,nextPaused,nextBusy){
+  if(disposed || world.isConnected || zone!==nextZone || background!==nextBackground)return false;
+  observer?.disconnect();
+  active.delete(world);
+  stage=nextStage;world=nextWorld;paused=nextPaused;busy=nextBusy;
+  if(ground)world.prepend(ground);
+  for(const g of groups.values())world.prepend(g.canvas);
+  world.append(canvas);
+  world.classList.toggle('scene-weather-off',!weatherVisible);
+  active.set(world,state);
+  observer?.observe(world);
+  resize();
+  heldDrawn=false;clearAt=-Infinity;
+  if(!lightBattle())drawAt=-Infinity;
+  return true;
+ }});
+ let resumeAt=0;
  function tick(now){if(disposed)return;const dialog=stage.closest('dialog');if(!world.isConnected||(dialog&&!dialog.open)){destroy();return;}
+  // Leave the reveal and the first character lighting pass a clear frame.
+  if(lightBattle() && dialog?.classList?.contains('battle-staging'))resumeAt=now+80;
+  if(now<resumeAt){last=now;frame=requestAnimationFrame(tick);return;}
   const enabled=weatherEnabled();
   if(enabled!==weatherVisible){
    weatherVisible=enabled;world.classList.toggle('scene-weather-off',!enabled);
@@ -187,15 +247,20 @@ export function mountSceneAtmosphere(stage,{zone='th',context='battle',paused=()
   // a held scene (pause menu, hidden tab) is drawn once more without any flash, then left alone
   if(hold&&heldDrawn){frame=requestAnimationFrame(tick);return;}
   heldDrawn=hold;
-  if(now-drawAt>=(lightTrial() ? 100 : ATMOSPHERE.frameMs)||hold){drawAt=now;const elapsed=shared.elapsed;
+  // Keep the last weather pixels while a combat cut owns the frame.
+  // The clock above still advances and A2 is drawn by the pose renderer.
+  if(lightBattle() && busy() && Number.isFinite(drawAt) && !hold){
+    frame=requestAnimationFrame(tick);return;
+  }
+  if(now-drawAt>=(lightTrial() ? 100 : lightBattle() ? 66 : ATMOSPHERE.frameMs)||hold){drawAt=now;const elapsed=shared.elapsed;
    const on=weatherEnabled()&&!reduced.matches;
    // ---- ground: painted fluids (or the older colour-keyed lava) between the picture and the figures
    const bgReady=background?.complete&&background.naturalWidth;
    const box=bgReady?sceneBackgroundBox(width,height,background.naturalWidth,background.naturalHeight,getComputedStyle(world).backgroundPosition):null;
    // FB8 VD1: while a blow is being played (`busy`) the ground layer keeps the picture it has - repainting these faint glints cost about 8 frames a second of the fight
    // FX2: in the performance graphics mode the painted water / lava is redrawn at half the rate; the frames between keep the picture it has
-   const slowFluid=native&&getGraphicsMode()==='performance'&&now-groundAt<66;
-   const holdGround=on&&!hold&&groundDrawn&&(busy()||slowFluid);
+   const slowFluid=(native||lightBattle())&&getGraphicsMode()==='performance'&&now-groundAt<66;
+   const holdGround=on&&groundDrawn&&(hold ? lightBattle() : busy()||slowFluid);
    if(!holdGround)groundAt=now;
    if(!holdGround)for(const g of groups.values()){g.ctx.setTransform(1,0,0,1,0,0);g.ctx.clearRect(0,0,g.canvas.width,g.canvas.height);
     if(g.bounds)g.ctx.setTransform(1,0,0,1,-g.bounds[0],-g.bounds[1]);
@@ -208,7 +273,7 @@ export function mountSceneAtmosphere(stage,{zone='th',context='battle',paused=()
     groundCtx.setTransform(1,0,0,1,0,0);groundCtx.clearRect(0,0,ground.width,ground.height);
     if(on&&!lightTrial()&&wantsOldLava()&&box){
      groundCtx.setTransform(dpr,0,0,dpr,0,0);groundCtx.save();groundCtx.translate(box.x,box.y);
-     ground.dataset.lavaDrawn=String(drawSceneLava(groundCtx,background,zone,elapsed,box.w,box.h,reduced.matches));groundCtx.restore();
+     ground.dataset.lavaDrawn=String(drawSceneLava(groundCtx,background,zone,elapsed,box.w,box.h,reduced.matches,{asyncRoom:lightBattle()}));groundCtx.restore();
     }
    }
    if(!holdGround)groundDrawn=!!(on&&box);
@@ -219,7 +284,14 @@ export function mountSceneAtmosphere(stage,{zone='th',context='battle',paused=()
    // the interrogation world is taller than the screen (the panels scroll over it): weather and shadows live in the part that can be seen
    const sky=context==='trial'?Math.max(160,Math.min(height,stage.clientHeight||height)):height;
    const stats=drawSceneAtmosphere(ctx,zone,elapsed,width,sky,{reduced:reduced.matches,paused:hold,clouds:!indoor,leaves:!indoor,quiet:hold});
-   if(holes.length){ctx.save();ctx.globalCompositeOperation='destination-out';ctx.fillStyle='#000';
+   if(holes.length && lightBattle()){
+    ctx.save();ctx.globalCompositeOperation='destination-out';
+    for(const [x,y,w,h] of holes){
+      const tile=feather(w/holeK,h/holeK);
+      ctx.drawImage(tile,x-20*holeK,y-20*holeK,tile.width*holeK,tile.height*holeK);
+    }
+    ctx.restore();
+   }else if(holes.length){ctx.save();ctx.globalCompositeOperation='destination-out';ctx.fillStyle='#000';
     // FB2-v2: a hard rectangle cut showed up as a pale box behind every name plate (the cloud shadow stops dead at its edge). Feather it: only the SHADOW of an
     // off-canvas copy is cut (Gaussian, sigma 6 css px), the copy is inflated 12 px so the plate itself stays fully clear and the edge fades away smoothly.
     const kk=holeK,OFF=100000;ctx.shadowColor='#000';ctx.shadowBlur=12*kk;ctx.shadowOffsetX=OFF;ctx.shadowOffsetY=0;

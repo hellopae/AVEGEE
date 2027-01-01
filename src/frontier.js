@@ -1,3 +1,5 @@
+import {decodedArt} from './decoded-art.js';
+import {getGraphicsMode,mapFrameDpr} from './graphics-setting.js';
 import {revisedImageUrl} from './asset-preload.js';
 import { talkStage, figureFor } from './talk-stage.js';   // FB9-T4: whoever talks over the gate court stands in it
 import { drawFigure, roadPeople, roadLooks, standSign } from './talk-stage-view.js';
@@ -34,7 +36,7 @@ import { Z4T } from './z4d-trojan.js';
 
 import { MOB, CHALLENGE_STAND, BOSS_NAMES, BOSS_NAMES_EN, guardName } from './data.js';
 import { t as tr, getLang } from './i18n.js';
-import { drawStandee, drawHeroWalk, drawActorWalk, mobStandFace } from './art.js';
+import { drawStandee, drawHeroWalk, drawActorWalk, mobStandFace, warmRoadWalks } from './art.js';
 import { walkDirection } from './walk-direction.js';
 import { walkStridePx, walkSlices, walkDrawDistance, WALK_GRACE_MS } from './walk-motion.js';
 import { courtyardLight, lightActor, shadeActor } from './route-blockout/courtyard-light.js';
@@ -164,32 +166,36 @@ const pictures = new Map();
 function loadImg(src) {
   const kept = pictures.get(src);
   if (kept) return kept;
-  const el = new Image();
-  const rec = { el, ok: false, done: null };
-  rec.done = new Promise((resolve, reject) => {
-    el.onload = () => { rec.ok = true; (el.decode?.() ?? Promise.resolve()).catch(() => {}).then(resolve); };
-    el.onerror = () => { rec.ok = false; pictures.delete(src); reject(new Error('image unavailable')); };
+  const rec = { src, el:null, ok:false };
+  rec.done = decodedArt(src).then(image => {
+    rec.el = image;
+    rec.ok = true;
+  }, error => {
+    if (pictures.get(src) === rec) pictures.delete(src);
+    throw error;
   });
   rec.done.catch(() => {});
   pictures.set(src, rec);
-  el.src = src;
   return rec;
 }
 /** What the zone gate needs before it may be shown: its ground and every occluder. `null` when all of it is decoded already, else a loader for the loading page. */
-export function frontierSceneLoad(zone, bg) {
+export function frontierSceneLoad(zone, bg, kinds) {
   const art = FRONTIER_COURTYARD_ART[zone];
   const sources = () => {
-    const atlas = courtyardFor(zone)?.baked?.atlas;
+    const file = courtyardFor(zone)?.baked?.atlas;
+    const atlas = file && revisedImageUrl(file);
     return [art?.background || bg, ...(art?.foreground || []).map(piece => piece.src), ...(atlas ? [atlas] : [])];
   };
   for (const src of pictures.keys()) if (!sources().includes(src)) pictures.delete(src);   // only the gate on show is kept
   const pending = prepareCourtyard(zone);
   if (!pending && sources().every(src => pictures.get(src)?.ok)) return null;
   return async progress => {
+    const walkers = kinds && zone && getGraphicsMode()==='performance'
+      ? warmRoadWalks(kinds.map(k=>MOB.kinds[k]?.img).filter(Boolean)) : null;
     await prepareCourtyard(zone);
     const list = sources();
     let done = 0;
-    await Promise.all(list.map(src => loadImg(src).done.then(() => progress(++done, list.length))));
+    await Promise.all([walkers,...list.map(src => loadImg(src).done.then(() => progress(++done, list.length)))]);
   };
 }
 
@@ -264,7 +270,7 @@ export function makeFrontierWalk(cv, g, opts) {
   const enemySteps = new WeakMap();
   const KEY = {};
   let raf = 0, last = performance.now(), dead = false, nextSpawn = 500;
-  let box = { ox: 0, oy: 0, w: 1, h: 1 };
+  let box = { ox: 0, oy: 0, w: cv.width || 1, h: cv.height || 1 };
   let nearId = null;
   let camera=null,cameraTime=performance.now(),inputWidth=cv.width,inputHeight=cv.height;
   const reducedMotion = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
@@ -278,7 +284,7 @@ export function makeFrontierWalk(cv, g, opts) {
   // Keep the authored image and cache its visible sections at backing resolution.
   const courtyardTerrain=courtyard&&Array.from({length:6},(_,i)=>{
     const x=(i%3)/3,y=Math.floor(i/3)/2,w=1/3,h=1/2;
-    return {image:bgRec.el,x,y,w,h,source:[x,y,w,h]};
+    return {get image(){return bgRec.el;},x,y,w,h,source:[x,y,w,h]};
   });
   const [artWidth, artHeight] = FRONTIER_COURTYARD_SIZE;
   const foreground = (courtyard?.foreground || []).flatMap(piece => {
@@ -307,8 +313,9 @@ export function makeFrontierWalk(cv, g, opts) {
     c.imageSmoothingEnabled=false;
     for(const {image,x,y,w,crop} of [...foreground].sort((a,b)=>a.depth-b.depth)){
       const im=image.el,sx=map.w/artWidth,sy=map.h/artHeight;
-      const from=crop?crop.a*im.naturalWidth:0,span=crop?(crop.b-crop.a)*im.naturalWidth:im.naturalWidth;
-      c.drawImage(im,from,0,span,im.naturalHeight,map.x+x*map.w,map.y+y*map.h,crop?w*map.w:span*sx,im.naturalHeight*sy);
+      const iw=im.naturalWidth || im.width, ih=im.naturalHeight || im.height;
+      const from=crop?crop.a*iw:0,span=crop?(crop.b-crop.a)*iw:iw;
+      c.drawImage(im,from,0,span,ih,map.x+x*map.w,map.y+y*map.h,crop?w*map.w:span*sx,ih*sy);
     }
     c.restore();
   };
@@ -358,6 +365,8 @@ export function makeFrontierWalk(cv, g, opts) {
 
   const onDown = e => {
     const r = cv.getBoundingClientRect();
+    // An input can arrive between opening the dialog and its first frame.
+    if (!camera && bgRec.ok) draw(performance.now());
     const cx = (e.clientX - r.left) / r.width * inputWidth;
     const cy = (e.clientY - r.top) / r.height * inputHeight;
     route = frontierPath(g.zone, [P.x,P.y], [(cx-box.ox)/box.w,(cy-box.oy)/box.h], blockers());
@@ -456,12 +465,12 @@ export function makeFrontierWalk(cv, g, opts) {
   }
 
   function draw(t) {
-    const dpr = Math.min(2, devicePixelRatio || 1);
+    const dpr = mapFrameDpr(cv,t);
     const rect = cv.getBoundingClientRect();
     const bw = Math.max(64, Math.round((rect.width || cv.clientWidth || 640) * dpr));
     const bh = Math.max(64, Math.round((rect.height || cv.clientHeight || 420) * dpr));
     inputWidth=bw;inputHeight=bh;
-    if(courtyard&&cv.parentElement)layers=syncFrontierLayers(cv,dpr,layers,!!lighting);
+    if(courtyard&&cv.parentElement)layers=syncFrontierLayers(cv,dpr,layers,!!lighting || devicePixelRatio>1);
     if(layers){
       if(cv.width!==1)cv.width=1;
       if(cv.height!==1)cv.height=1;
@@ -478,11 +487,11 @@ export function makeFrontierWalk(cv, g, opts) {
       ctx.imageSmoothingEnabled=false;
     }
     const loadingText=tr('road.load'),loadingColor='rgba(240,225,215,.6)';
-    const loaded=bgRec.ok&&bgRec.el.naturalWidth;
+    const loaded=bgRec.ok && (bgRec.el.naturalWidth || bgRec.el.width);
     layers?.caption('loading',loaded?null:loadingText,W/2,H/2,16,1,c=>label(c,loadingText,W/2,H/2,16,loadingColor));
 
     if (loaded) {
-      const im = bgRec.el, sw = im.naturalWidth, sh = im.naturalHeight;
+      const im = bgRec.el, sw = (im.naturalWidth || im.width), sh = (im.naturalHeight || im.height);
       // Fill the viewport without stretching the map. Narrow screens follow Yama;
       // pointer coordinates still map back to the same navigation polygons.
       const s = Math.max(W / sw, H / sh) * (courtyard && cv.parentElement ? COURTYARD_ZOOM[0] : 1), w = sw * s, h = sh * s;
@@ -510,7 +519,7 @@ export function makeFrontierWalk(cv, g, opts) {
         ctx.imageSmoothingEnabled = true;
         ctx.drawImage(im, box.ox, box.oy, box.w, box.h);
       } else {
-        const key = `${bw2}x${bh2}:${bgRec.el.src}:${gpuLossEpoch()}`;
+        const key = `${bw2}x${bh2}:${bgRec.src}:${gpuLossEpoch()}`;
         if (!bgCache || bgCache.key !== key) {
           const c = document.createElement('canvas'); c.width = bw2; c.height = bh2;
           const cc = c.getContext('2d');
@@ -563,14 +572,15 @@ export function makeFrontierWalk(cv, g, opts) {
         const {x,y,w,depth,image,crop}=piece;
         if (litGround || !image.ok) continue;
         const im = image.el;
-        const dw=crop?w*box.w:im.naturalWidth*scaleX,dh=im.naturalHeight*scaleY;
+        const iw=im.naturalWidth || im.width, ih=im.naturalHeight || im.height;
+        const dw=crop?w*box.w:iw*scaleX,dh=ih*scaleY;
         // Keep the legacy paint in its original order behind all actors.
         acts.push({ y:view?depth-1:depth, isForeground:true, still:piece,smoothing:false,
           bounds:layers?[px(x)-2,py(y)-2,px(x)+dw+2,py(y)+dh+2]:null,paint:ctx=>{
           if (crop) {
-            ctx.drawImage(im, crop.a * im.naturalWidth, 0, (crop.b-crop.a)*im.naturalWidth, im.naturalHeight,
-              px(x), py(y), w*box.w, im.naturalHeight*scaleY);
-          } else ctx.drawImage(im, px(x), py(y), im.naturalWidth*scaleX, im.naturalHeight*scaleY);
+            ctx.drawImage(im, crop.a * iw, 0, (crop.b-crop.a)*iw, ih,
+              px(x), py(y), w*box.w, ih*scaleY);
+          } else ctx.drawImage(im, px(x), py(y), iw*scaleX, ih*scaleY);
         } });
       }
     }
@@ -726,10 +736,15 @@ export function makeFrontierWalk(cv, g, opts) {
   function frame(now) {
     if (dead) return;
     if (!alive()) { api.destroy(); return; }
+    // Avoid building the full stack of light and actor layers for an empty
+    // courtyard. Wait only while the initial load is actually covered.
+    if (!opts.still && g.sceneLoading && !bgRec.ok && getGraphicsMode()==='performance') {
+      last=now; raf=requestAnimationFrame(frame); return;
+    }
     if (opts.isPaused?.()) { last=now; if (opts.still && (now - born < 3000 || talkStage('road') && now - heldAt > 100)) { heldAt = now; draw(born); } raf=requestAnimationFrame(frame); return; }   // a held picture repaints the same moment while late art (the keeper) arrives
     // F1 — ไล่เวลาจริงให้ครบ หั่นเป็นก้อนเล็ก (เดิมตัดที่ 50ms: เฟรมช้าแล้วเดินช้าลงอีก)
     const dt = Math.min(250, now - last); last = now;
-    for (const s of walkSlices(dt)) step(s);
+    for (const s of walkSlices(dt)) { step(s); if (dead) return; }
     if (sess.arrived) { sess.arrived = false; nextSpawn = now + ARRIVAL_QUIET; }   // counted from the first moment he can walk, not while the welcome pages are open
     if (now >= nextSpawn) { spawnOne(); nextSpawn = now + SPAWN_EVERY; }
     draw(now);
@@ -744,7 +759,7 @@ export function makeFrontierWalk(cv, g, opts) {
     enemyCount: () => sess.enemies.length,
     getEnemy: id => sess.enemies.find(e => e.id === id),
     removeEnemy: id => { const i = sess.enemies.findIndex(e => e.id === id); if (i >= 0) sess.enemies.splice(i, 1); },
-    start() { born = performance.now(); draw(born); raf = requestAnimationFrame(frame); },
+    start() { born = last = performance.now(); if (opts.still) draw(born); raf = requestAnimationFrame(frame); },
     destroy() {
       dead = true;
       cancelAnimationFrame(raf);

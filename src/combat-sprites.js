@@ -1,3 +1,5 @@
+import {nextFormation} from './battle-frame.js';
+import {drawForge,forgePose,forgeSide,warmForge} from './yama-forge.js';
 // Drawn pose atlases share fixed feet and isotropic scale. Existing sprites remain measurable fallbacks.
 import {revisedImageUrl} from './asset-preload.js';
 import {battleSpriteRect} from './battle-scale.js?v=battle-anchor-20261012-k2-l2';
@@ -5,7 +7,8 @@ import {drawYamaHurt,yamaHurtFrame} from './yama-animation.js?v=20261015-live-v1
 import {CHARGE_ANIMATION} from './battle-dash.js';
 import {foeAtlasFace} from './battle-facing.js';
 import {withNiraFoePoses} from './nira-foe-pose.js';
-import {heldPicture} from './battle-bitmaps.js';
+import {attackTexture, prepareAtlas} from './battle-scan.js';
+import {heldPicture,warmHeldPicture} from './battle-bitmaps.js';
 
 // The original continuous drawings were packed into 346px windows at x=19.
 // At full extension a boot, hand or weapon can be in the next window. Keep the
@@ -27,31 +30,6 @@ const strips = {
   'cyberhell-taan': {frames:[0,1,1,3,4,5], parts:{3:[[2,336,368,29,45,0],[2,296,413,69,75,0],[2,19,260,49,68,14]]}}
 };
 const stripFor = src => src.startsWith('img/attack-strips/') && strips[src.split('/').pop().split('.')[0]];
-function attackTexture(image, layout) {
-  const canvas = document.createElement('canvas');
-  canvas.width = 3*640; canvas.height = 2*512;
-  const ctx = canvas.getContext('2d');
-  for (const frame of new Set(layout.frames || [0,1,2,3,4,5])) {
-    const origin = frame%3*640+128, top = Math.floor(frame/3)*512;
-    const paint = (cell,x,y,w,h,dy=0,polygon,offset=(cell-frame)*346) => {
-      ctx.save();
-      ctx.translate(origin+offset,top+dy);
-      if (polygon) {
-        ctx.beginPath();
-        for (const [px,py] of polygon) ctx.lineTo(px,py);
-        ctx.closePath(); ctx.clip();
-      }
-      ctx.drawImage(image,cell%4*384+x,Math.floor(cell/4)*512+y,w,h,x,y,w,h);
-      ctx.restore();
-    };
-    const [left,right,start=0] = layout.trim?.[frame] || [0,384];
-    if (start) paint(frame,0,0,384,start);
-    paint(frame,left,start,right-left,512-start);
-    for (const part of layout.parts[frame] || []) paint(...part);
-  }
-  return canvas;
-}
-
 export function prepareAttacks(poses) {
   // Only the attack variant changes. Hurt, idle and KO keep their own geometry.
   for (const [name,layout] of Object.entries(strips)) {
@@ -117,15 +95,20 @@ const images=new Map();
 function imageRecord(src){
  let r=images.get(src);if(!r||r.failed&&Date.now()-r.failed>10000){
   const image=new Image();r={image,ready:false};images.set(src,r);
-  r.loaded=new Promise(resolve=>{
+  const layout=stripFor(src),url=revisedImageUrl(src);
+  const load=()=>new Promise(resolve=>{
    image.onload=()=>{
-    const layout=stripFor(src);
-    if(layout) r.image=attackTexture(image,layout);
+    if(layout) r.image=attackTexture(image,layout,document.createElement('canvas'));
     r.ready=true;resolve(true);
    };
    image.onerror=()=>{r.failed=Date.now();resolve(false);};
+   image.src=url;
   });
-  image.src=revisedImageUrl(src);
+  r.loaded=layout ? prepareAtlas(url,layout).then(sheet=>{
+    if(!sheet)return load();
+    r.image=sheet;r.ready=true;
+    return true;
+  }) : load();
  }
  return r;
 }
@@ -151,10 +134,11 @@ export function poseRecord(catalog,key,mode){
 }
 function recordFor(key,mode){return poseRecord(loadPoseCatalog(),key,mode);}
 export async function warmAnimatedSprite(key,mode){
+ if(key.startsWith('yama:')&&['hurt','charge','ko'].includes(mode))warmForge(key.slice(5),mode);
  const rec=poseRecord(await whenPoseCatalogReady(),key,mode);
  if(!rec?.modes?.[mode])return false;
  const r=imageRecord(rec.src),ok=await r.loaded;
- if(ok)heldPicture(r.image);   // FB6 BA2: decoded before the blow, not at it
+ if(ok)await warmHeldPicture(r.image);   // FB6 BA2: decoded before the blow, not at it
  return ok;
 }
 /** FB8 FT1 (owner, 23 Dec: "the blow is not shown"): a blow is played cell by cell. The clock says where it should be, but a late frame moves on by ONE cell
@@ -205,9 +189,21 @@ export async function mountCombatSprites(stage,entries,afterDraw){
   const bounds=await battleSpriteRect(image).catch(()=>null);if(!bounds||!stage.isConnected)return null;
   const rr=e.root.getBoundingClientRect(),canvas=document.createElement('canvas');canvas.className='combat-pose-atlas';
   Object.assign(canvas.style,{position:'absolute',pointerEvents:'none',zIndex:'3',maxWidth:'none',maxHeight:'none',transform:'none'});
-  e.root.appendChild(canvas);
+
   return {...e,image,canvas,opacity:image.style.opacity,foot:{x:(bounds.l+bounds.r)/2-rr.left,y:bounds.b-rr.top,h:bounds.b-bounds.t}};
  }))).filter(Boolean);
+ if(!stage.isConnected)return;
+ for(const a of actors)if(!a.standingOnly)a.root.appendChild(a.canvas);
+ // Change a single atlas on a fitted formation. A character without idle
+ // frames (Musashi) keeps the standing picture until his first drawn move.
+ stage._playPose=(image,pose)=>{
+  const actor=actors.find(a=>a.image===image);
+  const rec=recordFor(pose.key,pose.mode);
+  if(!actor || !rec?.modes?.[pose.mode] || !imageFor(rec.src))return false;
+  if(actor.standingOnly)actor.root.appendChild(actor.canvas);
+  Object.assign(actor,pose,{standingOnly:false,settled:false,lastFrame:-1});
+  return true;
+ };
  stage._combatResize=async()=>{
   await Promise.all(actors.map(async a=>{
    const bounds=await battleSpriteRect(a.image).catch(()=>null);if(!bounds||!stage.isConnected)return;
@@ -218,6 +214,7 @@ export async function mountCombatSprites(stage,entries,afterDraw){
   if(!stage.isConnected)return;
   const now=Date.now();
   for(const a of actors){
+   if(a.standingOnly)continue;
    const rec=recordFor(a.key,a.mode),anim=rec?.modes?.[a.mode];if(!rec||!anim)continue;
    if(a.mode==='hurt'&&now<(a.startedAt||0))continue;   // O2: a hurt pose held back until a cutscene card clears — the stand-up stays meanwhile
    const elapsed=a.elapsed ? a.elapsed() : a.mode==='ko'&&reducedMotion()?1e9:now-(a.startedAt||0);   // reduced motion: the fall is not played, the lying pose is shown at once
@@ -237,16 +234,20 @@ export async function mountCombatSprites(stage,entries,afterDraw){
    const isYamaHurt=a.mode==='hurt'&&a.key.startsWith('yama:');
    const atlasFrame=a.memo&&!anim.loop?steppedFrame(a.memo,elapsed,anim,now):poseFrame(elapsed,anim.frames,anim.durations,!!anim.loop);
    // A held pose keeps its pixels and placement until the pose or geometry changes.
-   if(!isYamaHurt && a.lastFrame===atlasFrame && a.lastFoot===a.foot)continue;
+   const forged=a.key.startsWith('yama:') && ['hurt','charge','ko'].includes(a.mode)
+     && forgePose(a.key.slice(5),a.mode,forgeSide(a.face),elapsed,a.weapon);
+   const stamp=forged?'forge-'+forged.frame:atlasFrame;
+   if((!isYamaHurt || forged) && a.lastFrame===stamp && a.lastFoot===a.foot)continue;
    const width=rec.frameWidth;
    const s=a.foot.h/(a.frameHeights?.[atlasFrame]||rec.frameHeights?.[atlasFrame]||a.bodyHeights?.[a.mode]||rec.bodyHeight),w=width*s,h=rec.frameHeight*s;
    const c=a.canvas.getContext('2d');
    if(a.canvas.width!==width||a.canvas.height!==rec.frameHeight){a.canvas.width=width;a.canvas.height=rec.frameHeight;}
    c.clearRect(0,0,width,rec.frameHeight);
-   const yamaHurt=isYamaHurt
+   const yamaHurt=!forged&&isYamaHurt
      &&drawYamaHurt(c,a.key.slice(5),rec.anchor[0],rec.anchor[1],rec.bodyHeight,elapsed,a.face,a.weapon);
-   const frame=yamaHurt?yamaHurtFrame(elapsed):atlasFrame;
-   if(!yamaHurt){
+   const frame=yamaHurt?yamaHurtFrame(elapsed):stamp;
+   if(forged)drawForge(c,forged,rec.anchor[0],rec.anchor[1],rec.bodyHeight);
+   else if(!yamaHurt){
     const loadedSheet=imageFor(rec.src);if(!loadedSheet)continue;
     const im=heldPicture(loadedSheet);
     // Re-evaluate after settling to idle and for sheets with mixed directions.
@@ -257,11 +258,11 @@ export async function mountCombatSprites(stage,entries,afterDraw){
    }
    Object.assign(a.canvas.style,{left:`${a.foot.x-rec.anchor[0]*s}px`,top:`${a.foot.y-rec.anchor[1]*s}px`,width:`${w}px`,height:`${h}px`});
    a.lastFrame=frame;a.lastFoot=a.foot;
-   a.image.style.opacity='0';for(const old of a.root.querySelectorAll('canvas:not(.combat-pose-atlas)'))old.style.opacity='0';a.root.dataset.poseMode=a.mode;a.root.dataset.poseFrame=String(frame);a.root.dataset.poseKey=a.key;
+   a.image.style.opacity='0';for(const old of a.root.querySelectorAll(':scope > canvas:not(.combat-pose-atlas)'))old.style.opacity='0';a.root.dataset.poseMode=a.mode;a.root.dataset.poseFrame=String(frame);a.root.dataset.poseKey=a.key;
   }
   afterDraw?.();
   stage._battleLight?.syncPose?.();
-  requestAnimationFrame(tick);
+  nextFormation(tick);
  };
  tick();
 }

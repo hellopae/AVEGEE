@@ -51,7 +51,8 @@ test('PF4 Mac web defaults to Performance, keeps HTTP terrain and a live High op
 test('PF4 cache versions include legacy aliases', () => {
   const map = JSON.parse(read('index.html').match(/<script type="importmap">([\s\S]*?)<\/script>/)[1]).imports;
   for (const path of ['graphics-setting', 'town-fluid-fx', 'fluid-shader']) {
-    assert.match(map['./src/'+path+'.js'], /-pf4(?:-pf5)?$/);
+    const suffix = path==='town-fluid-fx' ? '' : path==='graphics-setting' ? '-fps44-fps49' : '-fps44';
+    assert.match(map['./src/'+path+'.js'], new RegExp('-pf4(?:-pf5)?'+suffix+'$'));
   }
   for (const [key, url] of Object.entries(map)) {
     if (/^\.\/src\/(game|ui)\.js(?:\?|$)/.test(key)) assert.match(url, /-pf4-/);

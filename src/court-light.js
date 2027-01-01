@@ -3,6 +3,7 @@
 // the one who is speaking stands a little brighter, and one short gold flash on the spirit once a fact is really open.
 // NO HINTS: the only things read here are where the figures stand, who is speaking, and the rows ALREADY written in the hearing record
 // (soul.said[].kind). Never the case, the statements, the deeds or the verdict.
+import { getGraphicsMode } from './graphics-setting.js';
 import { lightKit } from './battle-light.js';
 import { scenes } from './battle-light-scenes.js';
 
@@ -107,9 +108,12 @@ export function mountCourtLight(hud, soul, { rectOf, spriteRect, warm, talk = ()
     ground.remove(); fire?.remove(); steady?.remove(); flash.remove();
     delete world.courtLight;
   }
+  let lastLight = -Infinity;
   function tick(now) {
     if ((dialog && !dialog.open) || !world.isConnected) return stop();
     frame = requestAnimationFrame(tick);
+    if (globalThis.document?.hidden || (!state.hit && getGraphicsMode()==='performance' && now-lastLight<32)) return;
+    lastLight=now;
     const width = world.clientWidth, height = world.clientHeight;
     if (!width || !height) return;
     scan();

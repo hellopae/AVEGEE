@@ -5,7 +5,7 @@
 /** FB12C-Y4 (owner 25 Dec): what Guan Yu says when Yama stops to talk in the gate court - his own sentence from `z2-guanyu-win`, nothing new. */
 export const KEEPER_TALK = Object.freeze({
   th:'ข้าจะเฝ้าประตูบูรพาตามหน้าที่ต่อไป ท่านจะเรียกข้าเมื่อใด ข้าจะมา สู้เพื่อท่านเสมอ',
-  en:'I will go on keeping the eastern gate, as is my duty. Whenever you call me I will come, and I will always fight for you.',
+  en:'My duty is to guard the Eastern Gate. Whenever you call, I will come and fight by your side.',
 });
 export const GATE = Object.freeze({ eventKey:'z2Gate', arriveNotice:'z2-guanyu-gate', guardNotice:'z2-guanyu-guard', giftNotice:'z2-yomathat-gift-received', flameNotice:'z2-yomathat-flame', giftStory:'boss-guide-th-farewell' });
 export const GATE_GRANT = 800;
@@ -55,7 +55,7 @@ export const GATE_STORIES = Object.freeze({
       + 'กวนอู: "ท่านยมทัต ข้าให้เกียรติท่าน แต่ข้าต้องทำตามหน้าที่ของข้า"'),
       en:{ title:'My Name Is Guan Yu', line:
         'Narration: The tall red wooden gate of the East rises out of a thin mist. Before it stands a towering man with a deep red face, a black beard down to his chest, armour and a dark green robe worked with dragons. One hand holds a long curved glaive upright on the ground. He does not move, even as the wind tugs at his robe.\n'
-        + 'Guan Yu: "You who come from the land of Suvarnabhumi. My name is Guan Yu. I keep this eastern gate. Whoever would pass must pass me first."\n'
+        + 'Guan Yu: "Travellers from Suvarnabhumi, I am Guan Yu, keeper of the Eastern Gate. To pass through it, you must first get past me."\n'
         + 'Yomathat: "Lord Guan Yu, may I take my little brother through?"\n'
         + 'Guan Yu: "Lord Yomathat, I honour you, but I must do my duty."' } },
     { ...page(ART.gate, 'จงแสดงให้ข้าเห็น',
@@ -73,13 +73,13 @@ export const GATE_STORIES = Object.freeze({
       + 'กวนอู: "โอเค.. ข้าเห็นแล้ว ท่านไม่มีเจตนาร้ายด้วยซ้ำแม้ตอนข้าฟันแรงที่สุด ข้าแพ้แล้ว ข้ายอมรับท่าน"'),
       en:{ title:'I Have Seen', line:
         'Narration: Guan Yu halts the glaive in mid-air, lowers the tip slowly and plants the shaft in the ground. He clasps his hands before his chest and bows his head to Yama once.\n'
-        + 'Guan Yu: "Okay ... I have seen it. Even when I struck my hardest you meant no harm at all. I am beaten. I accept you."' } },
+        + 'Guan Yu: "I’ve seen enough. Even when I struck with all my might, you meant me no harm. I yield. You have my respect."' } },
     { ...page(ART.yields, 'ข้าจะเฝ้าให้ท่าน',
       'กวนอู: "ท่านผ่านเข้าไปได้ ข้าจะเฝ้าประตูบูรพาตามหน้าที่ต่อไป ท่านจะเรียกข้าเมื่อใด ข้าจะมา สู้เพื่อท่านเสมอ"\n'
       + 'ยมบาทน้อย: "ขอบคุณมากครับ"\n'
       + 'บรรยาย: กวนอูถอยไปยืนข้างประตู ใช้ง้าวผลักบานประตูไม้แดงให้เปิดออกเพียงพอให้คนเดินผ่านได้ ลมจากบูรพาพัดเข้ามา กลิ่นไม้ไผ่และดินชื้น'),
       en:{ title:'I Will Keep It for You', line:
-        'Guan Yu: "You may pass. I will go on keeping the eastern gate, as is my duty. Whenever you call me I will come, and I will always fight for you."\n'
+        'Guan Yu: "You may pass. My duty is to guard the Eastern Gate. Whenever you call, I will come and fight by your side."\n'
         + 'Yama: "Thank you so much."\n'
         + 'Narration: Guan Yu steps back beside the gate and pushes the red door with his glaive, just wide enough to walk through. The wind of the East drifts in, smelling of bamboo and damp earth.' } },
   ] },
@@ -105,7 +105,7 @@ const giftStory = Object.freeze({ borderGate:true, title:'ของฝากจ�
     + 'นิรา: "ดิฉันจะดูแลท่านยมบาทน้อยให้ค่ะ ท่านยมทัต"\n'
     + 'ยมทัต: "ฝากด้วย แม่นิรา"'),
     en:{ title:'This Is Not My District', line:
-      'Yomathat: "I cannot go on. You remember how the branches work? An inspector has the district he looks after. The East is another district. If I walk in, the people there will see an intruder."\n'
+      'Yomathat: "This is as far as I can go. Remember how the branches work? Each inspector has a district. The East lies outside mine. If I cross that gate, they’ll see me as an intruder."\n'
       + 'Yomathat: "I must go back to report to Father and inspect the branch. And that matter of Tanthasura in the cave, I have not forgotten it. I will find my own way, as I told you."\n'
       + 'Nira: "I will look after young Yama, Lord Yomathat."\n'
       + 'Yomathat: "I leave him with you, Miss Nira."' } },

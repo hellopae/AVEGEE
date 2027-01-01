@@ -14,7 +14,7 @@ export default {
   name: 'แบกหิน',
   icon: '⛏️',
   tip: 'แตะรัว ๆ ที่ปุ่มเพื่อแบกหินไปให้ถึงธง — หยุดแตะแล้วแรงจะค่อย ๆ ลด',
-  run(host, { zone="th", trainee, level, alive, onWin, onLose, held = () => false }) {
+  run(host, { zone="th", outfit, trainee, level, alive, onWin, onLose, held = () => false }) {
     const total = lerpByLevel(level, 19000, 18000);
     const perTap = lerpByLevel(level, 5.6, 4.2);      // เดิมเหลือ 3.2 ต่ำไป
     const decay = lerpByLevel(level, 0.010, 0.014);   // เดิมสูงสุด 0.020 แรงไป
@@ -25,7 +25,7 @@ export default {
     const wrap = el('div', 'mg-lan');
     const lifter = el('canvas', 'mg-lan-lifter');
     wrap.style.backgroundImage='url("img/minigames/yard-'+zone+'.webp")';
-    const actor=makeActor(zone,trainee),g=lifter.getContext('2d');
+    const actor=makeActor(zone,trainee,outfit),g=lifter.getContext('2d');
     lifter.width=448;lifter.height=512;
     lifter.style.background='none';
     lifter.setAttribute('aria-hidden', 'true');

@@ -7,7 +7,18 @@ export function combatUnits(game) {
     ...b.foes.filter(f=>f.hp>0).map(f=>({id:f.id,side:'foe',name:f.who,k:f.sp,
       speed:Number.isFinite(f.speed)?f.speed:9}))];
 }
-const bySpeed=(a,b)=>b.speed-a.speed||a.side.localeCompare(b.side)||String(a.id).localeCompare(String(b.id));
+// Avoid initializing the locale collator on the first turn for the two
+// fixed sides and numerical IDs. Retain the original lexicographic order.
+const bySpeed=(a,b)=>{
+  const delta=b.speed-a.speed;
+  if(delta)return delta;
+  if(a.side!==b.side)return a.side==='ally' ? -1 : 1;
+  const x=String(a.id),y=String(b.id);
+  if(x===y)return 0;
+  const start=x.lastIndexOf('-')+1;
+  if(x.slice(0,start)===y.slice(0,start)&&/^\d+$/.test(x.slice(start))&&/^\d+$/.test(y.slice(start)))return x<y?-1:1;
+  return x.localeCompare(y);
+};
 const legacyOrder=units=>units.slice().sort(bySpeed).map(({id,side})=>({id,side}));
 
 // F3 (owner 15 Nov): "the enemy is alone, the team is many - by the time the round comes round the enemy is far too weak".

@@ -446,7 +446,7 @@ export default new Map([
   ],
   [
     "เลือก พลัง → กระจกวิเศษ เพื่อเปิดเผยคำตัดสิน{case}",
-    "{case} — Choose Powers → Magic Mirror to reveal the verdict."
+    "{case} — Choose Power → Magic Mirror to reveal the verdict."
   ],
   [
     "{name} แพ้แล้วและถูกจับมัด",
@@ -798,7 +798,7 @@ export default new Map([
   ],
   [
     "นาฬิกาย้อนเวลา — ไอเท็มประจำตัว",
-    "Rewind Clock · Permanent item"
+    "Magic Clock · Permanent item"
   ],
   [
     "รับหลังช่วยผู้ถูกคุมขังในโซน 4 เลือกจากเมนูไอเท็มในสนามรบ ไม่ใช้พลังเวทและไม่หายจากกระเป๋า ใช้ได้ ",
@@ -3366,7 +3366,7 @@ export default new Map([
   ],
   [
     "เหลียงกัง แม่ทัพตรวนบูรพา เดินมาจากประตูชายแดนด้านล่าง",
-    "Liang Gang, Eastern General of the Chain, approaches from the southern border gate."
+    "Lian Gang, Eastern General of the Chain, approaches from the southern border gate."
   ],
   [
     "ไปที่ท่าเรือ",
@@ -5514,7 +5514,7 @@ export default new Map([
   ],
   [
     "อย่ายืนบังแสงข้า ไม้คานต้องตรง ไม่งั้นพังก่อนใครได้ใช้",
-    "Out of my light. Get this beam crooked and the place will fall down before anyone uses it."
+    "You’re blocking my light. If this beam’s crooked, the roof’ll come down before we open."
   ],
   [
     "ค้อนด้ามนี้เก่ากว่าท่านอีก แต่ตอกตรงกว่าของใหม่เยอะ",
@@ -5526,7 +5526,7 @@ export default new Map([
   ],
   [
     "ส่งดวงนี้เสร็จ ข้าก็กลับไปคุมกระทะทัน ถ้าไม่มีใครแซงคิว",
-    "I’ll be back at the cauldron in time once I deliver this soul. Unless somebody cuts in line."
+    "I’ll be back at the cauldron in time once I drop this soul off. Unless someone cuts in line."
   ],
   [
     "ท้องข้าร้องดังกว่ากระทะเดือดแล้ว",
@@ -5562,7 +5562,7 @@ export default new Map([
   ],
   [
     "{soul} อยู่ในมือผมแล้ว ตามหมายเป๊ะ {progress}% ครับ",
-    "I’ve got {soul}. Exactly as ordered, {progress}% done."
+    "I’ve got {soul}. We’re {progress}% through the sentence. Right on schedule!"
   ],
   [
     "ที่{station}ผมคุมอยู่ ท่านไม่ต้องเข้ามาดูก็ได้ครับ",
@@ -5574,7 +5574,7 @@ export default new Map([
   ],
   [
     "ค้อนก็ตอกได้ไม่ต่างจากฟืนครับ แค่ไม่มีเปลวไฟ",
-    "I can swing a hammer as well as I can stack firewood. Pity about the lack of flames."
+    "I can swing a hammer as well as I can stack firewood. I just miss the flames."
   ],
   [
     "งานสร้างช้าจังครับ… ผมจุดไฟไล่ให้ไวขึ้นไหม ล้อเล่นครับ",
@@ -5622,7 +5622,7 @@ export default new Map([
   ],
   [
     "ผมนั่งเฝ้า{soul}เงียบ ๆ ครับ ตอนนี้ {progress}% แล้ว",
-    "I’m sitting quietly beside {soul}. We’re at {progress}% now."
+    "I’m keeping {soul} company. We’re {progress}% of the way through."
   ],
   [
     "ที่{station}เสียงมันบอกอะไรหลายอย่าง ถ้าตั้งใจฟัง",
@@ -5630,7 +5630,7 @@ export default new Map([
   ],
   [
     "ผมไม่เร่งนะครับ ทัณฑ์ระดับ{sentence}ต้องให้เวลามัน",
-    "I won’t rush it. A sentence of {sentence} takes time."
+    "The warrant says “{sentence}.” I’ll give it the time it takes."
   ],
   [
     "ผมช่วยถือไม้วัดครับ อะไรที่สร้างต้องวัดก่อนตอก",
@@ -5654,7 +5654,7 @@ export default new Map([
   ],
   [
     "หิวแล้วสมาธิหายไปครึ่ง ท่านไม่ต้องรีบนะครับ แต่ผมรีบ",
-    "Hunger cuts my concentration in half. Take your time… though I’m in a hurry."
+    "I can barely think on an empty stomach. Take your time, though. I’m the one in a hurry."
   ],
   [
     "ตาผมเริ่มอ่านตัวหนังสือซ้อนกันแล้วครับ ขอพักหน่อย",
@@ -5682,7 +5682,7 @@ export default new Map([
   ],
   [
     "{soul} กำลังรับอยู่ ผมนั่งอยู่ใกล้ ๆ ครับ {progress}% แล้ว",
-    "I’m staying close while {soul} serves the sentence. {progress}% done."
+    "I’ll stay with {soul} until it’s over. We’re {progress}% of the way there."
   ],
   [
     "ที่{station}ผมไม่ได้ตัดสินอะไร แค่ดูให้ราบรื่นครับ",
@@ -5690,7 +5690,7 @@ export default new Map([
   ],
   [
     "ระดับ{sentence}ไม่ใช่เรื่องเล็ก ผมอยากให้ผ่านไปอย่างสงบ",
-    "A sentence of {sentence} is no small matter. I hope it passes peacefully."
+    "“{sentence}.” That’s a lot to bear. I hope it passes peacefully."
   ],
   [
     "ผมช่วยยกไม้ครับ ไม่เก่ง แต่ไม่บ่น",
@@ -5750,7 +5750,7 @@ export default new Map([
   ],
   [
     "ระดับ{sentence} ผมแค่ถือเสบียงมาเติม ที่เหลือท่านจัดการ",
-    "Intensity: {sentence}. I just brought supplies. The rest is yours."
+    "“{sentence},” is it? I’m just here to drop off supplies. I’ll leave the rest to you."
   ],
   [
     "ยกไม้ทั้งวัน ผมขอเรียกตัวเองว่าเสาเดินได้",
@@ -5790,35 +5790,35 @@ export default new Map([
   ],
   [
     "คิวว่างแล้วค่ะท่าน ดิฉันจัดแฟ้มรอไว้ล่วงหน้าแล้ว",
-    "The queue is empty. I’ve prepared the files in advance."
+    "The queue’s empty, sir. I’ve got the next batch of files ready."
   ],
   [
     "ตอนนี้ไม่มีใครรอ ท่านพักสายตาได้ค่ะ ดิฉันเฝ้าให้",
-    "Nobody’s waiting. Rest your eyes. I’ll keep watch."
+    "No one’s waiting, sir. Rest your eyes. I’ll keep watch."
   ],
   [
     "คิวตอนนี้ {queueLen} ดวงแล้วค่ะ อย่าลืมหายใจด้วยนะคะ",
-    "There are {queueLen} souls waiting now. Remember to breathe."
+    "There are {queueLen} souls waiting. Take a breath before the next case."
   ],
   [
     "ดิฉันไม่ได้เร่งนะคะ แค่คิวมัน {queueLen} ดวงแล้วค่ะ",
-    "I don’t mean to rush you. It’s just that we have {queueLen} souls waiting."
+    "I’d rather not rush you, sir, but there are {queueLen} souls in line."
   ],
   [
     "บัญชีกรรมของท่านเริ่มสูงแล้วค่ะ ดิฉันแค่บันทึก ไม่ได้ตำหนิ",
-    "Your karma is rising. I’m only recording it, not passing judgment."
+    "Your karma’s rising, sir. I’m keeping a record, that’s all. I’m not here to judge you."
   ],
   [
     "บัญชีท่านเริ่มหนักค่ะ ขอให้ใจเย็นลงอีกนิดนะคะ",
-    "Your ledger is getting heavy. Take a moment to cool down."
+    "Your ledger’s getting heavy. Let’s take a moment to cool down."
   ],
   [
     "{title}คะ ระเบียบโซนนี้เริ่มรวนแล้ว ดิฉันไม่ชอบเลยค่ะ",
-    "{title}, order is slipping in this zone. I don’t like it one bit."
+    "{title}, Order is slipping. I’m worried about this branch."
   ],
   [
     "แฟ้มกองแบบนี้ ดิฉันออกหมายไม่ทันนะคะ ขออภัยล่วงหน้า",
-    "With files piling up like this, I’ll fall behind on warrants. My apologies in advance."
+    "At this rate I’ll fall behind on the warrants. I’m sorry, sir."
   ],
   [
     "ประตูนี้ข้าเฝ้ามานานแล้ว ยังไม่เคยเบื่อสักวัน",
@@ -5974,23 +5974,23 @@ export default new Map([
   ],
   [
     "{i}กลับมาอีกแล้ว{p} คราวก่อนโดนระดับ{back} ใช่ไหม{na}",
-    "I’m back again. Last time I got {back}, didn’t I?"
+    "I’m back again. My last sentence was “{back},” wasn’t it?"
   ],
   [
     "ผมกลับมาอีกแล้วครับ คราวก่อนโดนระดับ{back} ใช่ไหมนะครับ",
-    "I’m back again. Last time I got {back}, didn’t I?"
+    "I’m back again. My last sentence was “{back},” wasn’t it?"
   ],
   [
     "ดิฉันกลับมาอีกแล้วค่ะ คราวก่อนโดนระดับ{back} ใช่ไหมนะคะ",
-    "I’m back again. Last time I got {back}, didn’t I?"
+    "I’m back again. My last sentence was “{back},” wasn’t it?"
   ],
   [
     "หนูกลับมาอีกแล้วค่ะ คราวก่อนโดนระดับ{back} ใช่ไหมนะคะ",
-    "I’m back again. Last time I got {back}, didn’t I?"
+    "I’m back again. My last sentence was “{back},” wasn’t it?"
   ],
   [
     "อาตมากลับมาอีกแล้ว คราวก่อนโดนระดับ{back} ใช่ไหมนะ",
-    "I’m back again. Last time I got {back}, didn’t I?"
+    "I’m back again. My last sentence was “{back},” wasn’t it?"
   ],
   [
     "เจอกันอีกแล้ว{p} ทางมาแท่นนี้{i}จำได้ขึ้นใจเลย",
@@ -6446,19 +6446,19 @@ export default new Map([
   ],
   [
     "เศษดาบนี่คมจริง{p} ถือทีไรมือแทบขาดทุกที",
-    "These sword shards are sharp! Nearly lose a hand every time I carry them."
+    "These sword fragments are sharp! I nearly lose a hand every time I carry them."
   ],
   [
     "เศษดาบนี่คมจริงครับ ถือทีไรมือแทบขาดทุกที",
-    "These sword shards are sharp! Nearly lose a hand every time I carry them."
+    "These sword fragments are sharp! I nearly lose a hand every time I carry them."
   ],
   [
     "เศษดาบนี่คมจริงค่ะ ถือทีไรมือแทบขาดทุกที",
-    "These sword shards are sharp! Nearly lose a hand every time I carry them."
+    "These sword fragments are sharp! I nearly lose a hand every time I carry them."
   ],
   [
     "เศษดาบนี่คมจริง ถือทีไรมือแทบขาดทุกที",
-    "These sword shards are sharp! Nearly lose a hand every time I carry them."
+    "These sword fragments are sharp! I nearly lose a hand every time I carry them."
   ],
   [
     "พ่อค้าควันทองให้ราคาดี{p} ถ้าไม่ต่อรองมากนัก",
@@ -6846,19 +6846,19 @@ export default new Map([
   ],
   [
     "ไป{station}สินะ{p} ระดับ{sentence}ก็ต้องรับให้ได้",
-    "So it’s {station}. I’ll have to face a sentence of {sentence}."
+    "So I’m going to {station}. The warrant says “{sentence}.”"
   ],
   [
     "ไป{station}สินะครับ ระดับ{sentence}ก็ต้องรับให้ได้",
-    "So it’s {station}. I’ll have to face a sentence of {sentence}."
+    "So I’m going to {station}. The warrant says “{sentence}.”"
   ],
   [
     "ไป{station}สินะค่ะ ระดับ{sentence}ก็ต้องรับให้ได้",
-    "So it’s {station}. I’ll have to face a sentence of {sentence}."
+    "So I’m going to {station}. The warrant says “{sentence}.”"
   ],
   [
     "ไป{station}สินะ ระดับ{sentence}ก็ต้องรับให้ได้",
-    "So it’s {station}. I’ll have to face a sentence of {sentence}."
+    "So I’m going to {station}. The warrant says “{sentence}.”"
   ],
   [
     "{i}เดินเองได้{p} ไม่ต้องจูง แค่ขอเวลาสูดหายใจ",
@@ -7834,7 +7834,7 @@ export default new Map([
   ],
   [
     "คุโรฮะเป็นเทวดาแห่งลมที่ลงมาช่วยดับไฟคุกบูรพา เมื่อไฟสงบแล้วเขาขอทดสอบว่าท่านใช้พลังเป็นหรือไม่ พัดของเขาไล่ไฟและคนใจร้อนให้เย็นลงได้เท่ากัน ผู้ที่ผ่านการทดสอบจะได้พัดสายลมไปใช้เอง",
-    "Kuroha, a wind deva, came down to help put out the eastern prison fire. Once the flames died down, he asked to test your command of your powers. His fan cools a hot temper as easily as it quells a fire. Pass his test and the Wind Fan is yours to wield."
+    "Kuroha, a wind deva, came down to help put out the eastern prison fire. Once the flames died down, he asked to test your command of your powers. His fan cools a hot temper as easily as it quells a fire. Pass his test and the Fan of the Breeze is yours to wield."
   ],
   [
     "เอียร์ลิน",
@@ -7961,6 +7961,122 @@ export default new Map([
     "He’s the younger brother of Dam of Suvarnabhumi."
   ],
   [
+    "ซิสอ็อป: \"ผมเป็นลูกชายของทัณฑ์ ผู้คุมทัณฑ์ที่สุวรรณภูมิครับ เราไม่ได้คุยกันมาสิบปีแล้ว พ่อตีตรวนด้วยมือ ส่วนผมแบนบัญชีด้วยนิ้ว วิธีต่างกัน แต่ทำแล้วย้อนไม่ได้เหมือนกัน\"",
+    "Sysop: \"My father is Taan, the warden in Suvarnabhumi. We haven’t spoken in ten years. He forges shackles by hand. I ban accounts with a tap. We do things differently, but neither of us can undo what we’ve done.\""
+  ],
+  [
+    "ซิสอ็อป: \"ผมตามดูผลของทุกคำสั่งที่เคยกดมาแล้ว จดไว้ทั้งเล่ม ฝากสมุดเล่มนี้ให้พ่อได้ไหมครับ พ่ออ่านหนังสือไม่คล่อง ท่านช่วยอ่านให้พ่อฟังก็ได้\"",
+    "Sysop: \"I followed up on every order I ever issued. It filled a whole notebook. Would you take it to Father? He struggles with the words. Perhaps you could read it to him.\""
+  ],
+  [
+    "ทัณฑ์: \"ไอ้เด็กซิสอ็อปลูกข้าเขียนอะไรยาวนัก ข้าไม่ถนัดตีกับตัวหนังสือ ... ก็ได้ ท่านอ่านให้ข้าฟังเถอะ ข้านั่งฟังไม่ได้ ยืนฟังได้\"",
+    "Taan: \"What’s that boy of mine got to say that takes so many pages? I’m no good at wrestling with words… All right, read it to me. I can’t sit through it. I’ll stand.\""
+  ],
+  [
+    "**[อ่านทั้งเล่ม]** → ทัณฑ์ฟังจนจบเล่มแล้วพูดว่า \"เขาตามไปดูทุกคนจนจบ ข้าตีตรวนมาสามสิบปี ไม่เคยตามไปดูสักคนว่าออกไปแล้วเป็นอย่างไร\"",
+    "**[Read the whole book]** → When you finish the book, Taan says, \"He saw it through with every last one of them. Thirty years I’ve been forging shackles, and I’ve never once gone to see how anyone fared after they got out.\""
+  ],
+  [
+    "ทัณฑ์: \"เอาด้ามค้อนเล่มเล็กนี่ไปให้เขา ข้าตีให้เองตอนเขายังเล็ก แล้วบอกเขาว่า ใส่แรงเกินแล้วมันไม่จำ มันแค่เกลียด แต่ถ้าตามดูจนจบ มันอาจจำก็ได้\"",
+    "Taan: \"Take him this little hammer handle. I made it for him when he was small. Tell him a heavy hand only teaches people to hate you. Stay to see how they turn out, though, and maybe the lesson will stick.\""
+  ],
+  [
+    "ซิสอ็อป: \"ด้ามค้อนนี้มีรอยมือพ่อ ผมไม่ได้เห็นมือพ่อมานานแล้วครับ ขอบคุณที่ช่วยส่งสมุดและเอาของพ่อกลับมาให้ผม\"",
+    "Sysop: \"I can see the marks of Father’s hand on the handle. It’s been so long since I saw those hands. Thank you for taking him my notebook and bringing this back.\""
+  ],
+  [
+    "**[อ่านเฉพาะหน้าสุดท้าย]** → ทัณฑ์ฟังหน้าสุดท้ายแล้วพูดว่า \"'พ่อไม่ต้องอ่านทั้งเล่มก็ได้' ... เด็กนี่รู้จักข้าดี\"",
+    "**[Read only the last page]** → After hearing the last page, Taan says, \"‘Dad, you don’t have to read the whole thing.’ …That boy knows me well.\""
+  ],
+  [
+    "เทอร์โบ: \"ผมมีแฝดพี่ชื่อเพลิงอยู่ที่สุวรรณภูมิครับ เขาออกมาก่อนผมสามนาที ผมเลยต้องเร็วกว่าเขาเสมอ แต่พอเป็นเรื่องไปขอโทษคนที่เราทำเสียหาย เราช้าเท่ากันทั้งคู่\"",
+    "Turbo: \"My twin brother Plerng lives in Suvarnabhumi. He was born three minutes before me, so I always have to beat him. But when it comes to apologizing to the people we hurt, we’re both just as slow.\""
+  ],
+  [
+    "เทอร์โบ: \"ฝากแผ่นนี้ให้เขาด้วยครับ ผมเขียนได้แค่นี้ 'ผมเขียนขอโทษไม่ไหว'\"",
+    "Turbo: \"Would you give him this sheet? All I managed to write was ‘I can’t bring myself to write an apology.’\""
+  ],
+  [
+    "เพลิง: \"ผมเขียนคำขอโทษเจ้าของห้องแถวไม่จบมาสิบแปดฉบับแล้วครับ แต่แฝดผมเขียนได้บรรทัดเดียว เก่งกว่าผมอีก ท่านช่วยดูหน่อยครับ ฉบับไหนควรส่งจริง\"",
+    "Plerng: \"I’ve started eighteen letters of apology to the owner of the row house. I haven’t finished one. My twin got it all into one line. He’s got me beat. Will you take a look? Which one should I actually send?\""
+  ],
+  [
+    "**[ฉบับสั้นที่สุด บรรทัดเดียว]** → เพลิงเลือกส่งฉบับบรรทัดเดียวตามที่ท่านแนะนำ แล้วพูดว่า \"บรรทัดเดียวก็พอเหรอครับ ... เทอร์โบแฝดผมคงเขียนแบบนั้นเหมือนกัน\"",
+    "**[The shortest letter, just one line]** → Plerng takes your advice and sends the one-line letter. \"One line is enough? …I bet my twin Turbo would’ve written it that way too.\""
+  ],
+  [
+    "เทอร์โบ: \"เพลิงต้องล้อเล่นต่อท้ายเหมือนผมแน่เลยใช่ไหมครับ ... แต่ครั้งนี้ผมไม่ได้ล้อเล่นนะ ขอบคุณที่ช่วยส่งต่อครับ\"",
+    "Turbo: \"Plerng probably slipped a joke in at the end, just like I would. Right? …Only this time, I meant every word. Thanks for passing it on.\""
+  ],
+  [
+    "**[ฉบับที่ยาวที่สุดที่เขียนไม่จบ]** → เพลิงเลือกส่งฉบับที่ยาวที่สุดทั้งที่ยังเขียนไม่จบ แล้วพูดว่า \"ไม่จบก็ส่งได้เหรอครับ ... ผมจะลองส่งก่อนจบ\"",
+    "**[The longest letter, still unfinished]** → Plerng sends the longest draft, unfinished as it is. \"You can send it before it’s done? …I’ll give that a try.\""
+  ],
+  [
+    "ไซเฟอร์: \"พี่ชายผมคือกานต์ อยู่ที่สุวรรณภูมิครับ คนใส่แว่นกลมที่ไม่ค่อยพูด ผมส่งรายงานเตือนให้คนอื่นมาเยอะ แต่ไม่มีใครเปิดอ่านจนจบ ฉบับนี้ผมเขียนให้พี่ บรรทัดสุดท้ายเป็นของพี่ ถ้าพี่อ่านไปถึงนะครับ\"",
+    "Cipher: \"My big brother Kan lives in Suvarnabhumi. The quiet one with round glasses. I’ve sent out so many warnings, and nobody reads to the end. This report is for him. So is the last line, if he gets that far.\""
+  ],
+  [
+    "กานต์: \"รายงานฉบับนี้เล่าเรียงลำดับเป๊ะทุกหน้า ตามกฎของผมแล้ว แบบนี้ควรเป็นคำโกหก แต่นี่น้องผมเอง เขาซ้อมเขียนเพราะกลัวผิด ผมรู้จักคนแบบนี้ครับ\"",
+    "Kan: \"Every page of this report puts events in perfect order. By my rule, that makes it a lie. But I know my little brother. He rehearses every word because he’s afraid of getting it wrong. I know what that’s like.\""
+  ],
+  [
+    "**[ให้อ่านบรรทัดสุดท้ายต่อหน้าท่าน]** → กานต์อ่านบรรทัดสุดท้ายต่อหน้าท่านแล้วพูดว่า \"'พี่ครับ ผมซ้อมเขียนบรรทัดนี้สิบสองครั้ง ขอบคุณที่สอนให้อ่านถึงบรรทัดสุดท้าย' ... ผมไม่เคยบอกเขาเลยว่ากฎลำดับเป๊ะของผม เคยทำให้ผมพลาด\"",
+    "**[Have him read the last line in front of you]** → Kan reads the last line aloud. \"‘I practiced writing this line twelve times, Kan. Thank you for teaching me to read to the very end.’ …I never told him that my rule about perfect order once led me astray.\""
+  ],
+  [
+    "กานต์เขียนตอบน้องหนึ่งบรรทัดว่า \"ลำดับเป๊ะไม่ได้แปลว่าโกหกเสมอไป\"",
+    "Kan writes his brother a single line in reply. \"A story told in perfect order isn’t always a lie.\""
+  ],
+  [
+    "ไซเฟอร์: \"ผมจะเก็บบรรทัดตอบของพี่ไว้ครับ ผมไม่ต้องซ้อมอ่านอีกแล้ว\"",
+    "Cipher: \"I’m keeping that line he wrote back. I don’t have to practice reading it anymore.\""
+  ],
+  [
+    "**[ให้เก็บไปอ่านคนเดียว]** → กานต์เก็บรายงานไปอ่านคนเดียวแล้วพูดว่า \"ผมอ่านเองครับ ... ท่านไม่ต้องเห็นหน้าผมตอนอ่านก็ได้\"",
+    "**[Let him read it alone]** → Kan takes the report aside. \"I’ll read it on my own… You don’t need to see my face when I do.\""
+  ],
+  [
+    "ดาร์กเน็ต: \"ผมเป็นน้องชายของดำที่สุวรรณภูมิครับ ผมจดทุกกิกะไบต์ที่ผมขายไปจากคลังข้อมูลการกุศลไว้ในสมุด พี่คงจดทุกกระสอบเหมือนกัน แต่เราไม่เคยเอาสมุดมาเทียบกัน ฝากสมุดผมไปให้พี่หน่อยครับ\"",
+    "Darknet: \"Dam in Suvarnabhumi is my big brother. I kept a ledger of every gigabyte I sold from the charity’s data archive. I bet he kept track of every sack too. We’ve never compared our books. Would you take him mine?\""
+  ],
+  [
+    "ดำ: \"ผมจดทุกกระสอบเหมือนกันครับ ผมนอนไม่สนิทก็เพราะสมุดเล่มนี้แหละ พอเทียบกับสมุดน้อง ยอดที่ขาดของเราเรียงตรงกันเป๊ะ ทั้งที่เป็นของคนละอย่าง\"",
+    "Dam: \"I did write down every sack. That ledger keeps me up at night. I’ve checked it against my brother’s. Our shortfalls match line for line, even though we were counting different things.\""
+  ],
+  [
+    "**[ให้ดำเขียนท้ายเล่มว่า \"นับด้วยกันต่อ\"]** → ดำเขียนท้ายสมุดน้องแล้วพูดว่า \"เขียนแล้วครับ ... บรรทัดเดียวเอง ทำไมหนักขนาดนี้\"",
+    "**[Have Dam write “Let’s keep counting together” at the end]** → Dam writes at the end of his brother’s ledger. \"There… Just one line. Why does it weigh so much?\""
+  ],
+  [
+    "(เขียน) ดาร์กเน็ต: \"'นับด้วยกันต่อ' ... ผมจะไม่นับคนเดียวอีกครับ\"",
+    "(Write) Darknet: \"‘Let’s keep counting together.’ …I won’t be counting alone anymore.\""
+  ],
+  [
+    "**[ให้ดำคืนสมุดโดยไม่เขียนอะไร]** → ดำคืนสมุดโดยไม่เขียนอะไร แล้วพูดว่า \"ผมยังเขียนไม่ได้ครับ ... ท่านบอกเขาว่าผมเปิดอ่านแล้ว\"",
+    "**[Have Dam return the ledger without writing in it]** → Dam hands the ledger back without writing in it. \"I can’t write it yet… Please tell him I read it.\""
+  ],
+  [
+    "(ไม่เขียน) ดาร์กเน็ต: \"พี่ไม่ได้เขียนอะไร แต่มีรอยนิ้วหมึกท้ายเล่ม ผมรู้ว่าพี่เปิดอ่านแล้วครับ\"",
+    "(Leave blank) Darknet: \"He didn’t write anything, but there’s an inky fingerprint on the last page. I know he read it.\""
+  ],
+  [
+    "WATSON-03: \"ท่านยมบาทน้อย กระผมมีรายการค้างหนึ่งข้อครับ กระผมรับหน้าที่เฝ้าด่านแล้ว แต่ไม่มีข้อใดเขียนไว้ว่า เมื่อไม่มีใครผ่านมา ผู้เฝ้าด่านต้องทำอะไร กุมภัณฑ์ที่สุวรรณภูมิเฝ้าประตูมาก่อนกระผม ขอท่านช่วยถามเขาให้ทีครับ\"",
+    "WATSON-03: \"Little Yama, sir. I have one outstanding query. I have assumed gate duty, but my instructions do not specify what a guard should do when no one passes through. Kumphan in Suvarnabhumi stood watch before I did. Would you ask him for me?\""
+  ],
+  [
+    "กุมภัณฑ์: \"เจ้าหุ่นนั่นให้มาถามข้ารึ ... ข้าไม่ใช่ครูของใครนะ (กระแอม) บอกเขาว่า ไม่มีใครผ่านก็ยังต้องเฝ้า คนที่จะมาไม่เคยบอกล่วงหน้าหรอก แล้วเอาผ้าแดงผืนนี้ไปให้ด้วย ผ้านี้อยู่กับข้ามาก่อนท่านเกิด คืนไหนเงียบนัก เขาจะได้รู้ว่ายังมีอีกคนยืนเฝ้าอยู่เหมือนกัน\"",
+    "Kumphan: \"That tin fellow sent you to ask me? …I’m nobody’s teacher. Ahem. Tell him you keep watch even if nobody comes. They never give you advance notice. Take him this red cloth too. I’ve had it since before you were born. On quiet nights he’ll know there’s someone else standing watch.\""
+  ],
+  [
+    "**[ให้เขาผูกผ้าไว้กับตัว]** → WATSON-03: \"กระผมผูกที่แขนข้างแผ่นบันทึกแล้วครับ ผ้าบังตัวอักษรไปหนึ่งบรรทัด กระผมพิจารณาแล้ว ไม่ขอย้ายครับ ฝากเรียนกุมภัณฑ์ว่าได้รับแล้ว ทั้งผ้าและคำตอบ\"",
+    "**[Have him tie the cloth around his arm]** → WATSON-03: \"I have tied it around my arm beside the recording panel. It obscures one line of text. After due consideration, I have decided to leave it there. Please inform Kumphan that I received both the cloth and his answer.\""
+  ],
+  [
+    "**[ให้เขาผูกผ้าไว้ที่ประตู]** → WATSON-03: \"กระผมผูกไว้ที่ประตูด่านแล้วครับ ใครผ่านมาจะทราบว่าประตูนี้มีผู้เฝ้า และถ้าไม่มีใครผ่าน กระผมจะเป็นผู้เห็นเองครับ\"",
+    "**[Have him tie the cloth to the gate]** → WATSON-03: \"I have tied it to the gate. Anyone passing through will know this gate has a guard. And if no one passes through, I will see it myself.\""
+  ],
+  [
     "ปัญญาสูง — ไม่เปลี่ยนคะแนนคำตัดสิน กระจกวิเศษใช้ค่านี้จัดอันดับผู้คุมที่แนะนำ",
     "High wisdom helps the Magic Mirror rank keepers. It does not affect your verdict score."
   ],
@@ -8078,7 +8194,7 @@ export default new Map([
   ],
   [
     "กำลังใจต่ำ — ทำงานช้าลง ควรให้พักที่ศาลาน้ำชา",
-    "Low morale slows work. Send this reaper to rest at the teahouse."
+    "Low morale slows work. Send this reaper to rest at the Tea Pavilion."
   ],
   [
     "📋 จ้างยมทูต · จัดทีม",
@@ -8154,11 +8270,11 @@ export default new Map([
   ],
   [
     "เยี่ยมนิราที่ศาลาน้ำชา",
-    "Visit Nira at the teahouse"
+    "Visit Nira at the Tea Pavilion"
   ],
   [
     "นิราพักฟื้น",
-    "Nira resting at the teahouse"
+    "Nira is resting at the Tea Pavilion"
   ],
   [
     "เบี้ยกรรม",
@@ -8559,6 +8675,854 @@ export default new Map([
   [
     "ได้รับ",
     "Received"
+  ],
+  [
+    "ขนที่ไม่ไหม้",
+    "The Feather That Would Not Burn"
+  ],
+  [
+    "บ่อเถ้าริมชายแดน",
+    "The ash pit by the frontier"
+  ],
+  [
+    "ธูปที่ดับไปแล้ว",
+    "The Incense That Burned Out"
+  ],
+  [
+    "ปลายลาน",
+    "The Far End of the Courtyard"
+  ],
+  [
+    "ครบสามคน",
+    "All Three"
+  ],
+  [
+    "ยมทูต",
+    "Reaper"
+  ],
+  [
+    "แสงฟื้นบารมี",
+    "Light of Authority"
+  ],
+  [
+    "กระบองทัณฑ์",
+    "Penal Club"
+  ],
+  [
+    "เพลิงพิพากษา",
+    "Judgment Flame"
+  ],
+  [
+    "คมดาบ",
+    "Keen Blade"
+  ],
+  [
+    "พลังสะกดจิต",
+    "Hypnosis"
+  ],
+  [
+    "ฟื้นบารมี",
+    "Restore HP"
+  ],
+  [
+    "พลังฟื้นฟู",
+    "Restoration"
+  ],
+  [
+    "พลังเวท",
+    "MP"
+  ],
+  [
+    "น้ำมนต์",
+    "Holy Water"
+  ],
+  [
+    "ริวจิน",
+    "Ryujin"
+  ],
+  [
+    "บอสชายแดน",
+    "Frontier boss"
+  ],
+  [
+    "มูซาชิ",
+    "Musashi"
+  ],
+  [
+    "HP ฟื้นขึ้นมา",
+    "HP restored"
+  ],
+  [
+    "พลังเวทฟื้นขึ้นมา",
+    "MP restored"
+  ],
+  [
+    "ถูกเชือกรัด",
+    "Bound by rope"
+  ],
+  [
+    "ถูกผ้าปิดปาก",
+    "Mouth sealed"
+  ],
+  [
+    "เซอร์เบอรัส",
+    "Cerberus"
+  ],
+  [
+    "ข้าจะดูแลโซนนี้ให้ ไม่ต้องห่วง",
+    "I will look after this zone for you. Do not worry."
+  ],
+  [
+    "เหลือง",
+    "Yellow"
+  ],
+  [
+    "ฟ้า",
+    "Blue"
+  ],
+  [
+    "แพ้ไม่เสียอะไร ความคืบหน้าของภารกิจยังอยู่ครบ · ไปพักที่ศาลาน้ำชาก่อน แล้วกลับมาคุยเพื่อสู้ใหม่ได้",
+    "You lose nothing and keep your quest progress. Rest at the Tea Pavilion, then return and speak to the quest giver to try again."
+  ],
+  [
+    "ยอร์มุนกันดร์",
+    "Jörmungandr"
+  ],
+  [
+    "บูรพา",
+    "The East"
+  ],
+  [
+    "สุวรรณภูมิ",
+    "Suvarnabhumi"
+  ],
+  [
+    "ขอทาน",
+    "Beggar"
+  ],
+  [
+    "ปิด",
+    "Close"
+  ],
+  [
+    "เสบียง",
+    "Rations"
+  ],
+  [
+    "กรรม",
+    "Karma"
+  ],
+  [
+    "ชุด",
+    "Outfits"
+  ],
+  [
+    "พลัง",
+    "Power"
+  ],
+  [
+    "ลงโทษ",
+    "Pass sentence"
+  ],
+  [
+    "เลือกที่ไหน · ใครคุม · ระดับทัณฑ์ แล้วกด \"ออกหมาย\"",
+    "Pick station, guard, level, then Issue the Writ"
+  ],
+  [
+    "ไม่ลงโทษ",
+    "Withhold sentence"
+  ],
+  [
+    "พักคดีไว้ก่อนเพื่อตรวจสอบ",
+    "Put the case on hold for checking"
+  ],
+  [
+    "ยามาตะโนะโอโรจิ",
+    "Yamata no Orochi"
+  ],
+  [
+    "กลีบบัวขาว · กลีบบัวขาวที่ตกลงกลางลานพิพากษาในวันที่ผู้พิพากษาไม่เอียง",
+    "White lotus petal · A white lotus petal that fell in the judgment court on the day the judge did not lean."
+  ],
+  [
+    "เหลียนกัง: \"ข้าไม่ได้ลงมาเพื่อถูกพิพากษา ข้าลงมาเพื่อเห็นเท่านี้ ข้าจะยืนอยู่ที่ท่าเรือนี้ เมื่อเจ้าพร้อม มาหาข้า\"",
+    "Lian Gang: \"I did not come down to be judged. I came down to see this much. I will stand here at the harbor. When you are ready, come to me.\""
+  ],
+  [
+    "โลกิ",
+    "Loki"
+  ],
+  [
+    "ความผิดของวาลดริก คือใช้หมอกราตรีสะกดวิญญาณหลายสิบดวงให้หลับเกินวาระ ปล่อยหมอกลอยลงไปถึงลานปัจฉิมจนวิญญาณหลงวน และสะกดยมทูตของผู้ถือบัญชีให้หันอาวุธใส่กัน แม้ไม่มีผู้ใดถึงชีวิต ข้อที่ทำให้หนักคือเขารู้ว่าหมอกลอยไปถึงลานปัจฉิมแล้วเพิกเฉยมานานหลายวัน ความดีที่นำมาหักได้ คือไม่ดื่มเลือดผู้ใดมาสองร้อยปี ไม่ปล่อยให้ผู้เช่าหนาวหรืออด และหมอกของเขาไม่เคยสั่งใครให้ทำร้ายกันค่ะ",
+    "Valdric's offences are these: using the night mist to keep dozens of spirits asleep past their term, letting it drift down to the square of the West until spirits wandered in circles, and binding the ledger-keeper's reapers against one another. No one was killed. What weighs heaviest is that he knew the mist had reached the square of the West and ignored it for days. The good that may be set against it is that he drank no blood for two hundred years, let no tenant go cold or hungry, and that his mist never ordered anyone to harm another."
+  ],
+  [
+    "ความผิดของโทรจัน-9 คือปล่อยให้ฝาท้องเปิดค้างจนปีศาจสี่ระลอกไหลผ่านชายแดนล่างเข้ามาในโซน 4 และเลือกยืนนำทัพขวางผู้ถือบัญชีเสียเอง ทั้งที่ประตูมีหน้าที่แค่เปิดปิดตามผู้มีสิทธิ์ แต่ข้อที่ทำให้เบาลงคือฝาท้องถูกเปิดจากภายนอกด้วยรหัสสิทธิ์ที่ WATSON-03 ตรวจย้อนไม่พบเจ้าของ ผู้ถูกเปิดไม่ใช่ผู้เปิด ความดีที่นำมาหักได้ คือยอมแพ้ทันทีที่ทรุดเข่า ขอโทษที่เป็นทางให้ปีศาจ และไม่ขัดขวางการตรวจฝาท้องค่ะ",
+    "Trojan-9's offences are these: letting the hatch of his belly stand open until four waves of demons poured through the lower frontier into Zone 4, and choosing to lead the host against the keeper of the ledger himself, when a door has no duty but to open and close for those with the right. What lightens it is that the hatch was opened from outside with an authority code whose owner WATSON-03 could not trace. The one who was opened is not the one who opened. The good that may be set against it is that he yielded the moment he fell to his knees, apologised for being the way the demons came, and did not hinder the inspection of his hatch."
+  ],
+  [
+    "ยมบาทน้อย: \"ผมสั่งทัณฑ์ระดับเบาที่ลานตรากตรำครับ ให้แบกหินก่อกรอบประตูหลังชายแดนล่างที่เปิดค้าง โดยใช้ท้องที่เคยเป็นทางของปีศาจเป็นรถบรรทุกเอง ผมไม่ยกข้อที่เลือกยืนนำทัพให้ แต่เขาถูกเปิดจากข้างนอก ผมจึงไม่สั่งหนัก\"",
+    "Yama: \"I pass a light sentence at the exercise yard. He is to haul stone and raise the frame of the lower frontier's back door, which has stood open, using the belly that once served as the demons' road as his own cart. I do not excuse his choice to lead the host. But he was opened from outside, so I will not make it heavy.\""
+  ],
+  [
+    "โทรจัน-9: \"ให้ท้องข้าบรรทุกหินแทนปีศาจ ข้ารับ ... โทษนี้ ข้ามองฝาท้องของตัวเองได้\"",
+    "Trojan-9: \"Let my belly carry stone in place of demons. I accept. ... This sentence lets me look at my own hatch.\""
+  ],
+  [
+    "มีฝีมือเก่งมาก เจ้าน่าจะดูแลโซนนี้ได้",
+    "You’ve got what it takes to run this zone."
+  ],
+  [
+    "ข้ายอมรับฝีมือเจ้าแล้ว ดินแดนข้างหน้ายังรอเจ้าอยู่ มาเถอะ ข้าจะเดินไปส่งเจ้ากับนิราถึงประตูดินแดนใหม่",
+    "You’ve proved yourself. The next realm awaits. Come, I’ll walk you and Nira to the gate."
+  ],
+  [
+    "พามาส่งถึงที่แล้ว ที่เหลือฝากดินแดนนี้ด้วย",
+    "Here we are. I leave this region in your hands."
+  ],
+  [
+    "ของฝากจากแม่ทัพ",
+    "A Gift from the General"
+  ],
+  [
+    "ของฝากจากพี่ชาย",
+    "A Gift from Your Brother"
+  ],
+  [
+    "ทุนและชุดสำหรับดินแดนใหม่",
+    "Funds and an Outfit for the New Region"
+  ],
+  [
+    "บอสโซน 4 รับคำตัดสินแล้ว ทั้งสี่โซนกลับคืนสู่ความสงบ",
+    "The Zone 4 boss has accepted the verdict. Peace has returned to all four zones."
+  ],
+  [
+    "ประสาน",
+    "Team"
+  ],
+  [
+    "พิพากษา",
+    "Judgment"
+  ],
+  [
+    "ท่านเอง",
+    "You"
+  ],
+  [
+    "ลงทัณฑ์ด้วยมือท่านเอง",
+    "Supervise the sentence yourself"
+  ],
+  [
+    "\"คนไม่พอ ข้าลงไปคุมเอง\"",
+    "\"We’re short of hands. I’ll supervise this one myself.\""
+  ],
+  [
+    "ฟาดกระบอง",
+    "Club Strike"
+  ],
+  [
+    "โจมตีช่วย",
+    "Assist Attack"
+  ],
+  [
+    "สะกดจิต — ศัตรูหนึ่งตัวฟาดตัวเองในเทิร์นถัดไป",
+    "Hypnosis · One enemy will strike itself on its next turn."
+  ],
+  [
+    "โจมตีหนัก",
+    "Heavy Attack"
+  ],
+  [
+    "ในสนามรบ เลือกไอเท็ม → นาฬิกาย้อนเวลา กลับแผนที่แล้วเริ่มชุดการต่อสู้ใหม่จึงใช้ได้อีก",
+    "In battle, choose Items → Magic Clock. Return to the map and start a new battle series to use it again."
+  ],
+  [
+    "ในห้องสอบสวน กดกระจกวิเศษ · เมื่อพลังสำรองหมด จะใช้ของในกระเป๋าแทน",
+    "Select Magic Mirror during questioning. Once its charges run out, you’ll use mirrors from your bag."
+  ],
+  [
+    "เปิดกระเป๋า กดใช้เพื่อเติมพลังสะกดจิตเมื่อปลดล็อกแล้ว",
+    "Open your bag and select Use to recharge Hypnosis once you’ve unlocked it."
+  ],
+  [
+    "เก็บหรือซื้อแล้วเติมพลังเวททันที ใช้ผนึกน้ำแข็งในฉากต่อสู้เมื่อปลดล็อก",
+    "Restores MP as soon as you collect or buy it. Use Ice Seal in battle once unlocked."
+  ],
+  [
+    "เก็บหรือซื้อแล้วเติมพลังเวททันที กดลูกไฟในฉากต่อสู้",
+    "Restores MP as soon as you collect or buy it. Select Fireball in battle."
+  ],
+  [
+    "เก็บไว้ในกระเป๋า — ถ้าบารมีหมดในศึก ระบบจะใช้ให้เอง",
+    "Keep this in your bag. It activates automatically if you run out of HP in battle."
+  ],
+  [
+    "ขนนก",
+    "Feather"
+  ],
+  [
+    "ที่ประตูสวรรค์ คุยกับบุญแล้วเลือกมอบดอกบัวเพื่อลดกรรม",
+    "Speak to Boon at Heaven’s Gate and offer a lotus to reduce your karma."
+  ],
+  [
+    "คุยกับพ่อค้านรก เลือกขายในรายการสินค้า",
+    "Talk to the merchant and select Sell in the item list."
+  ],
+  [
+    "\"ของจากชายแดนมีราคาเสมอ ถ้าท่านยังกลับออกมาได้\"",
+    "\"Goods from the frontier always fetch a price. If you make it back, that is.\""
+  ],
+  [
+    "บารมีสูงสุด 110 · พลังเวทสูงสุด 48 · โจมตีแรงขึ้น",
+    "Max HP 110 · Max MP 48 · Increased attack power"
+  ],
+  [
+    "เบี้ยกรรม +300 · บารมีสูงสุด 120 · พลังเวทสูงสุด 56",
+    "+300 Karma coins · Max HP 120 · Max MP 56"
+  ],
+  [
+    "บารมีสูงสุด 130 · พลังเวทสูงสุด 64 · เบี้ยกรรม +500",
+    "Max HP 130 · Max MP 64 · +500 Karma coins"
+  ],
+  [
+    "บารมีสูงสุด 140 · พลังเวทสูงสุด 72",
+    "Max HP 140 · Max MP 72"
+  ],
+  [
+    "พญายมมองมาจากบัลลังก์ \"คิวมันยาวขึ้นทุกวาระนะ เจ้าเห็นหรือเปล่า\"",
+    "Lord Yama looks down from his throne. \"The queue grows longer every turn. Have you noticed?\""
+  ],
+  [
+    "\"ข้าเตือนเจ้าไปแล้วครั้งหนึ่ง\" — ท่านพูดโดยไม่หันมามอง",
+    "\"I’ve already warned you once,\" he says without turning around."
+  ],
+  [
+    "\"อีกครั้งเดียว ข้าจะลงไปคุมเอง\" คราวนี้ท่านลุกจากบัลลังก์จริง ๆ",
+    "\"One more time and I’ll take over.\" This time he rises from his throne."
+  ],
+  [
+    "สิ่งที่ต้องทำคือระบายคิว — ออกหมายส่งเข้าสถานีให้ทัน · ",
+    "Clear the queue by issuing warrants promptly. "
+  ],
+  [
+    "สถานีเต็มก็สร้างเพิ่ม หรือขังไว้ในตะรางก่อน · ",
+    "If the stations are full, build more or hold souls in the cells. "
+  ],
+  [
+    "ตัดสินให้ตรงกรรมแล้วระเบียบจะไต่ขึ้นเอง",
+    "Match each sentence to the deed and Order will rise."
+  ],
+  [
+    "พญายมมองลงมาจากบัลลังก์ครั้งหนึ่ง แล้วไม่พูดอะไร",
+    "Lord Yama glances down from his throne without a word."
+  ],
+  [
+    "พญายมลุกจากบัลลังก์ — \"อีกสำนวนเดียวนะ\" แล้วปล่อยลูกไฟลงมาเตือนหนึ่งลูก",
+    "Lord Yama rises from his throne. \"One more case.\" He sends a warning fireball your way."
+  ],
+  [
+    "\"ข้าดูมาสามสำนวนแล้ว\"",
+    "\"I’ve watched you judge three cases now.\""
+  ],
+  [
+    "พญายมยกฝ่ามือขึ้นครั้งเดียว โดยไม่ลุกจากบัลลังก์",
+    "Lord Yama raises one hand without leaving his throne."
+  ],
+  [
+    "\"ลุกขึ้น แล้วอ่านสำนวนให้จบก่อนตัดสิน\" — ท่านลุกขึ้นได้ แต่แทบไม่เหลืออะไร",
+    "\"Get up. Read the whole file before you judge.\" You manage to stand, barely."
+  ],
+  [
+    "🍳 กระทะทองแดง",
+    "🍳 Copper Cauldron"
+  ],
+  [
+    "ยมทูตลากท่านลงไปแช่ในกระทะทองแดงต่อหน้าทุกคน — \"นี่คือสิ่งที่รอเจ้าอยู่ ถ้ายังตัดสินมั่วแบบนี้\" ",
+    "The reapers drag you into the Copper Cauldron in front of everyone. \"Keep judging carelessly and this is what awaits you.\" "
+  ],
+  [
+    "พญายมพูดแล้วเดินกลับขึ้นบัลลังก์ บารมีท่านเหลือแทบไม่มี ไปพักที่ศาลาน้ำชาก่อนจะกลับมาคุมโซนต่อ",
+    "Lord Yama returns to his throne. You have barely any HP left. Rest at the Tea Pavilion before you resume work."
+  ],
+  [
+    "ได้รับ {reward}",
+    "Received {reward}"
+  ],
+  [
+    "สงกรานต์",
+    "Songkran"
+  ],
+  [
+    "เจ็ดวันอันตรายเพิ่งจบ วิญญาณเข้าคิวพรวดเดียวสามดวง",
+    "The seven most dangerous days of Songkran are over. Three souls join the queue at once."
+  ],
+  [
+    "พระธุดงค์เดินผ่าน",
+    "A Wandering Monk"
+  ],
+  [
+    "ยมทูตแบ่งเสบียงถวายพระธุดงค์ที่เดินผ่านมา เสียเสบียงไปฟรี ๆ 10 ห่อ",
+    "The reapers give a passing monk 10 packs of supplies."
+  ],
+  [
+    "ญาติทำบุญอุทิศ",
+    "Merit from the Family"
+  ],
+  [
+    "มีวิญญาณหนึ่งดวงในคิวได้ลดกรรมลงหนึ่งขั้น",
+    "A family’s offering reduces one waiting soul’s sentence by one level."
+  ],
+  [
+    "ญาติทำบุญอุทิศเมื่อวาน",
+    "This soul’s family dedicated merit to them yesterday."
+  ],
+  [
+    "ยมทูตขอขึ้นค่าแรง",
+    "The Reapers Ask for a Raise"
+  ],
+  [
+    "กำลังใจทุกคนตก 12 ถ้าไม่รีบให้พัก จะทำงานช้าลง",
+    "Everyone loses 12 morale. Give the crew a break soon or they’ll slow down."
+  ],
+  [
+    "ผีตนดังแหกคุก",
+    "A Famous Ghost Escapes"
+  ],
+  [
+    "มีคดีหนึ่งหลุดกลางคัน ระเบียบตก 8",
+    "A soul escapes before serving the full sentence. Order drops by 8."
+  ],
+  [
+    "พ่อมาตรวจกะทันหัน",
+    "Father’s Surprise Inspection"
+  ],
+  [
+    "ถ้าระเบียบต่ำกว่า 50 ตอนนี้ จะโดนหักเบี้ยกรรม 120",
+    "If Order is below 50, you lose 120 Karma coins."
+  ],
+  [
+    "ไปตั้งวงใหม่ทันที คราวนี้กวาดไปทั้งหมู่บ้าน",
+    "They set up another ring at once. This time they swindled a whole village."
+  ],
+  [
+    "ไปเริ่มกับอีกครอบครัวหนึ่ง โดยที่บ้านเก่ายังไม่รู้",
+    "They started another family without telling the first."
+  ],
+  [
+    "ไปลงมือซ้ำอีกครั้ง คราวนี้ไม่มีใครรอด",
+    "They struck again. This time nobody survived."
+  ],
+  [
+    "ไปปั่นต่อจนอีกบ้านหนึ่งแตกทั้งบ้าน",
+    "They kept spreading rumors until another family fell apart."
+  ],
+  [
+    "ไปเปิดวงใหญ่กว่าเดิม มีเด็กมัธยมมานั่งด้วย",
+    "They opened a bigger gambling den. Even high school students joined in."
+  ],
+  [
+    "ไปทำต่อที่คลองอีกสาย คราวนี้ทั้งหมู่บ้านใช้น้ำไม่ได้",
+    "They polluted another canal. A whole village lost its water supply."
+  ],
+  [
+    "กลับไปเอาเงินก้อนสุดท้ายของแม่จนหมดจริง ๆ",
+    "They went back and took the last of their mother’s savings."
+  ],
+  [
+    "น้ำชาร้อน",
+    "Hot Tea"
+  ],
+  [
+    "ท่านจิบน้ำชาร้อนหนึ่งอึกแล้วกลับมายืนมั่นคงกว่าเดิม",
+    "A sip of hot tea steadies you."
+  ],
+  [
+    "หีบยา",
+    "Medicine Chest"
+  ],
+  [
+    "ท่านควักเบี้ยกรรมซื้อยาจากยมทูตข้างสนาม — เขาคิดแพงมากและไม่ต่อรอง",
+    "You buy medicine from a reaper at the edge of the battlefield. He charges a fortune and won’t haggle."
+  ],
+  [
+    "ศัตรูแต่ละตัวจะโจมตีฝ่ายตัวเองในเทิร์นถัดไป",
+    "Each enemy attacks its own side on its next turn."
+  ],
+  [
+    "น้ำมนต์เย็นฉ่ำไหลลงคอ — พลังเวทฟื้นขึ้นมา",
+    "Cool holy water restores your MP."
+  ],
+  [
+    "น้ำแข็งซัดศัตรูทุกคน เลือดลดคนละ 30 และหยุดนิ่งตลอดหนึ่งรอบเต็ม",
+    "Ice hits every enemy for 30 damage and freezes them for one full round."
+  ],
+  [
+    "\"ข้าให้โอกาสเจ้ามาพอแล้ว\"",
+    "\"I’ve given you enough chances.\""
+  ],
+  [
+    "\"ลุกขึ้นสิ ข้าเพิ่งเริ่ม\" — แต่ท่านลุกไม่ไหวแล้ว",
+    "\"Get up. I’m only getting started.\" You can’t get back on your feet."
+  ],
+  [
+    "ท่านฟาดเข้าเต็มแรง พญายมไม่ขยับแม้แต่นิ้วเดียว",
+    "You strike with all your might. Lord Yama doesn’t move a finger."
+  ],
+  [
+    "ลูกไฟของท่านดับลงกลางอากาศก่อนถึงตัวท่าน",
+    "Your fireball fizzles out before it reaches him."
+  ],
+  [
+    "ท่านล้วงหาของในย่าม แล้วนึกขึ้นได้ว่าของทุกชิ้นในย่ามนี้ท่านก็ได้มาจากท่านผู้นั้น",
+    "You reach into your bag and remember who gave you everything in it."
+  ],
+  [
+    "เลือกเป้าหมายในกระเป๋าหรือในศึก",
+    "Choose who to use it on in your bag or during battle."
+  ],
+  [
+    "\"{i}ขอพูดอะไรสักอย่างได้ไหม{p}ท่าน\"",
+    "\"May I say something, Your Honor?\""
+  ],
+  [
+    "\"ผมขอพูดอะไรสักอย่างได้ไหมครับท่าน\"",
+    "\"May I say something, Your Honor?\""
+  ],
+  [
+    "\"ดิฉันขอพูดอะไรสักอย่างได้ไหมค่ะท่าน\"",
+    "\"May I say something, Your Honor?\""
+  ],
+  [
+    "\"หนูขอพูดอะไรสักอย่างได้ไหมค่ะท่าน\"",
+    "\"May I say something, Your Honor?\""
+  ],
+  [
+    "\"อาตมาขอพูดอะไรสักอย่างได้ไหมท่าน\"",
+    "\"May I say something, Your Honor?\""
+  ],
+  [
+    "ซาโตริ: เรื่องนี้เขายังไม่ได้อนุญาตให้ใครรู้ · กรรมท่าน +6",
+    "Satori: They never gave me permission to share this. · Your karma +6"
+  ],
+  [
+    "{i}ยอมรับเรื่องนี้{p}",
+    "I admit it."
+  ],
+  [
+    "ผมยอมรับเรื่องนี้ครับ",
+    "I admit it."
+  ],
+  [
+    "ดิฉันยอมรับเรื่องนี้ค่ะ",
+    "I admit it."
+  ],
+  [
+    "หนูยอมรับเรื่องนี้ค่ะ",
+    "I admit it."
+  ],
+  [
+    "อาตมายอมรับเรื่องนี้",
+    "I admit it."
+  ],
+  [
+    "บุญข้อนี้ไม่นับ ทำเครื่องหมาย (ไม่นับ) ไว้ในสำนวนแล้ว วาระที่สมควรได้รับจะไม่ถูกลดลงเพราะมันอีก",
+    "This claim is marked “Not counted” in the case file. It won’t shorten the sentence."
+  ],
+  [
+    "คำตัดสินนี้ไม่มีดาวสักดวง",
+    "This verdict earned no stars."
+  ],
+  [
+    "ไม่มีของ / No stock",
+    "No stock"
+  ],
+  [
+    "เฉพาะยมบาท / Yama only",
+    "Yama only"
+  ],
+  [
+    "ใช้ไม่ได้ / Unavailable",
+    "Unavailable"
+  ],
+  [
+    "เต็มแล้ว / Full",
+    "Full"
+  ],
+  [
+    "🔥 พลังบ้าคลั่งปกคลุมยมบาทน้อย — การโจมตี 3 ครั้งถัดไปแรงขึ้น",
+    "🔥 Rage surges through Little Yama. His next three attacks deal more damage."
+  ],
+  [
+    "🌀 สะกดจิตศัตรูทุกคน — ในเทิร์นถัดไปของแต่ละตัวจะหันไปโจมตีฝ่ายตัวเอง",
+    "🌀 All enemies are hypnotized. Each will attack its own side on its next turn."
+  ],
+  [
+    "พี่ใหญ่ใช้ดาบเพลิงจนยมบาทน้อยบาดเจ็บ — ยมบาทน้อยรวบพลังไฟแล้วพุ่งชน",
+    "The elder brother’s flaming sword wounds Little Yama. He gathers the flames and charges."
+  ],
+  [
+    "พี่ใหญ่ใช้ดาบเพลิงจนยมบาทน้อยบาดเจ็บ ก่อนใช้จรวดเพลิงพลิกกลับมาชนะ",
+    "Wounded by his brother’s flaming sword, Little Yama turns the fight around with a fiery charge."
+  ],
+  [
+    "นิรารับท่าไม้ตายแทน ยมบาทน้อยปลุกพลัง Rage และพุ่งโจมตีจนชนะ",
+    "Nira takes the ultimate hit for Little Yama. He unleashes Rage and charges to victory."
+  ],
+  [
+    "น้ำแข็งผนึกศัตรูทุกคน หยุดสวนกลับ 1 รอบ",
+    "Ice seals all enemies and stops counterattacks for one round."
+  ],
+  [
+    "ศัตรูถูกสะกดจิตและหันไปโจมตีกันเอง",
+    "The hypnotized enemies turn on each other."
+  ],
+  [
+    "ศัตรูถูกสะกดจิต ฟาดเข้ากับตัวเอง",
+    "The hypnotized enemy strikes itself."
+  ],
+  [
+    "ทีมถอยมาตั้งหลัก — ไม่เสียความคืบหน้าของภารกิจ กลับไปคุยเพื่อสู้ใหม่ได้",
+    "The team regroups. Your quest progress is safe. Talk again to retry the fight."
+  ],
+  [
+    "ทีมถอยกลับเข้าประตู — ชายแดนยังไม่แตก แต่บารมีท่านหาย 8",
+    "The team retreats through the gate. The frontier holds, but you lose 8 HP."
+  ],
+  [
+    "ยมบาทน้อยช่วยหัวหน้าทั้งสี่สาขาให้หลุดจากการควบคุม แล้วชนะบอสสุดท้าย นิราปิดแฟ้มคดีเล่มสุดท้ายลง ยมบาทน้อยปกครองทั้ง 4 โซนด้วยความสงบสุข",
+    "Little Yama frees all four rulers and defeats the final boss. Nira closes the last case file. Little Yama rules all four zones in peace."
+  ],
+  [
+    "กด “เปิดศาล” เพื่อรับวิญญาณ รอเรือส่งวิญญาณมาถึง แล้วกด “พิจารณาคดี” เพื่อเข้าสู่หน้าสอบสวน ก่อนสอบสวนครั้งแรก ให้เดินขึ้นไปสร้างกระทะทองแดงด้านบน เพื่อให้มีสถานที่รับวิญญาณหลังออกหมาย",
+    "Select “Open Court” and wait for the ferry to deliver a soul. Select “Judge Case” to enter questioning. Before your first hearing, walk north and build the Copper Cauldron so the soul has somewhere to go once you issue a warrant."
+  ],
+  [
+    "ขาว",
+    "White"
+  ],
+  [
+    "ส้ม",
+    "Orange"
+  ],
+  [
+    "เทา",
+    "Gray"
+  ],
+  [
+    "ต้องมีตะเกียงวิเศษก่อน / Obtain the magic lamp first",
+    "Obtain the magic lamp first"
+  ],
+  [
+    "ตะเกียงเลเวลสูงสุด / Lamp fully upgraded",
+    "Lamp fully upgraded"
+  ],
+  [
+    "ฝึกผ่านที่หอแห่งนี้แล้ว / Tower cleared",
+    "Tower cleared"
+  ],
+  [
+    "ทัณฑบดี",
+    "Chief Warden"
+  ],
+  [
+    "พ่อค้า",
+    "Merchant"
+  ],
+  [
+    "กลับมาที่สาขา",
+    "Returning to the branch"
+  ],
+  [
+    "เปิดสาขาใหม่",
+    "Opening a new branch"
+  ],
+  [
+    "สิ่งที่ควรรู้",
+    "What to know"
+  ],
+  [
+    "ที่ไหน / Where",
+    "Where"
+  ],
+  [
+    "ใครคุม / Keeper",
+    "Keeper"
+  ],
+  [
+    "ระดับทัณฑ์ / Intensity",
+    "Intensity"
+  ],
+  [
+    "ในกระเป๋า",
+    "In your bag"
+  ],
+  [
+    "ในคลังเสบียง",
+    "In storage"
+  ],
+  [
+    "ข้าวปั้น / Rice Ball",
+    "Rice Ball"
+  ],
+  [
+    "ฟันดาบ / Sword slash",
+    "Sword Slash"
+  ],
+  [
+    "โจมตี / Attack",
+    "Attack"
+  ],
+  [
+    "ไอเท็ม / Items",
+    "Items"
+  ],
+  [
+    "ป้องกัน / Defend",
+    "Defend"
+  ],
+  [
+    "พ่อ",
+    "Father"
+  ],
+  [
+    "ท่าพิเศษ / Special",
+    "Special"
+  ],
+  [
+    "ถ้ำ",
+    "Cave"
+  ],
+  [
+    "ทางเข้าเส้นทางชายแดน",
+    "Frontier entrance"
+  ],
+  [
+    "รับสำนวนแรก",
+    "Take your first case"
+  ],
+  [
+    "ออกไปแผนที่",
+    "Return to the map"
+  ],
+  [
+    "สาขาที่ทิ้งไว้ถูกเก็บไว้ให้ ย้ายกลับมาเมื่อไหร่ก็ยังอยู่",
+    "Your other branches stay as you left them. You can return at any time."
+  ],
+  [
+    "เริ่มงาน",
+    "Begin work"
+  ],
+  [
+    "เปิดสาขาใหม่ให้ท่านแล้ว",
+    "A new branch is open"
+  ],
+  [
+    "ครั้งแรกเดินออกชายแดนไปเอง จากนั้นนั่งเรือลุงแจวที่ท่าเรือไปกลับได้",
+    "Walk through the frontier on your first visit. After that, take Lung Chaew’s boat."
+  ],
+  [
+    "ครั้งหน้าไม่มีเตือนแล้ว พ่อจะลงมาเอง",
+    "That was your last warning. Next time, Father will come down here himself."
+  ],
+  [
+    "ตรวจการ — ผ่าน",
+    "Inspection passed"
+  ],
+  [
+    "ตรวจการ — ไม่ผ่าน",
+    "Inspection failed"
+  ],
+  [
+    "พิพากษา — ส่งลงทัณฑ์",
+    "Verdict · Carry out the sentence"
+  ],
+  [
+    "พักคดี",
+    "Suspend the case"
+  ],
+  [
+    "ขังตะรางไว้ก่อน",
+    "Hold in the cells"
+  ],
+  [
+    "เทวดาผู้คุม",
+    "Deva Warden"
+  ],
+  [
+    "หัวหน้าสาขาบูรพา",
+    "Ruler of the East"
+  ],
+  [
+    "หัวหน้าสาขาปัจฉิม",
+    "Ruler of the West"
+  ],
+  [
+    "หัวหน้านรกเครือข่าย",
+    "Ruler of Cyberhell"
+  ],
+  [
+    "จอมข้อมูลไซเบอร์",
+    "Cyber Data Lord"
+  ],
+  [
+    "เครือข่ายข้อมูล · ความทรงจำ · อาชญากรรมดิจิทัล",
+    "Data networks · Memories · Digital crime"
+  ],
+  [
+    "หัวหน้าโซน 4 · ผู้ดูแลบัลลังก์ไซเบอร์",
+    "Zone 4 Ruler · Keeper of the Cyber Throne"
+  ],
+  [
+    "ไปทีละโซน",
+    "One Zone at a Time"
+  ],
+  [
+    "เริ่มสู้ AI Scammer Robot",
+    "Battle begins against AI Scammer Robot"
+  ],
+  [
+    "เลือดเหลือครึ่ง AI Scammer Robot",
+    "AI Scammer Robot at half HP"
+  ],
+  [
+    "นิรา เลือดเหลือครึ่ง",
+    "Nira at half HP"
+  ],
+  [
+    "WATSON-03 เลือดเหลือครึ่ง",
+    "WATSON-03 at half HP"
+  ],
+  [
+    "เริ่มสู้ ลูแปง",
+    "Battle begins against Lupin"
+  ],
+  [
+    "เลือดเหลือครึ่ง ลูแปง",
+    "Lupin at half HP"
+  ],
+  [
+    "HOME-67 เลือดเหลือครึ่ง",
+    "HOME-67 at half HP"
+  ],
+  [
+    "คนงาน: \"ไม่เป็นไรครับ ผมไม่รีบ\"",
+    "Worker: \"It’s all right. I’m in no hurry.\""
+  ],
+  [
+    "แสงม่วง",
+    "Violet light"
+  ],
+  [
+    "ฝึกที่หอนี้ผ่านไปแล้ว",
+    "You have already cleared this tower."
+  ],
+  [
+    "หัวหน้าจะตรวจและลงโทษท่านด้วยตนเอง",
+    "The ruler will review your work and punish you in person."
+  ],
+  [
+    "เส้นสายข้อมูลไหลแทนแม่น้ำ วิญญาณทุกดวงทิ้งร่องรอยไว้ แม้สิ่งที่ลบบนโลกไปแล้วก็ยังถูกบันทึกอยู่ที่นี่",
+    "Streams of data flow in place of rivers. Every soul leaves a trace. Even what was erased on Earth is recorded here."
   ],
   [
     "คิวว่าง — โซนนี้สงบผิดปกติ",
@@ -12086,7 +13050,7 @@ export default new Map([
   ],
   [
     "เลือกสถานที่ตรงกรรม · ความแรงกำหนดเวลาและสีเท่านั้น",
-    "Correct station. Severity affects only duration and colour."
+    "Correct station. Intensity affects only duration and colour."
   ],
   [
     "เปิดโปงคำอ้างบุญปลอมแล้ว",
@@ -12410,7 +13374,7 @@ export default new Map([
   ],
   [
     "เสบียงหมด · รอข้าวปั้นหรือพักที่ศาลาน้ำชา",
-    "Out of supplies · Wait for a rice ball or rest at the tea pavilion"
+    "Out of supplies · Wait for a rice ball or rest at the Tea Pavilion"
   ],
   [
     "รอค่าจ้าง",

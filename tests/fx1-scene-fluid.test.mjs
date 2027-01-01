@@ -163,12 +163,12 @@ function room(key, suppressLampGlow=true){
   const tick=t=>fx.update(roomImageBox(backdrop.width,backdrop.height,w,h,true),t,{backdrop,bg});
   return {fx,backdrop,tick,live:()=>layers.filter(c=>!c.removed)};
 }
-function field(context){
+function field(context,battle=null){
   const figure={},children=[figure];
   const world={clientWidth:1716,clientHeight:917,isConnected:true,classList:{remove:noop,toggle:noop},
     append:c=>children.push(c),prepend:c=>children.unshift(c),querySelectorAll:()=>[]};
-  const state=mountSceneAtmosphere({querySelector:()=>world,closest:()=>null},{zone:'asia',context});
-  return {state,children,figure,tick(t){for(const [id,fn] of [...frames]){frames.delete(id);fn(t);}}};
+  const state=mountSceneAtmosphere({querySelector:()=>world,closest:()=>null},{zone:'asia',context,battle});
+  return {world,state,children,figure,tick(t){for(const [id,fn] of [...frames]){frames.delete(id);fn(t);}}};
 }
 
 test('FX1 off keeps the old ground and room commands, no pilot load or layer',async()=>{
@@ -314,4 +314,27 @@ test('FX2: the boss cave and the pavilion keep their lamps when the dialog they 
   for (const file of readdirSync(new URL('../img/scene-fx/scenes/', import.meta.url)).filter(f => !['arena-asia.json', 'tea-asia.json'].includes(f)))
     for (const scene of Object.values(JSON.parse(read('../img/scene-fx/scenes/' + file)).scenes))
       for (const piece of scene.pieces.filter(p => p.group === 'waterfall')) assert.notEqual(piece.blend, 'overlay', piece.id);
+});
+
+test('Changing targets in one fight reuses the visible layers and exactly one animation loop',async()=>{
+  location.search='';
+  const battle={};
+  const old=field('battle',battle);
+  for(let t=0;t<1200;t+=40){old.tick(t);await flush();}
+  const surfaces=[...old.state.groups.values()].map(g=>g.canvas);
+  assert.ok(surfaces.length);
+  old.world.isConnected=false;
+  const next=field('battle',battle);
+  assert.equal(next.state,old.state);
+  assert.ok(surfaces.every(c=>next.children.includes(c)));
+  assert.equal(frames.size,1);
+  next.tick(1300);
+  assert.equal(next.state.stats().disposed,false);
+  next.world.isConnected=false;
+  const other=field('battle',{});
+  assert.notEqual(other.state,next.state);
+  other.tick(1400);
+  assert.equal(next.state.stats().disposed,true);
+  other.state.destroy();
+  assert.equal(frames.size,0);
 });

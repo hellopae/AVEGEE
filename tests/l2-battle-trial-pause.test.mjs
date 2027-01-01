@@ -73,7 +73,7 @@ test('L2 wiring: defend never falls into the attack animation; target hint box i
  assert.doesNotMatch(ui,/คลิกศัตรูบนสนามเพื่อโจมตีทันที/);
  const shield=ui.match(/function defendShieldHtml\(\) \{[\s\S]*?return (`[^`]*`)/)[1];
  assert.doesNotMatch(shield,/<img/,'an <img> inside the squad/fig would be mistaken for a sprite by fitBattleSprites (broke the whole formation)');
- assert.match(ui,/else if\(b\.command===action\)\{g\.cancelBattleCommand\(\);paint\(\);\}/,'same tab again cancels');
+ assert.match(ui,/else if\(b\.command===action\)\{g\.cancelBattleCommand\(\);refreshCommand\(\);\}/,'same tab again cancels');
  assert.match(ui,/addEventListener\('contextmenu', cancelGesture\)/);
  assert.match(ui,/e\.key !== 'Escape'/);
  assert.match(read('src/battle-scale.js'),/planTurnStep\(\{ active:sz\.bounds/,'formation asks the planner for each actor’s step');

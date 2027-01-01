@@ -2041,7 +2041,7 @@
     "template": false,
     "variables": [],
     "status": "has_en",
-    "en": "Nira: \"May I read it, sir? ... Poena's duty roster at the registry is out of order. It was altered from outside. The alterer's code is [PHANTOM-404]. I will note it down.\""
+    "en": "Nira: \"May I see it, sir? Someone outside the registry tampered with Poena’s duty roster. The code they left is [PHANTOM-404]. I’ll make a note of it.\""
   },
   {
     "id": "3a4075d4f664addb7abb",
@@ -3097,7 +3097,7 @@
     "template": false,
     "variables": [],
     "status": "has_en",
-    "en": "Valdric: \"Three waves of servants fallen already, honoured guest? I am not practised at losing. I apologise in advance. I have one thing left that needs no fangs.\"\n"
+    "en": "Valdric: \"Three waves of my servants defeated already, honoured guest? I’m unaccustomed to losing. Do forgive me for what comes next. I have one trick left that calls for no fangs.\"\n"
   },
   {
     "id": "7467baa6c62f452378b6",
@@ -3113,7 +3113,7 @@
     "template": false,
     "variables": [],
     "status": "has_en",
-    "en": "Narration: He raises his cane again. Thin threads of mist shoot across the yard into the ears of Poena, Noir and Nira. Their eyes dim by degrees. The hands that held weapons and the ledger beside Yama slowly turn their points toward him.\n"
+    "en": "Narration: He raises his cane again. Thin threads of mist shoot across the yard into the ears of Poena, Noir and Nira. The light fades from their eyes. One by one, Yama’s companions turn on him, weapons and ledger still in hand.\n"
   },
   {
     "id": "2e23edf162066b0d7cf5",
@@ -3161,7 +3161,7 @@
     "template": false,
     "variables": [],
     "status": "has_en",
-    "en": "Nira: \"Sir ... I hear one voice saying 'subdue' ... I am counting footsteps as Lord Musashi warned. One, two ... forgive me, sir. I ... cannot count fast enough.\"\n"
+    "en": "Nira: \"Sir… I hear a voice saying ‘subdue’… I’m counting footsteps, just as Lord Musashi told me. One, two… Forgive me, sir. I… I can’t keep up.\"\n"
   },
   {
     "id": "d2963a1a49d15743bc4d",
@@ -3177,7 +3177,7 @@
     "template": false,
     "variables": [],
     "status": "has_en",
-    "en": "Van Helsing: \"That lullaby does nothing to me. I mesmerised patients for forty years. I know what a voice like that searches for inside a head. I know the way to resist it.\"\n"
+    "en": "Van Helsing: \"That lullaby won’t work on me. I spent forty years hypnotising patients. I know what a voice like that seeks in the mind. I know how to resist it.\"\n"
   },
   {
     "id": "57e2c724967461ae16e2",
@@ -3193,7 +3193,7 @@
     "template": false,
     "variables": [],
     "status": "has_en",
-    "en": "Yama: \"Hold on! I will break the spell and bring you back.\""
+    "en": "Yama: \"Hold on! I’ll break the spell and bring you all back.\""
   },
   {
     "id": "1b21ef44d520a75ce6fa",
@@ -3305,7 +3305,7 @@
     "template": false,
     "variables": [],
     "status": "has_en",
-    "en": "Valdric: \"One thing before I walk. My mist never ordered anyone to strike another. It hurries the last order a bound man carries in his heart. Your reapers carried the word 'subdue' in both hands. With no enemy before them, they subdued one another. I should have known. I have not yet said I am sorry for it.\"\n"
+    "en": "Valdric: \"Before we go, there’s something you should know. My mist never told them to attack each other. It drives people to act on the last order still in their hearts. Your reapers had one command, ‘subdue’. With no enemy in sight, they turned on each other. I should have known. I’ve yet to apologise for that.\"\n"
   },
   {
     "id": "0686eda23b5b785f3f96",
@@ -3321,7 +3321,7 @@
     "template": false,
     "variables": [],
     "status": "has_en",
-    "en": "Yama: \"Keep it for the dais. I will hear it to the end.\""
+    "en": "Yama: \"Tell me at the dais. I’ll hear you out.\""
   },
   {
     "id": "fa94cb4d1c356af7a832",
@@ -3785,7 +3785,7 @@
     "template": false,
     "variables": [],
     "status": "has_en",
-    "en": "Valdric: \"Hot. ... Far hotter than I ever dreaded. I can bear it. I bear it as I bore the night I reached out toward the one who had handed me a blanket. Two hundred years I allowed no one in that house to feel anything at all. Not even myself.\""
+    "en": "Valdric: \"It burns… Worse than I feared. I can bear it, just as I bore that night when I reached for the one who gave me a blanket. For two hundred years I let no one in that house feel a thing. Not even myself.\""
   },
   {
     "id": "f3d8e3e4ad4b961c3da9",
@@ -10328,7 +10328,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "The Harbour-Court Judge"
   },
   {
@@ -10344,7 +10344,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "A former judge who obeyed a writ he knew was false"
   },
   {
@@ -10360,7 +10360,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "A charcoal-grey judge's robe pressed flat, back straight, both hands clutching a rolled writ as if he dared not set it down."
   },
   {
@@ -10376,7 +10376,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "Issued a penalty order against the harbour lamp-lighter's apprentice without a hearing, on a writ claiming to come from above. The boy died that night."
   },
   {
@@ -10392,7 +10392,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "Saw before signing that the seal ink was the wrong colour and carried no certifying number, but dared not hold it back to ask because he had just been reprimanded for slowness."
   },
   {
@@ -10408,7 +10408,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "Learned three days later that the writ was false, hid it in a chest and stayed silent for thirty years."
   },
   {
@@ -10424,7 +10424,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "Sent money every month for thirty years, unsigned, to the apprentice's mother until she died."
   },
   {
@@ -10440,7 +10440,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "Sent the dead boy's mother money every month for thirty years, never signing."
   },
   {
@@ -10456,7 +10456,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "Claims he judged correctly by the rules all his life."
   },
   {
@@ -10472,7 +10472,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "\"I followed the writ. I was not the one who wrote it. How can you judge me for this?\""
   },
   {
@@ -10488,7 +10488,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "I did not know the writ was false. I believed it came from above."
   },
   {
@@ -10504,7 +10504,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "\"...The seal colour was wrong. I saw it with my own eyes. I told myself it might be a new batch of ink. I knew, and did not want to know.\""
   },
   {
@@ -10520,7 +10520,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "Count my merit too: I judged by the rules all my life."
   },
   {
@@ -10536,7 +10536,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "You ask which rule allows a penalty before a hearing. He falls silent. The first rule in the book says a writ without a certifying number must be held. He can recite it letter for letter."
   },
   {
@@ -10552,7 +10552,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "As for the order against that boy, I admit it. I signed it with my own hand."
   },
   {
@@ -10568,7 +10568,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "I learned three days later that the writ was false. I did not stay silent for fear of punishment. I stayed silent because I did not know whom to tell the boy's name to first."
   },
   {
@@ -10584,7 +10584,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "Yama opens the judge's household ledger and finds a small transfer to the same address at the start of every month, never with a sender's name."
   },
   {
@@ -10600,7 +10600,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "The Younger Brother Who Followed"
   },
   {
@@ -10616,7 +10616,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "A young man who set fire to the timber yard at the end of the market the way he once watched his brother do"
   },
   {
@@ -10632,7 +10632,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "Tall and thin, fingertips blackened with soot, always leaning slightly left as if someone were still walking beside him."
   },
   {
@@ -10648,7 +10648,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "Set fire to the timber yard at the end of the market; it spread to three more buildings and one yard watchman died."
   },
   {
@@ -10664,7 +10664,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "Meant to light only the empty heap of straw behind the yard, as he had seen his brother do as a boy. He did not know anyone slept inside."
   },
   {
@@ -10680,7 +10680,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "Saw the fire spread, ran back and pounded on doors to wake the people inside, saving three before he could not escape himself."
   },
   {
@@ -10696,7 +10696,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "His brother had told him to stop lighting fires. He promised, and still bought two bottles of lamp oil the day before."
   },
   {
@@ -10712,7 +10712,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "Pounded on doors and saved three lives in the yard."
   },
   {
@@ -10728,7 +10728,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "Claims he never made trouble before in his life."
   },
   {
@@ -10744,7 +10744,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "\"My brother lit fires and no one said a word, so I thought it was no great matter. Go on, ask him.\""
   },
   {
@@ -10760,7 +10760,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "My lamp simply fell as I walked past the back of the yard. I did not mean to burn it."
   },
   {
@@ -10776,7 +10776,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "\"...I carried the oil there myself, two bottles. I meant to burn the straw. I just never thought the wind would rise.\""
   },
   {
@@ -10792,7 +10792,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "Count my merit too: I never caused trouble before."
   },
   {
@@ -10808,7 +10808,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "You ask who lit the straw behind the oil shed last year. He falls silent. He lit it himself, twice, and no one ever knew."
   },
   {
@@ -10824,7 +10824,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "As for the fire, I did it. And I never told my brother I was going to, because he would have forbidden it."
   },
   {
@@ -10840,7 +10840,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "I ran back and pounded on the doors before the fire reached the back room. I was terrified, but I never thought of running away."
   },
   {
@@ -10856,7 +10856,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "Yama studies the half-burnt back door and finds several sooty handprints at his height, though the way out lay on the opposite side."
   },
   {
@@ -10872,7 +10872,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "Head of a Harbour Merchant House"
   },
   {
@@ -10888,7 +10888,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "The man who ordered his whole house to sail in flight on a single wrong prophecy"
   },
   {
@@ -10904,7 +10904,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "A fur-trimmed coat, old but well cut, eyes red as though he has not slept in ages, one small ship's ledger gripped so hard his knuckles are white."
   },
   {
@@ -10920,7 +10920,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "Ordered the whole house to abandon their home and put to sea in a single night on a prophecy, brushing aside every objection. A storm took the ship at sea and nine of his kin were lost."
   },
   {
@@ -10936,7 +10936,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "Sibyl said \"it may be that night\". He wrote down only \"that night\" and would not admit the word \"may\" was there."
   },
   {
@@ -10952,7 +10952,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "The family's eldest begged to wait until morning to read the wind. He shouted him silent before them all."
   },
   {
@@ -10968,7 +10968,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "Refused to leave children and the aged on the quay though the ship was crowded. He chose to cast off cargo instead."
   },
   {
@@ -10984,7 +10984,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "Left no child or elder on the quay that night, and chose to cast off all the cargo instead."
   },
   {
@@ -11000,7 +11000,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "Claims everything he did was for his house's safety."
   },
   {
@@ -11016,7 +11016,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "\"I believed her because she had never been wrong before. Would you blame a man for trusting?\""
   },
   {
@@ -11032,7 +11032,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "Sibyl said plainly it must be that night. I only did what I heard."
   },
   {
@@ -11048,7 +11048,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "\"...She said 'may'. I looked up at her and told her not to say 'may', I had no time for 'may'. She nodded. I wanted certainty more than truth.\""
   },
   {
@@ -11064,7 +11064,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "Count my merit too: all I did was for my house's safety."
   },
   {
@@ -11080,7 +11080,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "You ask who in the house asked to wait until morning. He is silent a long while. It was the eldest, owner of the old ship, the one he never dared look in the face to answer."
   },
   {
@@ -11096,7 +11096,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "I gave the order to sail that night. I never put it on Sibyl alone."
   },
   {
@@ -11112,7 +11112,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "That night I let the whole cargo go so as not to leave the children and elders on the quay. I do not grieve a single piece."
   },
   {
@@ -11128,7 +11128,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "Yama opens the last page of the ship's ledger and finds the cargo list struck out in a single hand, with the names of three children written in its place at the foot of the page."
   },
   {
@@ -11144,7 +11144,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "The Daughter Who Did Not Visit"
   },
   {
@@ -11160,7 +11160,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "A woman who left her mother in a care home until her last hour"
   },
   {
@@ -11176,7 +11176,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "Hair neatly tied, but one coat button done up wrong, a small bunch of withered flowers held in both hands as if she had forgotten she carried them."
   },
   {
@@ -11192,7 +11192,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "Left her mother in a care home for nine years without a single visit. Her mother died with no kin at her side."
   },
   {
@@ -11208,7 +11208,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "Her husband let her leave the house alone almost never in nine years, and kept the letters she wrote to her mother every week in a drawer, unsent."
   },
   {
@@ -11224,7 +11224,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "On the last day the home called and told her to come at once. She chose to attend her husband's banquet first and arrived two hours after her mother died."
   },
   {
@@ -11240,7 +11240,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "Paid the home's fees in full every month through her brother, from money she had quietly set aside. Never once missed."
   },
   {
@@ -11256,7 +11256,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "Paid her mother's care-home fees in full every month for nine years."
   },
   {
@@ -11272,7 +11272,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "Claims she was the only one in the family who cared for her mother to the end."
   },
   {
@@ -11288,7 +11288,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "\"I did not forget my mother for a single day. Believe it or not, as you please.\""
   },
   {
@@ -11304,7 +11304,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "I sent my mother a letter every week. She must have known I still loved her."
   },
   {
@@ -11320,7 +11320,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "\"...I never received a reply. Deep down I knew they might never arrive, but I never dared carry them to be sent myself.\""
   },
   {
@@ -11336,7 +11336,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "Count my merit too: I alone cared for my mother to the end."
   },
   {
@@ -11352,7 +11352,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "You ask who held her mother's hand on the last night. She is silent a long while. It was not she."
   },
   {
@@ -11368,7 +11368,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "On the last day I chose the banquet. I chose it myself. No one forced me."
   },
   {
@@ -11384,7 +11384,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "I wrote every week, though I never knew whether they arrived."
   },
   {
@@ -11400,7 +11400,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "Yama opens the drawer in her husband's study and finds nine years of letters to her mother, in date order, every one still sealed."
   },
   {
@@ -11416,7 +11416,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "The Gate Sentry Under a Spell"
   },
   {
@@ -11432,7 +11432,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "A former city gate sentry who opened the gate to an invading host on the night he was bound"
   },
   {
@@ -11448,7 +11448,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "Worn leather armour laced tight, his right hand still gripping a great iron key as though he never let go since that night. He looks at no one's face, only at the door of the room."
   },
   {
@@ -11464,7 +11464,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "Opened the city's great gate to an invading host in a single night. Many people died and the city burned."
   },
   {
@@ -11480,7 +11480,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "Bound by a lulling chant from the wall opposite, remembering nothing until he woke in the middle of the burning city."
   },
   {
@@ -11496,7 +11496,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "On waking he managed to shut the gate half-way, buying time for thirty women and children to run out the back way."
   },
   {
@@ -11512,7 +11512,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "Before that night someone warned him the invaders had voice-binders and told him to plug his ears with wax. He answered that he was no man weak enough to be bound, and refused."
   },
   {
@@ -11528,7 +11528,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "Shut the gate half-way and bought time for thirty children and women to escape."
   },
   {
@@ -11544,7 +11544,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "Claims it was not his fault in the slightest, since it could not be prevented at all."
   },
   {
@@ -11560,7 +11560,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "\"All I remember is one sound, the key turning. I have heard it again every night since.\""
   },
   {
@@ -11576,7 +11576,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "I never heard any warning about voice-binders. No one told me."
   },
   {
@@ -11592,7 +11592,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "\"...Someone did tell me. I heard it clearly. I laughed and said I was no weakling. I would rather you punished me for that than for the gate.\""
   },
   {
@@ -11608,7 +11608,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "Count my merit too: none of what happened was my fault in the least."
   },
   {
@@ -11624,7 +11624,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "You ask whether he had plugged his ears before that night. He falls silent. The three lumps of wax he was handed are still in his coat pocket, never unwrapped."
   },
   {
@@ -11640,7 +11640,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "I opened that gate with my own hand. Even if I did not know it, my hand is my hand."
   },
   {
@@ -11656,7 +11656,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "When I woke I ran to shut the gate. I did not wake and flee."
   },
   {
@@ -11672,7 +11672,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "Yama examines the key marks on the half-shut door and finds the scrape of a hand forcing it closed while the door was shoved from the other side."
   },
   {
@@ -11688,7 +11688,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "The Soup-House Cook"
   },
   {
@@ -11704,7 +11704,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "A cook who would not throw food away, not even what had stood overnight"
   },
   {
@@ -11720,7 +11720,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "A faded apron stained over and over, a worn wooden ladle held in both hands as if it might break, eyes red from years of stove smoke."
   },
   {
@@ -11736,7 +11736,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "Warmed over a stew made two days earlier and served it to twelve street children. Two fell gravely ill, and one did not recover."
   },
   {
@@ -11752,7 +11752,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "Asked an older cook whether a stew kept this long was still fit. Was told, \"If it does not smell, it is fine.\" That was not true, and she believed it."
   },
   {
@@ -11768,7 +11768,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "Always tasted every pot before serving. That meal she handed the bowls to the children first and never tasted it herself."
   },
   {
@@ -11784,7 +11784,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "A thin odd film lay on the surface of the stew. She saw it, skimmed it off, and did not throw the pot out."
   },
   {
@@ -11800,7 +11800,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "Fed street children free for nearly ten years, rose before the stove every dawn, and always gave away the last bowl she had set aside for herself."
   },
   {
@@ -11816,7 +11816,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "Fed street children free for nearly ten years, never asking anyone for money."
   },
   {
@@ -11832,7 +11832,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "Claims no one had ever fallen ill from her food before."
   },
   {
@@ -11848,7 +11848,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "\"I never once threw food away. Would you have me leave a child hungry?\""
   },
   {
@@ -11864,7 +11864,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "That pot of stew was made this morning. It was not left over."
   },
   {
@@ -11880,7 +11880,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "\"...I made it two days before and warmed it over twice. I told myself that warmed meant as good as new. I knew it was not.\""
   },
   {
@@ -11896,7 +11896,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "Count my merit too: no one ever fell ill from my food before."
   },
   {
@@ -11912,7 +11912,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "You ask who the five children were who had stomach trouble for three days outside the soup house two years ago. She falls silent. She told everyone it was only the change in weather."
   },
   {
@@ -11928,7 +11928,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "That two children fell gravely ill after that pot, I admit. I warmed it myself and I ladled it myself. Blame no one else."
   },
   {
@@ -11944,7 +11944,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "I gave the stew to the children until none was left. I did not eat a spoonful. I thought it was just enough."
   },
   {
@@ -11960,7 +11960,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "Yama looks at the table behind the kitchen and finds her bowl turned upside down, the spoon clean and unused, and beside it a paper listing twelve children's names in queue order. Hers is not among them."
   },
   {

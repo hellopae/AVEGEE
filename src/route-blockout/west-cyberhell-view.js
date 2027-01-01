@@ -1,16 +1,15 @@
 import {baked,cover} from './west-cyberhell-baked.js';
+import {decodedArt} from '../decoded-art.js';
 import {heroSilhouette,patchMask} from './layout.js';
-import {createFrontierNavigation} from '../dungeon-navigation.js';
+import {prepareFrontierNavigation} from '../dungeon-navigation.js';
 import {frontierSpriteBounds} from '../frontier-layers.js';
-import {drawSceneryPiece,stripPiece,railRuns} from '../route-scenery.js';
+import {drawSceneryPiece,stripPiece,railRuns,maskSlice} from '../route-scenery.js';
 
 export async function prepareCyberhell(row,original){
-  const atlas=new Image();
   // The atlas and its source rectangles must change versions together.
-  atlas.src=baked.atlas+new URL(import.meta.url).search;
-  await atlas.decode();
+  const atlas=await decodedArt(baked.atlas+new URL(import.meta.url).search);
   const walkMask=patchMask({...row.walkMask,runs:[]},baked.windows);
-  const nav=createFrontierNavigation(walkMask,row.corridor,6,baked.windows.map(p=>p.bounds));
+  const nav=await prepareFrontierNavigation(walkMask,row.corridor,6,baked.windows.map(p=>p.bounds));
   // Preserve the order of the original colour passes, including the patches
   // in front of the moving branches.
   const backdrop=new Set(row.scenery.layers);
@@ -122,7 +121,6 @@ function actorMasks(atlas,walkMask){
       c.imageSmoothingQuality='low';
       const k=baked.scale;
       for(const mask of near){
-        const [u,v]=mask.source;
         // Fade only the foliage over Yama. The original animated branches
         // remain untouched everywhere outside the actor's own alpha.
         c.globalAlpha=mask.tree&&kind==='yama' ? .4 : 1;
@@ -148,10 +146,11 @@ function actorMasks(atlas,walkMask){
             continue;
           }
         }
+        const {image,u,v}=maskSlice(atlas,mask,k);
         for(const p of mask.strips?railRuns(mask,[y]):[mask]){
           if(y>p.depth)continue;
           if(p.x>=rightEdge||p.x+p.w<=leftEdge)continue;
-          c.drawImage(atlas,(u+p.x-mask.x)*k,v*k,p.w*k,p.h*k,
+          c.drawImage(image,(u+p.x-mask.x)*k,v*k,p.w*k,p.h*k,
             e+a*(map.x+p.x*sx),f+d*(map.y+p.y*sy),a*p.w*sx,d*p.h*sy);
           if(kind==='outline'){
             // The foot of the flame curves into the bowl below the lip.

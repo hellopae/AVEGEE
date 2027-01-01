@@ -32,7 +32,7 @@
   {
     "id": "a4896c32ef2787947814",
     "th": "อย่ายืนบังแสงข้า ไม้คานต้องตรง ไม่งั้นพังก่อนใครได้ใช้",
-    "en": "Out of my light. Get this beam crooked and the place will fall down before anyone uses it."
+    "en": "You’re blocking my light. If this beam’s crooked, the roof’ll come down before we open."
   },
   {
     "id": "e8e6e94dcda9eeb296a2",
@@ -47,7 +47,7 @@
   {
     "id": "6a77f5ef9fb5f4e24361",
     "th": "ส่งดวงนี้เสร็จ ข้าก็กลับไปคุมกระทะทัน ถ้าไม่มีใครแซงคิว",
-    "en": "I’ll be back at the cauldron in time once I deliver this soul. Unless somebody cuts in line."
+    "en": "I’ll be back at the cauldron in time once I drop this soul off. Unless someone cuts in line."
   },
   {
     "id": "1df6a62b106a278e58ad",
@@ -92,7 +92,7 @@
   {
     "id": "9251ef95d34db13535b6",
     "th": "{soul} อยู่ในมือผมแล้ว ตามหมายเป๊ะ {progress}% ครับ",
-    "en": "I’ve got {soul}. Exactly as ordered, {progress}% done."
+    "en": "I’ve got {soul}. We’re {progress}% through the sentence. Right on schedule!"
   },
   {
     "id": "6e08376efb64cdf93a50",
@@ -107,7 +107,7 @@
   {
     "id": "ce48cb89de32a556f3ba",
     "th": "ค้อนก็ตอกได้ไม่ต่างจากฟืนครับ แค่ไม่มีเปลวไฟ",
-    "en": "I can swing a hammer as well as I can stack firewood. Pity about the lack of flames."
+    "en": "I can swing a hammer as well as I can stack firewood. I just miss the flames."
   },
   {
     "id": "3b2e5040d6d592e61b7c",
@@ -167,7 +167,7 @@
   {
     "id": "ab88aa61027191ea9c48",
     "th": "ผมนั่งเฝ้า{soul}เงียบ ๆ ครับ ตอนนี้ {progress}% แล้ว",
-    "en": "I’m sitting quietly beside {soul}. We’re at {progress}% now."
+    "en": "I’m keeping {soul} company. We’re {progress}% of the way through."
   },
   {
     "id": "569408c4dad1b1cd81c3",
@@ -177,7 +177,7 @@
   {
     "id": "d5f5f0ef885e32c53aab",
     "th": "ผมไม่เร่งนะครับ ทัณฑ์ระดับ{sentence}ต้องให้เวลามัน",
-    "en": "I won’t rush it. A sentence of {sentence} takes time."
+    "en": "The warrant says “{sentence}.” I’ll give it the time it takes."
   },
   {
     "id": "3ea3a845e5cd1ba20e29",
@@ -207,7 +207,7 @@
   {
     "id": "2f9f997d819f193ee42f",
     "th": "หิวแล้วสมาธิหายไปครึ่ง ท่านไม่ต้องรีบนะครับ แต่ผมรีบ",
-    "en": "Hunger cuts my concentration in half. Take your time… though I’m in a hurry."
+    "en": "I can barely think on an empty stomach. Take your time, though. I’m the one in a hurry."
   },
   {
     "id": "b42403385e396ed42651",
@@ -242,7 +242,7 @@
   {
     "id": "dddb56734a1138459fea",
     "th": "{soul} กำลังรับอยู่ ผมนั่งอยู่ใกล้ ๆ ครับ {progress}% แล้ว",
-    "en": "I’m staying close while {soul} serves the sentence. {progress}% done."
+    "en": "I’ll stay with {soul} until it’s over. We’re {progress}% of the way there."
   },
   {
     "id": "d12d8f1b169f21d0935b",
@@ -252,7 +252,7 @@
   {
     "id": "b823caeb1488f6d61598",
     "th": "ระดับ{sentence}ไม่ใช่เรื่องเล็ก ผมอยากให้ผ่านไปอย่างสงบ",
-    "en": "A sentence of {sentence} is no small matter. I hope it passes peacefully."
+    "en": "“{sentence}.” That’s a lot to bear. I hope it passes peacefully."
   },
   {
     "id": "240183834d9c49237e31",
@@ -327,7 +327,7 @@
   {
     "id": "07959b1fd9876d81e6c5",
     "th": "ระดับ{sentence} ผมแค่ถือเสบียงมาเติม ที่เหลือท่านจัดการ",
-    "en": "Intensity: {sentence}. I just brought supplies. The rest is yours."
+    "en": "“{sentence},” is it? I’m just here to drop off supplies. I’ll leave the rest to you."
   },
   {
     "id": "6b58a7dfb5c5ecb6c717",
@@ -377,42 +377,42 @@
   {
     "id": "87b1f7b0ec9c509ce6d3",
     "th": "คิวว่างแล้วค่ะท่าน ดิฉันจัดแฟ้มรอไว้ล่วงหน้าแล้ว",
-    "en": "The queue is empty. I’ve prepared the files in advance."
+    "en": "The queue’s empty, sir. I’ve got the next batch of files ready."
   },
   {
     "id": "38b61a3b9755b63b190d",
     "th": "ตอนนี้ไม่มีใครรอ ท่านพักสายตาได้ค่ะ ดิฉันเฝ้าให้",
-    "en": "Nobody’s waiting. Rest your eyes. I’ll keep watch."
+    "en": "No one’s waiting, sir. Rest your eyes. I’ll keep watch."
   },
   {
     "id": "d2fb5720191002fb7fa9",
     "th": "คิวตอนนี้ {queueLen} ดวงแล้วค่ะ อย่าลืมหายใจด้วยนะคะ",
-    "en": "There are {queueLen} souls waiting now. Remember to breathe."
+    "en": "There are {queueLen} souls waiting. Take a breath before the next case."
   },
   {
     "id": "ca16d4ccc9793e7cae81",
     "th": "ดิฉันไม่ได้เร่งนะคะ แค่คิวมัน {queueLen} ดวงแล้วค่ะ",
-    "en": "I don’t mean to rush you. It’s just that we have {queueLen} souls waiting."
+    "en": "I’d rather not rush you, sir, but there are {queueLen} souls in line."
   },
   {
     "id": "2c60c243aec1aba9eb25",
     "th": "บัญชีกรรมของท่านเริ่มสูงแล้วค่ะ ดิฉันแค่บันทึก ไม่ได้ตำหนิ",
-    "en": "Your karma is rising. I’m only recording it, not passing judgment."
+    "en": "Your karma’s rising, sir. I’m keeping a record, that’s all. I’m not here to judge you."
   },
   {
     "id": "20db9d55da8066334216",
     "th": "บัญชีท่านเริ่มหนักค่ะ ขอให้ใจเย็นลงอีกนิดนะคะ",
-    "en": "Your ledger is getting heavy. Take a moment to cool down."
+    "en": "Your ledger’s getting heavy. Let’s take a moment to cool down."
   },
   {
     "id": "2819a9448d1b212df71c",
     "th": "{title}คะ ระเบียบโซนนี้เริ่มรวนแล้ว ดิฉันไม่ชอบเลยค่ะ",
-    "en": "{title}, order is slipping in this zone. I don’t like it one bit."
+    "en": "{title}, Order is slipping. I’m worried about this branch."
   },
   {
     "id": "69151e358007c6d28d54",
     "th": "แฟ้มกองแบบนี้ ดิฉันออกหมายไม่ทันนะคะ ขออภัยล่วงหน้า",
-    "en": "With files piling up like this, I’ll fall behind on warrants. My apologies in advance."
+    "en": "At this rate I’ll fall behind on the warrants. I’m sorry, sir."
   },
   {
     "id": "08e3accc8b1fbe452a3d",
@@ -492,7 +492,7 @@
   {
     "id": "0a566ce33cf67eeb1694",
     "th": "{i}กลับมาอีกแล้ว{p} คราวก่อนโดนระดับ{back} ใช่ไหม{na}",
-    "en": "I’m back again. Last time I got {back}, didn’t I?"
+    "en": "I’m back again. My last sentence was “{back},” wasn’t it?"
   },
   {
     "id": "2d7c1614a43eca7b1fc5",
@@ -627,7 +627,7 @@
   {
     "id": "50b80b68c0be846908da",
     "th": "เศษดาบนี่คมจริง{p} ถือทีไรมือแทบขาดทุกที",
-    "en": "These sword shards are sharp! Nearly lose a hand every time I carry them."
+    "en": "These sword fragments are sharp! I nearly lose a hand every time I carry them."
   },
   {
     "id": "5017a942f6d8b61eadf7",
@@ -762,7 +762,7 @@
   {
     "id": "7938970227437751915e",
     "th": "ไป{station}สินะ{p} ระดับ{sentence}ก็ต้องรับให้ได้",
-    "en": "So it’s {station}. I’ll have to face a sentence of {sentence}."
+    "en": "So I’m going to {station}. The warrant says “{sentence}.”"
   },
   {
     "id": "e803c5407740dc63a7e6",

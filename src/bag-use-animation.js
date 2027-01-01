@@ -1,4 +1,6 @@
 import { yamaAnimationStyle } from './yama-animation.js?v=20261015-live-v1';
+import {drawForge,forgePose,warmForge} from './yama-forge.js';
+import {gpuLossEpoch} from './gpu-budget.js';
 
 const rice = { image:'rice', frames:[[0,200],[1,140],[2,210],[3,260]], still:2 };
 const tea = { image:'drinks', frames:[[0,180],[1,420],[0,220]], still:1 };
@@ -14,6 +16,10 @@ const animations = new Map([
 export function showBagUseAnimation(item, title, closeLabel, fallback, outfit) {
   const animation = animations.get(item);
   if (!animation) return;
+  const zone=yamaAnimationStyle(outfit);
+  const action=({food:'rice',tea:'tea',holyWater:'water',holyWaterLarge:'largeWater',health:'medicine',healthLarge:'largeMedicine'})[item];
+  const reduced=globalThis.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!reduced) warmForge(zone,action);
 
   const dialog = document.createElement('dialog');
   dialog.className = 'bag-use-animation';
@@ -32,9 +38,10 @@ export function showBagUseAnimation(item, title, closeLabel, fallback, outfit) {
   stillImage.src = fallback;
   sprite.src = `img/yama-consumables/yama-${yamaAnimationStyle(outfit)}-${animation.image}-v1.webp`;
 
-  let timeout;
+  let timeout, frameRequest;
   dialog.addEventListener('close', () => {
     clearTimeout(timeout);
+    if(frameRequest!=null)cancelAnimationFrame(frameRequest);
     dialog.remove();
   }, { once:true });
   document.body.append(dialog);
@@ -51,6 +58,32 @@ export function showBagUseAnimation(item, title, closeLabel, fallback, outfit) {
       : setTimeout(() => dialog.close(), duration + 360);
   }
 
+  function animateForge() {
+    const canvas=document.createElement('canvas');
+    canvas.width=220;canvas.height=320;canvas.style.width='100%';
+    const ctx=canvas.getContext('2d');
+    if(!ctx)return nextFrame(0);
+    const epoch=gpuLossEpoch(),start=performance.now(),ms=animation.frames.reduce((n,p)=>n+p[1],0);
+    let previous=-1;
+    function paint(now){
+      if(!dialog.open)return;
+      if(epoch!==gpuLossEpoch()){
+        canvas.remove();
+        sprite.hidden=false;
+        return;
+      }
+      const current=forgePose(zone,action,'down',now-start);
+      if(current && current.frame!==previous){
+        if(previous<0){sprite.hidden=true;sprite.parentElement.append(canvas);}
+        ctx.clearRect(0,0,220,320);
+        drawForge(ctx,current,110,309,291);
+        previous=current.frame;
+      }
+      if(now-start<ms+360)frameRequest=requestAnimationFrame(paint);
+    }
+    nextFrame(0); // The old strip stays visible until the Forge atlas is decoded.
+    paint(start);
+  }
   // A slow or unavailable texture still leaves a short, dismissible confirmation.
   timeout = setTimeout(() => dialog.close(), 2200);
   sprite.decode().then(() => {
@@ -58,9 +91,9 @@ export function showBagUseAnimation(item, title, closeLabel, fallback, outfit) {
     clearTimeout(timeout);
     sprite.hidden = false;
     stillImage.hidden = true;
-    if (globalThis.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (reduced) {
       showFrame(animation.still);
       timeout = setTimeout(() => dialog.close(), 1200);
-    } else nextFrame(0);
+    } else animateForge();
   }, () => {});
 }

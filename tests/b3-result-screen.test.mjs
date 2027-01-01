@@ -3,6 +3,9 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 import {rewardView,startRewardCount,selectedLivingFoeId,battleStatuses,specialMoveKey} from '../src/battle-result.js';
+import {getLang, setLang} from '../src/i18n.js';
+import {tx, txName} from '../src/story-en.js';
+import {ABILITY_REWARDS} from '../src/story.js';
 import {createGame} from '../src/game.js';
 import {roadBattlePosition} from '../src/battle-floor.js';
 import {themeBackground} from '../src/theme-assets.js';
@@ -65,7 +68,7 @@ function rewardHarness(g,{reduced=false}={}) {
   const el=()=>({textContent:'',onclick:null});
   const dlg={open:false,querySelector:s=>elements.get(s)||null,addEventListener:(n,fn)=>events.add(fn),removeEventListener:(n,fn)=>events.delete(fn),
     close(){this.open=false;closes++;[...events].forEach(fn=>fn());}};
-  const ctx={g,dlg,dlgGen:0,rewardOpen:false,rewardAfter:null,rewardView,COMBAT_SKILLS,
+  const ctx={g,dlg,getLang,tx,txName,ABILITY_REWARDS,dlgGen:0,rewardOpen:false,rewardAfter:null,rewardView,COMBAT_SKILLS,
     startRewardCount:opts=>startRewardCount({...opts,...c}),matchMedia:()=>({matches:reduced}),sfx(){},
     t:(k,p)=>p?k+' '+JSON.stringify(p):k,esc:v=>String(v),ITEMS:{lotus:{},tea:{}},itemName:k=>k,itemImg:()=>'<img>',weaponImg:()=>'<img>',ABILITY_FX:{},
     acknowledgeBossGuideGrant(){ctx.guideAcks++;},guideAcks:0,onDlgClose:fn=>fn(),
@@ -113,4 +116,26 @@ test('B3 new UI keys resolve in both languages, including status labels and spec
   const keys=['reward.summary','reward.loot','reward.noGain','reward.showTotals','reward.continue','reward.background','reward.totalsAnnounce',...['stun','confuse','burn','defend','rage'].map(k=>'battle.status.'+k),...['enemy','fire','flameCharge','windFan','rage','valkyrieSpear','ice','hypno','cooldownClock'].map(k=>'battle.move.'+k)];
   const en=new Set(englishKeys());for(const key of keys)assert.ok(en.has(key),key);
   for(const lang of ['th','en']){setLang(lang);for(const key of keys){const label=t(key,{coin:10,exp:4,n:2,name:'Boss'});assert.notEqual(label,key);assert.doesNotMatch(label,/\{\w+\}/);}}setLang('th');
+});
+
+test('new power receipts show both instructions in the selected language for every unlock', async () => {
+  const previous = getLang();
+  try {
+    for (const lang of ['en','th']) {
+      await setLang(lang);
+      for (const [key,def] of Object.entries(ABILITY_REWARDS)) {
+        const h = rewardHarness({pendingReward:{newPower:key}}, {reduced:true});
+        h.open();
+        const section = h.html.match(/<section class="reward-newpower".*?<\/section>/s)?.[0];
+        assert.ok(section,key);
+        for (const field of ['text','howTo']) {
+          const expected = lang === 'en' ? def.en?.[field] || tx(def[field]) : def[field];
+          assert.ok(expected && section.includes(expected),key+' '+field);
+        }
+        if (lang === 'en') assert.doesNotMatch(section, /[ก-๛]/);
+      }
+    }
+  } finally {
+    await setLang(previous);
+  }
 });

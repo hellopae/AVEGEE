@@ -2,9 +2,10 @@
 // Display only. Call tx() / txName() where a string is DRAWN (DOM or canvas), never on game data or saves.
 // In Thai both return their argument untouched, so the Thai game is the same character for character.
 import { getLang, lookupEnglish } from './i18n.js';
-import {VERDICT_LINES, ADMIT_TPL, PRON, voice} from './data.js';
+import {VERDICT_LINES, ADMIT_TPL, PRON, voice, ZONE_EVENTS} from './data.js';
 import {clueFact,clueMerit} from './interrogation.js';
 import * as z3d from './z3d-raw.js';
+import * as z3kin from './z3g-raw-kin.js';
 import * as z4c from './z4c-raw.js';
 
 /** Names go through their own table: บุญ is also "merit" and ดำ is also "black". */
@@ -56,9 +57,26 @@ const walk = node => {
     else walk(value);
   }
 };
-walk({ ...z3d, ...z4c });
+walk({ ...z3d, ...z4c, ...z3kin });
+// Wave captions embed the full event title, including pairs of controlled bosses.
+for (const {title} of Object.values(ZONE_EVENTS).flat()) {
+  if (title?.th && title.en) FROM_STORY.set(title.th, title.en);
+}
 
 const WORDS = new Map([
+  ['พญายม: "แค่นี้ยังคุมไม่ได้ จะไปคุมอเวจีได้ยังไง"','Lord Yama: "If you can’t manage this much, how will you ever run Avici?"'],
+  ['พญายม: "...พอใช้ได้" (ท่านไม่ชมใครอยู่แล้ว)','Lord Yama: "…Acceptable." (That’s as close as he gets to praise.)'],
+  ['🌀 ในใจเขามี: {fact}', '🌀 Hidden thought: {fact}'],
+  ['🌀 "{merit}" เป็นเรื่องที่เขาแต่งขึ้น', '🌀 The soul made up this claim: "{merit}"'],
+  ['❄️ ความกลัวสงบลง เขาพูดช้าลง: “{line}”', '❄️ The soul’s fear subsides. They speak slowly. “{line}”'],
+  ['⚖️ ท่านถามกลับสองคำ เขาก็ตอบไม่ได้ — "{merit}" ไม่เคยเกิดขึ้น', '⚖️ Two questions leave the soul speechless. “{merit}” never happened.'],
+  ['นิราพบหลักฐานในสำนวน','Nira finds evidence in the file'],
+  ['⚖️ เขาเล่าต่อจนจบ','⚖️ The soul tells the rest of the story'],
+  ['⚖️ นิราตรวจพบเพิ่มเติม','⚖️ Nira uncovers more evidence'],
+  ['เรื่องนี้เขายังไม่ได้อนุญาตให้ใครรู้ · กรรมท่าน +6','They never gave permission to share this. · Your karma +6'],
+  ['🔮 ยังไม่มีสถานีที่ตรงกรรมของดวงนี้','🔮 No station matches this soul’s deeds yet.'],
+  ['❄️ เขาสงบลง แต่ไม่มีคำให้การใหม่เหลือแล้ว','❄️ The soul calms down. There is no new testimony.'],
+  ['🌀 ในใจเขาไม่มีอะไรมากไปกว่าที่พูดออกมาแล้ว','🌀 The soul has already told you everything.'],
   ["เรื่องล่าสัตว์คุ้มครองข้ายอมรับ ข้าทำจริง และไม่คิดว่าจะมีใครกล้าเอาผิดข้าได้","The hunting, I admit. I did it, and I never thought anyone would dare hold me to account."],
   ['พ่อว่าตรงกรรม','Father says the sentence fits the deed'],
   ['พ่อว่าใช้ได้','Father finds the verdict acceptable'],
@@ -286,28 +304,28 @@ const WORDS = new Map([
   ["สารภาพครบทุกเรื่องทันที 100% + เฉลยที่ไหนบนวงคำสั่ง ไม่เฉลยความแรงหรือยมทูต — การรื้อใจคนทำให้กรรมของท่านเพิ่ม · ได้จากการชนะบอสชายแดนโซน 3","Forces a full confession and reveals the station, leaving the keeper and intensity up to you. Intruding on a mind increases your karma. Defeat the Zone 3 border lord to learn it."],
   ["ในห้องสอบสวนหรือฉากต่อสู้ กดสะกดจิตบนวงคำสั่ง ใช้พลังเวท","Choose Hypnosis on the command wheel in court or battle. Costs MP."],
   ["เพื่อนร่วมทีมพุ่งทีละคน แล้วยามาปิดท้าย · พลังเวท 24 · คูลดาวน์ 5 เทิร์นยามา","Each ally strikes in turn before Yama finishes the attack. Costs 24 MP. Cooldown 5 Yama turns."],
-  ["พลัง → ประสานพิพากษา → เลือกศัตรู · นาฬิกาไม่รีเซ็ตท่านี้","Choose Power → Team Judgment and select an enemy. The clock cannot reset this move."],
+  ["พลัง → ประสานพิพากษา → เลือกศัตรู · นาฬิกาไม่รีเซ็ตท่านี้","Choose Power → Team Judgment and select an enemy. The Magic Clock can’t reset this move."],
   ["ลูกไฟใหญ่","Big Fireball"],
   ["พลังลูกไฟแรงขึ้น 20 หน่วย","Fireball deals 20 extra damage."],
   ["ในฉากต่อสู้ กดลูกไฟ (แรงขึ้นอัตโนมัติ)","Select Fireball in battle. The extra damage applies automatically."],
-  ["จรวดเพลิง","Flame Charge"],
+  ["จรวดเพลิง","Flame Rocket"],
   ["ห่อหุ้มตัวด้วยไฟแล้วพุ่งชนศัตรู · ใช้พลังเวท 18 · ความเสียหายเริ่มต้น 65 หน่วย","Charge into the enemy cloaked in fire. Costs 18 MP. Base damage 65."],
-  ["ในฉากต่อสู้ กดจรวดเพลิงบนวงคำสั่ง ใช้พลังเวท","Choose Flame Charge on the battle command wheel. Costs MP."],
+  ["ในฉากต่อสู้ กดจรวดเพลิงบนวงคำสั่ง ใช้พลังเวท","Choose Flame Rocket on the battle command wheel. Costs MP."],
   ["พลังบ้าคลั่ง","Rage"],
   ["เพิ่มความเสียหาย 50% สำหรับการโจมตี 3 ครั้ง · คูลดาวน์ 3 เทิร์น · ใช้พลังเวท 20","Deal 50% more damage for three attacks. Cooldown 3 turns. Costs 20 MP."],
   ["ในฉากต่อสู้ กดบ้าคลั่งบนวงคำสั่ง ใช้พลังเวท","Choose Rage on the battle command wheel. Costs MP."],
   ["โจมตีศัตรูทุกคน คนละ 30 หน่วยและหยุดนิ่งตลอดหนึ่งรอบเต็ม · ใช้พลังเวท 12","Deal 30 damage to all enemies and freeze them for a full round. Costs 12 MP."],
-  ["พัดสายลม","Wind Fan"],
+  ["พัดสายลม","Fan of the Breeze"],
   ["โจมตีศัตรูทุกคนด้วยลม","Strike every enemy with a gust of wind."],
-  ["ในฉากต่อสู้ กดพัดสายลมบนวงคำสั่ง ใช้พลังเวท","Choose Wind Fan on the battle command wheel. Costs MP."],
+  ["ในฉากต่อสู้ กดพัดสายลมบนวงคำสั่ง ใช้พลังเวท","Choose Fan of the Breeze on the battle command wheel. Costs MP."],
   ["ให้ศัตรูแต่ละตัวโจมตีฝ่ายตัวเองในเทิร์นถัดไป","Each enemy attacks its own side on its next turn."],
   ["ในฉากต่อสู้ กดสะกดจิตบนวงคำสั่ง ใช้พลังเวท","Choose Hypnosis on the battle command wheel. Costs MP."],
   ["หอกวาลคีรี","Valkyrie Spear"],
   ["กวาดแทงศัตรูทุกคนด้วยหอก ความเสียหายต่อคนเท่าเดิม","Sweep through all enemies with a spear. Each target takes full damage."],
   ["ในฉากต่อสู้ กดหอกวาลคีรีบนวงคำสั่ง ใช้พลังเวท","Choose Valkyrie Spear on the battle command wheel. Costs MP."],
-  ["นาฬิกาย้อนเวลา","Rewind Clock"],
+  ["นาฬิกาย้อนเวลา","Magic Clock"],
   ["คืนคูลดาวน์ให้ทีม ยกเว้นประสานพิพากษา","Refreshes all party cooldowns except Team Judgment."],
-  ["ในฉากต่อสู้ เลือกไอเท็ม → นาฬิกาย้อนเวลา ไม่ใช้พลังเวท · ใช้ได้ครั้งเดียวต่อชุดการต่อสู้","In battle, choose Items → Rewind Clock. Costs no MP. Once per battle sequence."],
+  ["ในฉากต่อสู้ เลือกไอเท็ม → นาฬิกาย้อนเวลา ไม่ใช้พลังเวท · ใช้ได้ครั้งเดียวต่อชุดการต่อสู้","In battle, choose Items → Magic Clock. Costs no MP. Once per battle sequence."],
   ["ตั้งแก๊งคอลเซ็นเตอร์หลอกคนแก่", "Ran a call centre that scammed older people"],
   ["ขายอาหารเสริมปลอมอ้างว่ารักษามะเร็ง", "Sold fake supplements as a cure for cancer"],
   ["โกงตาชั่งที่ตลาดมาสามสิบปี", "Rigged the market scales for thirty years"],
@@ -395,7 +413,7 @@ const WORDS = new Map([
   ["เสร็จแล้ว", "Done"],
   ["ให้ข้าวปั้น", "Give rice ball"],
   ["ให้ข้าวปั้น ทัณฑ์", "Give Taan a rice ball"],
-  ["พักศาลาน้ำชา", "Rest at the teahouse"],
+  ["พักศาลาน้ำชา", "Rest at the Tea Pavilion"],
   ["พักศาลาน้ำชา ทัณฑ์", "Send Taan to rest"],
   ["ออกจากทีมต่อสู้", "Remove from party"],
   ["หนังสือคู่มือ", "Handbook"],
@@ -733,6 +751,30 @@ const TAIL = '(?:ครับ|ค่ะ|เจ้าค่ะ)?';
 
 /** Sentences the game puts together. Each returns null when a piece has no English, so a line is never half translated. */
 const PATTERNS = [
+  [/^💬 คุยกับ(.+)$/, ([,name])=>'💬 Talk to '+txName(name)],
+  [/^(.+)เดินมาท้าสู้$/, ([,name])=>txName(name)+' approaches to challenge you'],
+  [/^(.+)เฝ้าสะพาน$/, ([,name])=>txName(name)+' guards the bridge'],
+  [/^ลูกน้องระลอก (\d+\/\d+)$/, ([,n])=>'Minions · Wave '+n],
+  [/^ลูเมน-(\d+)$/, ([,n])=>'Lumen-'+n],
+  [/^(.+) — ระลอก (\d+\/\d+)$/, ([,title,n])=>en(title,x=>x+' · Wave '+n)],
+  [new RegExp('^"?' + SELF + 'ขอพูดอะไรสักอย่างได้ไหม' + TAIL + 'ท่าน"?$'), ()=>'May I say something, Your Honor?'],
+  [new RegExp('^"?' + SELF + 'ยอมรับเรื่องนี้' + TAIL + '"?$'), ()=>'I admit it.'],
+  [new RegExp('^"ท่านให้' + SELF + 'ไป (\\d+) วาระ แต่' + SELF + 'ยังไม่สำนึก' + TAIL + ' เลยถูกส่งกลับมา ก่อนจะไปเกิดใหม่"$'),
+    ([,n])=>`"You sentenced me to ${n} ${n === '1' ? 'turn' : 'turns'}, but I felt no remorse. They sent me back before I could be reborn."`],
+  [/^"(.+)" — (?!เรื่อง)(.+)$/s, ([,said,fact])=>en(said,s=>en(fact,f=>`"${s}" — ${f}`))],
+  [/^💢 ข้อ (\d+) นำไปสู่บาปหลัก — กดสอบสวนข้อที่มี 💢$/, ([,n])=>`💢 Statement ${n} points to the main sin. Question the statement marked 💢.`],
+  [/^💢 “ยอมแล้ว… ถามเรื่องข้อ (\d+) เถอะ” — ข้อนี้นำไปสู่บาปหลัก กดสอบสวนข้อที่มี 💢$/, ([,n])=>`💢 “All right… ask me about statement ${n}.” It points to the main sin. Question the statement marked 💢.`],
+  [/^🔮 กระจกเผยสถานี ความแรง และผู้คุม( — ต้องสร้างสถานีก่อน)?$/, ([,build])=>'🔮 The mirror reveals the station, intensity and keeper.'+(build?' Build the station first.':'')],
+  [/^การรื้อใจคนเป็นกรรมของเราด้วย — กรรมท่าน \+([\d.]+)$/, ([,n])=>`Reading a soul’s mind has a cost. Your karma +${n}`],
+  [/^เมื่อนิราถามต่อจึงพบว่า — (.+)$/s, ([,fact])=>en(fact,f=>'Nira questions the soul further and uncovers this fact — '+f)],
+  [/^เรื่อง(.+) ข้ายอมรับว่าเกิดจากการตัดสินใจของข้า$/s, ([,fact])=>en(fact,f=>`“${f}” I admit that was my decision.`)],
+  [/^ได้รับเมื่อผู้ตรวจการพาไปถึงประตู(.+)$/, ([,zone])=>en(zone,z=>`Unlocked when the inspector escorts you to the gate of ${z}.`)],
+  [/^(.+) · ถูกพันธนาการ$/, ([,name])=>`${txName(name)} · Bound`],
+  [/^สัญญาณครอบงำ · (.+)$/, ([,name])=>en(name, translated => `Signal control · ${translated}`)],
+  [/^(.+) ถูกคำสั่งจากระบบครอบงำ ไปที่ชายแดนเพื่อช่วยเขา$/, ([,name])=>`The system has taken control of ${txName(name)}. Go to the frontier to rescue them.`],
+  [/^(.+)ให้ความเห็น$/, ([,name])=>`Comments from ${txName(name)}`],
+  [/^เติม HP (\d+)% ของค่าสูงสุด( และเติมแถบหิวของยมทูต)?$/, ([,n,food])=>`Restores ${n}% of max HP${food?' and feeds the reaper':''}.`],
+  [/^เติมพลังเวท (\d+)% ของค่าสูงสุด$/, ([,n])=>`Restores ${n}% of max MP.`],
   [/^(.+)ยังไม่พร้อม · ต้องจ้างและให้พักฟื้นก่อน$/, ([,who]) => `Hire ${txName(who)} and allow time to recover first.`],
   [/^(.+)กำลังทำงาน · ต้องว่างจากงานคุม สร้าง ซ่อม หรือนำส่งก่อน$/, ([,who]) => `${txName(who)} is busy. Wait until supervision, construction, repairs or escort duties are complete.`],
   [/^(.+)พักพลัง · รออีก (\d+) วินาที$/, ([,who,n]) => `${txName(who)} · Cooldown ${n}s`],
@@ -758,7 +800,7 @@ const PATTERNS = [
       const pattern = line.split(/\{(?:soul|station)\}/).map(part => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('(.+?)');
       return [new RegExp('^' + pattern + '$'), ([, soul, station]) => txf(line, {soul:txName(soul), station:tx(station)})];
     }),
-  [/^บารมีสูงสุดขึ้นเป็น (\d+)$/, ([,n]) => `Maximum authority increased to ${n}`],
+  [/^บารมีสูงสุดขึ้นเป็น (\d+)$/, ([,n]) => `Max HP increased to ${n}`],
   [/^พลังเวทสูงสุดขึ้นเป็น (\d+)$/, ([,n]) => `Maximum MP increased to ${n}`],
   [/^เบี้ยกรรม \+(\d+)$/, ([,n]) => `Karma coins +${n}`],
   [/^🎮 (.+) — ชนะมินิเกม เร่งการทำงานขึ้นขั้น (\d+)$/, ([,station,n]) => `🎮 ${tx(station)} — Won! Work speed increased to level ${n}`],
@@ -855,7 +897,8 @@ function english(s, context) {
   if (direct !== undefined) return direct;
   // testimonyScene removes a single outer quotation pair before the talk box draws.
   if (!s.includes('"')) {
-    const quoted = lookupEnglish('"' + s + '"', context);
+    const original = '"' + s + '"';
+    const quoted = lookupEnglish(original, context) ?? look(original);
     if (quoted !== undefined) return quoted.replace(/^"([^"]*)"$/, '$1');
   }
   for (const [pattern, build] of PATTERNS) {
@@ -899,8 +942,13 @@ export function verdictText(text) {
   if (getLang() !== 'en' || !text) return text;
   const direct = tx(text);
   if (direct !== text) return direct;
-  if (text.includes(' · ')) return text.split(' · ').map(verdictText).join(' · ');
+  // A station explanation can contain its own separator. Retain that key
+  // when the court appends another finding or reward.
+  const last = text.lastIndexOf(' · ');
+  if (last >= 0) return verdictText(text.slice(0, last)) + ' · ' + verdictText(text.slice(last + 3));
+  const coins = text.match(/^(?:ได้รับ )?เบี้ยกรรม \+(\d+)$/);
+  if (coins) return 'Received ' + coins[1] + ' Karma coins';
   return text.replace(/^ได้รับ (.+)$/, (_, item) => 'Received ' + tx(item))
-    .replace(/^กรรมท่าน (.+)$/, 'Karma $1').replace(/^บารมี (.+)$/, 'Prestige $1')
+    .replace(/^กรรมท่าน (.+)$/, 'Karma $1').replace(/^บารมี (.+)$/, 'HP $1')
     .replace(/^เบี้ยพิเศษ (.+)$/, 'Bonus coins $1');
 }

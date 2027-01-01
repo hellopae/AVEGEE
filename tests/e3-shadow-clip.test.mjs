@@ -50,8 +50,8 @@ test('town-shade: flagged casters are baked against the floor with the original 
 });
 
 test('E3b decision 1 (N1: zone 1 now has its own ground mask): every zone clips its tree shadows; the flag follows the active zone when the zone changes', async () => {
-  const stubCtx = { drawImage(){}, getImageData:(x, y, w, h) => ({ data:new Uint8ClampedArray(w * h * 4) }), createRadialGradient:() => null };
-  globalThis.document = { createElement:() => ({ width:0, height:0, getContext:() => stubCtx }) };
+  const stubCtx = { clearRect(){}, drawImage(){}, getImageData:(x, y, w, h) => ({ data:new Uint8ClampedArray(w * h * 4) }), createRadialGradient:() => null };
+  globalThis.document = { documentElement:{}, createElement:() => ({ width:0, height:0, getContext:() => stubCtx }) };
   const { listCasters, floorClipZone } = await import('../src/town-shade.js');
   const { TOWN_PROP_SITES } = await import('../src/town-layout.js');
   const { setActiveTownZone, activeTownZone } = await import('../src/zone-skin.js');

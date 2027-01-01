@@ -53,7 +53,7 @@ add(['WATSON-03'], { id:'guard-cyberhell', crew:'guard', zone:'cyberhell' });
 add(['ยักษ์ทวารบาล', 'Gate Guard'], { id:'guard', crew:'guard' });
 add(['ซูซาโนโอะ', 'Susanoo'], { id:'susanoo', crew:'susanoo', zone:'asia' });
 add(['ลุงแจว', 'Lung Chaew'], { id:'boatman', crew:'boatman', zone:'th' });
-add(['พ่อค้าควันทอง', 'Smoke-Gold Merchant', 'พ่อค้า', 'พ่อค้านรก', 'Hell Merchant'], { id:'merchant', crew:'merchant', zone:'th' });
+add(['พ่อค้าควันทอง', 'Smoke-Gold Merchant', 'พ่อค้า', 'พ่อค้านรก', 'Hell Merchant', 'Merchant'], { id:'merchant', crew:'merchant', zone:'th' });
 
 // Story speakers keep their home costume even in a different zone.
 for (const [names, id, zone, portrait = id] of [
@@ -95,7 +95,7 @@ for (const [names, url, id] of [
   [['นางสีดา', 'Sita'], Z1+'soul-sita-th.webp', 'sita'],
   [['นางวันทอง', 'Wanthong'], Z1+'soul-wanthong-th.webp', 'wanthong'],
   [['ผู้เฝ้าท่า', 'The Ferryman'], Z2+'soul-orochi-man-asia.webp', 'ferryman'],
-  [['บิดา'], Z2+'soul-satori-father-long.webp', 'satori-father'],
+  [['บิดา', 'Satori’s Father'], Z2+'soul-satori-father-long.webp', 'satori-father'],
   [['พระบิดา', 'The Father'], Z2+'soul-guanyin-father-asia.webp', 'guanyin-father'],
   [['ลิงเฒ่า', 'Old Ape'], Z2+'soul-ape-elder-asia.webp', 'ape-elder'],
   [['ขอทาน', 'Beggar'], 'img/soul-deva-v2.webp', 'beggar'],   // the temple beggar of case 6: the soul's own drawing

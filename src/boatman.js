@@ -98,6 +98,16 @@ export function boatLine(g, group, lang = 'th', rnd = Math.random) {
   return (row[lang] || row.th);
 }
 
+export const BELL_SCALE = .1193;
+export const BELL_CONTACT_MS = 310;
+export function bellHook(bell) {
+  return [bell.x + (bell.hook[0]-256)*BELL_SCALE, bell.y + (bell.hook[1]-768)*BELL_SCALE];
+}
+
+export function bellApproach(bell) {
+  return [bellHook(bell)[0]-16, bell.y+6];
+}
+
 export const HARBOUR_BELLS = Object.freeze({
   th:{ x:2300, y:1672, hook:[412,427] },
   asia:{ x:2296, y:1664, hook:[396,408] },

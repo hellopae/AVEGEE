@@ -20,12 +20,14 @@ test('TJC2 preloads the opening for the battle zone even with reduced motion', (
     assert.deepEqual([data.readUInt16LE(26),data.readUInt16LE(28)],[1375,768]);
     const B = {zone};
     const g = {battle:B,zone:'th',abilities:{teamJudgment:true},battleActors:()=>[{id:'you',k:'yama'}]};
-    let warmed;
-    vm.runInNewContext(block('  const finishScenes =','  // Load short falls'), {
+    const warmed=[],prepare=[];
+    vm.runInNewContext(block('  const finishScenes =','  prepare.push(() => {')+'\nwarmBattleCutscenes();', {
+      prepare,warmCardBoxes() {},
       B,g,TEAM_JUDGMENT_FINISH,skillScenes,skillForActor,questSkillsForActor:()=>[],
       POWERS:[],actionCutsceneSrc:k=>k,matchMedia:()=>({matches:true}),
-      battleCutscenes:{warm:sources=>{warmed=sources;}}
+      battleCutscenes:{warm:sources=>{warmed.push(...sources);return Promise.resolve();}}
     });
+    prepare.forEach(load=>load());
     assert.ok(warmed.includes(opening),opening);
   }
 });

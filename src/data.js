@@ -2585,8 +2585,8 @@ for (const [k, def] of Object.entries(ITEMS)) {
   def.desc = hp ? `เติม HP ${pct}% ของค่าสูงสุด${base === 'food' ? ' และเติมแถบหิวของยมทูต' : ''}` : `เติมพลังเวท ${pct}% ของค่าสูงสุด`;
   def.howTo = 'เลือกเป้าหมายในกระเป๋าหรือในศึก';
   def.say = hp ? 'HP ฟื้นขึ้นมา' : 'พลังเวทฟื้นขึ้นมา';
-  def.descEn = hp ? `Restore ${pct}% of maximum HP${base === 'food' ? ' and reaper hunger' : ''}` : `Restore ${pct}% of maximum MP`;
-  def.howToEn = 'Select a recipient in the bag or battle';
+  def.descEn = `Restores ${pct}% of max ${hp ? 'HP' : 'MP'}.` + (base === 'food' ? ' Also eases hunger for reapers.' : '');
+  def.howToEn = 'Choose a recipient in your bag or during battle.';
   def.sayEn = hp ? 'HP restored' : 'MP restored';
 }
 // Compatibility metadata for existing battle item consumers, from ITEMS.

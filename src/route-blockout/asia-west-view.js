@@ -1,15 +1,14 @@
 import {patches,baked,cover} from './asia-west-baked.js';
+import {decodedArt} from '../decoded-art.js';
 import {heroSilhouette,patchMask} from './layout.js';
-import {createFrontierNavigation} from '../dungeon-navigation.js';
+import {prepareFrontierNavigation} from '../dungeon-navigation.js';
 import {frontierSpriteBounds} from '../frontier-layers.js';
-import {stripPiece,railRuns} from '../route-scenery.js';
+import {stripPiece,railRuns,maskSlice} from '../route-scenery.js';
 
 export async function prepareWest(row,original){
-  const atlas=new Image();
-  atlas.src=baked.atlas;
-  await atlas.decode();
+  const atlas=await decodedArt(baked.atlas);
   const walkMask=patchMask({...row.walkMask,runs:[]},patches);
-  const nav=createFrontierNavigation(walkMask,row.corridor,6,patches.map(p=>p.bounds));
+  const nav=await prepareFrontierNavigation(walkMask,row.corridor,6,patches.map(p=>p.bounds));
   // Snow is painted on the original floor. Road-distance progress also
   // drives weather, so retain just the changed values, not two pathfinders.
   const {cells,cellProgress}=original;
@@ -70,10 +69,10 @@ function actorMasks(atlas,walkMask){
       c.resetTransform();
       c.globalCompositeOperation='destination-out';
       for(const mask of near){
-        const [u,v]=mask.source;
+        const {image,u,v}=maskSlice(atlas,mask);
         for(const p of mask.strips?railRuns(mask,[y]):[mask]){
           if(y>p.depth)continue;
-          c.drawImage(atlas,u+p.x-mask.x,v,p.w,p.h,
+          c.drawImage(image,u+p.x-mask.x,v,p.w,p.h,
             e+a*(map.x+p.x*sx),f+d*(map.y+p.y*sy),a*p.w*sx,d*p.h*sy);
         }
       }

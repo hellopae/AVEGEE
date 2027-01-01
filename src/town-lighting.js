@@ -16,10 +16,18 @@ function rebuildField(){
   ...Object.values(TOWN_STATION_SITES).map(p=>({x:p.bx,y:p.by-35,r:p.bw*.75,power:.60})),
   {x:TOWN_DAIS.x-65,y:TOWN_DAIS.y-40,r:150,power:.7},{x:TOWN_DAIS.x+65,y:TOWN_DAIS.y-40,r:150,power:.7},
  ];
- for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){
-  let sum=0;for(const f of fixtures){const d=Math.hypot((x+.5)*CELL-f.x,(y+.5)*CELL-f.y)/f.r;if(d<1)sum+=f.power*(1-d)*(1-d);}
-  field[y*COLS+x]=Math.min(1,sum);
+ // Visit only cells within each light's bounds. Keep fixture order and
+ // double precision until the final conversion to the shared float field.
+ const sums=new Float64Array(field.length);
+ for(const f of fixtures){
+  const x0=Math.max(0,Math.floor((f.x-f.r)/CELL)), x1=Math.min(COLS-1,Math.floor((f.x+f.r)/CELL));
+  const y0=Math.max(0,Math.floor((f.y-f.r)/CELL)), y1=Math.min(ROWS-1,Math.floor((f.y+f.r)/CELL));
+  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){
+   const d=Math.hypot((x+.5)*CELL-f.x,(y+.5)*CELL-f.y)/f.r;
+   if(d<1)sums[y*COLS+x]+=f.power*(1-d)*(1-d);
+  }
  }
+ for(let i=0;i<field.length;i++)field[i]=Math.min(1,sums[i]);
 }
 rebuildField();
 onTownLayoutChange(()=>rebuildField());

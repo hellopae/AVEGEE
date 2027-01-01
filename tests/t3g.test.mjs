@@ -6,7 +6,7 @@ import {battleBackground} from '../src/battle-background.js';
 import {COL_EVENTS} from '../src/z4b-colosseum.js';
 import {comboEdge, planDash} from '../src/battle-dash.js';
 import {resetAfterGpuLoss} from '../src/gpu-budget.js';
-import {mountCombatSprites, warmAnimatedSprite} from '../src/combat-sprites.js';
+import {mountCombatSprites, warmAnimatedSprite, loadPoseCatalog} from '../src/combat-sprites.js';
 import {assertModuleRelease} from './helpers/release-imports.mjs';
 
 const read = path => readFileSync(new URL('../'+path,import.meta.url),'utf8');
@@ -14,8 +14,19 @@ const ui = read('src/ui.js');
 
 test('T3G-B Sysop restores the missing rear leg without moving the thrust or neighbouring cells',async t=>{
   const catalog = JSON.parse(read('img/combat-animation-v1/manifest.json'));
-  const calls = [];
-  const ctx = {clearRect(){},drawImage(_, ...args){if(args.length===8) calls.push(args);},
+  // Attack strips are assembled before playback. Record the source crops
+  // in atlas coordinates separately from the single blit of a finished cel.
+  const calls = [], strips = [];
+  let xOffset=0, yOffset=0;
+  const ctx = {clearRect(){},save(){},restore(){xOffset=yOffset=0;},
+    translate(x,y){xOffset=x;yOffset=y;},beginPath(){},lineTo(){},closePath(){},clip(){},
+    drawImage(im, ...args){
+      if(args.length!==8)return;
+      if(xOffset || yOffset){
+        args[4]+=xOffset; args[5]+=yOffset;
+        strips.push(args);
+      } else calls.push(args);
+    },
     getImageData:()=>({data:new Uint8Array([0,0,0,255])})};
   const globals = {
     fetch:async()=>({ok:true,json:async()=>catalog}),
@@ -42,17 +53,22 @@ test('T3G-B Sysop restores the missing rear leg without moving the thrust or nei
       appendChild(c){this.canvas=c;}};
     calls.length=0;
     await mountCombatSprites({isConnected:true,dataset:{}},[{root,key,mode:'attack',startedAt:now-elapsed}]);
-    const {canvas}=root, rec=catalog.sprites[key];
-    const [sx,,w,,x] = calls.at(-1);
+    const {canvas}=root, rec=loadPoseCatalog()[key+':attack'];
+    assert.equal(calls.length,1,'preassembled cel is drawn once per pose');
+    const [sx,sy,w,h,x,y,dw,dh]=calls[0];
     assert.ok(Math.abs(parseFloat(canvas.style.left)+(x+rec.anchor[0])*100/rec.bodyHeight-50)<1e-6);
-    assert.equal(w,rec.frameWidth);
-    if (!patch) { assert.equal(calls.length,1); continue; }
-    assert.equal(sx,3*w);
-    const boot=calls.find(([u,v,,,dx,dy,,h])=>u===2*w && v>300 && dx<x && dy+h>=rec.anchor[1]);
+    assert.equal(w,640);
+    assert.equal(h,512);
+    assert.ok(x>=0 && y>=0 && x+dw<=canvas.width && y+dh<=canvas.height);
+    const frame=elapsed===250?1:elapsed===300?3:4;
+    assert.equal(sy/h*rec.cols+sx/w,frame);
+    if (!patch) continue;
+    const thrust=strips.find(([u,v,,,dx,dy])=>u===3*384 && v===0 && dx===128 && dy===512);
+    assert.ok(thrust,'thrust stays centred in the wide cel');
+    const boot=strips.find(([u,v,,,dx,dy,,height])=>Math.floor(u/384)===2 && v>300 &&
+      dx>=0 && dx<thrust[4] && dy>=sy && dy+height>=sy+rec.anchor[1]);
     assert.ok(boot,'complete boot from frame 2 extends behind frame 3');
-    for (const [,,,,dx,dy,dw,dh] of calls) {
-      assert.ok(dx>=0 && dy>=0 && dx+dw<=canvas.width && dy+dh<=canvas.height);
-    }
+    assert.ok(boot[5]+boot[7]<=sy+h);
   }
 });
 

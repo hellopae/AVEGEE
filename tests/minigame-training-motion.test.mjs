@@ -75,3 +75,47 @@ test('four regional casts keep the correct rope, jumper and stone sheets',async 
     }
   }
 });
+
+test('Drill previews decode only the selected cast, with shared sheets decoded once',async t=>{
+  const {prepareDrillCast}=await import('../src/minigames/training-actors.js');
+  const original=globalThis.Image,decoded=[];
+  globalThis.Image=class {async decode(){decoded.push(this)}};
+  t.after(()=>{if(original)globalThis.Image=original;else delete globalThis.Image});
+  assert.equal(prepareDrillCast('sawan','asia'),null);
+  const rope=prepareDrillCast('lokan','asia');
+  assert.equal(rope.hero,rope.holders);
+  assert.deepEqual(decoded,[rope.hero,rope.extra]);
+  const stone=prepareDrillCast('lan','asia',{k:'yama'});
+  assert.deepEqual(decoded,[rope.hero,rope.extra,stone.image]);
+  assert.match(stone.image.src,/stone2-v2/);
+});
+
+test('all 16 zone/outfit combinations keep the local rope team and the selected Yama',async t=>{
+  const {trainee,prepareDrillCast,drawJumper,drawHolder,drawTrainee}=await import('../src/minigames/training-actors.js');
+  const original=globalThis.Image;
+  globalThis.Image=class {naturalWidth=1; async decode(){}};
+  t.after(()=>{if(original)globalThis.Image=original;else delete globalThis.Image});
+  const zones=['th','asia','west','cyberhell'];
+  const capture=draw=>{
+    const calls=[];
+    const result=draw({drawImage(img,...args){calls.push([img.src,...args]);}});
+    assert.ok(calls.length);
+    return {calls,result};
+  };
+  for(const zone of zones)for(const outfit of zones){
+    const cast=prepareDrillCast('lokan',zone,null,outfit);
+    const local=prepareDrillCast('lokan',zone,null);
+    const dressed=prepareDrillCast('lokan',outfit,null);
+    for(const side of [0,1])for(const angle of [0,Math.PI/2,Math.PI]){
+      const grips=a=>capture(g=>drawHolder(g,a,side,118,174,112,angle));
+      assert.deepEqual(grips(cast),grips(local));
+    }
+    for(const phase of [0,.23,.51,.75,.92,1]){
+      const jump=a=>capture(g=>drawJumper(g,a,260,174,112,phase,1));
+      assert.deepEqual(jump(cast),jump(dressed));
+      const stone=a=>capture(g=>drawTrainee(g,a,120,174,112,{lift:phase}));
+      assert.deepEqual(stone(prepareDrillCast('lan',zone,null,outfit)),stone(trainee(outfit,null)));
+      assert.deepEqual(stone(trainee(zone,'kan',outfit)),stone(trainee(zone,'kan')));
+    }
+  }
+});

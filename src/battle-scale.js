@@ -10,12 +10,14 @@ import { planTurnStep } from './battle-turn-step.js?v=20261015-l2';
 import { isPret } from './enemy-art.js';
 import { foeUnits, orochiLayout, planFoeSize } from './battle-foe-size.js';
 import { floorLine, stageBackground } from './battle-floor.js';
+import {canScanOffThread, scanSprite} from './battle-scan.js';
 import { imageBytes } from './asset-preload.js';
 
 /** Legacy row planner reference; arena sizes use CHARACTER_SCALE by actor identity. */
 export const CREW_SCALE_TARGET = characterScale('adult')/characterScale('yama');
 const MIN_FIT = 0.8;           // แถวแคบเกินจริง ๆ ยอมย่อได้ไม่เกินนี้ของเป้า (ไม่ทับยมบาทน้อยกับขอบจอ)
 
+const scans = new Map();
 const boxes = new Map();       // src → { l, t, w, h } เศษส่วนของภาพ (0-1) · null = วัดไม่ได้
 
 /** FB6 BA2: reading every pixel of a full-screen card (1672x941) blocked the fight for ~100-200 ms the first time it was shown. The box is a
@@ -29,7 +31,7 @@ export function scanSize(nw, nh) {
 
 function measure(img) {
   if (!img) return Promise.resolve(null);   // the fight was drawn again (or closed) before the picture was asked for
-  const src = img.currentSrc || img.src;
+  const src = img.srcset ? img.src : img.currentSrc || img.src;
   // A repaint creates a new <img> even on a cache hit. Its intrinsic dimensions
   // must be ready too, or the dash and atlas can both lock onto a zero-width box.
   if (img.naturalWidth && boxes.has(src)) return Promise.resolve(boxes.get(src));
@@ -37,15 +39,28 @@ function measure(img) {
     const run = () => {
       if (boxes.has(src)) return resolve(boxes.get(src));
       const size = scanSize(img.naturalWidth, img.naturalHeight);
+      if (canScanOffThread()) {
+        if (!scans.has(src)) {
+          const source = imageBytes(img.srcset ? {src} : img);
+          const pending = source.then(bytes => bytes && scanSprite(bytes,size))
+            .then(result => {
+              if (!result) return scan(img,size);
+              boxes.set(src,result.box);
+              return result.box;
+            }).finally(()=>scans.delete(src));
+          scans.set(src,pending);
+        }
+        return scans.get(src).then(resolve,()=>resolve(null));
+      }
       // a large picture: let the browser decode and shrink it away from the main thread, then read the small copy
       if (size.w < img.naturalWidth && typeof createImageBitmap === 'function') {
         // (from the file's bytes: shrinking the <img> itself stops the main thread for 30-65 ms, the bytes for ~3 ms)
         imageBytes(img).then(bytes => bytes ? createImageBitmap(bytes, { resizeWidth:size.w, resizeHeight:size.h }) : Promise.reject())
-          .then(copy => { scan(copy, size); copy.close?.(); }, () => scan(img, size));
-      } else scan(img, size);
+          .then(copy => { resolve(scan(copy, size)); copy.close?.(); }, () => resolve(scan(img, size)));
+      } else resolve(scan(img, size));
     };
     const scan = (picture, size) => {
-      if (boxes.has(src)) return resolve(boxes.get(src));
+      if (boxes.has(src)) return boxes.get(src);
       let box = null;
       try {
         const c = document.createElement('canvas');
@@ -60,7 +75,7 @@ function measure(img) {
         if (b >= 0) box = { l:l / c.width, t:t / c.height, w:(r + 1 - l) / c.width, h:(b + 1 - t) / c.height };
       } catch { box = null; }                       // file:// หรือภาพข้ามโดเมน canvas อ่านไม่ได้ → ใช้ขนาดจาก CSS ตามเดิม
       boxes.set(src, box);
-      resolve(box);
+      return box;
     };
     if (img.complete) img.naturalWidth ? run() : resolve(null);
     else { img.addEventListener('load', run, { once:true }); img.addEventListener('error', () => resolve(null), { once:true }); }
@@ -68,6 +83,12 @@ function measure(img) {
 }
 
 /** FB3-BT8a: measure a picture's visible box ahead of time (the hurt pose is never the one the fit measures, but the attacker has to run to it). */
+// The sword and formation use the same threshold. Reuse the measured box
+// only for native-size scans, never for downsampled cards.
+export function nativeSpriteBox(img) {
+  if (Math.max(img.naturalWidth,img.naturalHeight) <= SCAN_FULL_UP_TO)
+    return boxes.get(img.currentSrc || img.src);
+}
 export function warmSpriteBox(img) { return measure(img); }
 
 // M1: the combat scene can be zoomed by the battle camera. ui.js registers a mapper that returns rects "as if the camera were at rest"
@@ -106,7 +127,7 @@ export async function battleSpriteRect(img, mode = 'layout') {
  *  F6: the effect of an enemy attack re-reads its targets with this at the moment it starts, from the DOM as it is then (the team is fitted by that time). */
 export function spriteRectSync(img, mode = 'layout') {
   if (!img) return null;
-  const src = img.currentSrc || img.src;
+  const src = img.srcset ? img.src : img.currentSrc || img.src;
   if (!boxes.has(src) || !img.naturalWidth) return null;
   const raw = boxes.get(src), d = drawnRect(img, mode);
   if (!(d.w > 4 && d.h > 4)) return null;
@@ -195,10 +216,15 @@ function reapplyLastLayout(stage, hero, crewImgs, motion) {
 /** FB3-BT2: set the box of every enemy picture so its VISIBLE part has the height of its tier (src/battle-foe-size.js). Returns the sizes it set. */
 function applyFoeSizes(stage, adultVis, sr, measured, loneHero) {
   const out = new Map();
-  for (const im of stage.querySelectorAll('.fig.foe img:not(.fx)')) {
-    const box = measured.get(im), root = im.closest('.fig.foe');
+  // Read all slots before writing any widths. Otherwise each added foe
+  // forces the browser to lay out the previous one again during contact.
+  const slots = [...stage.querySelectorAll('.fig.foe img:not(.fx)')].map(im=>{
+    const root=im.closest('.fig.foe');
+    return {im,root,rr:root && rectOfEl(root,'layout')};
+  });
+  for (const {im,root,rr} of slots) {
+    const box = measured.get(im);
     if (!box || !root || !(im.naturalWidth > 0)) continue;
-    const rr = rectOfEl(root, 'layout');
     const src = im.getAttribute('src') || '';
     // Reserve the right half for the enlarged colosseum bosses on tall stages.
     // Cap the common unit, not each picture, so C-8 remains the largest.
@@ -255,7 +281,7 @@ export function fitBattleSprites(stage, heroRefSrc = null, tries = 0, motion = {
   const crewImgs = squad ? [...squad.querySelectorAll('img')] : [];
   const helperImg = stage.querySelector('.fig.helper img:not(.fx)');
   if (!hero) return Promise.resolve(false);
-  reapplyLastLayout(stage, hero, crewImgs, motion);
+  const restored = reapplyLastLayout(stage, hero, crewImgs, motion);
   // ท่าของยมบาทน้อยเปลี่ยนตลอดการต่อสู้ (ยืน · ฟาด · โดนตี) แต่ละท่ามีกรอบตัวจริงต่างกัน — ใช้ท่ายืนเป็นหลักเสมอ
   // ไม่งั้นยมทูตจะขยับขนาดตามท่าทุกครั้งที่วาดฉากใหม่
   const refImg = heroRefSrc && heroRefSrc !== (hero.getAttribute('src') || '') ? refImage(heroRefSrc) : hero;
@@ -271,7 +297,26 @@ export function fitBattleSprites(stage, heroRefSrc = null, tries = 0, motion = {
     // ภาพที่ถูกพลิกกระจก (ทุกใบที่ไม่ใช่ .face-native — ดู battle-facing.js) ขอบซ้าย/ขวาของส่วนมีตัวสลับข้างกัน
     const crewBoxes = rest.slice(0, crewImgs.length).map((box, i) => crewImgs[i].classList.contains('face-native') ? box : mirrorBox(box));
     const helperBox = rest[crewImgs.length];   // (rest.at(-1) = the measured enemy pictures)
-    const hd = drawnRect(hero), sr = stage.getBoundingClientRect();
+    const sr = stage.getBoundingClientRect();
+    stage._fitSize = {width:sr.width, height:sr.height};
+    // A plain strike changes the pose canvas, not the standing references.
+    // Only reuse a fully measured layout in the same fight, same viewport
+    // and same ordered formation. Boss-specific bounds still get a fresh fit.
+    const reusable = !helperImg && !heroCurP && !stage.querySelector('.boss-foe') &&
+      (stage.dataset.battleKind==='mob' || stage.querySelector('.foe-group')) &&
+      crewBoxes.every(Boolean) && foeImgs.every(im=>foeMeasured.get(im));
+    const signature = reusable && JSON.stringify([stage.dataset.battleKind,stageBackground(stage),
+      sr.width,sr.height,...[...crewImgs,hero,...foeImgs].map(im=>[
+        im.closest('[data-crew-pick]')?.dataset.crewPick || im.closest('.fig.foe')?.dataset.foeId,
+        im.getAttribute('src'),im.naturalWidth,im.naturalHeight,im.classList.contains('face-native')
+      ])]);
+    if (restored && signature && lastLayout.motion===motion && signature===lastLayout.signature &&
+        lastLayout.foes?.size===foeImgs.length) {
+      stage.dataset.formation='perspective';
+      return true;
+    }
+    lastLayout.signature=null;
+    const hd = drawnRect(hero);
     // ภาพท่าของยมบาทน้อยกำลังโหลด (กล่องยุบเป็น 0×0) → ยังวัดไม่ได้ อย่าตั้งขนาดยมทูตเป็นศูนย์ รอบหน้าลองใหม่
     if (!(hd.w > 4 && hd.h > 4)) {
       if (tries < 25) setTimeout(() => { if (stage.isConnected && stage._fitSeq === seq) fitBattleSprites(stage, heroRefSrc, tries + 1, motion); }, 80);
@@ -341,6 +386,7 @@ export function fitBattleSprites(stage, heroRefSrc = null, tries = 0, motion = {
         applyMember(image,root,key,entry,motion);
       });
       lastLayout.ref=hero._sizeReference;
+      lastLayout.signature=signature;lastLayout.motion=motion;
       if (lastLayout.sw !== sr.width || lastLayout.sh !== sr.height) lastLayout.heroBySrc.clear();
       lastLayout.heroBySrc.set(hero.getAttribute('src') || '', layout.get('you'));
       lastLayout.sw=sr.width; lastLayout.sh=sr.height; lastLayout.squad=squad?squadProps:null; lastLayout.items=layout;

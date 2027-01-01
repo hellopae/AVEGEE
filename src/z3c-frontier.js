@@ -112,17 +112,17 @@ export const Z3_FRONTIER_STORIES = Object.freeze({
       // Cerberus under the spell (owner decision 19 Nov) - narration only; Rae's wording (T9)
       + 'บรรยาย: ที่ปากทางชายแดน เซอร์เบอรัสผู้พิทักษ์ประตูปัจฉิมสะบัดสามเศียร ดวงตาสีแดงเข้มของมันกลายเป็นสีเขียวทีละคู่ แล้วมันก็ก้าวมายืนเคียงวาลดริก หันสามเศียรมาทางยามา',
       { title:'Three Waves of Servants', line:
-        'Valdric: "Three waves of servants fallen already, honoured guest? I am not practised at losing. I apologise in advance. I have one thing left that needs no fangs."\n'
-      + 'Narration: He raises his cane again. Thin threads of mist shoot across the yard into the ears of Poena, Noir and Nira. Their eyes dim by degrees. The hands that held weapons and the ledger beside Yama slowly turn their points toward him.\n'
+        'Valdric: "Three waves of my servants defeated already, honoured guest? I’m unaccustomed to losing. Do forgive me for what comes next. I have one trick left that calls for no fangs."\n'
+      + 'Narration: He raises his cane again. Thin threads of mist shoot across the yard into the ears of Poena, Noir and Nira. The light fades from their eyes. One by one, Yama’s companions turn on him, weapons and ledger still in hand.\n'
       + 'Narration: At the mouth of the frontier, Cerberus, Guardian of the Western Gate, shakes all three heads. His deep red eyes turn green, pair by pair. Then he steps forward to stand beside Valdric and turns all three heads toward Yama.' }),
     page(R.hypnosisV2, 'ข้าสะกดคนไข้มาสี่สิบปี',
       'นิรา: "ท่านคะ ... ดิฉันได้ยินเสียงเดียว บอกว่า \'ปราบ\' ... ดิฉันนับเสียงเท้าอย่างที่ท่านมูซาชิเตือน หนึ่ง สอง ... ขออภัยค่ะท่าน ดิฉัน ... นับไม่ทัน"\n'
       + 'แวน เฮลซิง: "เสียงกล่อมนี้ไม่ได้ผลกับข้า ข้าสะกดคนไข้มาสี่สิบปี ข้ารู้ว่าเสียงแบบนี้ค้นหาอะไรในหัวของคน ข้ารู้ทางต้านมัน"\n'
       + 'ยมบาทน้อย: "ตั้งสติไว้ครับ! ผมจะทำลายมนต์สะกดแล้วพาทุกคนกลับมา"',
       { title:'I Have Mesmerised Patients for Forty Years', line:
-        'Nira: "Sir ... I hear one voice saying \'subdue\' ... I am counting footsteps as Lord Musashi warned. One, two ... forgive me, sir. I ... cannot count fast enough."\n'
-      + 'Van Helsing: "That lullaby does nothing to me. I mesmerised patients for forty years. I know what a voice like that searches for inside a head. I know the way to resist it."\n'
-      + 'Yama: "Hold on! I will break the spell and bring you back."' }),
+        'Nira: "Sir… I hear a voice saying ‘subdue’… I’m counting footsteps, just as Lord Musashi told me. One, two… Forgive me, sir. I… I can’t keep up."\n'
+      + 'Van Helsing: "That lullaby won’t work on me. I spent forty years hypnotising patients. I know what a voice like that seeks in the mind. I know how to resist it."\n'
+      + 'Yama: "Hold on! I’ll break the spell and bring you all back."' }),
   ] },
   'z3-valdric-down':{ title:'ข้าขอเดินไปเอง', en:{ title:'I Will Walk There Myself' }, pages:[
     page(R.down, 'ไม้เท้าบนหิมะ',
@@ -137,8 +137,8 @@ export const Z3_FRONTIER_STORIES = Object.freeze({
       'วาลดริก: "ข้าขอบอกไว้ข้อเดียวก่อนเดิน หมอกของข้าไม่เคยสั่งใครให้ฟันกัน มันเร่งคำสั่งสุดท้ายที่ผู้ถูกสะกดแบกอยู่ในใจ ยมทูตของท่านแบกคำว่า \'ปราบ\' มาเต็มสองมือ เมื่อไม่มีศัตรูตรงหน้า พวกเขาจึงปราบกันเอง ข้าควรรู้ ข้าไม่ได้เอ่ยขอโทษเรื่องนี้เลย"\n'
       + 'ยมบาทน้อย: "เก็บไว้เล่าที่แท่นครับ ผมจะฟังให้จบ"',
       { title:'The Mist Never Gives New Orders', line:
-        'Valdric: "One thing before I walk. My mist never ordered anyone to strike another. It hurries the last order a bound man carries in his heart. Your reapers carried the word \'subdue\' in both hands. With no enemy before them, they subdued one another. I should have known. I have not yet said I am sorry for it."\n'
-      + 'Yama: "Keep it for the dais. I will hear it to the end."' }),
+        'Valdric: "Before we go, there’s something you should know. My mist never told them to attack each other. It drives people to act on the last order still in their hearts. Your reapers had one command, ‘subdue’. With no enemy in sight, they turned on each other. I should have known. I’ve yet to apologise for that."\n'
+      + 'Yama: "Tell me at the dais. I’ll hear you out."' }),
     page(R.down, 'วิชาที่ข้ายกให้',
       'วาลดริก: "ท่านผู้มาเยือน หมอกของข้าไม่มีประโยชน์อื่นนอกจากทำให้คนหยุด ข้ายกวิธีใช้ให้ท่าน ใช้กับศัตรูที่ยังฟังอยู่ อย่าใช้กับคนที่ไม่ได้ขอ"\n'
       + 'บรรยาย: หมอกบางสายหนึ่งลอยจากปลายไม้เท้าของเขาเข้าฝ่ามือยามา เย็นแล้วค่อย ๆ อุ่น\n'
@@ -196,7 +196,7 @@ export const Z3_FRONTIER_STORIES = Object.freeze({
       + 'วาลดริก: "ร้อน ... ร้อนกว่าที่ข้าเคยกลัวมาก ข้ารับไว้ได้ เท่าที่ข้ารับตอนยื่นมือไปหาคนที่ยื่นผ้าห่มให้ข้าในคืนนั้น สองร้อยปีที่ข้าไม่ยอมให้ใครในบ้านหลังนั้นรู้สึกอะไรเลย แม้แต่ข้า"',
       { title:'Steam From the Pan', line:
         'Narration: Valdric sits on the rim of the copper pan set in the middle of the yard, still wearing his coat. Steam surges against his face so hard that the frost in his moustache is gone in a breath. The hem of his coat begins to scorch. The bats in its lining struggle free and circle above the pan. He grits his teeth, a low sound escapes his throat once, and then he sits on without moving, until the steam thins as the eastern sky begins to pale for the first dawn in two hundred years.\n'
-      + 'Valdric: "Hot. ... Far hotter than I ever dreaded. I can bear it. I bear it as I bore the night I reached out toward the one who had handed me a blanket. Two hundred years I allowed no one in that house to feel anything at all. Not even myself."' }),
+      + 'Valdric: "It burns… Worse than I feared. I can bear it, just as I bore that night when I reached for the one who gave me a blanket. For two hundred years I let no one in that house feel a thing. Not even myself."' }),
   ] },
   'frontier-west-boss-released':{ title:'ปล่อยกลับชายแดน', en:{ title:'Returned to the Frontier' }, pages:[
     page(R.released, 'ราตรีสั้นลงหนึ่งคืน',

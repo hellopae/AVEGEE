@@ -21,8 +21,8 @@ const lessons = {
     'Select Intensity, then Issue warrant. Lord Yama will award zero to five stars immediately.'
   ],
   hp: [
-    'Your HP keeps you alive',
-    '“Three poor verdicts in a row and I come down myself. Go two levels too far, even with a good score, and I send a fireball your way. Five hits will finish you. Run out of HP and I come down myself.” Restore HP with a medicine box from your bag or rest at the Tea Pavilion. The merchant sells medicine boxes.'
+    'How to keep your HP up',
+    '“Three bad verdicts in a row and you’ll answer to me. Give a sentence two levels too harsh and I’ll send a fireball your way, even if you score well. Five hits and you’re done. Let your HP run out and I’ll come down there myself.” Restore HP with a medkit from your bag or rest at the Tea Pavilion. The merchant sells medkits.'
   ],
   karma: [
     'Your own karma ledger',
@@ -67,7 +67,7 @@ const lessons = {
   fight: [
     'Some souls will fight back',
     '“A soul weighed down by enough karma bows to no one. Seal the warrant and it will fight. You must defeat it yourself before anyone can take it to the station.”',
-    'Choose a command each turn. Attack → Sword slash is free. Power → 🔥 Fireball costs 8 MP and hits harder. Items restore HP or MP. Buy holy water or rest at the Tea Pavilion to replenish MP. If you lose, the soul returns to the queue and you lose 9 HP and 6 Order.'
+    'Choose a command each turn. Attack → Sword Slash is free. Power → 🔥 Fireball costs 8 MP and hits harder. Items restore HP or MP. Buy Holy Water or rest at the Tea Pavilion to replenish MP. If you lose, the soul returns to the queue and you lose 9 HP and 6 Order.'
   ],
   heaven: [
     'Some souls belong in Heaven',
@@ -98,7 +98,7 @@ export function handbookBasics({guard, tower, relief}) {
     ['Your case file', 'At the end of the game, Nira leaves a file bearing your name on the desk. Read it to see the consequences of your mistakes.'],
     ['Stations and cases', lessons.build[1] + ' ' + lessons.build[2] + ' Check the Build tab for the offenses each station accepts.'],
     ['Rank and EXP', `Each verdict earns zero to five stars and EXP based on your score. Battle victories earn EXP too. Reach the threshold to advance. Five stars also reduce your karma by ${relief.star5}.`],
-    ['Warnings', 'A score below 50 is a red verdict. Intensity affects the soul’s color and time served. If you run out of HP, Lord Yama sends you to the Copper Cauldron. You return with 1 HP. Buy medicine boxes from the merchant or rest at the Tea Pavilion.'],
+    ['Warnings', 'A score below 50 is a red verdict. Intensity affects the soul’s color and time served. If you run out of HP, Lord Yama sends you to the Copper Cauldron. You return with 1 HP. Buy medkits from the merchant or rest at the Tea Pavilion.'],
     ['Lower your karma', `Earn five stars, give Boon a lotus at Heaven’s Gate, or make a lotus offering at the Tea Pavilion through Build. An offering costs ${relief.lotusCost} coins and removes ${relief.lotusCut} karma. Win lotuses in battle or buy them from the merchant.`],
     ['Hungry ghosts', 'They appear every few cases, more often as your karma rises. They drain Order until defeated. ' + lessons.pret[2].replace('{guard}', guard)],
     ['Station minigames', 'Open a station room to play. Stoke the fire while the Copper Cauldron is occupied to cut remaining time by 20%. Wait 20 seconds to play again. Cooling the frozen hell or testing strength at the Toil Yard increases speed by 12% per level, up to five levels, followed by a cooldown.'],

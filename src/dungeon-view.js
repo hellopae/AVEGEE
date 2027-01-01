@@ -1,3 +1,5 @@
+import {warmSunShafts} from './sun-shafts.js';
+import {getGraphicsMode,mapFrameDpr} from './graphics-setting.js';
 import {syncFrontierLayers,frontierSpriteBounds} from './frontier-layers.js';
 import {frontierWeatherWeights} from './frontier-fx-mix.js';
 import {BREACH_ART} from './z1-events.js';
@@ -11,7 +13,7 @@ import {ROUTE_FOREGROUND,drawRouteForeground} from './route-occlusion.js';
 import {loadRouteScenery,drawRouteTerrain,drawSceneryPiece,compareSceneryDepth,visibleScenery,sceneryOpacity,routeSceneryProgress} from './route-scenery.js';
 import {routeLightProfile,routeLighting} from './route-blockout/route-light.js';
 import {junctionLayout,heroSilhouette} from './route-blockout/layout.js';
-import {createFrontierNavigation} from './dungeon-navigation.js';
+import {createFrontierNavigation,prepareFrontierNavigation} from './dungeon-navigation.js';
 import {drawFrontierAmbient,drawFrontierTree,drawFrontierWeather} from './frontier-ambient.js';
 import {FRONTIER_WORLD,frontierActorHeight,frontierCameraTarget,FRONTIER_CINEMATIC} from './frontier-view-metrics.js';
 import {bossGuideWaiting,bossGuideFollowing,bossGuideFollowPoint} from './boss-guides.js';
@@ -20,7 +22,7 @@ import { LEGACY_CORRIDOR, LEGACY_CHECKPOINT_PROGRESS, routeRow, isWildernessRout
 import { routeMerchant } from './route-merchant.js';
 import { themeBackground } from './theme-assets.js';
 import { dungeonBackground } from './dungeon-art.js';
-import { drawHeroWalk, drawCrewWalk, drawVerticalWalk, drawEnemyVerticalWalk, drawStandee, artUrl } from './art.js';
+import { warmRoadWalks, drawHeroWalk, drawCrewWalk, drawVerticalWalk, drawEnemyVerticalWalk, drawStandee, artUrl } from './art.js';
 import { exitStep, drawExitMarker } from './exit-marker.js';
 import { MOB, MERCHANT } from './data.js';
 import { enemyWalkReady } from './enemy-walk-assets.js';
@@ -54,18 +56,33 @@ function installBorder34(layout,nav){
 
 // A mount must use a single floor from the initial save snap onwards.
 // Decode first so a failed preview always falls back to the complete old route.
+const pendingNavigation=new Map();
+function prepareNavigation(id){
+  if(navigationCache.has(id) || typeof Worker!=='function')return null;
+  if(pendingNavigation.has(id))return pendingNavigation.get(id);
+  const row=viewLayout(id);
+  const task=prepareFrontierNavigation(row.walkMask,row.corridor,6,row.keyClearanceBounds)
+    .then(nav=>{
+      if(!navigationCache.has(id) && row===viewLayout(id))navigationCache.set(id,nav);
+    }).finally(()=>pendingNavigation.delete(id));
+  pendingNavigation.set(id,task);
+  return task;
+}
+
 export function prepareDungeonRoute(id){
   if(id==='west:cyberhell'&&border34&&!preview34(id))installBorder34(null,null);
   if(preview34(id)&&!border34){
     return pending34??=import('./route-blockout/west-cyberhell-view.js').then(async ({prepareCyberhell})=>{
+      await prepareNavigation(id);
       const {layout,nav}=await prepareCyberhell(routeRow(id),dungeonNavigation(id));
       if(preview34(id))installBorder34(layout,nav);
     }).catch(error=>{
       console.warn('Unable to load west:cyberhell preview',error);
     }).finally(()=>{pending34=null;});
   }
-  if(id!=='asia:west'||!preview23||border23)return null;
+  if(id!=='asia:west'||!preview23||border23)return isWildernessRoute(id)?prepareNavigation(id):null;
   return pending23??=import('./route-blockout/asia-west-view.js').then(async ({prepareWest})=>{
+    await prepareNavigation(id);
     const {layout,nav}=await prepareWest(routeRow(id),dungeonNavigation(id));
     border23=layout;
     navigationCache.set(id,nav);
@@ -79,6 +96,10 @@ export function prepareDungeonRoute(id){
 export function dungeonSceneLoad(g){
   const id=dungeonStatus(g)?.route.id;
   if(!id||!isWildernessRoute(id))return null;
+  const status=dungeonStatus(g);
+  const walks=getGraphicsMode()==='performance' && warmRoadWalks(
+    [...status.route.checkpoints,...dungeonPatrols(id)].map(p=>MOB.kinds[p.foe]?.img).filter(Boolean)
+  );
   const pendingView=id==='asia:west'&&preview23&&!border23||preview34(id)&&!border34;
   const known=viewLayout(id).scenery;
   if(!pendingView&&(!known||routeSceneryProgress(known).ready))return null;
@@ -86,7 +107,7 @@ export function dungeonSceneLoad(g){
     await prepareDungeonRoute(id);
     const scenery=viewLayout(id).scenery;if(!scenery)return;
     const timer=setInterval(()=>{const p=routeSceneryProgress(scenery);progress(p.done,p.total);},100);
-    try{await loadRouteScenery(scenery);}finally{clearInterval(timer);}
+    try{await Promise.all([loadRouteScenery(scenery),walks]);}finally{clearInterval(timer);}
   };
 }
 export const DUNGEON_CORRIDOR=routeRow('th:asia').corridor;
@@ -397,7 +418,7 @@ export function travelTeamHud(g){
   return `<aside class="team-hud travel-team">${teamHudHtml(g,travelPortrait,{travel:true})}</aside>`;
 }
 
-function mountWildernessView(container,g,{onEncounter=()=>{},onArrival=()=>{},onLeave=()=>{},onMenu=()=>{},onChallenge=()=>{},onRest=null,onBoatman=()=>{},onColosseum=()=>{},onMerchant=()=>{},onGuide=()=>{},onHud=()=>{},isPaused=()=>false}={}) {
+function mountWildernessView(container,g,{onFirstFrame,onEncounter=()=>{},onArrival=()=>{},onLeave=()=>{},onMenu=()=>{},onChallenge=()=>{},onRest=null,onBoatman=()=>{},onColosseum=()=>{},onMerchant=()=>{},onGuide=()=>{},onHud=()=>{},isPaused=()=>false}={}) {
   if(!dungeonStatus(g)) throw new Error('An unlocked active dungeon route is required');
   const routeId=dungeonStatus(g).route.id,points=dungeonCheckpointProgress(routeId),routeLayout=viewLayout(routeId);
   const point=v=>dungeonPoint(v,routeId);
@@ -434,7 +455,15 @@ function mountWildernessView(container,g,{onEncounter=()=>{},onArrival=()=>{},on
   let maskEpoch=-1;
   const paintMask=()=>{   // T1c: painted again when a GPU loss blanked it (gpuLossEpoch changes)
    const maskCtx=miniMask.getContext('2d');maskCtx.clearRect(0,0,miniMask.width,miniMask.height);maskCtx.fillStyle='#ffd27a88';
-   for(let y=0;y<nav.rows;y++){for(let x=0;x<nav.cols;){if(!nav.cells[y*nav.cols+x]){x++;continue;}const start=x;while(x<nav.cols&&nav.cells[y*nav.cols+x])x++;maskCtx.fillRect(start,y,x-start,1);}}
+   for(let y=0;y<nav.rows;y++){
+     const row=nav.cells.subarray(y*nav.cols,(y+1)*nav.cols);
+     for(let x=row.indexOf(1);x>=0;){
+       const gap=row.indexOf(0,x);
+       maskCtx.fillRect(x,y,(gap<0?nav.cols:gap)-x,1);
+       if(gap<0)break;
+       x=row.indexOf(1,gap);
+     }
+   }
    maskEpoch=gpuLossEpoch();
   };paintMask();
   let image=new Image(),backgroundSrc=null;
@@ -443,14 +472,19 @@ function mountWildernessView(container,g,{onEncounter=()=>{},onArrival=()=>{},on
   let encounterCooldown=g.dungeonChaseCooldown?CHASE.cooldownMs:0;g.dungeonChaseCooldown=false;
   const niraMotion={face:1,moving:false,distance:0},guideMotion={face:1,moving:false,distance:0};
   let joystick=null,pointerStart=null,pinching=false;
+  if((routeId==='th:asia'||routeId==='asia:west') && weatherEnabled())warmSunShafts();
   const flow=routeLayout.ambient.flowUrl?createRouteFlow(routeLayout.ambient.flowUrl):null;
   let scenery=null,sceneryFailed=false;
   const masks=routeLayout.actorMasks?.();
   const profile=(routeId!=='asia:west'||masks)&&routeLightProfile(routeId,globalThis.location?.search,masks);
   const lighting=profile?routeLighting(routeId,profile,point(0),DUNGEON_START_REACH):null;
   const silhouette=routeLayout.heroCover?heroSilhouette(routeLayout):masks?.silhouette;
+  // Static terrain from scripts/bake-route-minimaps.py. Loading the small
+  // raster never blocks the road. Rebuild incrementally if it is unavailable.
+  const preview=routeLayout.scenery ? new Image() : null;
+  if(preview)preview.src='img/frontier-route/mini-'+routeId.replace(':','-')+'.webp';
   const miniGround=document.createElement('canvas');miniGround.width=180;miniGround.height=110;
-  let miniSource=null,miniEpoch=-1;
+  let miniSource=null,miniEpoch=-1,miniTile=0;
   const keys=new Set(),handlers=[];
   const listen=(node,name,fn,options)=>{node.addEventListener(name,fn,options);handlers.push(()=>node.removeEventListener(name,fn,options));};
   const zoomLevels=BORDER_ZOOM;
@@ -498,24 +532,39 @@ function mountWildernessView(container,g,{onEncounter=()=>{},onArrival=()=>{},on
     loading.hidden=false;
     loading.textContent=tr('road.load');
     loadRouteScenery(routeLayout.scenery).then(result=>{
-      if(!destroyed){scenery=result;loading.hidden=true;}
+      if(!destroyed){scenery=result;if(!onFirstFrame)loading.hidden=true;}
     }).catch(()=>{
+      onFirstFrame?.();
       if(!destroyed){sceneryFailed=true;syncBackground(dungeonStatus(g));}
     });
-  }else syncBackground(dungeonStatus(g));
+  }else{
+    syncBackground(dungeonStatus(g));
+    onFirstFrame?.();onFirstFrame=null;
+  }
+  let firstPaint;
+  let density=mapFrameDpr(canvas,last);
   const resize=()=>{
-    const rect=canvas.parentElement.getBoundingClientRect();width=Math.max(320,rect.width);height=Math.max(260,rect.height);
-    dpr=Math.min(2,window.devicePixelRatio||1);
-    layers=syncFrontierLayers(canvas,dpr,layers);
+    const rect=canvas.parentElement.getBoundingClientRect();
+    const w=Math.max(320,rect.width),h=Math.max(260,rect.height);
+    if(w!==width || h!==height || density!==dpr)firstPaint=null;
+    width=w;height=h;
+    dpr=density;
+    // At CSS density masks already isolate their own actors. Use the
+    // single-surface renderer to avoid creating a DOM layer for every tree.
+    layers=syncFrontierLayers(canvas,dpr,layers,window.devicePixelRatio>1 && getGraphicsMode()!=='performance');
     if(layers){
       if(canvas.width!==1)canvas.width=1;
       if(canvas.height!==1)canvas.height=1;
     }else{
-      canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);
+      const bw=Math.round(width*dpr),bh=Math.round(height*dpr);
+      if(canvas.width!==bw)canvas.width=bw;
+      if(canvas.height!==bh)canvas.height=bh;
       singleCtx??=canvas.getContext('2d');
       singleCtx.setTransform(dpr,0,0,dpr,0,0);
+      singleCtx.weatherWidth=width;singleCtx.weatherHeight=height;
     }
-    mini.width=180;mini.height=110;
+    if(mini.width!==180)mini.width=180;
+    if(mini.height!==110)mini.height=110;
   };
   const observer=typeof ResizeObserver!=='undefined'?new ResizeObserver(resize):null;
   observer?.observe(canvas.parentElement);listen(window,'resize',resize);resize();
@@ -651,7 +700,10 @@ function mountWildernessView(container,g,{onEncounter=()=>{},onArrival=()=>{},on
     const text=status.ready?tr('road.clear'):tr('road.score',{n:status.defeated.length,kills:(g.zoneTravel.active.patrolDefeated||[]).length,total:dungeonPatrols(routeId).length});
     if(info.textContent!==text)info.textContent=text;
   }
-  function render(t) {
+  // The first full-size draw can synchronously upload several WebP layers.
+  // Compose that one frame in order under the loading cover, with the camera
+  // frozen. Subsequent frames take the same path without yielding.
+  function* render(t, opening=false) {
     const w=world(),mapRect={x:cam.x,y:cam.y,w:w.w*cam.scale,h:w.h*cam.scale},viewport={width,height},epoch=gpuLossEpoch();
     const source=scenery||(image.complete&&image.naturalWidth?image:null);
     const paintGround=(ctx,bounds,size,density)=>{
@@ -666,10 +718,11 @@ function mountWildernessView(container,g,{onEncounter=()=>{},onArrival=()=>{},on
     }else{
       ctx.clearRect(0,0,width,height);
       ctx.imageSmoothingEnabled=true;
-      ctx.imageSmoothingQuality='high';
+      ctx.imageSmoothingQuality=getGraphicsMode()==='performance'?'low':'high';
       paintGround(ctx,mapRect,viewport,dpr);
       ctx.imageSmoothingQuality='low';
     }
+    if(opening)yield;
     const light=scenery&&lighting;
     flow?.draw(ctx,{time:t,reduced:reduced.matches,paused:isPaused(),x:cam.x,y:cam.y,w:w.w*cam.scale,h:w.h*cam.scale,width,height});
     if(isWildernessRoute(routeId))drawFrontierAmbient(ctx,{time:t,reduced:reduced.matches,x:cam.x,y:cam.y,w:w.w*cam.scale,h:w.h*cam.scale,...routeLayout.ambient,routeLight:!!light,routeId,trailProgress,trees:[],part:'base'});
@@ -828,8 +881,24 @@ function mountWildernessView(container,g,{onEncounter=()=>{},onArrival=()=>{},on
       });
       layers.depth(items,mapRect);
     }else{
-      ctx.imageSmoothingQuality='high';
-      for(const actor of actors)if(actor.clipped)actor.clipped(ctx);else paintDepthItem(ctx,actor);
+      ctx.imageSmoothingQuality=getGraphicsMode()==='performance'?'low':'high';
+      let painted=0,previousSource;
+      if(opening)yield;
+      for(const actor of actors){
+        if(!actor.isForeground && actor.kind!=='talk' && actor.kind!=='tree'){
+          const h=frontierActorHeight(actor.kind,cam.scale,routeId)*(actor.enemy?.boss?1.75:1.15);
+          const [l,t,r,b]=frontierSpriteBounds(...screenPoint(actor.p),h);
+          if(r<0||b<0||l>width||t>height)continue;
+        }
+        if(actor.clipped)actor.clipped(ctx);else paintDepthItem(ctx,actor);
+        if(opening){
+          // Adjacent rail strips reuse a texture. Charge its upload once.
+          const source=actor.piece?.image;
+          if(!source || source!==previousSource)painted++;
+          previousSource=source;
+          if(painted>=4){painted=0;yield;}
+        }
+      }
       ctx.imageSmoothingQuality='low';
     }
     const weather=layers?layers.weather():ctx;
@@ -837,23 +906,51 @@ function mountWildernessView(container,g,{onEncounter=()=>{},onArrival=()=>{},on
     if(isWildernessRoute(routeId))drawFrontierAmbient(weather,{time:t,reduced:reduced.matches,x:cam.x,y:cam.y,w:w.w*cam.scale,h:w.h*cam.scale,...routeLayout.ambient,routeLight:!!light,routeId,trailProgress,paused:isPaused(),trees:[],part:'weather'});   // E7: snow / rain / mist over the buildings, trees and people
     drawFrontierWeather(weather,{routeId,trailProgress,time:t,paused:enhanced?isPaused():g.paused,reduced:reduced.matches,x:cam.x,y:cam.y,w:w.w*cam.scale,h:w.h*cam.scale});
     mc.clearRect(0,0,180,110);
-    if(source&&(source!==miniSource||epoch!==miniEpoch)){
-      const m=miniGround.getContext('2d');
-      m.clearRect(0,0,180,110);
-      if(scenery){
-        const bounds={x:0,y:0,w:180,h:110},size={width:180,height:110};
-        for(const piece of scenery.terrain)drawSceneryPiece(m,piece,bounds,size);
-      }else m.drawImage(image,0,0,180,110);
-      miniSource=source;miniEpoch=epoch;
-    }
-    if(source)mc.drawImage(miniGround,0,0);
     if(maskEpoch!==epoch)paintMask();
+    if(scenery&&preview?.naturalWidth){
+      mc.drawImage(preview,0,0,180,110);
+    }else if(source&&(!scenery||!preview||preview.complete)){
+      const raster=miniGround.getContext('2d',{willReadFrequently:true});
+      if(source!==miniSource||epoch!==miniEpoch){
+        raster.clearRect(0,0,180,110);
+        miniSource=source;miniEpoch=epoch;miniTile=0;
+        if(!scenery)raster.drawImage(image,0,0,180,110);
+      }
+      if(scenery&&miniTile<scenery.terrain.length){
+        const bounds={x:0,y:0,w:180,h:110},size={width:180,height:110};
+        drawSceneryPiece(raster,scenery.terrain[miniTile++],bounds,size);
+      }
+      if(!scenery||miniTile===scenery.terrain.length)mc.drawImage(miniGround,0,0);
+    }
     mc.drawImage(miniMask,0,0,180,110);
     mc.fillStyle='#fff';mc.beginPath();mc.arc(hero[0]*180,hero[1]*110,3,0,Math.PI*2);mc.fill();
     points.forEach((v,i)=>{const p=point(v);mc.fillStyle=status.defeated.includes(status.route.checkpoints[i].id)?'#8cffad':'#ff7b71';mc.fillRect(p[0]*180-2,p[1]*110-2,4,4);});
     mc.strokeStyle='#fff9';mc.lineWidth=1;mc.strokeRect((-cam.x)/(w.w*cam.scale)*180,(-cam.y)/(w.h*cam.scale)*110,width/(w.w*cam.scale)*180,height/(w.h*cam.scale)*110);
   }
-  const tick=t=>{if(destroyed)return;const dt=last?Math.min(50,t-last):16;last=t;update(dt);if(destroyed)return;if(!isPaused()){camera(dt);fxTime+=dt;}render(enhanced?fxTime:t);frame=requestAnimationFrame(tick);};
+  const tick=t=>{
+    if(destroyed)return;
+    const dt=last?Math.min(50,t-last):16;last=t;
+    // The loading page is covering an undecoded route. Avoid creating a
+    // temporary stack of weather, actor and ground canvases for a blank map.
+    if(routeLayout.scenery && !scenery && !sceneryFailed){
+      frame=requestAnimationFrame(tick);
+      return;
+    }
+    const nextDpr=mapFrameDpr(canvas,t);
+    if(nextDpr!==density){density=nextDpr;resize();}
+    if(onFirstFrame && scenery){
+      firstPaint??=render(enhanced?fxTime:t,true);
+      if(firstPaint.next().done){
+        loading.hidden=true;
+        onFirstFrame();onFirstFrame=null;firstPaint=null;
+      }
+    }else{
+      update(dt);if(destroyed)return;
+      if(!isPaused()){camera(dt);fxTime+=dt;}
+      render(enhanced?fxTime:t).next();
+    }
+    frame=requestAnimationFrame(tick);
+  };
   const pointerPoint=e=>{const r=canvas.getBoundingClientRect(),w=world();return [(e.clientX-r.left-cam.x)/(w.w*cam.scale),(e.clientY-r.top-cam.y)/(w.h*cam.scale)];};
   listen(canvas,'pointerdown',e=>{
     if((routeLayout.scenery&&!scenery&&!sceneryFailed)||g.battle||g.pendingRecovery||dungeonStatus(g)?.pending)return;
@@ -889,7 +986,7 @@ function mountWildernessView(container,g,{onEncounter=()=>{},onArrival=()=>{},on
   listen(challengeButton,'click',()=>{if(!g.challengeCanTalk?.())return;target=null;keys.clear();save();onChallenge();});
   listen(root.querySelector('[data-action="menu"]'),'click',()=>{save();onMenu();});
   remember();frame=requestAnimationFrame(tick);canvas.focus();
-  return function destroy(){if(destroyed)return;destroyed=true;zoom?.destroy();flow?.destroy();save();cancelAnimationFrame(frame);observer?.disconnect();handlers.forEach(fn=>fn());backgrounds.forEach(scene=>{scene.onload=scene.onerror=null;});root.remove();};
+  return function destroy(){if(destroyed)return;destroyed=true;onFirstFrame?.();zoom?.destroy();flow?.destroy();save();cancelAnimationFrame(frame);observer?.disconnect();handlers.forEach(fn=>fn());backgrounds.forEach(scene=>{scene.onload=scene.onerror=null;});root.remove();};
 }
 
 /** Old active journeys can meet the newly migrated guide without leaving the route. */
@@ -967,9 +1064,10 @@ function mountLegacyDungeonView(container,g,{onEncounter=()=>{},onArrival=()=>{}
     if(image.complete&&image.naturalWidth)loading.hidden=true;
   };
   syncBackground(dungeonStatus(g));
+  let density=mapFrameDpr(canvas,last);
   const resize=()=>{
     const rect=canvas.parentElement.getBoundingClientRect();width=Math.max(320,rect.width);height=Math.max(260,rect.height);
-    const dpr=Math.min(2,window.devicePixelRatio||1);canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);
+    const dpr=density;canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);
     ctx.setTransform(dpr,0,0,dpr,0,0);mini.width=180;mini.height=110;
   };
   const observer=typeof ResizeObserver!=='undefined'?new ResizeObserver(resize):null;
@@ -1059,7 +1157,12 @@ function mountLegacyDungeonView(container,g,{onEncounter=()=>{},onArrival=()=>{}
     DUNGEON_PROGRESS.forEach((v,i)=>{const p=dungeonPoint(v);mc.fillStyle=i<status.checkpoint?'#8cffad':'#ff7b71';mc.fillRect(p[0]*180-2,p[1]*110-2,4,4);});
     mc.strokeStyle='#fff9';mc.lineWidth=1;mc.strokeRect((-cam.x)/(w.w*cam.scale)*180,(-cam.y)/(w.h*cam.scale)*110,width/(w.w*cam.scale)*180,height/(w.h*cam.scale)*110);
   }
-  const tick=t=>{if(destroyed)return;const dt=last?Math.min(50,t-last):16;last=t;update(dt);camera(dt);render(t);frame=requestAnimationFrame(tick);};
+  const tick=t=>{
+    if(destroyed)return;
+    const dt=last?Math.min(50,t-last):16;last=t;
+    const nextDpr=mapFrameDpr(canvas,t);
+    if(nextDpr!==density){density=nextDpr;resize();}
+    update(dt);camera(dt);render(t);frame=requestAnimationFrame(tick);};
   listen(canvas,'pointerdown',e=>{
     if(g.battle||g.pendingRecovery||dungeonStatus(g)?.pending||cut>0)return;
     canvas.focus();const r=canvas.getBoundingClientRect(),w=world();
@@ -1097,6 +1200,7 @@ export function mountDungeonView(container,g,options={}) {
   let cancelled=false,destroy;
   pending.then(()=>{
     if(!cancelled&&dungeonStatus(g)?.route.id===id)destroy=mountWildernessView(container,g,options);
+    else options.onFirstFrame?.();
   });
-  return ()=>{cancelled=true;destroy?.();};
+  return ()=>{cancelled=true;destroy?.();options.onFirstFrame?.();};
 }

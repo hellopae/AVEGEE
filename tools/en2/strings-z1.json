@@ -9238,8 +9238,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
-    "en": "Sentence her"
+    "status": "has_en",
+    "en": "Pass sentence"
   },
   {
     "id": "44ae23b9697f8ef9573c",
@@ -9254,7 +9254,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "Pick station, guard, level, then Issue the Writ"
   },
   {
@@ -9318,8 +9318,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
-    "en": "Do not sentence her"
+    "status": "has_en",
+    "en": "Withhold sentence"
   },
   {
     "id": "532316442c109b1f99cc",
@@ -9382,7 +9382,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "Put the case on hold for checking"
   },
   {
@@ -10411,7 +10411,7 @@
     "template": false,
     "variables": [],
     "status": "has_en",
-    "en": "Kumphan: \"Er... you never asked my name. I'm Kumphan. Ahem. I've only just arrived at this gate, but I'll give you all the help I can.\""
+    "en": "Kumphan: \"Er… you never asked my name. I'm Kumphan. Ahem. I've only just arrived at this gate, but I'll give you all the help I can.\""
   },
   {
     "id": "b2d6beae5e1c95071677",
@@ -10507,7 +10507,7 @@
     "template": false,
     "variables": [],
     "status": "has_en",
-    "en": "Hanuman: \"My lady...\""
+    "en": "Hanuman: \"My lady…\""
   },
   {
     "id": "6fcf267f290f0f6094ad",
@@ -12363,7 +12363,7 @@
     "template": false,
     "variables": [],
     "status": "has_en",
-    "en": "Narration: Deep in the cave, torchlight shows a rusted iron cage at the centre of a stone yard. Tanthasura sits cross-legged inside, bruises along his shoulders and arms. He does not look up when he sees Yama and Yomathat."
+    "en": "Narration: Deep in the cave, torchlight reveals a rusted iron cage at the centre of a stone yard. Tanthasura sits cross-legged inside, bruises along his shoulders and arms. He keeps his head down as Yama and Yomathat approach."
   },
   {
     "id": "262c40dbfd0f953ce5d0",
@@ -12379,7 +12379,7 @@
     "template": false,
     "variables": [],
     "status": "has_en",
-    "en": "Tanthasura: \"You two again? ... Go away. This is none of your business.\""
+    "en": "Tanthasura: \"You two again? Go away. This is none of your business.\""
   },
   {
     "id": "1aedb8866242569974eb",
@@ -12427,7 +12427,7 @@
     "template": false,
     "variables": [],
     "status": "has_en",
-    "en": "Thanthabodi: \"Keeper of the ledger of Suvarnabhumi, I am not blocking your way. This is a matter inside my house. It does not concern any of you.\""
+    "en": "Thanthabodi: \"Keeper of the ledger of Suvarnabhumi, I am not blocking your way. This is a family matter. It concerns none of you.\""
   },
   {
     "id": "e928ed0597bd20188f7d",
@@ -12459,7 +12459,7 @@
     "template": false,
     "variables": [],
     "status": "has_en",
-    "en": "Yama: \"But...\""
+    "en": "Yama: \"But…\""
   },
   {
     "id": "c73243a811b283945c50",
@@ -12507,7 +12507,7 @@
     "template": false,
     "variables": [],
     "status": "has_en",
-    "en": "Narration: Yama steps forward once. A heavy, warm hand settles on his shoulder from behind."
+    "en": "Narration: Yama takes a step forward. A heavy, warm hand settles on his shoulder from behind."
   },
   {
     "id": "08d08751969803454df7",
@@ -12555,7 +12555,7 @@
     "template": false,
     "variables": [],
     "status": "has_en",
-    "en": "Yomathat: \"I know. I see it too. I grew up under strictness like this. But if you step in now, you are the one who invaded his house, not the judge. Let me take you to the gate first. I will find my own way with the rest.\""
+    "en": "Yomathat: \"I know. I see it too. I grew up with that kind of discipline. If you step in now, you’ll be a trespasser in his home, not a judge. Let me see you to the gate first. I’ll find a way to handle the rest.\""
   },
   {
     "id": "9912ec2e838470425aa8",
@@ -12571,7 +12571,7 @@
     "template": false,
     "variables": [],
     "status": "has_en",
-    "en": "Tanthasura: \"...Little runt, go. I do not need anyone’s pity.\""
+    "en": "Tanthasura: \"…Go on, runt. I don’t need anyone’s pity.\""
   },
   {
     "id": "11c2db31b36737da05da",
@@ -12587,7 +12587,7 @@
     "template": false,
     "variables": [],
     "status": "has_en",
-    "en": "Narration: Yama clenches his fist, then loosens it slowly. He turns and follows the path Yomathat points out. Nira walks last, looking back at the cage once more before the cave bends out of sight.\""
+    "en": "Narration: Yama clenches his fist, then loosens it slowly. He turns and follows the path Yomathat points out. Nira follows, glancing back at the cage one last time before the passage turns."
   },
   {
     "id": "3b69f1b38509456bbc9b",

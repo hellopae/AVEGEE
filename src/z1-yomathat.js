@@ -35,8 +35,8 @@ export const YOMATHAT_STORIES = Object.freeze({
       + 'ทัณฑสูร: "พวกเจ้าอีกแล้วเหรอ.. ไปซะ นี่ไม่ใช่เรื่องของพวกเจ้า"\n'
       + 'บรรยาย: ร่างสูงใหญ่ในผ้าคลุมม่วงเข้มปักทองยืนอยู่ข้างกรง เงาของเขาทอดยาวทับพื้นถ้ำจนเกือบถึงรองเท้าของยามา เขาไม่ได้หันมา'),
       en:{ title:'The Iron Cage', line:
-        'Narration: Deep in the cave, torchlight shows a rusted iron cage at the centre of a stone yard. Tanthasura sits cross-legged inside, bruises along his shoulders and arms. He does not look up when he sees Yama and Yomathat.\n'
-        + 'Tanthasura: "You two again? ... Go away. This is none of your business."\n'
+        'Narration: Deep in the cave, torchlight reveals a rusted iron cage at the centre of a stone yard. Tanthasura sits cross-legged inside, bruises along his shoulders and arms. He keeps his head down as Yama and Yomathat approach.\n'
+        + 'Tanthasura: "You two again? Go away. This is none of your business."\n'
         + 'Narration: A tall figure in a dark purple cloak embroidered with gold stands beside the cage. His shadow stretches across the cave floor almost to Yama’s boots. He does not turn.' } },
     { ...page(ART.cage, 'ข้าไม่เรียกว่าลูก',
       'ทัณฑบดี: "ผู้ที่ถือบัญชีแห่งสุวรรณภูมิ ข้าไม่ได้ขวางทางท่าน นี่เป็นเรื่องในบ้านของข้า พวกเจ้าไม่เกี่ยว"\n'
@@ -44,9 +44,9 @@ export const YOMATHAT_STORIES = Object.freeze({
       + 'ยมบาทน้อย: "แต่ว่า.."\n'
       + 'ทัณฑบดี: "ที่นี่ ไม่ใช่ดินแดนสุวรรณภูมิ เจ้าไม่มีอำนาจที่นี่ พวกเจ้าจงไปซะ"'),
       en:{ title:'I Do Not Call Him My Son', line:
-        'Thanthabodi: "Keeper of the ledger of Suvarnabhumi, I am not blocking your way. This is a matter inside my house. It does not concern any of you."\n'
+        'Thanthabodi: "Keeper of the ledger of Suvarnabhumi, I am not blocking your way. This is a family matter. It concerns none of you."\n'
         + 'Thanthabodi: "I am only punishing him for failing the task I gave him."\n'
-        + 'Yama: "But..."\n'
+        + 'Yama: "But…"\n'
         + 'Thanthabodi: "This is not the land of Suvarnabhumi. You have no authority here. Leave, all of you."' } },
     { ...page(ART.stop, 'ครั้งเดียวที่พี่ขอ',
       'บรรยาย: ยามาก้าวไปข้างหน้าหนึ่งก้าว ฝ่ามือที่หนักและอุ่นวางลงบนไหล่เขาจากด้านหลัง\n'
@@ -56,12 +56,12 @@ export const YOMATHAT_STORIES = Object.freeze({
       + 'ทัณฑสูร: "...ตัวกระเปี๊ยก ไปได้ ข้าไม่ต้องการให้ใครสงสาร"\n'
       + 'บรรยาย: ยามากำหมัดแน่น แล้วคลายออกช้า ๆ เขาหันหลังเดินตามทางที่ยมทัตชี้ นิราเดินเป็นคนสุดท้าย หันไปมองกรงนั้นอีกครั้งก่อนลับโค้งถ้ำ'),
       en:{ title:'The One Time I Ask', line:
-        'Narration: Yama steps forward once. A heavy, warm hand settles on his shoulder from behind.\n'
+        'Narration: Yama takes a step forward. A heavy, warm hand settles on his shoulder from behind.\n'
         + 'Yomathat: "Brother, stop. I will handle this."\n'
         + 'Yama: "Brother, but he—"\n'
-        + 'Yomathat: "I know. I see it too. I grew up under strictness like this. But if you step in now, you are the one who invaded his house, not the judge. Let me take you to the gate first. I will find my own way with the rest."\n'
-        + 'Tanthasura: "...Little runt, go. I do not need anyone’s pity."\n'
-        + 'Narration: Yama clenches his fist, then loosens it slowly. He turns and follows the path Yomathat points out. Nira walks last, looking back at the cage once more before the cave bends out of sight."' } },
+        + 'Yomathat: "I know. I see it too. I grew up with that kind of discipline. If you step in now, you’ll be a trespasser in his home, not a judge. Let me see you to the gate first. I’ll find a way to handle the rest."\n'
+        + 'Tanthasura: "…Go on, runt. I don’t need anyone’s pity."\n'
+        + 'Narration: Yama clenches his fist, then loosens it slowly. He turns and follows the path Yomathat points out. Nira follows, glancing back at the cage one last time before the passage turns.' } },
   ] },
 });
 

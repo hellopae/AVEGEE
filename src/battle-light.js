@@ -1,3 +1,5 @@
+import {heldPicture} from './battle-bitmaps.js';
+import { getGraphicsMode } from './graphics-setting.js';
 import { BATTLE_FLOORS } from './battle-floor.js';
 import { elements, ultimateStyles } from './battle-ultimate.js';
 import { swordIdleFrame } from './yama-animation.js?v=20261015-live-v1';
@@ -139,9 +141,10 @@ function copyPose(a, v) {
   m.scale(mask.width/2.5,mask.height/1.6);
   m.translate(1.25,1.4);
   if (v.flip) m.scale(-1,1);
-  m.drawImage(v.source,v.flip ? -v.left-v.width : v.left,v.top,v.width,v.height);
+  m.drawImage(heldPicture(v.source),v.flip ? -v.left-v.width : v.left,v.top,v.width,v.height);
   m.restore();
-  Object.assign(a,{ source:v.source, pose:v.pose, height:v.h, flip:v.flip, color:null });
+  Object.assign(a,{ source:v.source, pose:v.pose, height:v.h, flip:v.flip, color:null,
+    left:v.left,top:v.top,width:v.width,sourceHeight:v.height });
 }
 
 function paintActor(a, v, side, nearest, day) {
@@ -155,7 +158,9 @@ function paintActor(a, v, side, nearest, day) {
   c.drawImage(mask,0,0);
   c.globalCompositeOperation = 'destination-out';
   c.globalAlpha = .96;
-  const thin = day ? .56 : 1;
+  // Limit the inset in world pixels. A large attack cell used to make
+  // thin blades and hair look like a second, detached luminous outline.
+  const thin = Math.min(day ? .56 : 1, (day ? 1.3 : 2.2)/(v.h*.065));
   c.drawImage(mask,side*w*.026*thin,h*.02*thin);
   c.globalCompositeOperation = 'source-in';
   c.globalAlpha = 1;
@@ -177,6 +182,7 @@ function node(parent, tag, name) {
 
 function actor(root, ground, day) {
   const img = root.querySelector(':scope > img:not(.fx)');
+  if (img?.complete) heldPicture(img);
   const shade = node(ground,'canvas','bl-shadow');
   shade.width = day ? 64 : 128;
   shade.height = day ? 20 : 40;
@@ -189,6 +195,9 @@ function actor(root, ground, day) {
   const rim = node(layer,'canvas','bl-edge'), mask = node(layer,'canvas','bl-mask');
   rim.width = mask.width = 200;
   rim.height = mask.height = 128;
+  // A new container can be painted before the first measurement.
+  // Never expose a full-stage default mask in that interval.
+  layer.hidden = shade.hidden = true;
   return { root,img,shade,layer,rim,mask };
 }
 
@@ -211,7 +220,7 @@ function measure({root,img}, origin, rectOf, spriteRect, now) {
   const x = angle ? r.left+mid*Math.cos(angle)+foot*Math.abs(Math.sin(angle)) : cx;
   const y = angle ? r.top+foot*Math.cos(angle)+(root.offsetWidth-mid)*Math.abs(Math.sin(angle)) : b.b;
   const pose = source === atlas ? root.dataset.poseMode + root.dataset.poseFrame
-    : source.dataset.frame ?? (source.dataset.animated ? swordIdleFrame(now) : img.currentSrc);
+    : source.dataset.drawing ?? source.dataset.frame ?? (source.dataset.animated ? swordIdleFrame(now) : img.currentSrc);
   return { source,pose,angle,h,ox,oy,x:x-origin.left,y:y-origin.top,
     flip:getComputedStyle(source).transform.startsWith('matrix(-'),
     down:root.dataset.poseMode==='ko' || !!angle || root.classList.contains('down'),
@@ -251,13 +260,17 @@ function lightActor(a, v, lights, breath, pulse, hit, day) {
   if (pulse) for (const p of hit.points)
     spill = Math.max(spill, clamp(1-Math.hypot(x-p.x,(y-p.feet)*1.35)/p.radius));
   const {side,nearest} = a.direction;
-  const changed = a.pose !== v.pose || a.source !== v.source || a.flip !== v.flip || Math.abs(a.height-h) > .5;
+  const changed = a.pose !== v.pose || a.source !== v.source || a.flip !== v.flip || Math.abs(a.height-h) > .5 ||
+    Math.abs(a.left-v.left)*h > .5 || Math.abs(a.top-v.top)*h > .5 ||
+    Math.abs(a.width-v.width)*h > .5 || Math.abs(a.sourceHeight-v.height)*h > .5;
   if (changed) copyPose(a,v);
   if (changed || a.side !== side || a.angle !== v.angle || a.tint !== nearest.rim) paintActor(a,v,side,nearest,day);
   const strength = spill*pulse;
   const rim = Math.min(1,1.08*(nearest.flicker ? breath : .86)) * (day ? .62 : 1);
-  a.rim.style.setProperty('--light-alpha',(rim*(1-.65*strength)).toFixed(3));
-  a.mask.style.setProperty('--light-alpha',(strength*(hit?.strong ? .34 : .22)).toFixed(3));
+  const edgeAlpha = (rim*(1-.65*strength)).toFixed(3);
+  const maskAlpha = (strength*(hit?.strong ? .34 : .22)).toFixed(3);
+  if (a.edgeAlpha !== edgeAlpha) a.rim.style.setProperty('--light-alpha',a.edgeAlpha=edgeAlpha);
+  if (a.maskAlpha !== maskAlpha) a.mask.style.setProperty('--light-alpha',a.maskAlpha=maskAlpha);
   if (strength && a.color !== hit.colors[0]) {
     const c = a.mask.getContext('2d');
     c.save();
@@ -275,7 +288,7 @@ const LIGHT_CSS = `
   }
   .cam-world .bl-ground {z-index:0;overflow:hidden}
   .cam-world > .bl-fire,.cam-world > .bl-steady,.cam-world > .bl-impact {position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;border-radius:0;mix-blend-mode:color-dodge}
-  .cam-world .bl-rim {z-index:3}
+  .cam-world .bl-rim {z-index:4;contain:layout paint}
   .cam-world .bl-rim canvas {position:absolute;inset:0;width:100%;height:100%;opacity:var(--light-alpha,0)!important;pointer-events:none;border-radius:0}
   .cam-world .bl-ground [hidden],.cam-world .bl-rim[hidden] {display:none!important}
   .arena.combat-arena .formation-member.bl-cast::before {content:none}
@@ -284,6 +297,22 @@ const LIGHT_CSS = `
 
 /** BL2: the interrogation page lights the same paintings with the same pieces (court-light.js). */
 export const lightKit = Object.freeze({ LIGHT_CSS, node, place, ambient, impact, actor, measure, lightActor });
+
+// The painting stays the same across strike phases. Move the ambient
+// layers to the replacement world, never the actor masks or impact flash.
+function ambientLayers(previous, world, key, scene) {
+  if (previous?.key === key && !previous.world.isConnected) {
+    previous.world = world;
+    if (previous.steady) world.append(previous.steady);
+    if (previous.fire) world.append(previous.fire);
+    return previous;
+  }
+  return {
+    key, world,
+    steady: scene.points.some(p => p.tone !== 'fire') ? node(world,'canvas','bl-steady') : null,
+    fire: scene.points.some(p => p.tone === 'fire') ? node(world,'canvas','bl-fire') : null,
+  };
+}
 
 export function mountBattleLight(stage, battle, rectOf, spriteRect, search = globalThis.location?.search) {
   const query = new URLSearchParams(search);
@@ -299,10 +328,11 @@ export function mountBattleLight(stage, battle, rectOf, spriteRect, search = glo
   const ground = node(world,'div','bl-ground');
   // Combat hides older canvases when switching to an atlas. Keep the nested
   // mask visible, without changing the opacity or filter of any sprite or tag.
-  node(ground,'style','bl-style').textContent = LIGHT_CSS;
-  // Separate static and moving light only when the painting needs both.
-  const steady = scene.points.some(p => p.tone !== 'fire') ? node(world,'canvas','bl-steady') : null;
-  const fire = scene.points.some(p => p.tone === 'fire') ? node(world,'canvas','bl-fire') : null;
+  // Replacing a combat arena should not invalidate the entire page's CSS.
+  const head = stage.ownerDocument?.head;
+  if (!head?.querySelector('style.bl-style')) node(head || ground,'style','bl-style').textContent = LIGHT_CSS;
+  const background = state.ambient = ambientLayers(state.ambient, world, key, scene);
+  const {steady, fire} = background;
   if (steady) steady.style.opacity = (.86*scene.gain).toFixed(3);
   const flash = node(world,'canvas','bl-impact');
   const actors = [...world.querySelectorAll('.fig.you,.fig.helper,.battle-squad > [data-crew-pick],.fig.foe')]
@@ -319,7 +349,11 @@ export function mountBattleLight(stage, battle, rectOf, spriteRect, search = glo
   }
   function dispose() {
     cancelAnimationFrame(frame);
-    ground.remove(); fire?.remove(); steady?.remove(); flash.remove();
+    ground.remove(); flash.remove();
+    if (background.world === world) {
+      fire?.remove(); steady?.remove();
+      if (state.ambient === background) state.ambient = null;
+    }
     for (const a of actors) { a.layer.remove(); a.root.classList.remove('bl-cast'); }
     delete stage._battleLight;
   }
@@ -327,22 +361,46 @@ export function mountBattleLight(stage, battle, rectOf, spriteRect, search = glo
     if (dialog && !dialog.open) return stop();
     if (!world.isConnected) return dispose();
     frame = requestAnimationFrame(tick);
+    // Avoid rasterizing provisional silhouettes before the fighters fit.
+    // The sprite loop calls syncPose with the actual atlas on the first cel.
+    if (dialog?.classList?.contains('battle-staging')) {
+      if (getGraphicsMode()==='performance') {
+        // Prepare the static light pools under the cover. Never sample an
+        // actor until the atlas has sized its actual pose.
+        if (!lights) sizeLights(world.clientWidth,world.clientHeight);
+        else if (stage._fitSize && stage.dataset.combatAtlasMounted==='true' && litCount<actors.length) paint(now,1);
+        return;
+      }
+      if (!stage._fitSize) return;
+    }
+    if (globalThis.document?.hidden) return;
     paint(now);
   }
-  function paint(now){
-    const width = world.clientWidth, height = world.clientHeight;
+  // Only spread first-time silhouette creation. Once an actor is lit it
+  // follows every pose, and an impact always lights everyone immediately.
+  let litCount = state.mounted || getGraphicsMode() !== 'performance' ? actors.length : 0;
+  function sizeLights(width,height) {
     if (!width || !height) return;
-    const origin = rectOf(world);
-    const views = actors.map(a => measure(a,origin,rectOf,spriteRect,now));
     if (width !== w || height !== h) {
       w = width; h = height;
-      lights = ambient(fire,steady,key,w,h);
+      const size = background.size;
+      lights = size && size.w === w && size.h === h ? size.lights : ambient(fire,steady,key,w,h);
+      background.size = {w,h,lights};
       painted = null;
     }
-    const breath = !fire || motion.matches ? .86 : .86 + .10*Math.sin(now*.0019) + .035*Math.sin(now*.0037);
-    if (fire) fire.style.opacity = (breath*scene.gain).toFixed(3);
+  }
+  function paint(now,batch=2){
+    const width = world.clientWidth, height = world.clientHeight;
+    if (!width || !height) return;
+    sizeLights(width,height);
+    const origin = rectOf(world);
     const age = now-state.last;
     if (motion.matches || age >= 540) state.hit = null;
+    litCount = state.hit ? actors.length : Math.min(actors.length, litCount+batch);
+    const views = [];
+    for (let i=0;i<litCount;i++) views.push(measure(actors[i],origin,rectOf,spriteRect,now));
+    const breath = !fire || motion.matches ? .86 : .86 + .10*Math.sin(now*.0019) + .035*Math.sin(now*.0037);
+    if (fire) fire.style.opacity = (breath*scene.gain).toFixed(3);
     // The main fire cloud dies at 480 ms. Leave a visible tail through
     // that frame, then ease out to zero by the original 540 ms deadline.
     const fade = clamp((540-age)/460);
@@ -352,7 +410,7 @@ export function mountBattleLight(stage, battle, rectOf, spriteRect, search = glo
       impact(flash,painted,w,h,scene.day);
     }
     flash.style.opacity = pulse.toFixed(3);
-    actors.forEach((a,i) => lightActor(a,views[i],lights,breath,pulse,state.hit,scene.day));
+    for (let i=0;i<litCount;i++) lightActor(actors[i],views[i],lights,breath,pulse,state.hit,scene.day);
   }
   function stop() {
     fights.delete(battle);
@@ -361,11 +419,12 @@ export function mountBattleLight(stage, battle, rectOf, spriteRect, search = glo
   // Once the atlas loop is live, paint the rim from the same cel in
   // that animation frame. An independent RAF can lag by one pose.
   stage._battleLight = { hit, stop, syncPose(){
+    if (dialog?.classList?.contains('battle-staging') && getGraphicsMode()==='performance') return;
     if(frame!=null){cancelAnimationFrame(frame);frame=null;}
     if(dialog&&!dialog.open)return stop();
     if(world.isConnected)paint(performance.now());
   }};
-  if(state.mounted)tick(performance.now());
+  if(state.mounted && (state.hit || getGraphicsMode() !== 'performance'))tick(performance.now());
   else frame=requestAnimationFrame(tick);
   state.mounted=true;
   return stage._battleLight;

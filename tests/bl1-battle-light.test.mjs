@@ -58,7 +58,7 @@ function arena(t, { search='?battlelight=1', picture=volcano, reduced=false }={}
   });
   world.querySelectorAll=q=>actors.filter(a=>q.split(',').includes(a.role));
   const sprite=({root:r})=>({l:r.left,r:r.left+r.width,t:r.top,b:r.top+r.height});
-  const mount=()=>mountBattleLight(stage,battle,el=>el.root||el,sprite);
+  const mount=(target=stage)=>mountBattleLight(target,battle,el=>el.root||el,sprite);
   const tick=ms=>{ time=ms; const callbacks=[...queue.values()];queue.clear();callbacks.forEach(fn=>fn(time)); };
   const find=cls=>nodes.filter(n=>n.className===cls && n.isConnected);
   const light=mount();
@@ -323,4 +323,25 @@ test('BL3 fire spill reaches beyond the ring, survives the 480 ms cloud and fade
   a.tick(1540);
   assert.equal(+flash.style.opacity,0);
   assert.equal(a.calls.length,calls);
+});
+
+test('FPS46 ambient light survives strike repaint and rebuilds on resize', t=>{
+  const a=arena(t);
+  a.tick(1000);
+  const fire=a.find('bl-fire')[0];
+  const draws=()=>a.calls.filter(c=>c.el===fire && c.command==='createRadialGradient').length;
+  const initial=draws();
+  assert.ok(initial>0);
+  a.world.isConnected=false;
+  const replacement={...a.world,children:[],isConnected:true};
+  const stage={querySelector:()=>replacement,closest:()=>a.dialog};
+  a.mount(stage);
+  a.tick(1100);
+  assert.ok(replacement.children.includes(fire) && fire.isConnected);
+  assert.equal(draws(),initial);
+  replacement.clientWidth=980;
+  a.tick(1200);
+  assert.ok(draws()>initial);
+  stage._battleLight.stop();
+  assert.equal(replacement.children.length,0);
 });

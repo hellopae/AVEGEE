@@ -59,3 +59,41 @@ export function frameDue(now) {
   nextFrameAt = now - nextFrameAt > iv ? now + iv : nextFrameAt + iv;
   return true;
 }
+
+// Monitor each visible surface separately. Ignore one-off stalls and tab switches.
+// A slow device drops to CSS resolution, never below. Wait for sustained headroom
+// before retrying Retina, since resizing also invalidates terrain and sprite caches.
+const frameSamples = new WeakMap();
+export function mapFrameDpr(canvas, now, cap = Math.min(mapDprCap(), globalThis.window?.devicePixelRatio || globalThis.devicePixelRatio || 1)) {
+  if (!Number.isFinite(now) || cap <= 1 || mode !== 'performance' || queryMapDpr()) {
+    frameSamples.delete(canvas);
+    return cap;
+  }
+  // Large Retina surfaces already cost several full-screen passes. Start
+  // at CSS density like the packaged Mac build, before the first upload.
+  if (macGraphics && globalThis.innerWidth * globalThis.innerHeight >= 900000) return 1;
+  let s = frameSamples.get(canvas);
+  if (!s) {
+    s = {last:now, since:now, slow:0, fast:0, reduced:false, retry:10000};
+    frameSamples.set(canvas,s);
+  }
+  const dt = now - s.last;
+  s.last = now;
+  if (dt > 500 || dt <= 0) {
+    s.slow = s.fast = 0;
+  } else if (!s.reduced) {
+    s.slow = dt > 24 ? s.slow + 1 : Math.max(0,s.slow - 1);
+    if (s.slow >= 8 && now-s.since >= 1400) {
+      s.reduced = true;
+      s.slow = s.fast = 0;
+    }
+  } else {
+    s.fast = dt < 20 ? s.fast + dt : Math.max(0,s.fast - 10*dt);
+    if (s.fast >= s.retry) {
+      s.reduced = false;
+      s.since = now;
+      s.retry = Math.min(120000,s.retry*3);
+    }
+  }
+  return s.reduced ? 1 : cap;
+}

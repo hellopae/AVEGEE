@@ -1,6 +1,8 @@
 // Event logs can come from an older Thai save. Resolve names at display time.
-import {authorityOf, DAD, fmtAuthority, guardName, ITEMS, YAMA_FIGHT, ZONES, ZONE_EVENTS} from './data.js';
+import {authorityOf, DAD, fmtAuthority, guardName, guardMoveName, ITEMS, YAMA_FIGHT, ZONES, ZONE_EVENTS} from './data.js';
 import {t,getLang} from './i18n.js';
+import {BOAT_LINES} from './boatman.js';
+import {GUARD_LINES} from './z2b-cerberus.js';
 import {tx,txName} from './story-en.js';
 
 const heads = {th:'Lord Yama',asia:'Zhao Wen',west:'Halvar',cyberhell:'Nexar'};
@@ -75,6 +77,42 @@ export function punishmentText(text) {
   return t('punish.explanation');
 }
 
+const guardMoves = new Map(Object.keys(heads).map(zone=>[guardMoveName(zone),guardMoveName(zone,'en')]));
+const skillName = text => guardMoves.get(text) || tx(text);
+const battleMessages = [
+  [/^ลูเมน-(\d+)$/, (_,n)=>'Lumen-'+n],
+  [/^(.+) — ระลอก (\d+\/\d+)$/, (_,title,n)=>eventName(title)+' · Wave '+n],
+  [/^(.+?)ใช้(.+) — เรียก (\d+) ตนลงสนาม$/, (_,who,move,n)=>`${nameOf(who)} uses ${skillName(move)} and summons ${n} allies.`],
+  [/^(.+?)ใช้(.+) — ฟื้น (\d+)$/, (_,who,move,n)=>`${nameOf(who)} uses ${skillName(move)} and recovers ${n} HP.`],
+  [/^(.+?)ใช้ (.+)$/, (_,who,move)=>`${nameOf(who)} uses ${skillName(move)}`],
+  [/^(.+?)(โจมตี|ปล่อยไฟ|เข้าช่วยโจมตี) — (\d+) หน่วย$/, (_,who,move,n)=>`${nameOf(who)} ${move==='โจมตี'?'attacks':move==='ปล่อยไฟ'?'unleashes fire':'joins the attack'} · ${n} damage`],
+  [/^⚔️ ท่านฟาดเข้าเต็มแรง — (\d+) หน่วย( \(เข้าเต็ม ๆ\))?$/, (_,n,crit)=>`⚔️ ${crit?'Critical hit':'Direct hit'} · ${n} damage`],
+  [/^(.+)ฟื้นบารมีให้ (\d+) หน่วย$/, (_,who,n)=>`${nameOf(who)} restores ${n} HP.`],
+  [/^(.+)สะกดจิตศัตรู — ตาถัดไปเขาจะฟาดใส่ตัวเอง$/, (_,who)=>`${nameOf(who)} hypnotizes the enemy. It will strike itself next turn.`],
+  [/^(.+?)ใช้(.+) — (\d+) หน่วย$/, (_,who,move,n)=>`${nameOf(who)} uses ${skillName(move)} · ${n} damage`],
+  [/^🔥 (ลูกไฟพุ่งเข้ากลางตัว|ยมบาทน้อยพุ่งชนด้วยเพลิงทั่วตัว) — (\d+) หน่วย \(.+? (\d+\/\d+)\)$/, (_,move,n,mp)=>`🔥 ${move.startsWith('ลูก')?'Fireball hits its mark':'Little Yama charges through the flames'} · ${n} damage (MP ${mp})`],
+  [/^🌪️ พัดสายลมซัดศัตรูทุกคน — คนละ (\d+) หน่วย$/, (_,n)=>`🌪️ Fan of the Breeze deals ${n} damage to each enemy.`],
+  [/^🔱 หอกวาลคีรีกวาดแทงศัตรูทุกคน — คนละ (\d+) หน่วย$/, (_,n)=>`🔱 Valkyrie Spear deals ${n} damage to each enemy.`],
+  [/^⏱️ นาฬิกาย้อนคูลดาวน์ — ยมทูต(?:และ(.+))?พร้อมช่วยอีกครั้ง$/, (_,guard)=>`⏱️ Cooldowns reset. The reapers${guard?' and '+nameOf(guard):''} can assist again.`],
+  [/^\s*↳ บารมีฟื้น (\d+)$/, (_,n)=>`↳ Restored ${n} HP`],
+  [/^\s*↳ (\d+) หน่วย$/, (_,n)=>`↳ ${n} damage`],
+  [/^🔥 พลังบ้าคลั่งเพิ่มความเสียหายเป็น (\d+) หน่วย \(เหลือ (\d+) ครั้ง\)$/, (_,n,left)=>`🔥 Rage raises damage to ${n} · Attacks left: ${left}`],
+  [/^🔁 ย้อนแพ็กเก็ต — ฟันซ้ำอีก (\d+) หน่วย$/, (_,n)=>`🔁 Packet Replay · Extra strike for ${n} damage`],
+  [/^❤️ ดาบดูดเลือด — ฟื้นบารมี (\d+)$/, (_,n)=>`❤️ Lifesteal · Restored ${n} HP`],
+  [/^ป้องกันชายแดนสำเร็จ — \+(\d+) เบี้ยกรรม · ได้ (.+?) ×1$/, (_,n,item)=>`Frontier defended · +${n} Karma coins · Received ${itemName(item)} ×1`],
+  [/^(.+)สลายเป็นควันไป — \+(\d+) เบี้ยกรรม · ระเบียบ \+2$/, (_,who,n)=>`${nameOf(who)} vanishes in smoke · +${n} Karma coins · Order +2`],
+  [/^(.+)ยอมถอย เปิดทางไปสาขาถัดไป$/, (_,who)=>`${nameOf(who)} steps aside. The next branch is open.`],
+  [/^เขาทรุดลงกับพื้นแล้วไม่ลุกอีก — \+(\d+) เบี้ยกรรม · ออกหมายได้แล้ว$/, (_,n)=>`The soul collapses · +${n} Karma coins. You can now issue the warrant.`],
+  [/^(.+)ถูกไฟลวก — (\d+) หน่วย$/, (_,who,n)=>`${nameOf(who)} takes ${n} burn damage.`],
+  [/^🛡️ (.+)ตั้งรับไว้ — ความเสียหายลดจาก (\d+) เหลือ (\d+)$/, (_,who,a,b)=>`🛡️ ${nameOf(who)} defends · Damage reduced from ${a} to ${b}`],
+  [/^(.+?)(ถูกเชือกรัด|ถูกผ้าปิดปาก) — ใช้ท่าพิเศษไม่ได้หนึ่งตา$/, (_,who,how)=>`${nameOf(who)} is ${how==='ถูกเชือกรัด'?'bound':'gagged'} and cannot use a special for one turn.`],
+  [/^(?:(.+?)ใช้(.+) — )?บารมีท่านหาย (\d+)$/, (_,who,move,n)=>(who?`${nameOf(who)} uses ${skillName(move)}. `:'')+`You lose ${n} HP.`],
+  [/^❤️ หัวใจสำรองแตกสลาย — ยมบาทน้อยลุกขึ้นด้วยบารมี (\d+)$/, (_,n)=>`❤️ The Spare Heart shatters. Little Yama rises with ${n} HP.`],
+  [/^ท่านถอยออกมา — (.+)ยังอยู่ในโซน · บารมีหาย (\d+)$/, (_,who,n)=>`You retreat. ${nameOf(who)} remains in the zone · HP −${n}`],
+  [/^(.+)ยืนรอที่สะพาน — ท่านพร้อมเมื่อไหร่เดินเข้าไปท้าสู้$/, (_,who)=>`${nameOf(who)} awaits at the bridge. Challenge them when ready.`],
+  [/^ท่านคุกเข่าลง — เขาหลุดกลับเข้าคิว · บารมีหาย (\d+) · ระเบียบตก 6$/, (_,n)=>`You fall to your knees. The soul escapes back into the queue · HP −${n} · Order −6`],
+];
+
 // Read the recorded line without choosing another random response or changing the battle.
 export function battleLine(line) {
   if(getLang()!=='en'||typeof line!=='string'||!/[ก-๛]/.test(line))return line;
@@ -83,6 +121,10 @@ export function battleLine(line) {
   if(line.includes('\n'))return line.split('\n').map(battleLine).join('\n');
   const direct=tx(line);
   if(direct!==line)return direct;
+  for(const [pattern,render] of battleMessages){
+    const match=line.match(pattern);
+    if(match)return render(...match);
+  }
   const loot=line.match(/^(.*) · (?:ได้(?:รับ)?|got) (.+)$/);
   if(loot){
     const drop=Object.values(ITEMS).find(item=>loot[2].endsWith(item.name));
@@ -105,7 +147,62 @@ export function battleLine(line) {
   return line;
 }
 
+const expSources = new Map([
+  ['ภารกิจ','a quest'], ['สอบสวน','an interrogation'], ['ต่อสู้','battle'],
+  ['ปิดสัญญาณ','closing a signal'], ['เรื่องราว','a story event'],
+]);
+
+// Logs are saved as rendered strings. Reuse the original bilingual dialogue on reload.
+const travelSpeech = new Map([
+  ...Object.values(BOAT_LINES).flat().map(row=>['🚣 '+row.th,'🚣 '+row.en]),
+  ...GUARD_LINES.map(row=>['🐕 '+row.th,'🐕 '+row.en]),
+]);
+const outfitZone = name => {
+  const zone = ZONES.find(z=>z.name.replace(/^โซน/,'')===name);
+  return zone ? tx(zone.name) : tx(name);
+};
+
 const events = [
+  [/^🎖️ เลื่อนขั้นเป็น "(.+)" — (.+)$/, (_,rank,bonus)=>'🎖️ Promoted to '+tx(rank)+' — '+tx(bonus)],
+  [/^⚖️ ออกหมาย (.+) → (.+) · ผู้คุม (.+) · ความแรง (\d+)$/, (_,who,where,keeper,level)=>
+    '⚖️ Warrant issued for '+nameOf(who)+' → '+tx(where)+' · Keeper: '+nameOf(keeper)+' · Intensity '+level],
+  [/^✓ (.+) รับทัณฑ์ครบแล้ว ผู้คุมปล่อยกลับไปประจำชายแดน$/, (_,who)=>
+    '✓ '+nameOf(who)+' served the full sentence. The keeper released them to return to border duty.'],
+  [/^💰 เหลียนกังมอบเงิน (\d+) เบี้ยกรรม และชุดประจำปัจฉิม$/, (_,n)=>
+    '💰 Lian Gang gave you '+n+' Karma coins and the western robes.'],
+  [/^พญายม: "โซนนี้เละมาสามร้อยปีแล้ว นี่เบี้ยกรรม (\d+) ไปสร้างที่ลงทัณฑ์กับหาคนเอาเอง"$/, (_,coins)=>
+    `Lord Yama: “This zone’s been a mess for three hundred years. Here are ${coins} Karma coins. Build your own punishment stations and hire your own crew.”`],
+  [/^👘 ซื้อชุด(.+)จากพ่อค้านรกแล้ว$/, (_,name)=>`👘 Bought the ${outfitZone(name)} outfit from the merchant.`],
+  [/^👘 เปลี่ยนชุด Yama เป็นชุด(.+)แล้ว$/, (_,name)=>`👘 Yama changed into the ${outfitZone(name)} outfit.`],
+  [/^🗺️ (กลับมาที่|ย้ายมา)(.+?)(?: — (.+?))?(?: · (?:สถานีและยมทูตที่ทิ้งไว้ยังอยู่ครบ|งบตั้งต้น \+(\d+) เบี้ยกรรม · ยังไม่มียมทูตประจำสาขา ต้องจ้างใหม่))?$/,
+    (line,action,zone,sub,coins)=>`🗺️ ${action==='ย้ายมา'?'Moved to':'Returned to'} ${tx(zone)}`+(sub?' — '+tx(sub):'')+
+      (coins?` · Starting funds +${coins} Karma coins · Hire reapers for this branch.`:line.endsWith('ยังอยู่ครบ')?' · Your stations and reapers are still here.':'')],
+  [/^👹 (.+?)บุกมาจากชายฝั่งแม่น้ำ — (?:มันจะเดินไปเผาอาคาร ถ้าไม่ไปหยุด|(.+)กำลังไปปราบ)$/,
+    (_,mob,guard)=>'👹 '+nameOf(mob)+(guard?t('mob.spawnRiverGuard',{guard:nameOf(guard)}):t('mob.spawnRiver'))],
+  [/^👹 (.+?) (invaded from the riverbank .+)$/, (_,mob,alert)=>'👹 '+nameOf(mob)+' '+alert],
+  [/^【(.+?)】(.+)$/, (_,title,body)=>`【${tx(title)}】${tx(body)}`],
+  [/^⚠️ (.+) หลุดจาก(.+)$/, (_,who,where)=>`⚠️ ${nameOf(who)} escaped from ${tx(where)}.`],
+  [/^💰 (.+) มอบเงิน (\d+) เบี้ยกรรม ให้ดูแลดินแดนใหม่$/, (_,who,n)=>`💰 ${nameOf(who)} gave you ${n} Karma coins to manage the new region.`],
+  [/^🏗️ สร้าง(.+)เสร็จแล้ว — คิวรับได้ถึง (\d+) ดวงแล้วระเบียบถึงจะเริ่มตก$/, (_,where,n)=>`🏗️ ${tx(where)} complete. The queue can now hold ${n} souls before Order drops.`],
+  [/^🏗️ สร้าง(.+)เสร็จแล้ว — จะเติมพลังให้เองทุก (\d+) วาระ$/, (_,where,n)=>`🏗️ ${tx(where)} complete. Recharges automatically every ${n} turns.`],
+  [/^🏗️ สร้าง(.+)เสร็จแล้ว — ต่อจากนี้จะมีสำนวน "(.+)" ส่งเข้าคิวด้วย$/, (_,where,list)=>`🏗️ ${tx(where)} complete. New cases can now join the queue: ${list.split(' · ').map(x=>tx(x)).join(' · ')}`],
+  [/^🎶 ลุงแจวจำกลอนบทนี้ไว้ร้องระหว่างพายเรือ$/, ()=>'🎶 Lung Chaew will sing this verse as he rows.'],
+  [/^💰 HOME-67 มอบเงิน (\d+) เบี้ยกรรม และชุดประจำโซน 4$/, (_,n)=>`💰 HOME-67 gave you ${n} Karma coins and the Zone 4 outfit.`],
+  [/^✨ ได้ EXP (\d+) จาก(.+)$/, (line,n,source)=>expSources.has(source) ? `✨ Earned ${n} EXP from ${expSources.get(source)}` : line],
+  [/^รับภารกิจ: (.+)$/, (_,title)=>`Quest accepted: “${tx(title)}”`],
+  [/^✓ (.+) · (-?\d+) เบี้ยกรรม · EXP (\d+)( · ได้ของเพิ่ม)?$/, (_,title,coins,exp,items)=>
+    `✓ ${tx(title)} · ${coins} Karma coins · ${exp} EXP${items?' · Bonus items':''}`],
+  [/^🎁 ภารกิจ “(.+)” ที่ปิดไปแล้ว ได้รางวัลเพิ่มย้อนหลัง$/, (_,title)=>`🎁 Extra rewards for completing “${tx(title)}”`],
+  [/^🧳 ส่งเถ้าให้พ่อค้าควันทอง — ได้ห่อเซ่นมาถือไว้$/, ()=>'🧳 Gave the ashes to the Golden Smoke Merchant and received an offering bundle.'],
+  [/^✓ ได้ขนนกฟีนิกซ์ ×(\d+)$/, (_,n)=>`✓ Received Phoenix Feather ×${n}`],
+  [/^⚔️ (.+) ยังไม่สงบ — ตั้งหลักแล้วกลับไปวางห่อเซ่นใหม่ได้$/, (_,foe)=>`⚔️ ${tx(foe)} is still restless. Regroup and place the offering bundle again.`],
+  [/^⚔️ ทำให้(.+)สงบแล้ว$/, (_,foe)=>`⚔️ Put ${tx(foe)} to rest.`],
+  [/^⚔️ (.+) ยังไม่ยอมไป — ตั้งหลักแล้วกลับไปคุยเพื่อสู้ใหม่ได้$/, (_,foe)=>`⚔️ ${tx(foe)} is still here. Regroup and talk again for a rematch.`],
+  [/^⚔️ ปราบ(.+)ได้แล้ว$/, (_,foe)=>`⚔️ Defeated ${tx(foe)}`],
+  [/^([^:]+): (".*")$/, (line,who,quote)=>{
+    const spoken=tx(quote);
+    return spoken===quote ? tx(line) : `${nameOf(who)}: ${spoken}`;
+  }],
   [/^🤝 (.+?) เข้าประจำการ (.+)$/, (_,who,line)=>`🤝 ${nameOf(who)} joined the team. ${tx(line)}`],
   [/^🛡️ จ้าง(.+?)แล้ว (.+)$/, (_,who,line)=>`🛡️ Hired ${nameOf(who)}. ${tx(line)}`],
   [/^(.+)เปิดข้อเท็จจริง 1 ประเด็น · (?:ใช้เบาะแสที่เตรียมไว้|พลังเวท −(\d+)) · กำลังใจ(.+) −(\d+) · พักพลัง (\d+) วินาที$/, (_,who,mp,keeper,morale,seconds)=>`${nameOf(who)} uncovered one fact · ${mp?'MP −'+mp:'Prepared clue used'} · ${nameOf(keeper)} morale −${morale} · Cooldown ${seconds}s`],
@@ -184,10 +281,14 @@ const events = [
 
 export function englishEvent(line) {
   if (typeof line !== 'string' || !/[ก-๛]/.test(line)) return line;
+  if (travelSpeech.has(line)) return travelSpeech.get(line);
   for (const [pattern,render] of events) {
     const match = line.match(pattern);
     if (match) return render(...match);
   }
+  // Saved case notes retain the dove prefix. Check the note itself after
+  // the more specific prison and travel messages above.
+  if (line.startsWith('🕊️ ')) return '🕊️ ' + tx(line.slice('🕊️ '.length));
   return tx(line);
 }
 

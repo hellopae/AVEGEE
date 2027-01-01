@@ -83,7 +83,7 @@ function exercisePanel(host,engine,ctx){
   });
   const g=canvas.getContext('2d');
   g.scale(2,2);
-  const cast=ropeCast(ctx.art?.zone);
+  const cast=ctx.art?.cast || ropeCast(ctx.art?.zone);
   return {update(v,paused){
     g.clearRect(0,0,520,195);
     const beatTime=v.time-FIRST;

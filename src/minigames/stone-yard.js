@@ -1,3 +1,4 @@
+import { graphicsProfile } from '../graphics-setting.js';
 import { trainee, drawTrainee } from './training-actors.js';
 import { t as tr } from '../i18n.js';
 import { makePowerControl } from './lan-controls.js';
@@ -40,7 +41,7 @@ export function stonePanel(host,engine,ctx) {
   const {button}=power;
   canvas.className='lan-carry-canvas';
   canvas.setAttribute('aria-hidden','true');
-  const actor=trainee(ctx.art?.zone,ctx.art?.trainee);
+  const actor=ctx.art?.cast || trainee(ctx.art?.zone,ctx.art?.trainee);
   const rock=new Image();rock.src='img/minigames/lan-placed-rock.webp';
   const dropMarker=new Image();dropMarker.src='img/minigames/lan-gold-drop.webp';
   host.replaceChildren(canvas,status,power.element);
@@ -51,7 +52,7 @@ export function stonePanel(host,engine,ctx) {
   return {update(v,paused){
     const width=canvas.clientWidth,height=canvas.clientHeight;
     if(width && height){
-      const ratio=Math.min(2,window.devicePixelRatio || 1);
+      const ratio=Math.min(graphicsProfile().mapDprCap, window.devicePixelRatio || 1);
       const pixelWidth=Math.round(width*ratio),pixelHeight=Math.round(height*ratio);
       if(canvas.width!==pixelWidth || canvas.height!==pixelHeight){
         canvas.width=pixelWidth;canvas.height=pixelHeight;

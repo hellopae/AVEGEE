@@ -56,6 +56,6 @@ export const Z3_ARRIVE_STORIES = Object.freeze({
       { title:'A Hand That Is Not Mine', line:
         'Narration: The last spirit stands still. The unfocused eyes find their light again, and the cold wind tears the thin mist from his shoulders into threads that vanish into the snow.\n'
       + 'Poena: "I have counted them all. But my duty roster does not add up. There is a line I never wrote. I never took the night watch on the fifth day, yet my signature is on it."\n'
-      + 'Nira: "May I read it, sir? ... Poena\'s duty roster at the registry is out of order. It was altered from outside. The alterer\'s code is [PHANTOM-404]. I will note it down."' }),
+      + 'Nira: "May I see it, sir? Someone outside the registry tampered with Poena’s duty roster. The code they left is [PHANTOM-404]. I’ll make a note of it."' }),
   ] },
 });

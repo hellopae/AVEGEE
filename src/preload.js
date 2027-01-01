@@ -1,4 +1,4 @@
-import { townStartupAssets, withTownStartupAssets, retainStartupImage } from './town-startup.js';
+import { townStartupAssets, withTownStartupAssets, retainStartupImage, prepareTownSamples } from './town-startup.js';
 import {preloadTownTerrainPreview,zoneGround,prepareZoneTerrain,zoneTerrainReady,prefetchTownGround,townGroundWaiting} from './town-terrain.js?v=k1d';
 import {zoneRooms, prepareRooms, roomStats} from './zone-rooms.js';
 import {readActiveSlot,readSaveSlot} from './save-slots.js';
@@ -14,6 +14,7 @@ const readySet = new Set(), startupUrls = new Set();
 const queue = createAssetQueue(async url => {
   if (url.startsWith('audio:')) return preloadBgm(url.slice(6));
   const image = await loadImage(url);
+  if (startupUrls.has(url)) await prepareTownSamples(url,image);
   if (startupUrls.has(url)) retainStartupImage(url, image);   // P2: every picture of the blocking tier is kept (see tiersFor) - the renderer reuses it instead of asking the network a second time
 }, 3, readySet);
 // เบื้องหลัง: ดึงไฟล์ลงแคชโดยไม่ถอดรหัสภาพ · 2 เลนเพื่อไม่แย่งแบนด์วิดท์กับเกม
@@ -70,7 +71,7 @@ function screen(boot) {
   if (boot) return boot;
   const el = document.createElement('dialog');
   el.className = 'asset-loading';
-  el.innerHTML = '<h1 class="brand">อเวจี</h1><div class="bar"><i></i></div><div class="pct">0%</div><p class="note"></p>';
+  el.innerHTML = `<h1 class="brand">${getLang()==='en'?'AVEGEE':'อเวจี'}</h1><div class="bar"><i></i></div><div class="pct">0%</div><p class="note"></p>`;
   el.addEventListener('cancel', e => e.preventDefault());
   document.body.append(el); el.showModal();
   return el;
@@ -78,7 +79,9 @@ function screen(boot) {
 function choose(el, text, notes) {
   notes.hold(text);
   const controls = document.createElement('div'); controls.className = 'row';
-  controls.innerHTML = '<button class="gold" data-retry>ลองโหลดใหม่</button><button data-skip>เข้าเกมเท่าที่โหลดได้</button>';
+  controls.innerHTML = getLang()==='en'
+    ? '<button class="gold" data-retry>Try again</button><button data-skip>Continue with available assets</button>'
+    : '<button class="gold" data-retry>ลองโหลดใหม่</button><button data-skip>เข้าเกมเท่าที่โหลดได้</button>';
   el.append(controls);
   return new Promise(resolve => {
     controls.querySelector('[data-retry]').onclick = () => { controls.remove(); notes.release(); resolve(true); };
@@ -136,6 +139,11 @@ function introVideoNeedsBandwidth() {
   const end = b.end(b.length - 1);
   return end < video.duration - .5 && end - video.currentTime < 4;
 }
+// Resource fetches for the active scene use their own queues. Leave idle
+// slots to them, even when a cache lookup started before the dialog opened.
+function sceneOwnsBandwidth() {
+  return !!globalThis.document?.querySelector?.('#dlg[open]:is(.rpg,.frontier-map-dialog,.dungeon-dialog)');
+}
 function warmRest(tiers, zone) {
   const token = ++bgToken;
   const saveData = typeof navigator !== 'undefined' && navigator.connection?.saveData;
@@ -149,8 +157,10 @@ function warmRest(tiers, zone) {
     while (token === bgToken && next < todo.length) {
       if (active) { await active.catch(() => {}); continue; }
       if (townGroundWaiting() || introVideoNeedsBandwidth()) { await sleep(300); continue; }   // P2: the sharp ground of the first view is still on its way / the opening video is still buffering
+      if (sceneOwnsBandwidth()) { await sleep(350); continue; }
       await idle();
-      if (token !== bgToken) return;
+      if (token !== bgToken || next >= todo.length) return;
+      if (active || sceneOwnsBandwidth()) continue;
       const url = todo[next++];
       try { await bgQueue.run([url]); } catch {}
     }
@@ -233,7 +243,7 @@ async function run(zone, outfit, boot, show = null) {
       } catch { failed = ['assets']; }
       if (prepare && activeTownZone()!==zone) return;
       if (!failed.length) { progress(100); break; }
-      if (!await choose(el, `ยังโหลดไม่สำเร็จ ${failed.length} รายการ ตรวจการเชื่อมต่อแล้วลองใหม่ได้ครับ`, notes)) {
+      if (!await choose(el, getLang()==='en' ? `Could not load ${failed.length} asset${failed.length===1?'':'s'}. Check your connection and try again.` : `ยังโหลดไม่สำเร็จ ${failed.length} รายการ ตรวจการเชื่อมต่อแล้วลองใหม่ได้ครับ`, notes)) {
         degraded=true;break;
       }
     }
@@ -285,7 +295,7 @@ export async function coverScene(zone, load) {
   try {
     while (true) {
       try { await load(progress); progress(1, 1); break; }
-      catch { if (!await choose(el, 'ยังโหลดฉากไม่สำเร็จ ตรวจการเชื่อมต่อแล้วลองใหม่ได้ครับ', notes)) break; }
+      catch { if (!await choose(el, getLang()==='en' ? 'Could not load this scene. Check your connection and try again.' : 'ยังโหลดฉากไม่สำเร็จ ตรวจการเชื่อมต่อแล้วลองใหม่ได้ครับ', notes)) break; }
     }
   } finally {
     notes.stop();

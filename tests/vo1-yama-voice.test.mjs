@@ -137,5 +137,5 @@ test('VO1: ui.js wiring - one hook per beat, no hook for the Mirror House, the i
   for (const needle of ["yamaVoice(k)", "yamaVoice('attack')", "yamaVoice('team-start')", "yamaVoice('team-finish')", "yamaHurtVoice()", "yamaVoice(b.over)", "yamaVoice('verdict-skip')", "yamaVoice('verdict-hold')", "warmYamaVoice('battle'", "warmYamaVoice('verdict'"])
     assert.ok(ui.includes(needle), needle);
   assert.match(ui, /stK === 'krajok' \? null/);
-  assert.match(html, /"\.\/src\/sfx\.js": "\.\/src\/sfx\.js\?v=[^"]*-cb1"/);
+  assert.match(html, /"\.\/src\/sfx\.js": "\.\/src\/sfx\.js\?v=[^"]*-cb1(?:-|")/);
 });

@@ -113,7 +113,7 @@ test('CT1: the Plerng ultimate shows one picture (the release), for as long as t
 test('YA3 / FB13 TK1: keep the desk at 88%, enlarge only the court talk pose', async () => {
   const { COURT_YAMA } = await import('../src/talk-stage-view.js');
   assert.equal(COURT_YAMA, .88 * 1.2);
-  assert.match(read('src/talk-stage-view.js'), /move\(you, 'yama', \.8 \* COURT_YAMA\)/);
+  assert.match(read('src/talk-stage-view.js'), /add\('yama', \{id:'yama', [^}]+unit:\.8 \* COURT_YAMA\}/);
   assert.match(read('src/interrogation-ui.css'), /\.trial-comment8 \.fig\.you>img:not\(\.fx\)\{scale:\.88;transform-origin:50% 100%\}/);
 });
 
@@ -195,7 +195,7 @@ test('YA1c: on the real page - issue rows nod, answers give a thumb up, a thinki
   assert.match(src, /chosen\.matches\(NOD_ON\) \? 'nod' : 'thumbsUp'/);
   assert.match(src, /now - p\.at >= REPEAT_MS/);
   assert.match(src, /else if \(owed\?\.hidden\) \{ act = \{ at:now, pose:'nod' \}; owed = null; \}/);   // swallowed by the camera / talk: once more at the desk
-  assert.match(read('index.html'), /yama-trial-idle\.js\?v=20261022-fb12-c1226fix-ya1c-p2"/);
+  assert.match(read('index.html'), /yama-trial-idle\.js\?v=20261022-fb12-c1226fix-ya1c-p2-forge2-fps44"/);
 });
 
 // ---- MG1 / MG2: light, floor shadows and gold lettering in the minigames ----
@@ -233,9 +233,13 @@ test('FB12-MG1: the jump rope and stone yard stand on their station room\'s lit 
   }
   assert.equal(roomBlockout('th', 'lokan', 'img/not-the-room.webp'), null);
   const ui = read('src/ui.js');
-  assert.match(ui, /const light=k==='lokan'\|\|k==='lan'\?mountDrillLight\(ov,zone,k,stBg\(k\)\):null/);
+  const floor = "k==='lan'?'img/minigames/yard-'+zone+'.webp':stBg(k)";
+  assert.ok(ui.includes("new URL("+floor+", document.baseURI)"),'the drill backdrop uses the zone floor');
+  assert.ok(ui.includes("const light=k==='lokan'||k==='lan'?mountDrillLight(ov,zone,k,"+floor+"):null"),'lights use that same floor');
   assert.match(ui, /closed=true;stop\?\.\(\);light\?\.destroy\(\)/);
-  assert.match(read('src/minigames/stone-yard.js'), /under\(x,y-size\*4\/CELL_HEIGHT,size\*\.9\);/);
+  const yard = read('src/minigames/stone-yard.js');
+  assert.match(yard, /y=floorStart\+\(floorEnd-floorStart\)\*v\.distance;\s*under\(x,y,size\*\.9\);/);
+  assert.match(yard, /under\(x,ground,rockSize\);/);
 });
 
 test('FB12-MG1/MG2: the rope drill throws three shadows on one floor line and says its cue in the page', async () => {
@@ -286,6 +290,6 @@ test('FB12-MG2: minigame words use the title face inside the gold frame', () => 
   for (const file of ['src/minigames/stone-yard.js', 'src/minigames/training/sword-panel.js']) assert.doesNotMatch(read(file), /sans-serif/);
   const index = read('index.html');
   assert.match(index, /training\.css\?v=[\w-]*\bfb12\b/);
-  assert.match(index, /"\.\/src\/minigames\/drill-light\.js": "[^"]*\?v=fb12"/);
+  assert.match(index, /"\.\/src\/minigames\/drill-light\.js": "[^"]*\?v=fb12-fps45"/);
 });
 

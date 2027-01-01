@@ -43,10 +43,10 @@ export const STORY = {
       en:{ title:'The Elder Brother’s Approval', line:'Yomathat acknowledges the strength of his younger brother Yama, who can now control Flame Rocket.' } },
   ]},
   asia: { title:'โซน 2 · เพื่อคนที่ปกป้องเรา', reward:'rage', pages:[
-    { ...panel('asia-01','โจมตีทีเผลอ','เหลียงกังใกล้หมดแรง แต่แอบปล่อยท่าไม้ตายใส่ยมบาทน้อยในจังหวะที่ไม่ทันระวัง\nเหลียงกัง: "สนามรบไม่เคยมีเวลาให้ใครตั้งตัว"'), en:{line:'Liang Gang is almost spent, but catches Yama off guard with a finishing move.\nLiang Gang: "The battlefield gives you no time to prepare."'} },
+    { ...panel('asia-01','โจมตีทีเผลอ','เหลียงกังใกล้หมดแรง แต่แอบปล่อยท่าไม้ตายใส่ยมบาทน้อยในจังหวะที่ไม่ทันระวัง\nเหลียงกัง: "สนามรบไม่เคยมีเวลาให้ใครตั้งตัว"'), en:{line:'Lian Gang is almost spent, but catches Yama off guard with a finishing move.\nLian Gang: "The battlefield gives you no time to prepare."'} },
     { ...panel('asia-02','นิราเข้ารับแทน','นิรากระโดดเข้ามาขวาง รับการโจมตีแทนและบาดเจ็บต่อหน้ายมบาทน้อย\nนิรา: "... ดิฉันยังไม่เป็นไรค่ะ"'), en:{line:'Nira leaps between them and takes the blow meant for Yama.\nNira: "…I’m all right."'} },
     { ...panel('asia-03','พลังบ้าคลั่ง','ความโกรธปลุกพลัง Rage ให้ตื่นขึ้น ยมบาทน้อยลุกขึ้นปกป้องนิรา\nยมบาทน้อย: "ไม่ว่าจะด้วยเหตุผลใดก็ตาม อย่าบังอาจมาทำร้ายเธอ"'), en:{line:'Rage awakens within Yama. He rises to protect Nira.\nYama: "Whatever your reasons, don’t you dare hurt her!"'} },
-    { image:'img/z2-events/lian-defeat.webp',title:'ไม่มีใครทำร้ายเธออีก',line:'ยมบาทน้อยพุ่งเข้าโจมตีด้วยพลังบ้าคลั่ง จนเหลียงกังพ่ายแพ้\nเหลียงกัง: "ข้าไม่ได้ตั้งใจให้แม่นางผู้นั้นบาดเจ็บ ข้าขออภัย"',en:{line:'Yama lunges forward in a fury and defeats Liang Gang.\nLiang Gang: "I never meant to hurt her. Forgive me."'} },
+    { image:'img/z2-events/lian-defeat.webp',title:'ไม่มีใครทำร้ายเธออีก',line:'ยมบาทน้อยพุ่งเข้าโจมตีด้วยพลังบ้าคลั่ง จนเหลียงกังพ่ายแพ้\nเหลียงกัง: "ข้าไม่ได้ตั้งใจให้แม่นางผู้นั้นบาดเจ็บ ข้าขออภัย"',en:{line:'Yama lunges forward in a fury and defeats Lian Gang.\nLian Gang: "I never meant to hurt her. Forgive me."'} },
   ]},
   'west-hypnosis': Z3_FRONTIER_STORIES['z3-hypnosis-v2'],   // T7/2: the new scene (the team + Cerberus under the spell, Van Helsing untouched) replaces the old two-wave text; same key so the battle interlude / history unlock keep working
   west: { title:'โซน 3 · ของขวัญจากผู้พ่ายแพ้', reward:'ice', pages:[
@@ -67,15 +67,15 @@ export const STORY = {
   ]},
   'cyber-duel': { title:'โซน 4 · ตัดสายควบคุม', en:{ title:'Zone 4 · Cutting the Line of Control' }, pages:[
     { ...panel('cyberhell-03-v4','เหลือบอสคนสุดท้าย','หัวหน้าทั้งสี่เป็นอิสระแล้ว ยมบาทน้อยและทีมที่เตรียมพร้อมก้าวเข้าสู่ศึกตัดสินกับอาร์คอน-ศูนย์'),
-      en:{ title:'The Last Boss Remains', line:'The four lords are free. Yama and his ready team step into the deciding battle with the Inspector of Zone 4, Archon-Zero.' } },
+      en:{ title:'The Last Boss Remains', line:'The four lords are free. Yama and his team face Archon-Zero, the Inspector of Zone 4, in one final battle.' } },
   ]},
   'ending-capture': { title:'อเวจี · คำตัดสินสุดท้าย', en:{ title:'Avici · The Final Verdict' }, pages:[
     { ...panel('ending-01-v4','จบการควบคุม','บอสใหญ่พ่ายแพ้ ทุกคนเป็นอิสระ แต่เขายังต้องตอบต่อกรรมของตนที่แท่นตัดสิน'), video:'img/story-ending-01-v4.mp4', videoAspect:1276/584,
-      en:{ title:'The Control Ends', line:'The great boss has fallen and everyone is free. But he must still answer for his own karma at the dais of judgment.' } },
+      en:{ title:'The Control Ends', line:'Archon-Zero has fallen. Everyone is free, but he must still answer for his deeds at the judgment dais.' } },
   ]},
   ending: { title:'อเวจี · สันติสุขทั้งสี่สาขา', en:{ title:'Avici · Peace Across the Four Branches' }, pages:[
     { ...panel('ending-02-v3','ผู้ปกครองทั้งสี่โซน','ยมบาทน้อยปกครองทั้ง 4 โซนด้วยความสงบสุข โดยมีนิรา พ่อ และหัวหน้าโซน 2–4 ร่วมดูแลอยู่เคียงข้าง'), video:'img/story-ending-02-v1.mp4', videoAspect:1280/544,
-      en:{ title:'Ruler of the Four Zones', line:'Yama governs all four zones in peace, with Nira, his father and the lords of Zones 2 to 4 watching over them at his side.' } },
+      en:{ title:'Ruler of the Four Zones', line:'Peace returns to all four zones. Yama rules with Nira, his father and the other three lords at his side.' } },
     { ...panel('ending-03-v1','พ่อยอมรับ','พ่อเดินมาตบบ่าของยมบาทน้อยเบาๆ แล้วพูดว่า “ทำได้ดีมากลูกพ่อ” ขณะที่นิรายืนยิ้มอยู่ข้างๆ ด้วยความภูมิใจ'), video:'img/story-ending-03-v1.mp4', videoAspect:16/9, poster:'img/story-ending-03-start-v1.webp',
       en:{ title:'Father Approves', line:'Father walks over and pats Yama lightly on the shoulder. "Well done, my son," he says, while Nira stands beside them, smiling with pride.' } },
   ]},

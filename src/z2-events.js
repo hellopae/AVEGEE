@@ -68,10 +68,10 @@ const dress = (key, raw) => ({ title:raw.title, ...(raw.en ? { en:raw.en } : {})
   // read when the scene opens: a picture that is still being drawn (late-art.js) shows its older one until then
   return Object.defineProperty(page, 'image', { enumerable:true, get:typeof art === 'function' ? art : () => art });
 }) });
-const lianArrival = {title:'เหลียงกังมาถึงแล้ว',en:{title:'Liang Gang Arrives'},pages:[{
+const lianArrival = {title:'เหลียงกังมาถึงแล้ว',en:{title:'Lian Gang Arrives'},pages:[{
   image:LIAN_INTRO,title:'เหลียงกังมาถึงแล้ว',
   line:'บรรยาย: เสียงเกราะกระทบกันเป็นจังหวะ ชายสูงวัยในชุดเกราะเหล็กเข้มหยุดตรงหน้าท่าน ไม่มีอาวุธอื่นใดนอกจากตรวนเหล็กหนักที่เอว\nเหลียงกัง: "ข้าชื่อเหลียงกัง แม่ทัพตรวนบูรพา ข้าเฝ้าแผ่นดินนี้มาก่อนเจ้าจะเกิด ผู้ที่จะถือบัญชีที่นี่ ต้องให้ข้ายอมรับเสียก่อนว่าเจ้าจะดูแลแผ่นดินนี้ได้ไหม"\nเหลียงกัง: "ตรวนที่เจ้าเห็นที่เอวข้า ไม่เคยล่ามผู้ใดโดยไม่มีหมาย ตรวนนี้คือสิ่งที่กันคนอ่อนแอจากคนพาล"\nยมบาทน้อย: "ผมเข้าใจครับ ผมมาดูแลบัญชีให้ถูกต้อง ไม่ได้มาแย่งอะไรจากท่าน"\nเหลียงกัง: "ลานนี้กว้างพอ ข้าจะพยายามไม่ให้ใครบาดเจ็บ ลงมือเถิด"',
-  en:{title:'Liang Gang Arrives',line:'Narration: Armour clatters in measured rhythm. An older man in dark armour halts before you. A heavy chain at his waist is his only weapon.\nLiang Gang: "I am Liang Gang, Eastern General of the Chain. I have guarded this land since before you were born. Before you take charge of the ledger, you must convince me you can protect this land."\nLiang Gang: "This chain has never bound anyone without a warrant. It shields the weak from bullies."\nYama: "I understand. I came to keep the ledger in order, not to take anything from you."\nLiang Gang: "There is room here. I’ll try to keep everyone safe. Begin."'}
+  en:{title:'Lian Gang Arrives',line:'Narration: Armour clatters in measured rhythm. An older man in dark armour halts before you. A heavy chain at his waist is his only weapon.\nLian Gang: "I am Lian Gang, Eastern General of the Chain. I have guarded this land since before you were born. Before you take charge of the ledger, you must convince me you can protect this land."\nLian Gang: "This chain has never bound anyone without a warrant. It shields the weak from bullies."\nYama: "I understand. I came to keep the ledger in order, not to take anything from you."\nLian Gang: "There is room here. I’ll try to keep everyone safe. Begin."'}
 }]};
 
 // Wukong's first scene has two second pages in Rae's file (version A: the old ape was sent to heaven · version B: he was punished). Two stories, one per version.
@@ -103,7 +103,7 @@ export const Z2_STORIES = Object.freeze({
   'z2-lian-win':{title:'แม่ทัพยอมรับ',en:{title:'The General Yields'},pages:[{
     image:'img/z2-events/lian-salute.webp',title:'ข้ายอมรับในฝีมือของเจ้าแล้ว',
     line:'เหลียงกัง: "ข้ายอมรับ เมื่อเจ้ามีสิ่งที่ต้องปกป้อง เจ้าจะเข้มแข็งขึ้นทันที ข้าแพ้แล้ว"\nบรรยาย: เหลียงกังม้วนตรวนเก็บเข้าเข็มขัด ยืนตรง แล้วโค้งให้ยมบาทน้อยหนึ่งครั้ง\nเหลียงกัง: "แต่ยังมีดินแดนอื่นนอกจากที่นี่ ข้าจะยืนอยู่ที่ท่าเรือนี้ เมื่อเจ้าพร้อม มาหาข้า"',
-    en:{title:'You have earned my respect',line:'Liang Gang: "I concede. The moment you have someone to protect, you grow stronger. You’ve beaten me."\nNarration: Liang Gang winds his chain around his belt, stands and bows to Yama.\nLiang Gang: "There are other lands beyond this one. I will be at the pier. Come to me when you are ready."'}
+    en:{title:'You have earned my respect',line:'Lian Gang: "I concede. The moment you have someone to protect, you grow stronger. You’ve beaten me."\nNarration: Lian Gang winds his chain around his belt, stands and bows to Yama.\nLian Gang: "There are other lands beyond this one. I will be at the pier. Come to me when you are ready."'}
   }]},
   'z2-wukong-return':dress('z2-wukong-return', { ...RETURN_RAW, pages:[RETURN_RAW.pages[0],
     { ...RETURN_RAW.pages[1], line:RETURN_LINES.join('\n'), en:{ ...RETURN_RAW.pages[1].en, line:RETURN_LINES_EN.join('\n') } }] }),
@@ -123,7 +123,7 @@ const BASE_NOTICES = {
   'z2-satori-arrive':{ title:'วิญญาณจากตระกูลของซาโตริ', text:'วิญญาณที่ถึงคิวคือบิดาของซาโตริ ขุนนางผู้ถูกกล่าวหาว่าโกงกินบ้านเมือง ซาโตริขอพบท่านก่อนเริ่มคดี', button:'ฟังซาโตริ', art:A('soul-satori-father-asia-profile') },
   // Rae N11-5 / N11-6: the window after Akura has fallen (leads to the dais) and the one after his sentence (he is back in the cave, can be talked to)
   'z2-akura-to-dais':{ title:'อากุระยอมเดินไปแท่น', text:'อากุระพ่ายแล้ว เขาไม่ขอให้ใครล่าม และเลือกเดินไปที่แท่นตัดสินด้วยตัวเอง', button:'ไปที่แท่น', art:'img/Asia/boss-frontier-asia.webp' },
-  'z2-lian-arrive':{ title:'แม่ทัพแห่งบูรพามาถึงแล้ว', text:'เหลียงกัง แม่ทัพตรวนบูรพา เดินมาจากประตูชายแดนด้านล่าง', button:'รับทราบ', art:'img/talk/liangang-asia-normal.webp', en:{title:'The eastern general has arrived',text:'Liang Gang, Eastern General of the Chain, approaches from the southern border gate.',button:'Continue'} },
+  'z2-lian-arrive':{ title:'แม่ทัพแห่งบูรพามาถึงแล้ว', text:'เหลียงกัง แม่ทัพตรวนบูรพา เดินมาจากประตูชายแดนด้านล่าง', button:'รับทราบ', art:'img/talk/liangang-asia-normal.webp', en:{title:'The eastern general has arrived',text:'Lian Gang, Eastern General of the Chain, approaches from the southern border gate.',button:'Continue'} },
 };
 /** Texts of the zone 2 events that live inside the generic event windows (data.js ZONE_EVENTS.asia reads these). */
 export const Z2_TEXT = Object.freeze({

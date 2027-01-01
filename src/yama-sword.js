@@ -1,7 +1,10 @@
+import {nextWeapon} from './battle-frame.js';
+import {drawForge,forgePose,forgeSide,warmForge} from './yama-forge.js';
 import { revisedImageUrl } from './asset-preload.js?v=yama-live-20261015';
 import { SWORD_SHEETS } from './yama-sword-v2-assets.js?v=20261009-f2-merge-f3-f4-sala-books';
 import { SWORD_RIGS } from './yama-sword-rig-assets.js';
 import { weaponSpriteSrc } from './weapons.js';
+import { nativeSpriteBox } from './battle-scale.js';
 import { heldPicture } from './battle-bitmaps.js';
 import { eventWeaponSuffix } from './data.js';
 import { drawYamaSwordIdle, swordIdleFrame } from './yama-animation.js?v=20261015-live-v1';
@@ -71,10 +74,14 @@ function swordArt(style, weapon) {
   }
   return resolveSword(style, weapon);
 }
-export function swordImage(style, weapon = null) { return swordArt(style, weapon).im; }
+export function swordImage(style, weapon = null) {
+  if (!weapon) warmForge(style,'slash');
+  return swordArt(style, weapon).im;
+}
 
 /** Fixed body height and feet anchor across all frames; blade may extend beyond the body. */
 export function drawYamaSword(ctx, style, x, feet, bodyHeight, elapsed = 0, face = 1, weapon = null) {
+  if(drawForge(ctx,forgePose(style,'slash',forgeSide(face),elapsed,weapon),x,feet,bodyHeight))return true;
   const { sheet, rig, im } = swordArt(style, weapon);
   if (!im?.complete || !im.naturalWidth) return false;
   const scale = bodyHeight / sheet.bodyHeight, frame = swordDrawFrame(style, elapsed);
@@ -97,6 +104,8 @@ export const canvasScale = () => Math.min(3, Math.max(1, Number(globalThis.devic
 export const battleRasterScale = (h, dpr) => Math.max(dpr, Math.min(5, Math.ceil(320 / h)));
 const standingBoxes = new Map();
 function standingBox(im) {
+  const fitted = nativeSpriteBox(im);
+  if (fitted) return {top:fitted.t,bottom:fitted.t+fitted.h,center:fitted.l+fitted.w/2};
   if (standingBoxes.has(im.src)) return standingBoxes.get(im.src);
   const canvas = document.createElement('canvas'); canvas.width = im.naturalWidth; canvas.height = im.naturalHeight;
   const ctx = canvas.getContext('2d', { willReadFrequently:true }); ctx.drawImage(im, 0, 0);
@@ -122,6 +131,7 @@ export function mountBattleSword(stage, style, startedAt, weapon = null, rate = 
   const ctx = canvas.getContext('2d');
   if (swordImage(style, weapon)?.naturalWidth) standing.style.visibility = 'hidden';   // FB2-v2: no 1-3 frame flash of the book picture before the first slash frame is drawn
   const finish = () => { const live = canvas.isConnected; standing.style.visibility = ''; canvas.remove(); if (live && swordIdleDrawn && actor.isConnected) mountBattleSwordIdle(stage, style, rectOf, weapon); };   // FB2-v2: hand over to the sword idle at once (the next repaint used to leave 1-3 frames of the book picture)
+  let drawnFrame=-1;
   const render = () => {
     const elapsed = (Date.now() - startedAt) * rate;
     if (!canvas.isConnected || elapsed >= SWORD_DURATION_MS) { finish(); return; }
@@ -132,6 +142,13 @@ export function mountBattleSword(stage, style, startedAt, weapon = null, rate = 
       const x0 = r.left - ar.left + (r.width-w)/2, y0 = r.top - ar.top + r.height-h;
       // O2 K: back the canvas at device resolution (it used to be CSS px, so a Retina screen stretched it 2x and Yama looked soft next to the crew)
       const dpr = battleRasterScale(h, canvasScale()), width = Math.ceil(w*3*dpr), height = Math.ceil(h*2*dpr);
+      // The dash translates the parent. A held sword cel already has all
+      // its pixels until the next animation step or a resize.
+      const pose=forgePose(style,'slash','right',elapsed,weapon);
+      const frame=pose?'forge-'+pose.frame:swordFrame(elapsed);
+      if (drawnFrame===frame && canvas.width===width && canvas.height===height) {
+        nextWeapon(render); return;
+      }
       if (canvas.width !== width) canvas.width = width;
       if (canvas.height !== height) canvas.height = height;
       ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,width/dpr,height/dpr); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
@@ -139,10 +156,14 @@ export function mountBattleSword(stage, style, startedAt, weapon = null, rate = 
       const flipped = getComputedStyle(standing).transform.startsWith('matrix(-1');
       const center = flipped ? 1-box.center : box.center;
       if (drawYamaSword(ctx, style, w*(1+center), h*(1+box.bottom), h*(box.bottom-box.top), elapsed, 1, weapon)) {
-        standing.style.visibility = 'hidden'; canvas.dataset.frame = String(swordFrame(elapsed));
+        standing.style.visibility = 'hidden';
+        // The hit gate reads the original 0..7 clock; lighting follows every painted pose.
+        drawnFrame=frame;
+        canvas.dataset.frame=String(swordFrame(elapsed));
+        canvas.dataset.drawing=String(frame);
       }
     }
-    requestAnimationFrame(render);
+    nextWeapon(render);
   };
   render();
 }
@@ -168,19 +189,32 @@ export function mountBattleSwordIdle(stage, style, rectOf = el => el.getBounding
   // (the "Yama flips to the small book pose" flicker). Once the sword idle has drawn once, hide the reference picture at mount time.
   if(swordIdleDrawn)standing.style.visibility='hidden';
   let lastFrame=-1,lastWidth=0,lastHeight=0,lastFlip=false,lastDpr=0;
+  let lastFit, lastScale;
   const render=()=>{
     if(!canvas.isConnected)return;
+    if (!stage._fitSize && stage.closest?.('dialog.battle-staging') && !stage.dataset.formation) {
+      nextWeapon(render);
+      return;
+    }
     if(standing.complete && standing.naturalWidth){
+      const now=performance.now(),pose=forgePose(style,'guard','right',now,weapon);
+      const frame=pose?'forge-'+pose.frame:swordIdleFrame(now);
+      // Both layers move with the actor. A new formation or resize replaces _fitSize.
+      const raster=canvasScale();
+      if(stage._fitSize && stage._fitSize===lastFit && frame===lastFrame && raster===lastScale){
+        nextWeapon(render);
+        return;
+      }
       // BT5: the camera-at-rest rect (rectOf = camera.rectOf). A raw getBoundingClientRect includes the camera zoom, and the canvas is then zoomed AGAIN by the camera: standing-with-sword drew zoom x bigger than every other pose.
       const r=rectOf(standing),ar=rectOf(actor),box=standingBox(standing);
       const scale=Math.min(r.width/standing.naturalWidth,r.height/standing.naturalHeight);
       const w=standing.naturalWidth*scale,h=standing.naturalHeight*scale;
       const x0=r.left-ar.left+(r.width-w)/2,y0=r.top-ar.top+r.height-h;
-      const dpr=battleRasterScale(h,canvasScale()),width=Math.ceil(w*3*dpr),height=Math.ceil(h*2*dpr);
+      const dpr=battleRasterScale(h,raster),width=Math.ceil(w*3*dpr),height=Math.ceil(h*2*dpr);
       // O2 K: device-resolution backing store + high-quality downscale (the 640px frames are drawn ~3x smaller than their source)
       Object.assign(canvas.style,{left:`${x0-w}px`,top:`${y0-h}px`,width:`${w*3}px`,height:`${h*2}px`});
       const flipped=getComputedStyle(standing).transform.startsWith('matrix(-1');
-      const now=performance.now(),frame=swordIdleFrame(now);
+      lastFit=stage._fitSize;lastScale=raster;
       if(frame!==lastFrame || w!==lastWidth || h!==lastHeight || flipped!==lastFlip || dpr!==lastDpr){
         if(canvas.width!==width)canvas.width=width;
         if(canvas.height!==height)canvas.height=height;
@@ -188,11 +222,11 @@ export function mountBattleSwordIdle(stage, style, rectOf = el => el.getBounding
         ctx.clearRect(0,0,width/dpr,height/dpr);
         if(drawBattleSwordRest(ctx,style,w*(1+(flipped?1-box.center:box.center)),h*(1+box.bottom),h*(box.bottom-box.top),now,weapon)){
           lastFrame=frame;lastWidth=w;lastHeight=h;lastFlip=flipped;lastDpr=dpr;
-          standing.style.visibility='hidden';canvas.dataset.animated='true';swordIdleDrawn=true;
+          standing.style.visibility='hidden';canvas.dataset.animated='true';canvas.dataset.frame=String(frame);swordIdleDrawn=true;
         } else if(restsOnSlashArt(weapon)) standing.style.visibility='';   // that sword's art is not here yet
       }
     }
-    requestAnimationFrame(render);
+    nextWeapon(render);
   };
   render();
 }

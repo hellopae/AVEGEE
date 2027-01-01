@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 
 const requested = [];
 globalThis.document = { documentElement:{} };
-globalThis.Image = class { set src(value) { this.url = value; requested.push(this); } get src() { return this.url; } decode() { return Promise.resolve(); } };
+globalThis.Image = class { set src(value) { this.url = value; requested.push(this); } get src() { return this.url; } decode() { return new Promise(resolve=>{ this.onload=resolve; }); } };
 const read = file => readFileSync(new URL('../' + file, import.meta.url), 'utf8');
 const ui = read('src/ui.js');
 const between = (start, end) => ui.slice(ui.indexOf(start), ui.indexOf(end, ui.indexOf(start)));

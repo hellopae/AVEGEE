@@ -1,3 +1,5 @@
+import {getGraphicsMode} from './graphics-setting.js';
+import {decodedArt} from './decoded-art.js';
 import {gpuLossEpoch} from './gpu-budget.js';
 import {SCENE_FX_SCENES} from './scene-fx-index.js';
 // SCENE-FX: the painted lava / waterfall / pond / torch frames played over the battle + interrogation backdrops.
@@ -87,17 +89,54 @@ export function loadSceneFxLayout(url = SCENE_FX.layout) {
 export const sceneFxLayoutNow = (url) => cacheOf(url).value ?? null;
 export function setSceneFxLayoutForTest(value) { const c = cacheOf(SCENE_FX.layout); c.value = value; c.promise = value ? Promise.resolve(value) : null; }
 
-function loadImage(url) {
-  return new Promise((resolve, reject) => {
-    const im = new Image(); im.decoding = 'async';
-    im.onload = async () => { try { if (im.decode) await im.decode(); } catch {} resolve(im); };
-    im.onerror = () => reject(new Error('scene fx art unavailable: ' + url));
-    im.src = url;
-  });
+// A room can take ownership of its zone's decoded sheets exactly once.
+// Only prefetch small masks for the current yard and party arena.
+// The zone owns the bitmap. Cropping a lava mask from the HTML image
+// instead can force a second full-resolution decode on the drawing thread.
+const backdrops = new WeakMap();
+export function setFluidBackdrop(image,bitmap) {
+  if (bitmap) backdrops.set(image,bitmap);
+  else backdrops.delete(image);
 }
+const preparedSheets = new WeakMap();
+export function prepareFluidSheets(url, warmMasks = false) {
+  const file = sceneFxFile(url) || (sceneFxOn() && SCENE_FX.layout);
+  if (!file || typeof createImageBitmap !== 'function') return;
+  const sheets = new Map();
+  let released = false;
+  loadSceneFxLayout(file).then(layout => {
+    const scene = sceneFxFor(layout,url);
+    if (!scene?.pieces || released) return;
+    preparedSheets.set(layout,sheets);
+    for (const piece of scene.pieces) {
+      if (warmMasks && piece.mask && !sheets.has('mask:'+piece.mask)) {
+        sheets.set('mask:'+piece.mask,decodedArt(layout.masksDir+piece.mask+'.webp').catch(()=>null));
+      }
+      const name = piece.sheet;
+      if (!name || sheets.has(name)) continue;
+      const ready = decodedArt(layout.sheetsDir + name).catch(() => null);
+      sheets.set(name,ready);
+    }
+  });
+  return () => {
+    released = true;
+    for (const ready of sheets.values()) ready.then(image => image?.close?.());
+    sheets.clear();
+  };
+}
+async function takeSheet(layout,name,src = layout.sheetsDir + name) {
+  const sheets = preparedSheets.get(layout), ready = sheets?.get(name);
+  if (ready) {
+    sheets.delete(name);
+    const image = await ready;
+    if (image) return image;
+  }
+  return decodedArt(src);
+}
+
 const mk = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; };
 function scaled(source, sx, sy, sw, sh, w, h) {
-  const c = mk(w, h), g = c.getContext('2d'); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+  const c = mk(w, h), g = c.getContext('2d', {willReadFrequently:w*h<=65536}); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
   g.drawImage(source, sx, sy, sw, sh, 0, 0, c.width, c.height); return c;
 }
 
@@ -116,7 +155,7 @@ export function createSceneFluid(scene, layout, background) {
     if (e.state === 'error' && Date.now() - e.failedAt > SCENE_FX.retryMs) e.state = 'idle';
     if (e.state === 'idle' && loading < 3) {
       e.state = 'loading'; loading++;
-      loadImage(layout.sheetsDir + name).then(im => { e.image = im; e.state = 'ready'; }).catch(() => { e.state = 'error'; e.failedAt = Date.now(); }).finally(() => { loading--; });
+      takeSheet(layout,name).then(im => { if (dead) return im.close?.(); e.image = im; e.state = 'ready'; }).catch(() => { e.state = 'error'; e.failedAt = Date.now(); }).finally(() => { loading--; });
     }
     return e;
   }
@@ -126,12 +165,12 @@ export function createSceneFluid(scene, layout, background) {
     if (e.state === 'error' && Date.now() - e.failedAt > SCENE_FX.retryMs) e.state = 'idle';
     if (e.state === 'idle' && loading < 3) {
       e.state = 'loading'; loading++;
-      loadImage(layout.masksDir + name + '.webp').then(im => { e.image = im; e.state = 'ready'; }).catch(() => { e.state = 'error'; e.failedAt = Date.now(); }).finally(() => { loading--; });
+      takeSheet(layout,'mask:'+name,layout.masksDir + name + '.webp').then(im => { if (dead) return im.close?.(); e.image = im; e.state = 'ready'; }).catch(() => { e.state = 'error'; e.failedAt = Date.now(); }).finally(() => { loading--; });
     }
     return e;
   }
 
-  for (const p of scene.pieces) pieces.push({ spec: p, state: 'idle', k: 0, frames: null, mask: null, layer: null, base: null, out: null, lw: 0, lh: 0, pats: null, fixed: null });
+  for (const p of scene.pieces) pieces.push({ spec: p, state: 'idle', k: 0, frames: null, mask: null, layer: null, base: null, out: null, lw: 0, lh: 0, fixed: null });
 
   /** Build the pre-scaled frames / mask for `k` canvas px per picture px. false while an image is still loading. */
   function prepare(pc, k, direct, bake) {
@@ -150,35 +189,45 @@ export function createSceneFluid(scene, layout, background) {
     // Room cover can cut through a piece. Crop its mask and every drawn frame
     // by the same fractions, so neither the water nor its banks stretch.
     const [u, v, w, h] = sp.crop || [0, 0, 1, 1];
-    const mw = mEntry.image.naturalWidth, mh = mEntry.image.naturalHeight;
+    const mw = mEntry.image.naturalWidth || mEntry.image.width, mh = mEntry.image.naturalHeight || mEntry.image.height;
     pc.maskCanvas = scaled(mEntry.image, u*mw, v*mh, w*mw, h*mh, lw, lh);
-    pc.layer = direct ? null : mk(lw, lh); pc.pats = null;
+    pc.layer = direct ? null : mk(lw, lh);
     pc.ctx = pc.layer?.getContext('2d');
     // Rooms: the blend is worked out here, once per tick, over the painted pixels under the piece (see `draw`).
     pc.base = pc.out = null;
-    if (bake) { pc.base = scaled(background, rx, ry, rw, rh, lw, lh); pc.out = mk(lw, lh); }
+    if (bake) { pc.base = scaled(backdrops.get(background) || background, rx, ry, rw, rh, lw, lh); pc.out = mk(lw, lh); }
+    // Scale only the cells actually mixed this tick. Several large sheets
+    // can finish decoding together as a room opens or the first blow lands.
     if (sp.kind === 'rect') {
-      pc.frames = []; for (let f = 0; f < sp.frames; f++) pc.frames.push(scaled(sEntry.image, (f+u)*sp.frameW, v*sp.frameH, w*sp.frameW, h*sp.frameH, lw, lh));
-      if (scene.preclip) {
-        // Clipping commutes with the premultiplied linear mix. Pay for it
-        // once per source frame, not on every tick of a stationary cascade.
-        for (const frame of pc.frames) {
+      pc.frames = [];
+      let remaining = sp.frames;
+      pc.frameAt = f => {
+        if (pc.frames[f]) return pc.frames[f];
+        const frame = scaled(sEntry.image, (f+u)*sp.frameW, v*sp.frameH, w*sp.frameW, h*sp.frameH, lw, lh);
+        if (scene.preclip) {
           const g = frame.getContext('2d');
           g.globalCompositeOperation = 'destination-in';
           g.drawImage(pc.maskCanvas, 0, 0);
+          if (--remaining === 0 && !bake) {
+            pc.maskCanvas.width = pc.maskCanvas.height = 1;
+            pc.maskCanvas = null;
+          }
         }
-        if (!bake) { pc.maskCanvas.width = pc.maskCanvas.height = 1; pc.maskCanvas = null; }
-      }
+        return pc.frames[f] = frame;
+      };
     } else if (sp.kind === 'tile') {
       const tw = Math.max(4, Math.round(sp.tile[0] * kk)), th = Math.max(4, Math.round(sp.tile[1] * kk));
       pc.tileSize = [tw, th]; pc.frames = [];
-      for (let f = 0; f < sp.frames; f++) pc.frames.push(scaled(sEntry.image, f * sp.frameW, 0, sp.frameW, sp.frameH, tw, th));
+      pc.frameAt = f => pc.frames[f] ??= scaled(sEntry.image, f * sp.frameW, 0, sp.frameW, sp.frameH, tw, th);
     } else if (sp.kind === 'pulse') {
       // the painted flame pixels, cut by the mask, once; each frame only re-blits them with a flickering alpha
       const c = mk(lw, lh), g = c.getContext('2d'); g.imageSmoothingQuality = 'high';
       g.drawImage(background, rx, ry, rw, rh, 0, 0, lw, lh); g.globalCompositeOperation = 'destination-in'; g.drawImage(pc.maskCanvas, 0, 0);
       pc.fixed = c;
     }
+    // High quality keeps all source cells resident from the first draw.
+    if (pc.frameAt && getGraphicsMode() === 'high')
+      for (let f=0; f<sp.frames; f++) pc.frameAt(f);
     pc.state = 'ready'; pc.epoch = gpuLossEpoch();
     return true;
   }
@@ -222,6 +271,8 @@ export function createSceneFluid(scene, layout, background) {
     if (dead || !box || !(box.w > 0)) return 0;
     const size = scene.size, s = box.w / size[0], k = s * dprF;
     let n = 0;
+    let prepared = 0;
+    const spread = getGraphicsMode() === 'performance' && (scene.id === 'cyberhell-lan' || scene.id?.startsWith('arena-'));
     for (const pc of pieces) {
       const sp = pc.spec;
       if (sp.kind === 'embers') {
@@ -234,13 +285,18 @@ export function createSceneFluid(scene, layout, background) {
       const direct = nativeGround && scene.preclip && sp.kind === 'rect';
       // A CSS blend mode on a canvas that changes every tick costs late frames in the rooms; a plain canvas on top does not.
       const bake = !!present && sp.blend !== 'normal' && !!background?.naturalWidth;
+      // Masks and sheets can finish in the same tick. Leave the rest of
+      // the frame for input instead of allocating all layers together.
+      const fresh = pc.state !== 'ready';
+      if (spread && fresh && prepared >= 2) continue;
       if (!prepare(pc, direct ? 1 : k, direct, bake)) continue;
+      if (fresh) prepared++;
       const g = pc.ctx;
       if (direct) {
         const ctx = groups(sp.blend); if (!ctx) continue;
         ctx.save();
         mixInto(ctx, sceneFxFrame(sp.frames, sp.fps, sec * 1000),
-          i => ctx.drawImage(pc.frames[i], ...sp.rect), sp.opacity);
+          i => ctx.drawImage(pc.frameAt(i), ...sp.rect), sp.opacity);
         ctx.restore(); n++; composites++; continue;
       }
       if (!scene.preclip) {
@@ -254,18 +310,28 @@ export function createSceneFluid(scene, layout, background) {
         ctx.save(); ctx.globalAlpha = opacity; ctx.drawImage(pc.fixed, 0, 0, pc.lw, pc.lh, dx, dy, dw, dh); ctx.restore(); n++; composites++; continue;
       }
       const fr = sceneFxFrame(sp.frames, sp.fps, sec * 1000);
-      if (sp.kind === 'rect') mixInto(g, fr, i => g.drawImage(pc.frames[i], 0, 0), 1, scene.preclip);
+      if (sp.kind === 'rect') mixInto(g, fr, i => g.drawImage(pc.frameAt(i), 0, 0), 1, scene.preclip);
       else {
-        if (!pc.pats) pc.pats = pc.frames.map(c => g.createPattern(c, 'repeat'));
+        // Creating a pattern from each canvas frame synchronizes the GPU
+        // with the CPU. Reuse the scaled tiles directly on the same surface.
+        const [tw,th] = pc.tileSize;
         // the pattern is anchored to the picture (0,0): layer origin = piece rect origin
         let ox = -sp.rect[0] * pc.k, oy = -sp.rect[1] * pc.k;
         if (sp.drift) {
           ox += (sec * sp.drift[0] * pc.k) % pc.tileSize[0];
           oy += (sec * sp.drift[1] * pc.k) % pc.tileSize[1];
         }
-        mixInto(g, fr, i => { g.save(); g.translate(ox, oy); g.fillStyle = pc.pats[i]; g.fillRect(-ox, -oy, pc.lw, pc.lh); g.restore(); }, 1, scene.preclip);
+        // Align the edges to whole pixels so adjacent tiles have no seams.
+        const x0 = ((Math.round(ox)%tw)+tw)%tw;
+        const y0 = ((Math.round(oy)%th)+th)%th;
+        if (scene.preclip) g.clearRect(0,0,pc.lw,pc.lh);
+        mixInto(g,fr,i=>{
+          const tile = pc.frameAt(i);
+          for(let y=y0 ? y0-th : 0;y<pc.lh;y+=th)
+            for(let x=x0 ? x0-tw : 0;x<pc.lw;x+=tw) g.drawImage(tile,x,y);
+        });
       }
-      if (pc.maskCanvas && !(pc.out && sp.kind === 'rect' && scene.preclip)) {
+      if (pc.maskCanvas && !(sp.kind === 'rect' && scene.preclip)) {
         g.globalCompositeOperation = 'destination-in'; g.drawImage(pc.maskCanvas, 0, 0); g.globalCompositeOperation = 'source-over';
       }
       if (pc.out) {   // painting + drawn frame in the sheet's blend mode, cut to the coverage mask: the same pixels CSS would show
@@ -290,9 +356,12 @@ export function createSceneFluid(scene, layout, background) {
     dead = true;
     for (const pc of pieces) {
       for (const c of [pc.layer, pc.base, pc.out, pc.maskCanvas, pc.fixed, ...(pc.frames || [])]) if (c) c.width = c.height = 1;
-      pc.ctx = pc.frames = pc.pats = pc.layer = pc.base = pc.out = pc.maskCanvas = pc.fixed = null;
+      pc.frameAt = pc.ctx = pc.frames = pc.layer = pc.base = pc.out = pc.maskCanvas = pc.fixed = null;
     }
-    sheets.clear(); masks.clear();
+    for (const cache of [sheets, masks]) {
+      for (const entry of cache.values()) entry.image?.close?.();
+      cache.clear();
+    }
   }
   return { draw, destroy, stats, pieces };
 }
