@@ -8,7 +8,7 @@ import { SOUL_POSE_FILES, SOUL_CARD_FILES } from '../src/soul-pose-manifest.js';
 import { pressReaction } from '../src/interrogation-ui.js';
 import { readdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
-import { zoneAssets } from '../src/asset-preload.js';
+import { revisedImageUrl, zoneAssets } from '../src/asset-preload.js';
 import {trialSoulNeedsMirror} from '../src/battle-facing.js';
 import {imageMeta} from './helpers/image-meta.mjs';
 const base = 'img/Thai/spirit-officer-th-v2.webp';
@@ -305,12 +305,14 @@ test('TV5 story spirits have both reactions in their own costume and keep their 
    count++;
    for(const pose of ['cry','scared']){
     const path=genericSoulPose(dir+f,pose);
-    assert.equal(path,'img/soul-poses/'+f.slice(0,-5)+'-'+pose+'-v1.webp');
+    const costume=f==='soul-satori-father-long.webp'?'soul-satori-father-asia':f.slice(0,-5);
+    assert.equal(path,'img/soul-poses/'+costume+'-'+pose+'-v1.webp');
+    assert.equal(revisedImageUrl(path).split('?')[0],path,'the loader must not replace reactions with standing art');
     assert.equal(trialSoulNeedsMirror(path+'?v=tv5r2'),trialSoulNeedsMirror(dir+f),path);
    }
   }
  }
- assert.equal(count,24);
+ assert.equal(count,25); // 24 costumes plus the long standing variant of Satori's father
 });
 test('TV5 first reveal is relief, fake merit is fear, and a spent line stays silent',()=>{
  for(const key of ['wanthong','redhood','aiscam']){

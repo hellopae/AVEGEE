@@ -54,6 +54,8 @@ export function parseSoulBase(baseSrc) {
 }
 export function genericSoulPose(baseSrc, pose) {
   if (pose !== 'cry' && pose !== 'scared') return null;
+  // The long standing illustration shares the father's original reaction sheets.
+  if (baseSrc === 'img/z2-events/soul-satori-father-long.webp') baseSrc = 'img/z2-events/soul-satori-father-asia.webp';
   const event = /^img\/z[1-4]-events\/(soul-[a-z-]+)\.webp$/.exec(baseSrc);
   const named = /^img\/(?:souls-named\/)?(soul-[a-z]+)-v2\.webp$/.exec(baseSrc);
   if (event || named) {

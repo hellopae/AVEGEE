@@ -1,3 +1,4 @@
+import {assertModuleRelease} from './helpers/release-imports.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
@@ -296,7 +297,6 @@ test('UI: the battle menu lists quest moves next to the trained one and wide mov
 test('cache-busting: every changed module moved to the 20261110-questrewards release string (import map + entry script)', () => {
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   for (const m of ['game', 'ui', 'battle-fx-map', 'battle-turns', 'battle-result', 'combat-skills', 'combat-skill-assets', 'side-quests', 'quest-panels', 'e1-content', 'i18n'])
-    assert.match(html, new RegExp(`"\\./src/${m}\\.js": "\\./src/${m}\\.js\\?v=20261110-questrewards(-w1112)?(-cook1)?(-poses)?(-homegate)?(-qart)?(-bossskills)?(-questdamb)?(-cardscared)?(-t1bugs)?(-f3)?(-t2map)?(-[a-z0-9]+)*"`), m);
-  assert.match(html, /src="src\/ui\.js\?v=20261110-questrewards(-w1112)?(-cook1)?(-poses)?(-homegate)?(-bossskills)?(-questdamb)?(-cardscared)?(-t1bugs)?(-f3)?(-t2map)?(-[a-z0-9]+)*"/);
+    assert.match(assertModuleRelease('src/'+m+'.js',html,null,{entry:m==='ui'}), /\?v=(?:r52-)?20261110-(?:asia1-)?questrewards(?:-[a-z0-9]+)*$/, m);
   assert.ok(!/src\/(game|ui)\.js\?v=20261110-battlefx/.test(html), 'no stale game/ui release left');
 });

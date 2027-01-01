@@ -30,7 +30,7 @@ export function drawPlantedSwords(ctx, x, y, u, zone = 'th') {
     ctx.drawImage(image, -w / 2, -h, w, h);
     ctx.restore();
   };
-  {
+  if (zone === 'th') {
     const blade = readySword('img/asipatta-f4c/sword.webp');
     for (const placement of innerBlades) plant(blade, ...placement);
   }

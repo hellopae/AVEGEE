@@ -1,3 +1,4 @@
+import {getLang} from '../src/i18n.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
@@ -37,7 +38,7 @@ test('BALANCE-2 tutor keeps the exact approved sentence; intro and help disclose
 });
 test('BALANCE-2 every new move renders an unclipped-name row, ultimate chip short name and full tooltip/manual',()=>{
   const start=ui.indexOf('    const battleChoice = '),end=ui.indexOf('    const battleItem = ',start);
-  const choice=vm.runInNewContext(ui.slice(start,end)+'\nbattleChoice;',{COMBAT_SKILLS,b:{},yamaSkillRemaining:()=>0,esc:String});
+  const choice=vm.runInNewContext(ui.slice(start,end)+'\nbattleChoice;',{getLang,COMBAT_SKILLS,b:{},yamaSkillRemaining:()=>0,esc:String});
   for(const [key,def] of Object.entries(COMBAT_SKILLS)) {
     const html=choice(key,'img/icon.webp',def.name,true,'ready');
     assert.match(html,/class="orb-choice combat-skill-choice"/);

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
-import { STORY } from '../src/story.js';
+import { STORY, storyOf } from '../src/story.js';
 import { ZONES, BAL, CREW_POWER } from '../src/data.js';
 import { zoneIntroduction } from '../src/zone-introductions.js';
 import { revisedImageUrl } from '../src/asset-preload.js';
@@ -12,6 +12,7 @@ const ui = readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8');
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const esc = value => String(value ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function renderer(name, deps) {
+  deps = { getLang:() => 'th', tx:s=>s, ...deps };
   const start = ui.indexOf(`function ${name}(`);
   const end = ui.indexOf('\n}\n', start);
   assert.ok(start >= 0 && end > start);
@@ -75,14 +76,19 @@ test('30A: zones 2–4 choose real arrival scenes even with a loaded boss profil
     const dlg = fakeRoot(); let done = 0, scene;
     const fallback = `img/Intro-Boss-Zone${ZONES.indexOf(z) + 1}.webp`;
     const spoken = (name, line) => `${name}: "${line}"`;
-    renderer('openBossArrive', { ZONES, dlg, dlgGen:1, esc, bossArrivalScene, pauseForDlg() {}, getLang:() => 'th',   // T9: the presenter reads the language
+    renderer('openBossArrive', { ZONES, storyOf, dlg, dlgGen:1, esc, bossArrivalScene, pauseForDlg() {}, getLang:() => 'th',   // T9: the presenter reads the language
       zoneImg:() => ({src:'loaded-closeup.webp'}), artUrl:() => fallback, spoken,
-      openDlg() { dlg.open = true; }, playStoryTalk:(_, story, onDone, intermission, extra) => { scene = { story, extra }; } })(z, () => done++);
+      openDlg() { dlg.open = true; }, playStoryTalk:(_, story, onDone, intermission, extra) => { scene = { story, extra, onDone }; } })(z, () => done++);
     const expected = bossArrivalScene(z.k) || (z.k === 'th' ? fallback : 'loaded-closeup.webp');
     assert.deepEqual(scene.story.pages.map(p => p.image), [expected]);
-    assert.equal(scene.story.pages[0].line, z.bossArrive.map(line => spoken(z.bossName, line)).join('\n'), 'every line, in order');
-    assert.equal(scene.extra.actions.length, 1);
-    scene.extra.actions[0].act();
+    if (z.k === 'asia') {
+      assert.deepEqual(scene.story.pages[0].line.split('\n'), z.bossArrive, 'Lian Gang scene includes narration and speaker names');
+      scene.onDone();
+    } else {
+      assert.equal(scene.story.pages[0].line, z.bossArrive.map(line => spoken(z.bossName, line)).join('\n'), 'every line, in order');
+      assert.equal(scene.extra.actions.length, 1);
+      scene.extra.actions[0].act();
+    }
     assert.equal(done, 1);
   }
   for (const zone of ['asia','west','cyberhell']) assert.ok(existsSync(new URL(`../${bossArrivalScene(zone)}`, import.meta.url)));

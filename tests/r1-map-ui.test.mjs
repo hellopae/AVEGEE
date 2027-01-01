@@ -34,7 +34,7 @@ test('R1: production frontier HUD renders localized menu labels in both language
       const dlg = {};
       vm.runInNewContext(source, {
         dlg, g: { coin: 1, food: 2, order: 3, karma: 4, level: 1, hp: 100, hpMax: 100 },
-        esc: String, t, artUrl: () => '', heroFace: () => '', HERO_NAME: 'ยามา', wave: 1, maxOnScreen: () => 2,
+        esc: String, t, getLang, artUrl: () => '', heroFace: () => '', HERO_NAME: 'ยามา', wave: 1, maxOnScreen: () => 2,
       });
       for (const key of ['hud.heroName', 'room.hud.book', 'hud.bag']) assert.ok(dlg.innerHTML.includes(t(key)), key);
       if (lang === 'th') {

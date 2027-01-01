@@ -52,7 +52,7 @@ test('ZG4 preview only, included in the release map and loaded once',async()=>{
   }
   for(const file of ['frontier','frontier-navigation','route-blockout/mesh','route-blockout/courtyard-light',
     'route-blockout/courtyard-view','route-blockout/courtyard-cyberhell','route-blockout/courtyard-cyberhell-baked'])
-    assert.match(assertModuleRelease('src/'+file+'.js'),/\?v=[^-]+-[^-]+-zg4-.+$/);
+    assert.match(assertModuleRelease('src/'+file+'.js'),/\?v=(?:r52-)?[^-]+-[^-]+-zg4-.+$/);
 });
 
 test('ZG4 one four-connected floor and every foot rectangle clear of solid edges and interiors',()=>{

@@ -55,7 +55,7 @@ export function crewDrawnByWalk(g, k) {
 
 /** does the map scene draw the standing / walking body of crew member c?  (one rule for scene.js and the test) */
 export function mapBodyDrawn(g, c, { rescue = false, justice = null } = {}) {
-  if (rescue || (c.k==='nira' && g.niraRest)) return false;
+  if (rescue) return false;
   if (canteenCookPose(g, c)) return false;
   if (g.mapTravel && ['nira', 'kan'].includes(c.k)) return false;
   if (justice && (c.k === justice.pick?.crew || c.k === 'nira' && ['dais', 'trial'].includes(justice.phase))) return false;

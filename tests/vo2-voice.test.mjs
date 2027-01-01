@@ -1,3 +1,4 @@
+import {tx} from '../src/story-en.js';
 import test, { beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
@@ -138,7 +139,7 @@ test('VO2N: crew names, button text and accessible labels follow the current lan
   assert.match(scene, /label\.className = 'cutscene-title'/, 'the name must sit above the crew artwork');
   assert.match(scene, /label\.textContent = tx\(COMBAT_SKILLS\[skill\]\.name\)/);
   const choice = vm.runInNewContext(ui.slice(ui.indexOf('    const battleChoice = '), ui.indexOf('    const battleItem = ')) + '\nbattleChoice;',
-    { COMBAT_SKILLS, b:{}, yamaSkillRemaining:()=>0, esc:String });
+    { getLang, tx, COMBAT_SKILLS, b:{}, yamaSkillRemaining:()=>0, esc:String });
   const previous = getLang();
   ctx.after(() => setLang(previous));
   for (const lang of ['th','en','th']) {

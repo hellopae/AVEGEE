@@ -177,7 +177,7 @@ test('LTZ4: versioned aliases, opt-in layout and light opt-out',async()=>{
   const {imports}=JSON.parse(html.match(/<script type="importmap">([\s\S]*?)<\/script>/)[1]);
   for(const file of ['scene','town-shade','zone-clouds','route-blockout/town-light','route-blockout/town-light-cyberhell']){
     const path='./src/'+file+'.js';
-    assert.match(imports[path],/\?v=[^-]+-[^-]+-ltz4-/);
+    assert.match(imports[path],/\?v=(?:stride8-)?(?:r52-)?[^-]+-[^-]+-ltz4-/);
     for(const k in imports)if(k.startsWith(path+'?'))assert.equal(imports[k],imports[path]);
   }
   try{

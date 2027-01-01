@@ -103,7 +103,7 @@ function gateTalk({ road = null, atExit = false, zone = 'th' } = {}) {
   const g = { zone, beginBorderDungeon:to => { log.push(`begin:${to}`); return true; }, restartBorderDungeon:() => { log.push('restart'); return true; } };
   const ctx = runUi(slice('const kanScene = ', '/** Play the frontier scene and any encounter'), {
     g, dlg:{ close() { const fn = closed; closed = null; fn?.(); } },
-    crewName:(c, z) => `${c.k}@${z}`, CREW:[{ k:'kan' }], talkPortrait:() => ({}), talkProfile:() => '', t:k => k,
+    txName:String, crewName:(c, z) => `${c.k}@${z}`, CREW:[{ k:'kan' }], talkPortrait:() => ({}), talkProfile:() => '', t:k => k,
     showBattlePlace:o => log.push(`court:${o.gate}`), openTalkScene:() => { log.push('talk'); return v => Object.assign(view, v); },
     onDlgClose:fn => { closed = fn; }, openDungeon:() => log.push('road'), openFrontierWalk:() => log.push('court-walk'),
     dungeonStatus:() => road, dungeonAtExit:() => atExit, arriveAtGate:() => log.push('cross'),

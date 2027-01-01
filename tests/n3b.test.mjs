@@ -45,7 +45,7 @@ test('N3b-2: zone 2 tea and dab are mirrored, krata is back to its own facing; t
 });
 
 test('N3b/N3c: the Eastern and Western cities clip prop and building shadows to the floor', async () => {
-  const stubCtx = { drawImage() {}, getImageData: (x, y, w, h) => ({ data: new Uint8ClampedArray(w * h * 4) }), createRadialGradient: () => null };
+  const stubCtx = { clearRect() {}, drawImage() {}, getImageData: (x, y, w, h) => ({ data: new Uint8ClampedArray(w * h * 4) }), createRadialGradient: () => null };
   const doc = globalThis.document; globalThis.document = { ...doc, createElement: () => ({ width: 0, height: 0, getContext: () => stubCtx }) };
   const { listCasters, floorClipAllZone } = await import('../src/town-shade.js');
   const { setActiveTownZone } = await import('../src/zone-skin.js');

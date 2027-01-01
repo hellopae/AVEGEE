@@ -59,6 +59,9 @@ test('crew names and Nira recovery use dialogue size in all four map zones',()=>
       const text=c.k==='nira'?`${c.name} · 💊 พักฟื้น 7`:c.name;
       const call=calls.find(c=>c.text===text); nameStyle(call); assert.equal(call.y,460);
     }
+    g.niraRest={waiting:true};
+    const nira=g.crewOf('nira');
+    nameStyle(draw(g).find(c=>c.text===nira.name+' · 💊 พักฟื้น'));
   }
 });
 

@@ -6,7 +6,7 @@ import {TOWN_PROP_SITES} from '../src/town-layout.js?v=k1d';
 import {addTownSceneryLayers,townPropArt} from '../src/town-scenery.js';
 import {listCasters} from '../src/town-shade.js';
 const noop=()=>{};
-globalThis.document={createElement:()=>({getContext:()=>({drawImage:noop,getImageData(){throw Error('no pixel surface');}})})};
+globalThis.document={createElement:()=>({getContext:()=>({clearRect:noop,drawImage:noop,getImageData(){throw Error('no pixel surface');}})})};
 const pine={src:'https://example.test/img/frontier-route/tree-pine-v2.webp',naturalWidth:1199,naturalHeight:1312};
 const maple={...pine,src:'img/frontier-route/tree-maple-v2.webp?v=test'};
 const resolve=k=>k==='town-tree-th'?pine:k==='town-tree-red-th'?maple:null;

@@ -136,11 +136,11 @@ test('LTZ3: one sorted fog pass, static maps, nearest shadow, quality and GPU re
 test('LTZ3: all aliases share the version and light=0 opts out',async()=>{
   const html=readFileSync('index.html','utf8');
   const {imports}=JSON.parse(html.match(/<script type="importmap">([\s\S]*?)<\/script>/)[1]);
-  assert.match(imports['./src/town-map.js?v=l1'],/\?v=[^-]+-[^-]+-ltz3-/);
+  assert.match(imports['./src/town-map.js?v=l1'],/\?v=(?:stride8-)?(?:r52-)?[^-]+-[^-]+-ltz3-/);
   for(const file of ['scene','town-scenery','zone3-fog','route-blockout/town-light','route-blockout/town-light-west']){
     const path='./src/'+file+'.js';
     const shared=file==='scene'||file==='route-blockout/town-light';
-    assert.match(imports[path],shared?/\?v=[^-]+-[^-]+-ltz4-ltz3-/:/\?v=[^-]+-[^-]+-ltz3-/);
+    assert.match(imports[path],shared?/\?v=(?:stride8-)?(?:r52-)?[^-]+-[^-]+-ltz4-ltz3-/:/\?v=(?:stride8-)?(?:r52-)?[^-]+-[^-]+-ltz3-/);
     for(const k in imports)if(k.startsWith(path+'?'))assert.equal(imports[k],imports[path]);
   }
   const search=location.search;

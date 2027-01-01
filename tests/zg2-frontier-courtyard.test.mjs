@@ -63,7 +63,7 @@ test('ZG2 loads only on entry with blockout=1, shares the versioned module and p
   }
   for(const name of ['frontier','frontier-navigation','frontier-layers','route-blockout/courtyard-view','route-blockout/courtyard-light',
     'route-blockout/courtyard-asia','route-blockout/courtyard-asia-baked']){
-    const suffix = ['frontier','frontier-layers'].includes(name) ? '-fps44-fps45' : '';
+    const suffix = {frontier:'-fps44-fps45-fps49','frontier-layers':'-fps44-fps45'}[name] || '';
     assert.match(assertModuleRelease('src/'+name+'.js'),new RegExp('-zg2(?:-20261210-(?:fn1|pf3-r2|fn1-pf3-r2))?'+suffix+'$'));
   }
 });

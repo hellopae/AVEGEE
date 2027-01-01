@@ -78,7 +78,7 @@ test('TF1-4: every move card of every Colosseum bout is signed with the fighter\
 
 test('TF1-4: the branch head\'s verdict card and the warning fireball are signed too', () => {
   assert.match(text('src/game.js'), /if \(dad\) B\.ultimate = \{ name:'คำพิพากษาของหัวหน้าสาขา', by:B\.who,/);
-  assert.match(ui, /name:'ลูกไฟตักเตือน',by:auth\.full\}/);
+  assert.match(ui, /name:en\?'Warning fireball':'ลูกไฟตักเตือน',by:en\?HEAD_NAME_EN\[g\.zone\]:auth\.full\}/);
   assert.equal(nameOnCard({ name:'ลูกไฟตักเตือน', image:'img/x.webp', by:'หัวหน้าสาขา' }), 'หัวหน้าสาขา');
 });
 

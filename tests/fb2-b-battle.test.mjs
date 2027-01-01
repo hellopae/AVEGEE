@@ -33,7 +33,8 @@ test('FB2-9: spirits drawn facing right are mirrored to face the team on the lef
   assert.equal(foeNeedsMirror('img/Thai/spirit-girl-th-v2.webp'),false,'drawn facing left already: untouched');
   assert.equal(soulPoseBaseKey('img/soul-poses/elder-woman-cyberhell-scared-v1.webp'),'spirit-elder-woman-cyberhell');
   assert.equal(soulPoseBaseKey('img/Thai/spirit-clerk-th-v2.webp'),'');
-  for(const k of FOE_DRAWN_FACING_RIGHT)assert.match(k,/^(mob-|spirit-|boss-|col-s|crew-)/);   // FB3-EV13 added the bosses, the colosseum fighters and the hypnotised crew
+  assert.equal(foeNeedsMirror('img/z2-events/char-musashi-asia.webp'),true);
+  for(const k of FOE_DRAWN_FACING_RIGHT)assert.match(k,/^(mob-|spirit-|boss-|col-s|crew-|char-musashi-asia$)/);   // FB3-EV13 added the bosses, the colosseum fighters and the hypnotised crew
 });
 test('FB2-v2: the cloud-shadow cut over name plates is feathered, not a hard rectangle',()=>{
   const src=read('src/scene-atmosphere.js');

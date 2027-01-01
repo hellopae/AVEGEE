@@ -25,7 +25,7 @@ export const STAGE_ACTORS = Object.freeze({
   'ruler-asia':figure('img/Asia/hero-boss-asia.webp', 1.4),
   'ruler-west':figure('img/West/hero-boss-west.webp', 1.4),
   'ruler-cyberhell':figure('img/CyberHell/hero-boss-cyberhell.webp', 1.4),
-  liangang:figure('img/talk/liangang-asia-normal.webp', 1.25),
+  liangang:figure('img/summon/battle-liangang.webp', 1.25),
   akura:figure('img/Asia/boss-frontier-asia.webp', 1.35),
   kuroha:figure('img/Asia/boss-tester-asia.webp', 1.25),
   wukong:figure(Z2 + 'boss-wukong-asia.webp', 1.2),

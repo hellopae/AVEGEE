@@ -13,7 +13,7 @@ test('BT4a: an enemy attack no longer zooms the camera onto our side (it made ev
 test('BT4a: a repaint keeps the fitted ally sizes - they are re-applied the moment the new elements exist, before the async fit finishes', () => {
   const bs = read('src/battle-scale.js');
   assert.match(bs, /function reapplyLastLayout\(/);
-  assert.match(bs, /if \(!hero\) return Promise\.resolve\(false\);\s*reapplyLastLayout\(stage, hero, crewImgs, motion\);/, 'runs synchronously at the top of every fit');
+  assert.match(bs, /if \(!hero\) return Promise\.resolve\(false\);\s*const restored = reapplyLastLayout\(stage, hero, crewImgs, motion\);/, 'runs synchronously at the top of every fit');
   assert.match(bs, /hero\._sizeReference = lastLayout\.ref/, 'the unfitted size reference survives the repaint (else the sizes shrink on every hit)');
   assert.match(read('src/ui.js'), /artUrl\('hero-yama-cry'\); if \(u\) \{ const im = new Image\(\); im\.src = u; warmSpriteBox\(im\); \}/, 'the hurt pose is preloaded and its visible box measured');
 });

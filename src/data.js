@@ -2307,7 +2307,7 @@ export const STATION_FLIP = {
   // FB-UI 4 (owner 10 Nov): zone-1 tea pavilion mirrored to face left-to-right
   th: ['krata', 'dab', 'tarang', 'lokan', 'tea'],
   // N3b (owner 4 Dec, circular arrows on his zone 2 frames): zone 2 tea and dab mirrored; krata goes back to the facing its art has
-  asia: ['tea', 'dab', 'lokan', 'tarang'],
+  asia: ['tea', 'dab'],
   west: ['krata', 'tea'], cyberhell: ['krata'],
 };
 

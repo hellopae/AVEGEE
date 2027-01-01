@@ -53,6 +53,6 @@ test('the interrogation merit lines and the diagnosis merit row use the lotus pi
   const ui = readFileSync(join(root, 'src/ui.js'), 'utf8'), diag = readFileSync(join(root, 'src/diagnosis-ui.js'), 'utf8');
   assert.match(ui, /claim:lotusIcon\(\)/);
   assert.match(ui, /\$\{lotusIcon\(\)\} \$\{esc\(tx\(m\.t\)\)\}/);
-  assert.match(ui, /iconize\(esc\(l\.text\)\)/);
+  assert.match(ui, /iconize\(esc\(eventLogText\(l\.text\)\)\)/);
   assert.match(diag, /\$\{lotusIcon\(\)\}/);
 });

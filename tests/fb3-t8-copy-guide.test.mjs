@@ -21,8 +21,10 @@ const srcFiles = readdirSync(new URL('../src/', import.meta.url)).filter(n => n.
 const code = line => { const c = line.trim(); if (/^(\/\/|\/\*|\*)/.test(c)) return ''; const i = line.search(/\s\/\/\s/); return i < 0 ? line : line.slice(0, i); };
 
 test('criterion 1: the owner-reviewed Mirror Tower description is the only use of "หอกระจก"; lamp copy counts no "ท่าไม้ตาย"', () => {
+  const description = 'หอกระจก ริมแม่น้ำวิญญาณ - สำหรับเติมพลังให้ของวิเศษต่างๆ';
   for (const f of srcFiles) for (const [i, line] of src('src/' + f).split('\n').entries()) {
-    const reviewedMirrorDescription = f === 'data.js' && code(line).includes("desc:'หอกระจก ริมแม่น้ำวิญญาณ - สำหรับเติมพลังให้ของวิเศษต่างๆ'");
+    const reviewedMirrorDescription = (f === 'data.js' && code(line).includes("desc:'"+description+"'")) ||
+      (f === 'en2-dict.js' && line.trim() === JSON.stringify(description)+',');
     assert.ok(reviewedMirrorDescription || !code(line).includes('หอกระจก'), `${f}:${i + 1} still says หอกระจก`);
     if (/ตะเกียง|หอส่องกรรม/.test(code(line))) assert.ok(!/ท่าไม้ตาย(ใช้ได้|ไปสามครั้ง|เหลือ)/.test(code(line)), `${f}:${i + 1} still counts special moves`);
   }

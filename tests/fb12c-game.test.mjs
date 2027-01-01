@@ -68,18 +68,20 @@ function node(tag) {
     remove() { const p = n.parentElement; if (p) p.children.splice(p.children.indexOf(n), 1); n.parentElement = null; }, blur() { n.blurred = true; } };
   n.classList = { contains:c => n.className.split(' ').includes(c), add:c => { if (!n.classList.contains(c)) n.className = (n.className + ' ' + c).trim(); },
     remove:c => { n.className = n.className.split(' ').filter(x => x !== c).join(' '); }, toggle:(c, on) => { n.classList[on ? 'add' : 'remove'](c); } };
+  if (tag === 'canvas') n.getContext = () => ({clearRect(){},drawImage(){}});
   return n;
 }
 const all = n => n.children.flatMap(c => [c, ...all(c)]);
 function withPage(run) {
-  const before = { document:globalThis.document, raf:globalThis.requestAnimationFrame, caf:globalThis.cancelAnimationFrame, now:performance.now };
+  const before = { Image:globalThis.Image, document:globalThis.document, raf:globalThis.requestAnimationFrame, caf:globalThis.cancelAnimationFrame, now:performance.now };
   let now = 1000, next = null;
   performance.now = () => now;
+  globalThis.Image = class {};
   globalThis.document = { createElement:node, documentElement:{} };
   globalThis.requestAnimationFrame = fn => { next = fn; return 1; };
   globalThis.cancelAnimationFrame = () => { next = null; };
   const tick = (ms, step = 50) => { for (let t = 0; t < ms; t += step) { now += step; const fn = next; next = null; fn?.(now); } };
-  return Promise.resolve(run(tick)).finally(() => { performance.now = before.now; globalThis.document = before.document;
+  return Promise.resolve(run(tick)).finally(() => { performance.now = before.now; globalThis.Image = before.Image; globalThis.document = before.document;
     globalThis.requestAnimationFrame = before.raf; globalThis.cancelAnimationFrame = before.caf; });
 }
 

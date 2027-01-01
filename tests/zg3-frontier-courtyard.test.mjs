@@ -54,7 +54,7 @@ test('ZG3 loads only the selected preview, with all changed modules on the relea
     'route-blockout/courtyard-west-baked','route-blockout/courtyard-view','route-blockout/courtyard-light']){
     const release=assertModuleRelease('src/'+file+'.js');
     if(file.includes('courtyard-west'))assert.match(release,/\?v=20261223-bp3-zg3-west$/);
-    else assert.match(release,/\?v=[^-]+-[^-]+-zg4-zg3-.+$/);
+    else assert.match(release,/\?v=(?:r52-)?[^-]+-[^-]+-zg4-zg3-.+$/);
   }
 });
 

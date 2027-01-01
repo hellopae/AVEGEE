@@ -329,7 +329,7 @@ const scaledSite = (key,{k,bx,by}) => {
 // vis = alpha box of the sprite (img/town-district/house-*-asia-v3.webp): [left, right, bottom] as fractions of the canvas.
 const HOUSE_VIS = {'front-one':[.0036,1,1,.328],'right-one':[.0063,.6022,.9854,.4132],'left-two':[.003,.997,.998,.283],'right-two':[.0029,.5946,.9888,.3821]};   // [left, right, bottom, top]; houseRect reads the first three
 const ASIA_HOUSES = TOWN_HOUSE_SITES.map((h,i)=>{
-  const n=ASIA_N3_HOUSES[i];return n&&i!==3?{...h,flip:i===7?!h.flip:h.flip,x:n.x,y:n.y,w:n.w,h:n.w*HOUSE_RATIO[h.key],vis:HOUSE_VIS[h.key]}:n?{...h,x:n.x,y:n.y,w:n.w,h:n.w*HOUSE_RATIO[h.key],doorDx:24,doorDy:5}:{...h};   // canteen (index 3): its door sits 5 below the foot - the old +38 fell off the plaza once the building came down to the owner's frame (N3)
+  const n=ASIA_N3_HOUSES[i];return n&&i!==3?{...h,x:n.x,y:n.y,w:n.w,h:n.w*HOUSE_RATIO[h.key],vis:HOUSE_VIS[h.key]}:n?{...h,x:n.x,y:n.y,w:n.w,h:n.w*HOUSE_RATIO[h.key],doorDx:24,doorDy:5}:{...h};   // canteen (index 3): its door sits 5 below the foot - the old +38 fell off the plaza once the building came down to the owner's frame (N3)
 });
 const ASIA_STATIONS = Object.fromEntries(Object.entries(ASIA_N3_STATIONS).map(([key,v])=>[key,scaledSite(key,v)]));
 const WEST_PROPS = [

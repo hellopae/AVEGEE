@@ -33,15 +33,15 @@
 | ตำแหน่ง | ชนิดและปลายทาง | วิธีแก้ที่เสนอ |
 |---|---|---|
 | src/sentence-colors.js:8 | ui · HTML | t(key, vars) |
-| src/ui.js:1263 | ui · textContent | t(key, vars) |
-| src/ui.js:1264 | ui · textContent | t(key, vars) |
-| src/ui.js:2553 | ui · innerHTML | t(key, vars) |
-| src/ui.js:2827 | ui · HTML | t(key, vars) |
-| src/ui.js:2840 | ui · HTML | t(key, vars) |
-| src/ui.js:3173 | ui · HTML | t(key, vars) |
-| src/ui.js:3646 | ui · innerHTML | t(key, vars) |
-| src/ui.js:4120 | ui · modal | t(key, vars) |
-| src/ui.js:4525 | ui · modal | t(key, vars) |
-| src/ui.js:4869 | ui · innerHTML | t(key, vars) |
-| src/ui.js:10735 | ui · textContent | t(key, vars) |
-| src/ui.js:10856 | ui · modal | t(key, vars) |
+| src/ui.js:1275 | ui · textContent | t(key, vars) |
+| src/ui.js:1276 | ui · textContent | t(key, vars) |
+| src/ui.js:2576 | ui · innerHTML | t(key, vars) |
+| src/ui.js:2850 | ui · HTML | t(key, vars) |
+| src/ui.js:2863 | ui · HTML | t(key, vars) |
+| src/ui.js:3196 | ui · HTML | t(key, vars) |
+| src/ui.js:3669 | ui · innerHTML | t(key, vars) |
+| src/ui.js:4143 | ui · modal | t(key, vars) |
+| src/ui.js:4548 | ui · modal | t(key, vars) |
+| src/ui.js:4892 | ui · innerHTML | t(key, vars) |
+| src/ui.js:11085 | ui · textContent | t(key, vars) |
+| src/ui.js:11206 | ui · modal | t(key, vars) |
