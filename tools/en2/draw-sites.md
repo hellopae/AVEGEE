@@ -43,5 +43,5 @@
 | src/ui.js:4143 | ui · modal | t(key, vars) |
 | src/ui.js:4548 | ui · modal | t(key, vars) |
 | src/ui.js:4892 | ui · innerHTML | t(key, vars) |
-| src/ui.js:11085 | ui · textContent | t(key, vars) |
-| src/ui.js:11206 | ui · modal | t(key, vars) |
+| src/ui.js:11106 | ui · textContent | t(key, vars) |
+| src/ui.js:11227 | ui · modal | t(key, vars) |
