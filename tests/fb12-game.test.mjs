@@ -195,7 +195,7 @@ test('YA1c: on the real page - issue rows nod, answers give a thumb up, a thinki
   assert.match(src, /chosen\.matches\(NOD_ON\) \? 'nod' : 'thumbsUp'/);
   assert.match(src, /now - p\.at >= REPEAT_MS/);
   assert.match(src, /else if \(owed\?\.hidden\) \{ act = \{ at:now, pose:'nod' \}; owed = null; \}/);   // swallowed by the camera / talk: once more at the desk
-  assert.match(read('index.html'), /yama-trial-idle\.js\?v=20261022-fb12-c1226fix-ya1c-p2-forge2-fps44"/);
+  assert.match(read('index.html'), /yama-trial-idle\.js\?v=20261022-fb12-c1226fix-ya1c-p2-forge2-fps44-fps55"/);
 });
 
 // ---- MG1 / MG2: light, floor shadows and gold lettering in the minigames ----

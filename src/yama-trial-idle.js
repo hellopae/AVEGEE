@@ -8,6 +8,8 @@ import { yamaAnimationSrc, yamaAnimationStyle, animationFrame } from './yama-ani
 import { BOOK_LABELS, mirrorBookLabel } from './yama-book-label.js';
 import {forgePose,drawForge,warmForge,forgeFrame} from './yama-forge.js';
 import {yamaFit} from './yama-fit.js';
+import { encodeCanvas } from './encode-offthread.js';
+import { decodedArt } from './decoded-art.js';
 
 // FB2-v1: the four atlas poses are four separate drawings (crown/horns/robe redrawn each time, head and robe sit 1-4 px apart),
 // so the old cycle 0 -> 1 -> 2 -> 3 -> 0 popped drawing-to-drawing four times per cycle and read as a stutter on every blink.
@@ -73,7 +75,7 @@ export function trialFrame(now, idleSince, act = null, have = () => false) {
   return blink;
 }
 
-const atlases = new Map();   // src -> Promise<HTMLImageElement|null>
+const atlases = new Map();   // src -> Promise<ImageBitmap|HTMLImageElement|null>
 const built = new Map();     // `${style}|${paintingSrc}` -> Promise<string[]|null> (4 object URLs)
 const ready = new Map();     // style -> frame URLs once built (re-renders attach instantly, no flash of the painting)
 const live = new Set();      // <img> currently animated
@@ -85,9 +87,8 @@ let owed = null;             // a nod for an issue just raised: {hidden} = the f
 const NOD_MS = NOD_STEPS.reduce((sum, [ms]) => sum + ms, 0);
 
 const load = src => {
-  if (!atlases.has(src)) atlases.set(src, new Promise(res => {
-    const im = new Image(); im.onload = () => res(im); im.onerror = () => { atlases.delete(src); res(null); }; im.src = src;
-  }));
+  // FPS55: as a bitmap, decoded in the background - drawing an <img> could decode it on the page's own thread, in the middle of the hearing
+  if (!atlases.has(src)) atlases.set(src, decodedArt(src).catch(() => { atlases.delete(src); return null; }));
   return atlases.get(src);
 };
 const bboxOf = (ctx, w, h) => {
@@ -127,7 +128,9 @@ export function bestShift(ref, cur, w, h, box, range = ALIGN_RANGE) {
   const zero = diff(0, 0, 1);
   return zero <= fine.d * 1.02 ? { dx: 0, dy: 0 } : { dx: fine.dx, dy: fine.dy };
 }
-const toUrl = canvas => new Promise(res => canvas.toBlob(b => res(b ? URL.createObjectURL(b) : null), 'image/png'));
+const toUrl = async canvas => { const b = await encodeCanvas(canvas); return b ? URL.createObjectURL(b) : null; };
+// FPS55: the frames are built while the hearing is already on screen - a breath between the heavy steps lets frames through.
+const breathe = () => new Promise(res => setTimeout(res, 0));
 
 // C1226-FIX: the desk turns him with scaleX(-1), so the lettering on the Zone 2 book is turned round in each picture first (yama-book-label.js).
 const canvasOf = (width, height) => { const c = document.createElement('canvas'); c.width = width; c.height = height; return c; };
@@ -182,11 +185,13 @@ export async function buildIdleFrames(style, painting) {
     sctx.drawImage(atlas, f * FRAME_W, ROW * FRAME_H, FRAME_W, FRAME_H, 0, 0, FRAME_W, FRAME_H);
     const b = bboxOf(sctx, FRAME_W, FRAME_H); if (!b) return null;
     pix.push(sctx.getImageData(0, 0, FRAME_W, FRAME_H).data);
+    await breathe();
     u = u ? { x0: Math.min(u.x0, b.x0), y0: Math.min(u.y0, b.y0), x1: Math.max(u.x1, b.x1), y1: Math.max(u.y1, b.y1) } : b;
   }
   // register poses 1..3 onto pose 0 (the pose that is on screen most of the time and never moves)
   const box = { x0: u.x0, x1: u.x1, y0: u.y0, y1: u.y1, headY: u.y0 + Math.round((u.y1 - u.y0) * 0.6) };
-  const shifts = pix.map((d, f) => f ? bestShift(pix[0], d, FRAME_W, FRAME_H, box) : { dx: 0, dy: 0 });
+  const shifts = [{ dx: 0, dy: 0 }];
+  for (const d of pix.slice(1)) { shifts.push(bestShift(pix[0], d, FRAME_W, FRAME_H, box)); await breathe(); }
   // k: output pixels per sprite pixel, chosen so the body is as tall as the painting's (sprite drawn 1:1, no resampling)
   const k = (body.y1 - body.y0) / (u.y1 - u.y0), outW = Math.max(1, Math.round(W / k)), outH = Math.max(1, Math.round(H / k));
   const dx = Math.round((body.x0 + body.x1) / 2 / k - (u.x0 + u.x1) / 2), dy = Math.round(body.y1 / k - u.y1);
@@ -331,12 +336,15 @@ export function mountYamaTrialIdle(img, style) {
   const start = () => {
     if (!img.isConnected || !img.naturalWidth) return;
     const key = `${style}|${img.dataset.yamaPainting || img.getAttribute('src')}`;
+    (img.decode?.() || Promise.resolve()).catch(() => {}).then(() => {   // FPS55: measured only once it is decoded
+    if (!img.isConnected) return;
     const drawn = readablePainting(img, style);
     if (!built.has(key)) built.set(key, buildIdleFrames(style, drawn).catch(() => null).then(u => { if (!u) built.delete(key); return u; }));
     built.get(key).then(urls => {
       if (!urls) return;
       ready.set(style, urls);
       if (img.isConnected) attach(urls);
+    });
     });
   };
   if (img.complete) start(); else img.addEventListener('load', start, { once: true });

@@ -3,6 +3,8 @@
 // and what lies behind them is a still painting with its lamps, so that picture is blurred ONCE and laid under each card's tint.
 // While the camera moves, or when a figure stands behind a card, the card keeps the live CSS blur.
 import { sceneBackgroundBox } from './scene-atmosphere.js';
+import { heldArt } from './decoded-art.js';
+import { registerGpuLossReset } from './gpu-budget.js';
 
 export const CARD_BLUR = 3;        // the CSS px of .hud-card{backdrop-filter:blur(3px)}
 export const SNAPSHOT_SCALE = .5;  // pixels of the snapshot per CSS px: the picture is blurred anyway
@@ -13,8 +15,9 @@ const SHEET = `.trial-comment8.card-still .hud-card[data-still]{backdrop-filter:
     var(--still-url) var(--still-x) var(--still-y)/var(--still-w) var(--still-h) no-repeat border-box!important}`;
 
 const cache = new Map();     // `${painting}|${W}x${H}` -> { url, layers }; two entries at most
-const paintings = new Map(); // painting url -> decoded <img>
 let styled = false;
+// a picture composed while the graphics card was lost may be blank: after a loss every one is made again
+registerGpuLossReset('card-backdrop', () => { for (const { url } of cache.values()) URL.revokeObjectURL(url); cache.clear(); });
 
 function mountStyle() {
   if (styled) return;
@@ -22,12 +25,6 @@ function mountStyle() {
   const sheet = document.createElement('style');
   sheet.textContent = SHEET;
   document.head.append(sheet);
-}
-
-function painting(src) {
-  let image = paintings.get(src);
-  if (!image) { paintings.set(src, image = new Image()); image.src = src; }
-  return image;
 }
 
 const layersOf = world => [...world.querySelectorAll(LAYERS)].filter(el =>
@@ -41,7 +38,7 @@ function snapshot(world, image, W, H) {
     return [c, c.getContext('2d')];
   };
   const [sharp, ctx] = make();
-  const style = getComputedStyle(world), box = sceneBackgroundBox(W, H, image.naturalWidth, image.naturalHeight, style.backgroundPosition);
+  const style = getComputedStyle(world), box = sceneBackgroundBox(W, H, image.naturalWidth || image.width, image.naturalHeight || image.height, style.backgroundPosition);
   ctx.fillStyle = style.backgroundColor;
   ctx.fillRect(0, 0, sharp.width, sharp.height);
   ctx.imageSmoothingQuality = 'high';
@@ -82,7 +79,7 @@ export function mountCardBackdrop(hud) {
   const src = world?.style.backgroundImage?.match(/url\(["']?(.*?)["']?\)/)?.[1];
   if (!src || typeof ResizeObserver !== 'function' || typeof MutationObserver !== 'function') return;
   mountStyle();
-  const image = painting(src), scrim = hud.querySelector(':scope > .hud-scrim');
+  const scrim = hud.querySelector(':scope > .hud-scrim');
   const key = () => `${src}|${world.offsetWidth}x${world.offsetHeight}`;
   const cards = () => [...hud.querySelectorAll('.hud-card')];
   let building = false;
@@ -119,7 +116,7 @@ export function mountCardBackdrop(hud) {
     if (!(W > 0 && H > 0)) return;
     building = true;
     try {
-      await image.decode();
+      const image = await heldArt(src);   // FPS55: a bitmap decoded in the background; drawing an <img> decoded it on the page
       const layers = layersOf(world).length;
       if (!hud.isConnected || world.style.transform || (cache.get(id)?.layers ?? -1) >= layers) return;
       const blob = await encode(snapshot(world, image, W, H));

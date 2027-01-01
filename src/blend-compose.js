@@ -5,6 +5,7 @@
 // The layer has the painting's own pixel size, so nothing loses detail. Without WebGL (or with ?blend=css) the CSS blend modes stay as they were.
 
 import { gpuLossEpoch } from './gpu-budget.js';
+import { heldArt } from './decoded-art.js';
 
 export const BLENDS = Object.freeze({
   normal:'s',
@@ -47,10 +48,7 @@ export function createBlendComposer() {
   Object.assign(canvas.style, { position:'absolute', left:'0', top:'0', width:'100%', height:'100%', pointerEvents:'none', zIndex:'0', borderRadius:'0' });
   const programs = new Map(), textures = new Map();   // source -> { texture, key }
   let buffer = null, drawn = '';
-  const program = blends => {
-    const id = blends.join(',');
-    let hit = programs.get(id);
-    if (hit !== undefined) return hit;
+  const build = blends => {
     const made = gl.createProgram();
     for (const [type, source] of [[gl.VERTEX_SHADER, 'attribute vec2 q;varying vec2 v;void main(){v=q;gl_Position=vec4(q.x*2.-1.,1.-q.y*2.,0,1);}'], [gl.FRAGMENT_SHADER, fragmentSource(blends)]]) {
       const shader = gl.createShader(type);
@@ -58,6 +56,13 @@ export function createBlendComposer() {
     }
     gl.bindAttribLocation(made, 0, 'q');
     gl.linkProgram(made);
+    return made;
+  };
+  const program = blends => {
+    const id = blends.join(',');
+    let hit = programs.get(id);
+    if (hit !== undefined) return hit;
+    const made = build(blends);
     hit = gl.getProgramParameter(made, gl.LINK_STATUS) ? { made, at:blends.map((_, i) => [gl.getUniformLocation(made, 'r' + i), gl.getUniformLocation(made, 'o' + i)]) } : null;
     if (hit) {
       gl.useProgram(made);
@@ -151,6 +156,19 @@ const blendOf = el => el.dataset.blend || (el.classList.contains('scene-atmosphe
 // that show new weather (the hearing: 39 fps, 60 without it). The breath is now composed in the same frame as the weather, so the screen is
 // repainted once for both. A repaint, a move or a flash is still composed at once; BREATH_MS is the longest the breath waits without weather.
 export const BREATH_MS = 50;
+// FPS55: a painting that is `complete` is not decoded yet - drawing it into a canvas decoded it on the page's own thread (a stop of ~70 ms
+// as the hearing opened). The copy is drawn from a bitmap decoded in the background; until it is there the CSS blends show the picture.
+const bitmaps = new Map();   // painting url -> the decoded picture, null while it is being made
+const drawable = painting => {
+  if (typeof painting.decode !== 'function') return painting;   // the performance arena's own canvas
+  const url = painting.src;
+  if (!bitmaps.has(url)) {
+    bitmaps.set(url, null);
+    heldArt(url).then(art => bitmaps.set(url, art), () => bitmaps.set(url, painting));
+    while (bitmaps.size > 3) bitmaps.delete(bitmaps.keys().next().value);
+  }
+  return bitmaps.get(url);
+};
 /** Fights and hearings: call once per frame with the live .cam-world, its painting and that painting's cover box(W, H, position). */
 export function createArenaBlend(coverBox) {
   let world = null, base = null, baseKey = '', styleOf = null, position = '', shaded = false, madeKey = '', madeAt = -Infinity;
@@ -167,6 +185,8 @@ export function createArenaBlend(coverBox) {
       const sources = [...world.children].filter(el => el.matches(ARENA_SOURCES) && !el.hidden && !(weatherOff && el.classList.contains('scene-atmosphere-ground')));
       const W = world.clientWidth, H = world.clientHeight, sw = painting?.naturalWidth, sh = painting?.naturalHeight;
       if (!sources.some(el => blendOf(el) !== 'normal') || !(W > 0 && H > 0) || !painting?.complete || !sw) { off(); return; }
+      const art = drawable(painting);
+      if (!art) { off(); return; }
       if (styleOf !== world) {
         styleOf = world; position = getComputedStyle(world).backgroundPosition;
         shaded = getComputedStyle(world, '::before').backgroundImage.includes('radial-gradient');
@@ -184,7 +204,7 @@ export function createArenaBlend(coverBox) {
         const ctx = base.getContext('2d');
         ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
         ctx.fillStyle = '#221324'; ctx.fillRect(0, 0, width, height);
-        ctx.drawImage(painting, box.x * k, box.y * k, box.w * k, box.h * k);
+        ctx.drawImage(art, box.x * k, box.y * k, box.w * k, box.h * k);
         if (shaded) vignette(ctx, width, height);
         base.revision = (base.revision || 0) + 1;
       }
