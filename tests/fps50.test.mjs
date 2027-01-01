@@ -79,7 +79,7 @@ test('Release URLs agree for every modified renderer and animation clock',()=>{
   for(const file of ['art','battle-frame','battle-bitmaps','battle-light','battle-reveal','battle-scale','combat-sprites',
     'dungeon-view','nira-rig-walk','nira-combat','scene-atmosphere','tree-sway','ui','yama-sword','yama-cast-fire']){
     const key='./src/'+file+'.js';
-    assert.match(imports[key],/fps50(?:-fps51)?(?:-fps54)?$/,file);
+    assert.match(imports[key],/fps50(?:-fps51)?(?:-fps54)?(?:-fps55)?$/,file);
     for(const [alias,value] of Object.entries(imports))if(alias.split('?')[0]===key)assert.equal(value,imports[key]);
   }
 });

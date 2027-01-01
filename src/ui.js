@@ -6,6 +6,7 @@ import { keepsakeNotice, keepsakeTab, keepsakeDetail } from './keepsake-ui.js';
 import { ultimateStyles } from './battle-ultimate.js';
 import { mountBattleLight } from './battle-light.js';
 import { mountCourtLight } from './court-light.js';
+import { mountCardBackdrop } from './card-backdrop.js';
 import { lotusIcon, iconize } from './emoji-safe.js';
 import { arenaMoves, contactMs } from './battle-special.js';
 import { hasSummonMotion, summonAttack, summonContacts, warmSummon, SUMMON_LOAD_MS } from './summon-motion.js';
@@ -3944,6 +3945,7 @@ function trialCameraAttach() {
   camera.attach(hud);
   mountSceneAtmosphere(hud,{zone:g.zone,context:'trial',paused:()=>userPaused||document.hidden});
   place(); requestAnimationFrame(place);
+  mountCardBackdrop(hud);
   if (typeof ResizeObserver === 'function') { const ro = new ResizeObserver(() => { if (hud.isConnected) place(); else ro.disconnect(); }); ro.observe(hud); ro.observe(real); }
 }
 
