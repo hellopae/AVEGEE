@@ -66,9 +66,16 @@ test('TA4 A: a Guard standing in another zone keeps his own move name', () => {
   assert.match(ui, /powerName\(crew, crew === 'guard' \? g\.guard\?\.homeZone \|\| g\.zone : g\.zone\)/, 'so does the move name over the battle scene');
 });
 
-test('TA4 A: the other six moves, the Guard numbers, icon and ultimate are unchanged', () => {
+test('TA4 A: only Asian Dam changes move name among the other six; Guard stats, icon and ultimate stay unchanged', () => {
   assert.deepEqual([CREW_POWER.guard.dmg, GUARD.helpCdMs, GUARD.helpMorale, CREW_POWER.guard.icon], [60, 60000, 8, 'img/ui/power-heavy.webp']);
-  for (const k of Object.keys(CREW_POWER).filter(k => k !== 'guard')) for (const z of ZONES4) assert.equal(powerName(k, z), CREW_POWER[k].name);
+  // v3 รอบ 1: ดำเอเชียใช้ท่อนไม้พิฆาต ชื่อเดิมยังใช้ในอีกสามโซน
+  for (const k of Object.keys(CREW_POWER).filter(k => k !== 'guard' && k !== 'dam'))
+    for (const z of ZONES4) assert.equal(powerName(k, z), CREW_POWER[k].name);
+  for (const z of ZONES4) for (const lang of LANGS) inLang(lang, () => {
+    const names = z === 'asia' ? { th:'ท่อนไม้พิฆาต', en:'Crushing Log' } : { th:'คมดาบ', en:'Keen Blade' };
+    assert.equal(powerName('dam', z), names[lang]);
+    assert.ok(powerBadgeHtml('dam', { zone:z }).includes(names[lang]));
+  });
   assert.match(readFileSync(new URL('../src/combat-skills.js', import.meta.url), 'utf8'), /voicedSkill\(\['พลังของ','ผู้พิทักษ์'\], 'Guardian Power'/);
 });
 

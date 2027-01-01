@@ -1491,7 +1491,7 @@
     "id": "8145604f50390eef75d9",
     "th": "โซน 3 · ของขวัญจากผู้พ่ายแพ้",
     "file": "src/story.js",
-    "line": 54,
+    "line": 52,
     "kind": "story",
     "speaker": null,
     "context": {
@@ -1506,7 +1506,7 @@
     "id": "5c9811c156e8b6767abe",
     "th": "ผู้ท้าชิงยอมรับ",
     "file": "src/story.js",
-    "line": 55,
+    "line": 53,
     "kind": "story",
     "speaker": null,
     "context": {
@@ -1521,7 +1521,7 @@
     "id": "51ceee01abf897688654",
     "th": "เซเวอริน คู่แข่งของฮาลวาร์ที่เคยคิดยึดอำนาจ ยอมรับฝีมือยมบาทน้อยหลังพ่ายแพ้ และยอมให้ปกครองโซน 3",
     "file": "src/story.js",
-    "line": 55,
+    "line": 53,
     "kind": "story",
     "speaker": null,
     "context": {
@@ -1536,7 +1536,7 @@
     "id": "af3e9e0f6ca6c064390c",
     "th": "ผนึกน้ำแข็ง",
     "file": "src/story.js",
-    "line": 56,
+    "line": 54,
     "kind": "story",
     "speaker": null,
     "context": {
@@ -1552,7 +1552,7 @@
     "id": "aa34535d8eaf86c6f7d7",
     "th": "ความเย็นรวมตัวในฝ่ามือ ยมบาทน้อยได้รับพลังน้ำแข็งไว้ใช้ในการต่อสู้",
     "file": "src/story.js",
-    "line": 56,
+    "line": 54,
     "kind": "story",
     "speaker": null,
     "context": {

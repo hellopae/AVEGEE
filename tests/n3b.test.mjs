@@ -1,4 +1,4 @@
-// N3b (owner 4 Dec): pentagon houses of zone 2 as big as zone 1's, tea/krata/dab mirrored, shadows never hang past the floor, route 1-2 wall.
+// N3b: zone 2 houses and stations, clipped shadows and route 1-2 wall.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { setup } from './helpers/m2-map.mjs';
@@ -9,7 +9,7 @@ import { ASIA_N3B_PENTAGON } from '../src/town-asia-n3.js';
 const Z1_VIS = { 'right-one': [.9848, .9698], 'right-two': [.9865, .9796] };
 const RATIO = { 'right-one': 1094 / 1438, 'right-two': 1518 / 1036 };
 
-test('N3b-1: every pentagon house of zone 2 is as big on screen (visible width and height) as the same slot in zone 1', () => {
+test('N3b-1: zone 2 pentagon houses match zone 1 except for enlarged slot 7', () => {
   setup('th'); const z1 = structuredClone(L.TOWN_HOUSE_SITES);
   setup('asia'); const z2 = L.TOWN_HOUSE_SITES;
   for (const [i, [key]] of Object.entries(ASIA_N3B_PENTAGON)) {
@@ -17,18 +17,21 @@ test('N3b-1: every pentagon house of zone 2 is as big on screen (visible width a
     const [a, b, , top] = z2[i].vis;   // [left, right, bottom, top] of the alpha box, fractions of the canvas
     const visW2 = z2[i].w * (b - a), visH2 = z2[i].h * (z2[i].vis[2] - top);
     const visW1 = z1[i].w * Z1_VIS[key][0], visH1 = z1[i].w * RATIO[key] * Z1_VIS[key][1];
-    assert.ok(Math.abs(visW2 / visW1 - 1) < .04, `slot ${i} visible width zone 2 ${visW2.toFixed(1)} vs zone 1 ${visW1.toFixed(1)}`);
-    assert.ok(Math.abs(visH2 / visH1 - 1) < .04, `slot ${i} visible height zone 2 ${visH2.toFixed(1)} vs zone 1 ${visH1.toFixed(1)}`);
+    // e17 รอบ 2: ขยายบ้านช่อง 7 จากกรอบเดิม 170.5 เป็น 229 ทั้งสองแกนตามสัดส่วน
+    const scale = i === '7' ? 229 / 170.5 : 1;
+    assert.ok(Math.abs(visW2 / visW1 - scale) < .04, `slot ${i} visible width zone 2 ${visW2.toFixed(1)} vs zone 1 ${visW1.toFixed(1)}`);
+    assert.ok(Math.abs(visH2 / visH1 - scale) < .04, `slot ${i} visible height zone 2 ${visH2.toFixed(1)} vs zone 1 ${visH1.toFixed(1)}`);
   }
 });
 
 import { STATIONS, syncSceneZone } from '../src/data.js';
 import { art } from './helpers/m2-map.mjs';
 
-test('N3b-2: zone 2 tea and dab are mirrored, krata is back to its own facing; the body, hit box and door mirror with the art and nothing else moves', () => {
+test('N3b-2: zone 2 mirrors tea, dab, lokan and tarang and keeps krata facing as drawn', () => {
   syncSceneZone('asia'); const get = k => STATIONS.find(d => d.k === k);
-  assert.deepEqual(STATIONS.filter(d => d.flip).map(d => d.k).sort(), ['dab', 'tea']);
-  for (const k of ['tea', 'dab', 'krata']) {
+  // e2, e14 รอบ 2: ตรวจกรอบอาคารของ lokan และ tarang ด้วย
+  assert.deepEqual(STATIONS.filter(d => d.flip).map(d => d.k).sort(), ['dab', 'lokan', 'tarang', 'tea']);
+  for (const k of ['tea', 'dab', 'lokan', 'tarang', 'krata']) {
     const d = get(k), plain = { ...d, flip: false }, mir = { ...d, flip: true };
     const a = art.footOf(plain), b = art.footOf(mir);
     assert.ok(a && b, k + ': both bodies measured from the art');
@@ -108,12 +111,14 @@ test('N3b/FN1: slanted rails of border 1-2 carry a depth per strip measured from
 });
 import { readFileSync } from 'node:fs';
 
-test('N3b-1b: the visible house keeps its centre when it is resized (owner frames for slots 6 and 9, zone 1\'s x for 4 and 7) - the bigger canvas must not push a house over a bridge landing', () => {
+test('N3b-1b: visible centres follow the owner frames, including the new position and facing of slot 7', () => {
   setup('asia'); const h = L.TOWN_HOUSE_SITES;
   const vc = i => { const [a, b] = h[i].flip ? [1 - h[i].vis[1], 1 - h[i].vis[0]] : h[i].vis; return h[i].x - h[i].w / 2 + (a + b) / 2 * h[i].w; };
   assert.ok(Math.abs(vc(9) - 672.46) < 1.5, 'slot 9 stays in the owner\'s frame: ' + vc(9));
   assert.ok(Math.abs(vc(6) - 1558) < 1.5, 'slot 6: ' + vc(6));
   assert.ok(Math.abs(vc(4) - 2239) < 1.5, 'slot 4 = zone 1 x: ' + vc(4));
-  assert.ok(Math.abs(vc(7) - 2283) < 1.5, 'slot 7 = zone 1 x: ' + vc(7));
+  // e17 รอบ 2: หมุนและขยายอาคารช่อง 7 จุดกึ่งกลางภาพอยู่ซ้ายของฐาน
+  assert.deepEqual([h[7].x, h[7].y, h[7].w, h[7].flip], [2331, 1588, 229, false]);
+  assert.ok(Math.abs(vc(7) - 2285) < 1.5, 'slot 7: ' + vc(7));
   assert.ok(L.TOWN_HOUSES[4][2] < 2330, 'slot 4 body ends before the bridge D landing (x 2337): ' + L.TOWN_HOUSES[4][2]);
 });

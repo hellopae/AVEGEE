@@ -212,12 +212,13 @@ test('E1 supersedes 30D orientations; zone round trips restore geometry', () => 
   const thPos = pos();
   assert.deepEqual(STATIONS.filter(s => s.flip).map(s => s.k), ['krata','dab','lokan','tea','tarang']);
   syncSceneZone('asia');
-  assert.deepEqual(STATIONS.filter(s => s.flip).map(s => s.k).sort(), ['dab', 'tea']);   // N3b (4 Dec)
+  // e2, e14 รอบ 2: พลิก lokan และ tarang เพิ่มในเอเชีย
+  assert.deepEqual(STATIONS.filter(s => s.flip).map(s => s.k).sort(), ['dab', 'lokan', 'tarang', 'tea']);
   syncSceneZone('west');
   assert.deepEqual(STATIONS.filter(s => s.flip).map(s => s.k).sort(), ['krata', 'tea']);
   syncSceneZone('cyberhell');
   assert.deepEqual(STATIONS.filter(s => s.flip).map(s => s.k), ['krata']);
-  assert.deepEqual(STATION_FLIP, { th:['krata','dab','tarang','lokan','tea'], asia:['tea','dab'], west:['krata','tea'], cyberhell:['krata'] });
+  assert.deepEqual(STATION_FLIP, { th:['krata','dab','tarang','lokan','tea'], asia:['tea','dab','lokan','tarang'], west:['krata','tea'], cyberhell:['krata'] });
   syncSceneZone('th');
   assert.deepEqual(pos(), thPos, 'การเปลี่ยนโซนวนกลับต้องได้ตำแหน่งเดิม ไม่ค้าง flip');
   assert.equal(STATIONS.find(s => s.k === 'lokan').flip, true);

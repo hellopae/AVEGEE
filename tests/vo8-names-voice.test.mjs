@@ -44,8 +44,11 @@ function card(k, { actor, lang = 'th', ultimate = null, imageOverride = null } =
   return calls;
 }
 
-test('VO8: a card speaks its own move, once - Grace is not Boon, each Guard speaks for his own zone', () => {
-  for (const kind of ['taan', 'plerng', 'dam', 'kan']) for (const homeZone of ['th', 'asia', 'west', 'cyberhell'])
+test('VO8: cards speak once except Asian Dam, each Guard speaks for his own zone', () => {
+  // v3 รอบ 1: งดเสียงคมดาบของดำเอเชียทั้งสองภาษารอพากย์ท่อนไม้พิฆาต
+  for (const lang of ['th', 'en']) for (const homeZone of ['th', 'asia', 'west', 'cyberhell'])
+    assert.deepEqual(card('crew:dam', { actor:{ k:'dam', homeZone }, lang }), homeZone === 'asia' ? [] : ['skill:crew-dam']);
+  for (const kind of ['taan', 'plerng', 'kan']) for (const homeZone of ['th', 'asia', 'west', 'cyberhell'])
     assert.deepEqual(card(`crew:${kind}`, { actor:{ k:kind, homeZone } }), [`skill:crew-${kind}`]);
   for (const homeZone of ['th', 'asia', 'cyberhell']) assert.deepEqual(card('crew:boon', { actor:{ k:'boon', homeZone } }), ['skill:crew-boon']);
   assert.deepEqual(card('crew:boon', { actor:{ k:'boon', homeZone:'west' } }), ['skill:crew-boon-west']);

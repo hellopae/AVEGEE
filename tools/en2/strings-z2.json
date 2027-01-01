@@ -6950,44 +6950,12 @@
     "speaker": null,
     "context": {
       "before": "ไม่มีใครทำร้ายเธออีก",
-      "after": "พักก่อนนะ นิรา"
-    },
-    "template": false,
-    "variables": [],
-    "status": "has_en",
-    "en": "Yama lunges forward in a fury and defeats Lian Gang.\nLian Gang: \"I never meant to hurt her. Forgive me.\""
-  },
-  {
-    "id": "cbc6ba3df0f151fc5af4",
-    "th": "พักก่อนนะ นิรา",
-    "file": "src/story.js",
-    "line": 50,
-    "kind": "story",
-    "speaker": null,
-    "context": {
-      "before": "ยมบาทน้อยพุ่งเข้าโจมตีด้วยพลังบ้าคลั่ง จนเหลียงกังพ่ายแพ้\nเหลียงกัง: \"ข้าไม่ได้ตั้งใจให้แม่นางผู้นั้นบาดเจ็บ ข้าขออภัย\"",
-      "after": "นิราไปพักที่ศาลาน้ำชา แวะไปเยี่ยมเธอเพื่อให้เธอกลับมาช่วยงาน\nยมบาทน้อย: \"พักก่อนนะ นิรา\"\nนิรา: \"ค่ะ ท่านคะ ดิฉันฝากแฟ้มไว้กับท่านนะคะ\""
-    },
-    "template": false,
-    "variables": [],
-    "status": "has_en",
-    "en": "Rest for Now, Nira"
-  },
-  {
-    "id": "f4257de819631b7fd83e",
-    "th": "นิราไปพักที่ศาลาน้ำชา แวะไปเยี่ยมเธอเพื่อให้เธอกลับมาช่วยงาน\nยมบาทน้อย: \"พักก่อนนะ นิรา\"\nนิรา: \"ค่ะ ท่านคะ ดิฉันฝากแฟ้มไว้กับท่านนะคะ\"",
-    "file": "src/story.js",
-    "line": 50,
-    "kind": "story",
-    "speaker": null,
-    "context": {
-      "before": "พักก่อนนะ นิรา",
       "after": null
     },
     "template": false,
     "variables": [],
     "status": "has_en",
-    "en": "Nira is resting at the tea house. Visit her so she can return to work.\nYama: \"Rest for now, Nira.\"\nNira: \"Yes, my lord. I’ll leave the files with you.\""
+    "en": "Yama lunges forward in a fury and defeats Lian Gang.\nLian Gang: \"I never meant to hurt her. Forgive me.\""
   },
   {
     "id": "2b96edd164f2b40aaeb3",

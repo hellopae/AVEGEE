@@ -191,7 +191,7 @@ const IMAGE_REVISIONS = [
   [/^img\/(?:z3-events\/cut-(?:cerberus-howl|jormungandr-tide)-west|z4-events\/cut-(?:phantom404-delete|scammer-phishing)-cyberhell)\.webp$/, 'dr1b2'],
 ];
 export function revisedImageUrl(path) {
-  if (/^img\/z2-events\/soul-satori-father-asia(?:-profile)?\.webp$/.test(path)) return 'img/z2-events/soul-satori-father-long.webp';
+  if (/^img\/(?:z2-events|soul-poses)\/soul-satori-father-asia(?:-profile|-cry-v1|-scared-v1)?\.webp$/.test(path)) return 'img/z2-events/soul-satori-father-long.webp';
   if (/^img\/z2-events\/soul-guanyin-father-asia(?:-profile)?\.webp$/.test(path)) return 'img/z2-events/soul-guanyin-father-asia.webp?v=spirit27';
   const revision = IMAGE_REVISIONS.find(([pattern]) => pattern.test(path));
   return revision ? `${path}?v=${revision[1]}` : path;

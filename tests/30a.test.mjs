@@ -129,7 +129,8 @@ test('30A: crop geometry removes letterbox rows without horizontal cropping in t
     }
     const { width, height } = imageMeta(png);   // PNG / lossy / lossless / alpha WebP
     const layout = comicImageLayout(panel.image, width, height);
-    if (/^img\/story-(?:th-0[1-5]|asia-(?:0[1-4]|05-v2)|west-0[12])\.webp$/.test(panel.image)) {
+    // รอบ 1 (214b1a60): ภาพเหลียงกังพ่ายแพ้หน้า 4 เต็มกรอบ ไม่มีแถบดำ
+    if (panel.image === 'img/z2-events/lian-defeat.webp' || /^img\/story-(?:th-0[1-5]|asia-0[1-3]|west-0[12])\.webp$/.test(panel.image)) {
       assert.deepEqual(layout, {aspect:width/height, top:0, height:100}, panel.image);
       continue;
     }

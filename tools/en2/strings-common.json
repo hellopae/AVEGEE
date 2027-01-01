@@ -5776,6 +5776,22 @@
     "en": "Ready"
   },
   {
+    "id": "f1f428015b482459f4cf",
+    "th": "ท่อนไม้พิฆาต",
+    "file": "src/crew-power-ui.js",
+    "line": 15,
+    "kind": "ui",
+    "speaker": null,
+    "context": {
+      "before": null,
+      "after": null
+    },
+    "template": false,
+    "variables": [],
+    "status": "has_en",
+    "en": "Crushing Log"
+  },
+  {
     "id": "21ac7aceb50efaecc478",
     "th": "ฉ้อโกง",
     "file": "src/data.js",
@@ -49880,7 +49896,7 @@
     "id": "51755294e3147295f862",
     "th": "พักฟื้น",
     "file": "src/scene.js",
-    "line": 1017,
+    "line": 1016,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -49896,7 +49912,7 @@
     "id": "976bf1b29fe9e4d58410",
     "th": "ค่ายพัก · นอนฟื้นบารมี",
     "file": "src/scene.js",
-    "line": 1027,
+    "line": 1026,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -49912,7 +49928,7 @@
     "id": "e78827592c59f80f5277",
     "th": "พร้อมสู้",
     "file": "src/scene.js",
-    "line": 1047,
+    "line": 1046,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -49928,7 +49944,7 @@
     "id": "eb2dd022064dec2e35c3",
     "th": "🏗️ กำลังก่อสร้าง",
     "file": "src/scene.js",
-    "line": 1297,
+    "line": 1296,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -49944,7 +49960,7 @@
     "id": "cb74cca79d368c5dbf32",
     "th": "🏗️ กำลังก่อสร้าง",
     "file": "src/scene.js",
-    "line": 1297,
+    "line": 1296,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -49960,7 +49976,7 @@
     "id": "8c1d39092575ba1c0bf1",
     "th": "🏗️ กำลังก่อสร้าง",
     "file": "src/scene.js",
-    "line": 1297,
+    "line": 1296,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -49976,7 +49992,7 @@
     "id": "9659949c212f6eb6403f",
     "th": "🔧 คนงานกำลังซ่อม",
     "file": "src/scene.js",
-    "line": 1315,
+    "line": 1314,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -49992,7 +50008,7 @@
     "id": "6a700e306ea3cfd80846",
     "th": "🔧 รอ{name}เดินมาซ่อม",
     "file": "src/scene.js",
-    "line": 1315,
+    "line": 1314,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -50010,7 +50026,7 @@
     "id": "140c2261302261800b00",
     "th": "ทัณฑ์",
     "file": "src/scene.js",
-    "line": 1315,
+    "line": 1314,
     "kind": "name",
     "speaker": null,
     "context": {
@@ -50026,7 +50042,7 @@
     "id": "5fe4923a8e1da2bed91b",
     "th": "🔧 กำลังซ่อม",
     "file": "src/scene.js",
-    "line": 1316,
+    "line": 1315,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -50042,7 +50058,7 @@
     "id": "b9972998134ed3a50364",
     "th": "⚒ กดตรงนี้เพื่อสร้าง — {cost} เบี้ยกรรม",
     "file": "src/scene.js",
-    "line": 1399,
+    "line": 1398,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -50060,7 +50076,7 @@
     "id": "6bb710e830610c3e3169",
     "th": "🔒 ต้องมี {cost} เบี้ยกรรม",
     "file": "src/scene.js",
-    "line": 1399,
+    "line": 1398,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -52746,7 +52762,7 @@
     "id": "a4574b4a88612404db23",
     "th": "พ่อค้าควันทองตามมาถึงแล้ว",
     "file": "src/story.js",
-    "line": 102,
+    "line": 100,
     "kind": "story",
     "speaker": null,
     "context": {
@@ -52761,7 +52777,7 @@
     "id": "c0f27e75247f336448a1",
     "th": "พ่อค้าควันทอง",
     "file": "src/story.js",
-    "line": 102,
+    "line": 100,
     "kind": "story",
     "speaker": null,
     "context": {
@@ -52777,7 +52793,7 @@
     "id": "03fca9a8b14977bd2abb",
     "th": "ยามาได้ท่าไม้ตายใหม่",
     "file": "src/story.js",
-    "line": 105,
+    "line": 103,
     "kind": "story",
     "speaker": null,
     "context": {
@@ -52792,7 +52808,7 @@
     "id": "7e268df3e4f1819861a2",
     "th": "${ABILITY_REWARDS.teamJudgment.text}\\nใช้ท่านี้ปิดฉากบอสชายแดน",
     "file": "src/story.js",
-    "line": 106,
+    "line": 104,
     "kind": "story",
     "speaker": null,
     "context": {
@@ -52809,7 +52825,7 @@
     "id": "1c5ce30ce989d5051d68",
     "th": "ยามาได้ท่าไม้ตายใหม่",
     "file": "src/story.js",
-    "line": 109,
+    "line": 107,
     "kind": "story",
     "speaker": null,
     "context": {
@@ -52825,7 +52841,7 @@
     "id": "2d79e166927d7d178a12",
     "th": "${ABILITY_REWARDS.bigFire.text}\\nใช้ท่านี้ปิดฉากบอสชายแดน",
     "file": "src/story.js",
-    "line": 111,
+    "line": 109,
     "kind": "story",
     "speaker": null,
     "context": {
@@ -52843,7 +52859,7 @@
     "id": "a748ad80b0c8d3afc802",
     "th": "บัญชาการประสานยมทูตพิพากษา",
     "file": "src/story.js",
-    "line": 114,
+    "line": 112,
     "kind": "name",
     "speaker": null,
     "context": {
@@ -52859,7 +52875,7 @@
     "id": "fc576468fd0d76636c11",
     "th": "เพื่อนร่วมทีมพุ่งทีละคน แล้วยามาปิดท้าย · พลังเวท 24 · คูลดาวน์ 5 เทิร์นยามา",
     "file": "src/story.js",
-    "line": 114,
+    "line": 112,
     "kind": "skill",
     "speaker": null,
     "context": {
@@ -52875,7 +52891,7 @@
     "id": "2ae6b1d1181f9590e853",
     "th": "พลัง → ประสานพิพากษา → เลือกศัตรู · นาฬิกาไม่รีเซ็ตท่านี้",
     "file": "src/story.js",
-    "line": 114,
+    "line": 112,
     "kind": "skill",
     "speaker": null,
     "context": {
@@ -52891,7 +52907,7 @@
     "id": "9aa7089810ca36bcc304",
     "th": "ในฉากต่อสู้ กดลูกไฟ (แรงขึ้นอัตโนมัติ)",
     "file": "src/story.js",
-    "line": 115,
+    "line": 113,
     "kind": "skill",
     "speaker": null,
     "context": {
@@ -52907,7 +52923,7 @@
     "id": "228e0b1a1c2b4464299b",
     "th": "ลูกไฟใหญ่",
     "file": "src/story.js",
-    "line": 115,
+    "line": 113,
     "kind": "name",
     "speaker": null,
     "context": {
@@ -52923,7 +52939,7 @@
     "id": "18af2105ed60feffd1fd",
     "th": "พลังลูกไฟแรงขึ้น 20 หน่วย",
     "file": "src/story.js",
-    "line": 115,
+    "line": 113,
     "kind": "skill",
     "speaker": null,
     "context": {
@@ -52939,7 +52955,7 @@
     "id": "82b9f3accad42ec49668",
     "th": "ในฉากต่อสู้ กดจรวดเพลิงบนวงคำสั่ง ใช้พลังเวท",
     "file": "src/story.js",
-    "line": 117,
+    "line": 115,
     "kind": "skill",
     "speaker": null,
     "context": {
@@ -52955,7 +52971,7 @@
     "id": "b1116f0bd3666f9321e8",
     "th": "จรวดเพลิง",
     "file": "src/story.js",
-    "line": 117,
+    "line": 115,
     "kind": "name",
     "speaker": null,
     "context": {
@@ -52971,7 +52987,7 @@
     "id": "11324f1fce2829d6e53d",
     "th": "ห่อหุ้มตัวด้วยไฟแล้วพุ่งชนศัตรู · ใช้พลังเวท ${BATTLE.mpCost.charge} · ความเสียหายเริ่มต้น 65 หน่วย",
     "file": "src/story.js",
-    "line": 117,
+    "line": 115,
     "kind": "skill",
     "speaker": null,
     "context": {
@@ -52988,7 +53004,7 @@
     "id": "f17ec761e5d41a3a1546",
     "th": "ในฉากต่อสู้ กดบ้าคลั่งบนวงคำสั่ง ใช้พลังเวท",
     "file": "src/story.js",
-    "line": 118,
+    "line": 116,
     "kind": "skill",
     "speaker": null,
     "context": {
@@ -53004,7 +53020,7 @@
     "id": "d0a7fbe6174e0d28fc3b",
     "th": "พลังบ้าคลั่ง",
     "file": "src/story.js",
-    "line": 118,
+    "line": 116,
     "kind": "name",
     "speaker": null,
     "context": {
@@ -53020,7 +53036,7 @@
     "id": "f018f28ced333e7930ef",
     "th": "เพิ่มความเสียหาย 50% สำหรับการโจมตี 3 ครั้ง · คูลดาวน์ 3 เทิร์น · ใช้พลังเวท ${BATTLE.mpCost.rage}",
     "file": "src/story.js",
-    "line": 118,
+    "line": 116,
     "kind": "skill",
     "speaker": null,
     "context": {
@@ -53037,7 +53053,7 @@
     "id": "05044423c22ee44342bf",
     "th": "ในฉากต่อสู้ กดผนึกน้ำแข็งบนวงคำสั่ง ใช้พลังเวท",
     "file": "src/story.js",
-    "line": 119,
+    "line": 117,
     "kind": "skill",
     "speaker": null,
     "context": {
@@ -53053,7 +53069,7 @@
     "id": "14823a7491d3e2fccad7",
     "th": "ผนึกน้ำแข็ง",
     "file": "src/story.js",
-    "line": 119,
+    "line": 117,
     "kind": "name",
     "speaker": null,
     "context": {
@@ -53069,7 +53085,7 @@
     "id": "7855d115559032139164",
     "th": "โจมตีศัตรูทุกคน คนละ 30 หน่วยและหยุดนิ่งตลอดหนึ่งรอบเต็ม · ใช้พลังเวท ${BATTLE.mpCost.ice}",
     "file": "src/story.js",
-    "line": 119,
+    "line": 117,
     "kind": "skill",
     "speaker": null,
     "context": {
@@ -53086,7 +53102,7 @@
     "id": "1d40f472e101d509363c",
     "th": "พัดสายลม",
     "file": "src/story.js",
-    "line": 123,
+    "line": 121,
     "kind": "name",
     "speaker": null,
     "context": {
@@ -53102,7 +53118,7 @@
     "id": "4d3eb20d79fad5d1b0db",
     "th": "โจมตีศัตรูทุกคนด้วยลม",
     "file": "src/story.js",
-    "line": 123,
+    "line": 121,
     "kind": "story",
     "speaker": null,
     "context": {
@@ -53118,7 +53134,7 @@
     "id": "40b8e8af329014ae0eaf",
     "th": "ในฉากต่อสู้ กดพัดสายลมบนวงคำสั่ง ใช้พลังเวท",
     "file": "src/story.js",
-    "line": 123,
+    "line": 121,
     "kind": "story",
     "speaker": null,
     "context": {
@@ -53134,7 +53150,7 @@
     "id": "88e0f4c32e1f61e0d08c",
     "th": "สะกดจิต",
     "file": "src/story.js",
-    "line": 124,
+    "line": 122,
     "kind": "name",
     "speaker": null,
     "context": {
@@ -53150,7 +53166,7 @@
     "id": "8723fa15a26bb883b160",
     "th": "ให้ศัตรูแต่ละตัวโจมตีฝ่ายตัวเองในเทิร์นถัดไป",
     "file": "src/story.js",
-    "line": 124,
+    "line": 122,
     "kind": "story",
     "speaker": null,
     "context": {
@@ -53166,7 +53182,7 @@
     "id": "b0b732736001eb2688e1",
     "th": "ในฉากต่อสู้ กดสะกดจิตบนวงคำสั่ง ใช้พลังเวท",
     "file": "src/story.js",
-    "line": 124,
+    "line": 122,
     "kind": "story",
     "speaker": null,
     "context": {
@@ -53182,7 +53198,7 @@
     "id": "c22698414713fd99cdc8",
     "th": "หอกวาลคีรี",
     "file": "src/story.js",
-    "line": 125,
+    "line": 123,
     "kind": "name",
     "speaker": null,
     "context": {
@@ -53198,7 +53214,7 @@
     "id": "f2e21804a2e5775e7cc0",
     "th": "กวาดแทงศัตรูทุกคนด้วยหอก ความเสียหายต่อคนเท่าเดิม",
     "file": "src/story.js",
-    "line": 125,
+    "line": 123,
     "kind": "story",
     "speaker": null,
     "context": {
@@ -53214,7 +53230,7 @@
     "id": "9ea223a163cadda9a4d6",
     "th": "ในฉากต่อสู้ กดหอกวาลคีรีบนวงคำสั่ง ใช้พลังเวท",
     "file": "src/story.js",
-    "line": 125,
+    "line": 123,
     "kind": "story",
     "speaker": null,
     "context": {
@@ -53230,7 +53246,7 @@
     "id": "4dd7ec086d5c3bdefe5c",
     "th": "นาฬิกาย้อนเวลา",
     "file": "src/story.js",
-    "line": 126,
+    "line": 124,
     "kind": "name",
     "speaker": null,
     "context": {
@@ -53246,7 +53262,7 @@
     "id": "09ed02202df979753935",
     "th": "คืนคูลดาวน์ให้ทีม ยกเว้นประสานพิพากษา",
     "file": "src/story.js",
-    "line": 126,
+    "line": 124,
     "kind": "story",
     "speaker": null,
     "context": {
@@ -53262,7 +53278,7 @@
     "id": "bb35500311a81248e0de",
     "th": "ในฉากต่อสู้ เลือกไอเท็ม → นาฬิกาย้อนเวลา ไม่ใช้พลังเวท · ใช้ได้ครั้งเดียวต่อชุดการต่อสู้",
     "file": "src/story.js",
-    "line": 126,
+    "line": 124,
     "kind": "story",
     "speaker": null,
     "context": {
