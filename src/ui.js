@@ -3427,7 +3427,7 @@ function playActionCutscene(k, ultimate = null, imageOverride = null, nameOverri
   }
   // FB6: these two kinds of card say the move's name too (a boss with its own moves says it from its skill notice, so those are left alone)
   // VO8: a teammate's card says its move too, and three of Yama's own cards (imageOverride = a story picture or a lamp helper, which have their own lines)
-  const cardVoice = ultimate ? !ultimate.skill && BOSS_ULTIMATE_VOICE[ultimate.name] : !imageOverride && cs && !(cs.kind==='dam' && cs.zone==='asia') && (crewKey === 'guide' ? ESCORT_MOVE_VOICE : crewMoveVoiceId(cs.kind, cs.zone));
+  const cardVoice = ultimate ? !ultimate.skill && BOSS_ULTIMATE_VOICE[ultimate.name] : !imageOverride && cs && (crewKey === 'guide' ? ESCORT_MOVE_VOICE : crewMoveVoiceId(cs.kind, cs.zone));
   if (cardVoice) playSkillVoice(cardVoice, getLang());
   else if (!ultimate && !imageOverride && YAMA_CARD_VOICE.includes(k)) playYamaVoice(k, getLang());
   const img = battleCutscenes.image(src) || (!g.battle ? document.createElement('img') : null);

@@ -24,30 +24,49 @@ beforeEach(() => { S.resetYamaVoice(); played.length = 0; Object.assign(S.AUDIO,
 const real = path => existsSync(path) && statSync(path).size > 2000;
 const last = () => played.at(-1).url.replace(/^audio\/voice\//, '').replace(/\?.*/, '');
 
-test('VO8: every move id with a recording has its file in both languages', () => {
-  for (const id of S.SKILL_VOICE_IDS) for (const lang of ['th', 'en']) assert.ok(real(`audio/voice/skill-${lang}-${id}.mp3`), `${lang} ${id}`);
+test('VO9: all registered moves have both files except Thai-only Asian Dam', () => {
+  assert.ok(S.SKILL_VOICE_IDS.includes('crew-dam-asia'));
+  for (const id of S.SKILL_VOICE_IDS) {
+    assert.ok(real(`audio/voice/skill-th-${id}.mp3`), id);
+    if (id !== 'crew-dam-asia') assert.ok(real(`audio/voice/skill-en-${id}.mp3`), id);
+  }
   for (const k of S.YAMA_CARD_VOICE) for (const lang of ['th', 'en']) assert.ok(real(S.voiceUrl(lang, k)), `${lang} ${k}`);
 });
 
 // what the card puts up, run through the game's own playActionCutscene
-function card(k, { actor, lang = 'th', ultimate = null, imageOverride = null } = {}) {
+function card(k, { actor, lang = 'th', playSkillVoice, ultimate = null, imageOverride = null } = {}) {
   const calls = [], start = ui.indexOf('function playActionCutscene('), source = ui.slice(start, ui.indexOf('\n}\n', start) + 2);
   const zone = actor?.homeZone, kind = actor?.k;
   const deps = { g:{ roster:{}, battle:null, zone:'th' }, dlg:{ open:true, querySelector:() => null, appendChild() {} },
     crewCutsceneSrc:() => ({ src:'x.webp', kind, zone, moveName:'move', actorName:'a' }), actionCutsceneSrc:() => 'x.webp', actionCutsceneLabel:() => 'move',
     powerName:() => 'move', CREW_POWER:{}, CREW:[], tx:s=>s,txName:s=>s,esc:String, getLang:() => lang, revisedImageUrl:String, ACTION_CUTSCENE_PRESENTATION:{}, ACTION_CUT_MS:1300,
     BOSS_ULTIMATE_VOICE:{}, ESCORT_MOVE_VOICE:'yomathat', YAMA_CARD_VOICE:S.YAMA_CARD_VOICE, crewMoveVoiceId:S.crewMoveVoiceId,
-    playSkillVoice:id => calls.push(`skill:${id}`), playYamaVoice:event => calls.push(`yama:${event}`), playUltimate() {}, camera:{ cue() {}, motion:true }, fitCutsceneImage() {}, actionCutsceneTheme:() => '', mountActionCutsceneFx:() => () => {}, warmSpriteBox:() => null,
+    playSkillVoice:(id, language) => { calls.push(`skill:${id}`); playSkillVoice?.(id, language); }, playYamaVoice:event => calls.push(`yama:${event}`), playUltimate() {}, camera:{ cue() {}, motion:true }, fitCutsceneImage() {}, actionCutsceneTheme:() => '', mountActionCutsceneFx:() => () => {}, warmSpriteBox:() => null,
     battleCutscenes:{ image:() => ({ src:'x' }), warm:async () => {} }, foeCutsceneNeedsMirror:() => false, LAMP:{}, setTimeout() {}, performance, castCueHoldUntil:0,
     document:{ createElement:() => ({ classList:{ add() {} }, prepend() {}, insertAdjacentHTML() {}, remove() {} }) } };
   new Function(...Object.keys(deps), `${source};return playActionCutscene;`)(...Object.values(deps))(k, ultimate, imageOverride);
   return calls;
 }
 
-test('VO8: cards speak once except Asian Dam, each Guard speaks for his own zone', () => {
-  // v3 รอบ 1: งดเสียงคมดาบของดำเอเชียทั้งสองภาษารอพากย์ท่อนไม้พิฆาต
-  for (const lang of ['th', 'en']) for (const homeZone of ['th', 'asia', 'west', 'cyberhell'])
-    assert.deepEqual(card('crew:dam', { actor:{ k:'dam', homeZone }, lang }), homeZone === 'asia' ? [] : ['skill:crew-dam']);
+test('VO9: Dam preloads and plays the same move once, with no English fallback in Asia', () => {
+  const preload = ui.split('\n').find(line => line.includes('warmSkillVoice(crewMoveVoiceId('));
+  for (const lang of ['th', 'en']) for (const homeZone of ['th', 'asia', 'west', 'cyberhell']) {
+    S.resetYamaVoice();
+    made.length = played.length = 0;
+    const actor = { k:'dam', homeZone }, prepare = [];
+    const id = homeZone === 'asia' ? 'crew-dam-asia' : 'crew-dam';
+    const expected = homeZone === 'asia' && lang === 'en' ? [] : [S.voiceSrc(`audio/voice/skill-${lang}-${id}.mp3`)];
+    new Function('prepare', 'g', 'warmSkillVoice', 'crewMoveVoiceId', 'getLang', preload)(
+      prepare, { battleActors:() => [actor], zone:'th' }, S.warmSkillVoice, S.crewMoveVoiceId, () => lang);
+    prepare[0]();
+    assert.deepEqual(made, expected);
+    assert.deepEqual(card('crew:dam', { actor, lang, playSkillVoice:S.playSkillVoice }), [`skill:${id}`]);
+    assert.deepEqual(played.map(el => el.url), expected);
+    assert.deepEqual(made, expected);
+  }
+});
+
+test('VO8: other cards speak once, each Guard speaks for his own zone', () => {
   for (const kind of ['taan', 'plerng', 'kan']) for (const homeZone of ['th', 'asia', 'west', 'cyberhell'])
     assert.deepEqual(card(`crew:${kind}`, { actor:{ k:kind, homeZone } }), [`skill:crew-${kind}`]);
   for (const homeZone of ['th', 'asia', 'cyberhell']) assert.deepEqual(card('crew:boon', { actor:{ k:'boon', homeZone } }), ['skill:crew-boon']);

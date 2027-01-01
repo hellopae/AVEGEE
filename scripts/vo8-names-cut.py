@@ -1,5 +1,5 @@
-"""Rebuild the VO8 voices (owner, 25 Dec 2026): 85 new recordings - boss and colosseum moves, the team's moves, the four Guards' moves, three of Yama's
-cards, and the new women's cry. Run python3 scripts/vo8-names-cut.py <input folder with boss/ Colosseum/ Team/ Guard/ yama/ female/>.
+"""Rebuild VO8 (25 Dec 2026) and VO9 (Thai Dam in Asia, 1 Jan 2027).
+Run python3 scripts/vo8-names-cut.py <input folder with boss/ Colosseum/ Team/ Guard/ yama/ female/> [output filename].
 Prints a Markdown audit (source -> game file -> who / move -> window). Cutting and levels are vo4.cut: -19 dB for a move name, -20 dB for a cry.
 The source recordings are only read.
 """
@@ -11,13 +11,16 @@ import unicodedata
 from pathlib import Path
 
 ROOT = Path(sys.argv.pop(1))
+only = sys.argv.pop(1) if len(sys.argv) > 1 else None
 sys.argv.append(str(ROOT / 'female'))
 spec = importlib.util.spec_from_file_location('vo4', Path(__file__).with_name('vo4-female-cut.py'))
 vo4 = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(vo4)
 
 
-def row(move, th_name, th_start, th_end, en_name, en_start, en_end):
+def row(move, th_name, th_start, th_end, en_name=None, en_start=None, en_end=None):
+    if en_name is None:
+        return move, ((th_name, th_start, th_end),)
     return move, ((th_name, th_start, th_end), (en_name, en_start, en_end))
 
 
@@ -57,7 +60,8 @@ NAMES = {
     'Team': {
         'crew-taan': row('team - Taan (every branch)', 'กระบองทัณฑ์', .30, 1.60, 'Penal Club', .16, 1.27),
         'crew-plerng': row('team - Plerng (every branch)', 'เพลิงพิพากษา', .31, 1.68, 'Judgement Flame', .11, 1.44),
-        'crew-dam': row('team - Dam (every branch)', 'คมดาบ', .39, 1.20, 'Keen Blade', .03, 1.18),
+        'crew-dam': row('team - Dam (except Asia)', 'คมดาบ', .39, 1.20, 'Keen Blade', .03, 1.18),
+        'crew-dam-asia': row('team - Dam (Asia)', 'ท่อนไม้พิฆาต', .33, 1.365),
         'crew-kan': row('team - Kan (every branch)', 'พลังสะกดจิต', .15, 1.26, 'Hypnosis', .26, 1.30),
         'crew-boon': row('team - Boon (not the West)', 'พลังฟื้นฟู', .20, 1.36, 'Restoration', .10, 1.28),
         'eyeAwaitingPermission': row("Satori - Satori's Eye", 'เนตรซาโตริ', .30, 1.35, "Satori's Eye", .27, 1.56),
@@ -91,6 +95,11 @@ if __name__ == '__main__':
         jobs += [('yama', f'yama-{lang}-{key}.mp3', who, window, -19) for lang, window in zip(('th', 'en'), pair)]
     # the new cry: its window lives in vo4-female-cut.py, so re-running either script gives the same file
     jobs.append(('female', 'crew-female-th-hurt-A.mp3', "women's hurt cry (Nira, Grace, Eirlin, Medusa)", vo4.GRUNTS['th']['hurt'][0], -20))
+
+    if only is not None:
+        jobs = [job for job in jobs if job[1] == only]
+        if not jobs:
+            sys.exit(f'Unknown output filename: {only}')
 
     print(f'{len(jobs)} recordings')
     print('| source | game file | who / move | window (s) | length (s) | RMS (dB) | peak (dB) |')
