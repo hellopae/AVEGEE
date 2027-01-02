@@ -5633,7 +5633,7 @@ function openBattle(after) {
           const fp = foeActionPose(d.counterFoeId), fc = foeFxContact(fp);   // the foe's own drawn pose (attack / heavy / group): its contact frame, if it has one
           const wail = fp?.mode === 'group' && !!b.ultimate?.noCard && !cutMs;   // FA2: the small foes' howl - a wave leaves the foe at the contact frame
           const rank = foeRank(b, d.counterFoeId, !!b.ultimate);   // BATTLE-FX: normal / lord / boss decides how heavy the hit looks
-          if (src && targets.length) plays.push({ recipe:b.ultimate ? (wail ? 'foe_wail' : 'foe_ult') : foeTier(Math.max(...hits.map(h => h.damage || 0))), src, targets, srcLive:() => fxRectSync(foeImg(d.counterFoeId)), side:'you', opts:{ rank, zone:b.zone || g.zone }, ...(dash ? {numberDelay:-120} : {}), delay:dash ? 0 : delay + (b.ultimate ? (wail ? fc : 0) : Math.max(0, foeLungeContactMs(fc) - 170)), impactAt:impactIn('foe-attack') });   // BT4: never before the rush has arrived (was 60 ms when the foe has no drawn contact)
+          if (src && targets.length) plays.push({ recipe:b.ultimate ? (wail ? 'foe_wail' : 'foe_ult') : foeTier(Math.max(...hits.map(h => h.damage || 0))), src, targets, srcLive:() => fxRectSync(foeImg(d.counterFoeId)), side:'you', opts:{ rank, zone:b.zone || g.zone }, ...(dash ? {numberDelay:-120} : {}), ...(foeHurt.soundAt ? {numberAtTime:foeHurt.soundAt} : {}), delay:dash ? 0 : delay + (b.ultimate ? (wail ? fc : 0) : Math.max(0, foeLungeContactMs(fc) - 170)), impactAt:impactIn('foe-attack') });   // BT4: never before the rush has arrived (was 60 ms when the foe has no drawn contact)
           if (src && targets.length) recoilStruck(hits.filter(h => h.damage > 0).map(h => allyImg(keyOfActor(h.id))), rank, (b.ultimate ? 0 : delay + Math.max(0, foeLungeContactMs(fc) - 170)) + (impactIn('foe-attack') || 170));
         }
       }
@@ -5715,7 +5715,7 @@ function openBattle(after) {
   const foeHurt = { phaseAt:0, at:0, youBefore:null, before:null, timer:0 };
   const FOE_HURT_HOLD_MS = 60000;
   const foeHurtLate = () => foeHurt.phaseAt === phaseAt && foeHurt.at > Date.now();
-  const holdFoeHurt = (youBefore, before = null) => { clearTimeout(foeHurt.timer); foeHurt.phaseAt = phaseAt; foeHurt.at = Date.now() + FOE_HURT_HOLD_MS; foeHurt.youBefore = Number.isFinite(youBefore) ? youBefore : null; foeHurt.before = before; };
+  const holdFoeHurt = (youBefore, before = null) => { clearTimeout(foeHurt.timer); foeHurt.phaseAt = phaseAt; foeHurt.at = Date.now() + FOE_HURT_HOLD_MS; foeHurt.youBefore = Number.isFinite(youBefore) ? youBefore : null; foeHurt.before = before; foeHurt.soundAt = 0; };
   /** PX3: the clash spark for every guarded hit of this blow, at the blow's own moment (once per hit: guard-spark.js) */
   const guardSparks = async delayMs => {
     const b = g.battle, d = b?.dmg, hits = guardedHits(d);
@@ -5801,7 +5801,7 @@ function openBattle(after) {
     if (!b || foeHurt.phaseAt !== turn) return;
     const at = cueImpactDate != null ? cueImpactDate : Date.now() + fallbackMs;
     foeHurt.at = Math.max(Date.now(), at);
-    const blow = typeof foeBlow === 'function' ? foeBlow() : null; if (!blow?.fx) sfx('hurt', (foeHurt.at - Date.now()) / 1000);   // FB6 BA2: booked on the audio clock for the blow's own moment. SFX2: a recorded kind replaces the thud (below, or stageStrike for a drawn arena move)
+    const blow = typeof foeBlow === 'function' ? foeBlow() : null; foeHurt.soundAt = foeHurt.at + (blow?.fx && !arenaMotion ? BLOW_PAINT_MS : 0); if (!blow?.fx) sfx('hurt', (foeHurt.at - Date.now()) / 1000);   // FB6 BA2: booked on the audio clock for the blow's own moment. SFX2: a recorded kind replaces the thud (below, or stageStrike for a drawn arena move) · FPS57: soundAt = when it is heard; the effect's number is drawn then
     if (typeof guardSparks === 'function') guardSparks(foeHurt.at - Date.now());   // PX3
     if (blow?.fx && !arenaMotion) playBlow(blow, foeHurt.at - Date.now() + BLOW_PAINT_MS);   // SFX2: the hurt and its number are painted by the timer below
     clearTimeout(foeHurt.timer);
@@ -5809,7 +5809,7 @@ function openBattle(after) {
       if (g.battle !== b || !dlg.open || phaseAt !== turn) return;
       foeHurt.at = 0;
       yamaHurtVoice();   // VO1: the voice belongs to the blow, not to the enemy raising its arm
-      paint();
+      if (!patchHurt(dlg.querySelector('.combat-arena'), b)) paint();
     }, Math.max(0, foeHurt.at - Date.now()));
   };
   let cueImpactAtMs = null, cueImpactDate = null, cueCardMs = 0;   // M-merge: wall-clock time (performance.now) the running action cue's impact lands — M2's canvas effect starts so its own hit moment meets it · cueImpactDate = the same moment as Date.now() (FA2: drawn foe moves start from it)
@@ -6196,7 +6196,8 @@ function openBattle(after) {
         if (side === 'foe') yamaHurtVoice();   // VO1
         else if (!displayOnly && b.dmg?.foe > 0) foeSfx('hurt', b.dmg.foeId ?? b.dmg.foeHits?.[0]?.id ?? tgtFoeId);   // SF2: the blow lands on the monster (same instant as the number)
         const arenaNow = dlg.querySelector('.combat-arena');
-        if (!(side === 'you' && (!displayOnly || charge) && arenaNow?.isConnected && patchContact(arenaNow,b))) paint();
+        if (!(side === 'you' ? (!displayOnly || charge) && arenaNow?.isConnected && patchContact(arenaNow,b)
+            : !displayOnly && patchHurt(arenaNow,b))) paint();
         if (side === 'foe' && !displayOnly && typeof guardSparks === 'function') guardSparks(0);   // PX3: the single-fighter strike lands here (after the paint: the figures measured are the ones on screen)
         if (spot?.burst && chargeWorld()) {   // FX2: the explosion behind the foe, the shake and a short flash
           createChargeBurst(chargeWorld(), { ...spot.burst, still:reduced });
@@ -6321,6 +6322,78 @@ function openBattle(after) {
       const text=box?.querySelector('small');
       if (text) text.textContent=Math.round(value)+'/'+max;
       bars([box?.querySelector('i')],value,max);
+    }
+    return true;
+  }
+  // FPS57: the same for a blow on OUR side. The enemy's turn used to build a whole new arena at the blow and hold the old one on top until the
+  // new one was ready, so the number and the flinch came 0.1-0.2 s after the sound. This changes what arena() would have drawn differently.
+  // Anything else (a fall, a shield, a helper, rage, a confused or healed fighter, a foe whose hit points moved) still repaints.
+  function patchHurt(stage,b) {
+    const d=b.dmg;
+    if (!stage?._playPose || !stage.isConnected || !d || b.over || b.rageTurns>0 || b.weaponNote || b.devaStrike || b.storyInterlude || b.summoned ||
+        Object.keys(b.protection || {}).length || d.confuseSelf>0 || d.burnSelf>0 || d.healAmount>0 || b.youHp<=0) return false;
+    const foeFigs=stage.querySelectorAll('.fig.foe');
+    if (foeFigs.length!==b.foes.length) return false;
+    for (const [i,foe] of b.foes.entries()) if (!foeFigs[i].querySelector('.plate .hpn')?.textContent.endsWith(` ${Math.round(foe.hp)} / ${foe.maxHp}`)) return false;
+    const actors=g.battleActors().filter(a=>a.id!=='you');
+    if (g.battleFallen().length!==stage.querySelectorAll('.battle-squad > .is-fallen').length || actors.some(a=>(a.morale ?? 100)<=0)) return false;
+    const marked=new Set([...(d.enemyHits || []).map(h=>h.id), d.targetActorId].filter(id=>id && id!=='you'));
+    const hurt=new Set([...(d.enemyHits || []).filter(h=>h.damage>0).map(h=>h.id), ...(d.hitActors || []).map(a=>a.id), d.hitActor?.id,
+      d.crew>0 ? d.targetActorId : null].filter(id=>id && id!=='you'));
+    const hits=[];
+    for (const id of new Set([...marked,...hurt])) {
+      const c=actors.find(a=>a.id===id);
+      const root=c && stage.querySelector(`.battle-squad [data-crew-pick="${crewBattleKey(c)}"]`), image=root?.querySelector(':scope > img');
+      if (!image) return false;
+      hits.push({c,root,image});
+    }
+    const now=Date.now(), catalog=loadPoseCatalog();
+    for (const {c,image} of hits) {
+      if (!hurt.has(c.id)) continue;
+      if (c.k==='nira') { if (!stage._niraFlinch) return false; stage._niraFlinch(now); continue; }
+      const key=allyPoseKey(c,'hurt');
+      if (!poseRecord(catalog,key,'hurt')?.modes?.hurt || !stage._playPose(image,{key,mode:'hurt',startedAt:now,settle:null,memo:undefined,
+          face:teamAtlasFace(key,'hurt'),bodyHeights:ALLY_BODY_HEIGHT[key]})) return false;
+    }
+    const you=stage.querySelector('.fig.you'), youImage=you?.querySelector(':scope > img:not(.fx)');
+    if (!youImage) return false;
+    if (d.you>0) {
+      if (!stage._playPose(youImage,{key:`yama:${battleHeroStyle()}`,mode:'hurt',startedAt:now,weapon:g.weapons?.equipped})) return false;
+      youImage.src=heroCry();
+      youImage.className=teamFaceClass(heroCry());
+      you.classList.remove('atk','raging');
+    }
+    you.classList.add('struck');
+    const claw=you.querySelector(':scope > .fx');
+    claw?.replaceWith(claw.cloneNode(true));   // the claw mark starts again at the blow, as a new arena would have done
+    if (d.you>0) {
+      const number=damageNumber('you',d.you), fx=you.querySelector(':scope > .fx');
+      if (fx) fx.insertAdjacentHTML('afterend',number); else you.insertAdjacentHTML('afterbegin',number);
+    }
+    const bar=(el,value,max)=>{ if (el) el.style.width=Math.max(0,Math.min(100,100*value/max))+'%'; };
+    bar(you.querySelector('.plate .hpbar i'),b.youHp,b.youMax);
+    const plate=you.querySelector('.plate .hpn');
+    if (plate) plate.textContent=`${tx('บารมี')} ${Math.round(b.youHp)} / ${b.youMax}`;
+    const meter=(box,value,max,label)=>{
+      if (!box) return;
+      box.querySelector('[role=progressbar]')?.setAttribute('aria-valuenow',Math.max(0,Math.round(label ?? value)));
+      bar(box.querySelector('i'),value,label==null?max:100);
+    };
+    const [health]=stage.querySelectorAll('.battle-yama-card .battle-numbered-meter');
+    meter(health,b.youHp,b.youMax);
+    const healthText=health?.querySelector('small');
+    if (healthText) healthText.textContent=Math.round(b.youHp)+'/'+b.youMax;
+    for (const {c,root} of hits) {
+      if (marked.has(c.id)) {
+        root.style.filter='brightness(1.5)';      // added to, not replacing: fitTeam keeps the card's place and size in this attribute
+        root.style.outline='3px solid #ff8050';
+        const after=root.querySelector(':scope > .battle-state-tags') || root.querySelector(':scope > .defend-shield') || root.querySelector(':scope > b');
+        after?.insertAdjacentHTML('afterend',`<span style="color:#ff8050">▼ −${d.crew} HP${d.enemyHits?.find(h=>h.id===c.id)?.reduced ? ' 🛡️' : ''}</span>`);
+      }
+      const card=stage.querySelector(`.battle-team-roster [data-crew-pick="${crewBattleKey(c)}"] .battle-numbered-meter`);
+      meter(card,c.morale,100,c.morale);
+      const text=card?.querySelector('small');
+      if (text) text.textContent=Math.round(allyHp(g,c))+'/'+allyHpMax(g,c);
     }
     return true;
   }
@@ -6921,7 +6994,12 @@ function openBattle(after) {
         entries.push({root,key:atlasKey,bodyHeights:ALLY_BODY_HEIGHT[atlasKey],memo,face:teamAtlasFace(atlasKey,mode),mode,startedAt:mode==='ko'?koSince(b,c.id):mode==='idle'?key.length*271:mode==='hurt'?flinchStart():(dash?.poseAt||(crewCast.phaseAt===phaseAt?crewCast.at:phaseAt))});
       }
       if(koInfo.get('you')?.pose&&['fall','down'].includes(koInfo.get('you').phase))entries.push({root:stage.querySelector('.fig.you'),key:koInfo.get('you').key,mode:'ko',startedAt:koSince(b,'you')});
-      else if(phase==='foe'&&b.dmg?.you>0)entries.push({root:stage.querySelector('.fig.you'),key:`yama:${battleHeroStyle()}`,weapon:g.weapons?.equipped,mode:'hurt',startedAt:flinchStart()});
+      else if(phase==='foe'&&b.dmg?.you>0&&!foeHurtLate())entries.push({root:stage.querySelector('.fig.you'),key:`yama:${battleHeroStyle()}`,weapon:g.weapons?.equipped,mode:'hurt',startedAt:flinchStart()});
+      else if(phase==='foe'){   // FPS57: the blow has not landed yet - patchHurt plays his flinch on this arena
+        entries.push({root:stage.querySelector('.fig.you'),key:`yama:${battleHeroStyle()}`,mode:'hurt',standingOnly:true});
+        void warmAnimatedSprite(`yama:${battleHeroStyle()}`,'hurt').catch(()=>{});
+        for(const c of g.battleActors()){const key=c.id!=='you'&&c.k!=='nira'&&allyPoseKey(c,'hurt');if(key&&poseRecord(animSprites,key,'hurt')?.modes?.hurt)void warmAnimatedSprite(key,'hurt').catch(()=>{});}
+      }
       const attacker=b.dmg?.counterFoeId||(currentTurn?.side==='foe'?currentTurn.id:null);
       for(const root of stage.querySelectorAll('.fig.foe')){
         const image=root.querySelector('img:not(.fx)');

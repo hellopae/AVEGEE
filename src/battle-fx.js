@@ -1095,7 +1095,7 @@ export function playBattleFx(spec) {
       for (const t of tg) spr(texture, { x:t.x, y:t.y, w:t.h*1.4, h:t.h*1.4, dur:550, delay:X.hit || 110, a:env(.15,.56) });
     }
     const numScale = FOE_RANK_FX[X.opts.rank]?.num ?? 1;   // BATTLE-FX: bigger numbers for lords / bosses
-    if (spec.numbers !== false) tg.forEach((t, i) => { if (t.dmg > 0) numberAt(t, t.dmg > 900 ? '∞' : t.dmg, spec.side === 'you' ? { size:Math.min(86, clamp(t.h * .5, 26, 66) * numScale), c0:'#ffe0d6', c1:'#ff7a62', edge:'#c42a2a', label:t.label, delay:(spec.numberDelay ?? X.hit ?? 200) + 120 + i * 60 } : { label:t.label, delay:(spec.numberDelay ?? X.hit ?? 170) + i * 60, ...(t.label ? { labelColor:'#ffd6ee' } : {}) }); });
+    if (spec.numbers !== false) tg.forEach((t, i) => { if (t.dmg > 0) numberAt(t, t.dmg > 900 ? '∞' : t.dmg, spec.side === 'you' ? { size:Math.min(86, clamp(t.h * .5, 26, 66) * numScale), c0:'#ffe0d6', c1:'#ff7a62', edge:'#c42a2a', label:t.label, delay:(spec.numberAtTime ? Math.max(0, spec.numberAtTime - Date.now()) : (spec.numberDelay ?? X.hit ?? 200) + 120) + i * 60 } : { label:t.label, delay:(spec.numberDelay ?? X.hit ?? 170) + i * 60, ...(t.label ? { labelColor:'#ffd6ee' } : {}) }); });
     return dur;
   };
   if (spec.delay > 0) { at(spec.delay, go); return spec.delay + 1000; }

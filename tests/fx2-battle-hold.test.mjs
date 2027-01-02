@@ -93,7 +93,7 @@ test('FX2 the fight paints through the hold, and the blow changes the arena wher
   assert.match(ui, /releaseWhenReady\(held, stage, posed\);/);
   assert.match(ui, /if \(!veiled\(\) && !userPaused && !pauseDlg\.open\) elapsed \+=/, 'a move with no card does not start under the held arena');
   assert.match(ui, /if \(timing\.hit === timing\.arrive\) \{ \/\* nothing to repaint \*\/ \}/, 'the fire charge builds no arena in the tick it hits');
-  assert.match(ui, /arenaNow\?\.isConnected && patchContact\(arenaNow,b\)\)\) paint\(\);/);
+  assert.match(ui, /arenaNow\?\.isConnected && patchContact\(arenaNow,b\)\s*: !displayOnly && patchHurt\(arenaNow,b\)\)\) paint\(\);/);
 });
 
 test('FX2 the explosion is 2-2.5 foe heights and the move keeps its damage and its sound', () => {

@@ -133,7 +133,9 @@ export function mountNiraCombatSprite(stage, zone, battle, phase, refit, holdUnt
     image.src = frames.reference;
     image.style.visibility = 'hidden';
     let previous = -1;
-    const hold = pose === 'hurt' && typeof holdUntil === 'function' ? Number(holdUntil()) || 0 : 0;
+    let hold = pose === 'hurt' && typeof holdUntil === 'function' ? Number(holdUntil()) || 0 : 0;
+    // FPS57: the enemy's blow is shown on the arena already on screen, which tells her when it landed
+    if (pose === 'hurt') { const arena = image.closest('.combat-arena'); if (arena) arena._niraFlinch = at => { hold = at; }; }
     const tick = () => {
       if (!image.isConnected) return;
       const now = Date.now(), waiting = now < hold;
