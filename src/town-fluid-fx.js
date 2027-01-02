@@ -16,6 +16,7 @@ import { activeTownSkin } from './zone-skin.js';
 import { zone234Old } from './zone-clouds.js';
 import {registerGpuLossReset} from './gpu-budget.js';
 import { graphicsProfile } from './graphics-setting.js';   // GFX-1110
+import { inkMap, inked, cellRuns, worthCutting, drawRuns } from './fluid-ink.js';   // FPS56
 import { fluidMode, ensureFluidShader, fluidShaderActive, fluidShaderPending, drawFluidShader, shaderStoreOf } from './fluid-shader.js';   // FLUID-SHADER (default; ?fluid=frames = the drawn frames)
 
 export const FLUID_TILE_LEVELS = Object.freeze([2.56, 1.28, .64]);   // pre-scaled tile density, px per world unit
@@ -242,7 +243,7 @@ function requestMask(st, name) {
   if (e.state === 'error' && Date.now() - e.failedAt > RETRY_MS) e.state = 'idle';
   if (e.state !== 'idle' || st.loading >= MAX_LOADING) return e;
   e.state = 'loading'; st.loading++;
-  loadImage(st.dir + 'masks/' + name + '.webp?v=20261203-e2').then(image => { e.image = image; e.state = 'ready'; })
+  loadImage(st.dir + 'masks/' + name + '.webp?v=20261203-e2').then(image => { e.image = image; e.ink = inkMap(image, 3); e.state = 'ready'; })
     .catch(() => { e.state = 'error'; e.failedAt = Date.now(); }).finally(() => { st.loading--; });
   return e;
 }
@@ -285,10 +286,36 @@ function mixFrames(g, frame, fn) {
   else { g.globalAlpha = 1 - frame.mix; fn(frame.i); g.globalAlpha = frame.mix; fn(frame.j); }
   g.globalAlpha = 1;
 }
-function clipToMask(g, st, p, rect) {
-  g.globalCompositeOperation = 'destination-in';
-  for (const name of maskNames(p)) g.drawImage(st.masks.get(name).image, rect[0], rect[1], rect[2], rect[3]);
-  g.globalCompositeOperation = 'source-over';
+// FPS56: a piece shows only where its mask has ink (and, for placed sprites, where a sprite is). Those cells of the layer are the
+// only ones filled, masked and copied to the map; the rest is transparent either way.
+const CELL = 64;
+function maskRuns(st, p, geo, rect, also) {
+  const maps = maskNames(p).map(name => st.masks.get(name)?.ink);
+  if (maps.some(map => !map)) return [[0, 0, geo.lw, geo.lh]];
+  const [x, y, w, h] = rect;
+  return worthCutting(cellRuns(geo.lw, geo.lh, CELL, (u0, v0, u1, v1) => {
+    if (also && !also(u0, v0, u1, v1)) return false;
+    const x0 = geo.wx0 + (u0 - 2) / geo.sx, y0 = geo.wy0 + (v0 - 2) / geo.sy, x1 = geo.wx0 + (u1 + 2) / geo.sx, y1 = geo.wy0 + (v1 + 2) / geo.sy;
+    if (x1 < x || y1 < y || x0 > x + w || y0 > y + h) return false;
+    return maps.every(map => inked(map, (x0 - x) * map.w / w - 1, (y0 - y) * map.h / h - 1, (x1 - x) * map.w / w + 1, (y1 - y) * map.h / h + 1));
+  }), geo.lw, geo.lh);
+}
+const wholeLayer = (runs, geo) => runs.length === 1 && runs[0][2] >= geo.lw && runs[0][3] >= geo.lh;
+function clipToMask(g, st, p, geo, rect, runs) {
+  const mask = () => {
+    g.setTransform(geo.sx, 0, 0, geo.sy, -geo.wx0 * geo.sx, -geo.wy0 * geo.sy);
+    g.globalCompositeOperation = 'destination-in';
+    for (const name of maskNames(p)) g.drawImage(st.masks.get(name).image, rect[0], rect[1], rect[2], rect[3]);
+    g.globalCompositeOperation = 'source-over';
+  };
+  if (wholeLayer(runs, geo)) { mask(); return; }
+  for (const [x, y, w, h] of runs) {
+    g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.beginPath(); g.rect(x, y, w, h); g.clip(); mask(); g.restore();
+  }
+  // Anything drawn outside those cells was going to be masked away; clear it, a bilinear read at a cell edge can reach it.
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  const inside = (u, v) => runs.some(([x, y, w, h]) => u >= x && u < x + w && v >= y && v < y + h);
+  for (const [x, y, w, h] of cellRuns(geo.lw, geo.lh, CELL, (u, v) => !inside(u, v))) g.clearRect(x, y, w, h);
 }
 const rawDraw = typeof CanvasRenderingContext2D !== 'undefined' ? CanvasRenderingContext2D.prototype.drawImage : null;
 
@@ -307,27 +334,35 @@ function drawPiece(st, p, geo, rect, sec) {
   g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.clearRect(0, 0, geo.lw, geo.lh);
   g.setTransform(geo.sx, 0, 0, geo.sy, -geo.wx0 * geo.sx, -geo.wy0 * geo.sy);
   const sheet = st.sheets.get(p.sheet), frame = fluidFrame(p.frames, p.fps, sec * 1000);
+  const runs = layer.runs = maskRuns(st, p, geo, rect);
   if (p.kind === 'tile') {
     const level = sheet.tiles[fluidTileLevel(Math.max(geo.sx, geo.sy))];
-    mixFrames(g, frame, f => { g.fillStyle = tilePattern(g, level, f); g.fillRect(geo.wx0, geo.wy0, geo.lw / geo.sx + 1, geo.lh / geo.sy + 1); });
+    mixFrames(g, frame, f => {
+      g.fillStyle = tilePattern(g, level, f);
+      if (wholeLayer(runs, geo)) { g.fillRect(geo.wx0, geo.wy0, geo.lw / geo.sx + 1, geo.lh / geo.sy + 1); return; }
+      g.setTransform(1, 0, 0, 1, 0, 0); g.beginPath();
+      for (const [x, y, w, h] of runs) g.rect(x, y, w, h);   // one path: no seam between cells
+      g.setTransform(geo.sx, 0, 0, geo.sy, -geo.wx0 * geo.sx, -geo.wy0 * geo.sy); g.fill();
+    });
   } else {
     const m0 = sheet.mips[0], mip = sheet.mips[Math.min(fluidMipFor(m0.w, rect[2] * geo.sx), fluidMipFor(m0.h, rect[3] * geo.sy))];
     mixFrames(g, frame, f => g.drawImage(mip.frames[f], rect[0], rect[1], rect[2], rect[3]));
   }
-  g.setTransform(geo.sx, 0, 0, geo.sy, -geo.wx0 * geo.sx, -geo.wy0 * geo.sy);
-  clipToMask(g, st, p, rect);
+  clipToMask(g, st, p, geo, rect, runs);
   return layer;
 }
 function drawSpots(st, p, geo, rect, vis, sec) {
   const layer = layerOf(st, p.id, geo.lw, geo.lh, st.frameNo), g = layer.ctx;
   g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.clearRect(0, 0, geo.lw, geo.lh);
-  const sheet = st.sheets.get(p.sheet), m0 = sheet.mips[0];
+  const sheet = st.sheets.get(p.sheet), m0 = sheet.mips[0], drawn = [];
   for (const sp of p.spots) {
     const r = Math.max(sp[2], sp[3]) * .75 + Math.hypot(sp[7], sp[8]);
     if (sp[0] + r < vis[0] || sp[0] - r > vis[0] + vis[2] || sp[1] + r < vis[1] || sp[1] - r > vis[1] + vis[3]) continue;
     const s = fluidSpotState(p, sp, sec);
     if (!s || s.alpha < .01) continue;
     const mip = sheet.mips[Math.min(fluidMipFor(m0.w, sp[2] * geo.sx), fluidMipFor(m0.h, sp[3] * geo.sy))];
+    const half = Math.hypot(sp[2], sp[3]) / 2, u = (sp[0] + s.ox - geo.wx0) * geo.sx, v = (sp[1] + s.oy - geo.wy0) * geo.sy;
+    drawn.push([u - half * geo.sx - 2, v - half * geo.sy - 2, u + half * geo.sx + 2, v + half * geo.sy + 2]);   // FPS56: whatever way it is turned
     g.setTransform(geo.sx, 0, 0, geo.sy, -geo.wx0 * geo.sx, -geo.wy0 * geo.sy);
     g.translate(sp[0] + s.ox, sp[1] + s.oy); g.rotate(sp[4]);
     g.globalCompositeOperation = 'lighter';
@@ -337,8 +372,9 @@ function drawSpots(st, p, geo, rect, vis, sec) {
       g.globalAlpha = s.alpha * s.mix; g.drawImage(mip.frames[s.j], -sp[2] / 2, -sp[3] / 2, sp[2], sp[3]);
     }
   }
-  g.setTransform(geo.sx, 0, 0, geo.sy, -geo.wx0 * geo.sx, -geo.wy0 * geo.sy); g.globalAlpha = 1;
-  clipToMask(g, st, p, rect);
+  g.globalAlpha = 1;
+  const runs = layer.runs = maskRuns(st, p, geo, rect, (u0, v0, u1, v1) => drawn.some(b => b[2] >= u0 && b[0] <= u1 && b[3] >= v0 && b[1] <= v1));
+  clipToMask(g, st, p, geo, rect, runs);
   return layer;
 }
 function drawPuffs(st, group, geo, vis, sec) {
@@ -355,7 +391,7 @@ function drawPuffs(st, group, geo, vis, sec) {
       g.drawImage(mip, x, y, sw, sh);
     }
   }
-  clipToMask(g, st, group.puffs[0], [rx, ry, rw, rh]);
+  clipToMask(g, st, group.puffs[0], geo, [rx, ry, rw, rh], layer.runs = [[0, 0, geo.lw, geo.lh]]);
   return layer;
 }
 /** The previous composition of a piece, re-aimed at the camera as it is now, while it is younger than `intervalMs` and the zoom has not changed. */
@@ -371,8 +407,10 @@ function composite(ctx, st, layer, geo, blend, opacity) {
   ctx.save();
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.globalAlpha = opacity; ctx.globalCompositeOperation = blend === 'normal' ? 'source-over' : blend; ctx.imageSmoothingQuality = 'low';
-  if (rawDraw) rawDraw.call(ctx, layer.canvas, 0, 0, geo.lw, geo.lh, geo.dx0, geo.dy0, geo.dw, geo.dh);
-  else ctx.drawImage(layer.canvas, 0, 0, geo.lw, geo.lh, geo.dx0, geo.dy0, geo.dw, geo.dh);
+  drawRuns(ctx, layer.runs, geo.lw, geo.lh, geo.dx0, geo.dy0, geo.dw, geo.dh, () => {   // FPS56
+    if (rawDraw) rawDraw.call(ctx, layer.canvas, 0, 0, geo.lw, geo.lh, geo.dx0, geo.dy0, geo.dw, geo.dh);
+    else ctx.drawImage(layer.canvas, 0, 0, geo.lw, geo.lh, geo.dx0, geo.dy0, geo.dw, geo.dh);
+  });
   ctx.restore();
   st.composites++;
   st.calls++; st.pixels+=geo.dw*geo.dh; if(profileFx) st.compositeMs+=performance.now()-start;
