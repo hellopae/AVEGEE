@@ -28,7 +28,7 @@ import { exitStep, drawExitMarker } from './exit-marker.js';
 import { MOB, MERCHANT } from './data.js';
 import { enemyWalkReady } from './enemy-walk-assets.js';
 import { workerHeading } from './workers.js';
-import { CHASE, newChase, stepChase, chaseAlerted, chaseInReach } from './dungeon-chase.js?v=l5';
+import { BORDER_WALK_SPEED, BORDER_SPEED_RATIO, CHASE, newChase, stepChase, chaseAlerted, chaseInReach } from './dungeon-chase.js?v=l5';
 import {teamHudHtml,travelHeroHtml} from './team-hud.js';
 import {t, t as tr, getLang} from './i18n.js';
 import {tx} from './story-en.js';
@@ -211,6 +211,34 @@ export function dungeonMove(from,to,routeId='th:asia',limit=1) {
   if(dungeonSegmentClear(from,y,routeId))return y;
   return from;
 }
+export const BORDER_FOLLOWERS={
+  nira:{gap:.025,speed:.000098*BORDER_SPEED_RATIO},
+  guide:{gap:.055,speed:.000093*BORDER_SPEED_RATIO},
+};
+const roadAspect=FRONTIER_WORLD.w/FRONTIER_WORLD.h;
+const roadLength=(dx,dy)=>Math.hypot(dx*roadAspect,dy);
+
+// Keys and stick supply screen directions. Click waypoints are map fractions.
+// Spend unused distance on the next leg, checking each segment against the gate.
+export function dungeonWalkStep(from,heading,path,dt,id,limit=1){
+  let position=from,distance=0,left=dt*BORDER_WALK_SPEED;
+  while(left>0 && (heading||path?.length)){
+    const goal=heading?null:path[0];
+    const dx=goal?goal[0]-position[0]:heading[0]/roadAspect;
+    const dy=goal?goal[1]-position[1]:heading[1];
+    const d=roadLength(dx,dy),arrive=goal&&d<=left;
+    if(!d&&!goal)break;
+    const to=arrive?goal:[position[0]+dx*left/d,position[1]+dy*left/d];
+    const next=dungeonMove(position,to,id,limit);
+    distance+=roadLength(next[0]-position[0],next[1]-position[1])*FRONTIER_WORLD.h;
+    position=next;
+    if(!arrive||position[0]!==goal[0]||position[1]!==goal[1])break;
+    path.shift();
+    left-=d;
+  }
+  return {position,distance};
+}
+
 export function dungeonPath(from,to,routeId='th:asia',limit=1) {
   if(isWildernessRoute(routeId))return dungeonNavigation(routeId).path(from,to,limit);
   if(!dungeonWalkable(from,routeId))return [];
@@ -339,7 +367,7 @@ export function dungeonFollowStep(from,trail,hero,gap,stride,id,limit=1){
   const wanted=dungeonWalkable(target,id,limit)?target:hero;
   const waypoint=dungeonSegmentClear(from,wanted,id,limit)?wanted:dungeonPath(from,wanted,id,limit)[0];
   if(!waypoint)return from;
-  const dx=waypoint[0]-from[0],dy=waypoint[1]-from[1],d=Math.hypot(dx*1.79,dy);
+  const dx=waypoint[0]-from[0],dy=waypoint[1]-from[1],d=roadLength(dx,dy);
   const step=Math.min(d,stride);
   return d>1e-7?dungeonMove(from,[from[0]+dx/d*step,from[1]+dy/d*step],id,limit):from;
 }
@@ -625,7 +653,7 @@ function mountWildernessView(container,g,{onFirstFrame,onEncounter=()=>{},onArri
     const status=dungeonStatus(g);if(!status)return;
     syncBackground(status);
     if(isPaused()||(routeLayout.scenery&&!scenery&&!sceneryFailed))return;
-    if(!reduced.matches)enemyTime+=dt;
+    if(!reduced.matches)enemyTime+=dt*BORDER_SPEED_RATIO;
     const old=[...position],oldFollower=[...follower],oldGuide=[...guidePosition];
     // Q4-3: which way Yama is pushing (held key / drag / next waypoint of a tapped route) — an enemy only starts a fight when she walks toward it.
     const heading=(()=>{
@@ -634,26 +662,24 @@ function mountWildernessView(container,g,{onFirstFrame,onEncounter=()=>{},onArri
       return target?.length?[target[0][0]-position[0],target[0][1]-position[1]]:null;
     })();
     if(g.battle||g.pendingRecovery||status.pending){target=null;keys.clear();joystick=null;pointerStart=null;}
-    else if(keys.size||joystick){
-      target=null;
-      const dx=joystick?.[0]??((keys.has('d')||keys.has('arrowright')?1:0)-(keys.has('a')||keys.has('arrowleft')?1:0)),dy=joystick?.[1]??((keys.has('s')||keys.has('arrowdown')?1:0)-(keys.has('w')||keys.has('arrowup')?1:0)),norm=Math.hypot(dx,dy)||1;
-      position=dungeonMove(position,[position[0]+dx/norm*dt*.000048,position[1]+dy/norm*dt*.000082],routeId,limit());
-    }else if(target?.length){
-      const goal=target[0],dx=goal[0]-position[0],dy=goal[1]-position[1],d=Math.hypot(dx*1.79,dy),step=dt*.000082;
-      if(d<=step){position=dungeonMove(position,goal,routeId,limit());target.shift();}
-      else position=dungeonMove(position,[position[0]+dx/d*step,position[1]+dy/d*step],routeId,limit());
+    else if(heading){
+      const steering=keys.size||joystick;
+      if(steering)target=null;
+      const step=dungeonWalkStep(position,steering?heading:null,target,dt,routeId,limit());
+      position=step.position;
+      walkDistance+=step.distance;
     }
     moving=Math.hypot(position[0]-old[0],position[1]-old[1])>1e-7;
     if(moving){
       const dx=position[0]-old[0],dy=position[1]-old[1];if(Math.abs(dx)>.00001)face=dx<0?-1:1;
-      direction=Math.abs(dy)>Math.abs(dx)?(dy<0?'up':'down'):(face<0?'left':'right');
-      walkDistance+=Math.hypot(dx*1.79,dy)*world().h;dirty=true;remember();
+      direction=Math.abs(dy)>Math.abs(dx*roadAspect)?(dy<0?'up':'down'):(face<0?'left':'right');
+      dirty=true;remember();
       trail.push([...old]);
       // Keep a distance of history, independent of frame rate or pauses.
       let length=0,at=position;
       for(let i=trail.length-1;i>=0;i--){length+=Math.hypot(at[0]-trail[i][0],at[1]-trail[i][1]);at=trail[i];if(length>.12){trail.splice(0,i);break;}}
     }
-    const follow=(from,distance,speed)=>dungeonFollowStep(from,trail,position,distance,dt*speed,routeId,limit());
+    const follow=(from,{gap,speed})=>dungeonFollowStep(from,trail,position,gap,dt*speed,routeId,limit());
     if(resting&&(heading||!canRest()))resting=false;
     if(goingToRest&&(keys.size||joystick||g.battle||g.pendingRecovery||status.pending)){
       goingToRest=false;target=null;
@@ -668,13 +694,13 @@ function mountWildernessView(container,g,{onFirstFrame,onEncounter=()=>{},onArri
         }
       }
     }
-    if(!resting&&trail.length)follower=follow(follower,.025,.000098);
-    if(bossGuideFollowing(g)&&trail.length)guidePosition=follow(guidePosition,.055,.000093);
+    if(!resting&&trail.length)follower=follow(follower,BORDER_FOLLOWERS.nira);
+    if(bossGuideFollowing(g)&&trail.length)guidePosition=follow(guidePosition,BORDER_FOLLOWERS.guide);
     for(const [motion,from,to] of [[niraMotion,oldFollower,follower],[guideMotion,oldGuide,guidePosition]]){
       const dx=to[0]-from[0],dy=to[1]-from[1];motion.moving=Math.hypot(dx,dy)>1e-7;
       if(Math.abs(dx)>1e-7)motion.face=dx<0?-1:1;
-      if(motion.moving)motion.direction=Math.abs(dy)>Math.abs(dx*1.79)?(dy<0?'up':'down'):(motion.face<0?'left':'right');
-      motion.distance+=Math.hypot(dx*1.79,dy)*world().h;
+      if(motion.moving)motion.direction=Math.abs(dy)>Math.abs(dx*roadAspect)?(dy<0?'up':'down'):(motion.face<0?'left':'right');
+      motion.distance+=roadLength(dx,dy)*world().h;
     }
     if(wasMoving&&!moving)save();wasMoving=moving;
     saveClock+=dt;if(dirty&&saveClock>2500){save();saveClock=0;}
@@ -1105,13 +1131,13 @@ function mountLegacyDungeonView(container,g,{onEncounter=()=>{},onArrival=()=>{}
       target=null;const dx=(keys.has('d')||keys.has('arrowright')?1:0)-(keys.has('a')||keys.has('arrowleft')?1:0);
       const dy=(keys.has('s')||keys.has('arrowdown')?1:0)-(keys.has('w')||keys.has('arrowup')?1:0);
       const p=dungeonPoint(progress),norm=Math.hypot(dx,dy)||1;
-      progress=dungeonProjection([p[0]+dx/norm*dt*.000082,p[1]+dy/norm*dt*.000082],max).progress;
+      progress=dungeonProjection([p[0]+dx/norm*dt*BORDER_WALK_SPEED,p[1]+dy/norm*dt*BORDER_WALK_SPEED],max).progress;
     } else if(target!==null) {
-      const step=dt*.000082/total,diff=target-progress;
+      const step=dt*BORDER_WALK_SPEED/total,diff=target-progress;
       if(Math.abs(diff)<=step){progress=target;target=null;}else progress+=Math.sign(diff)*step;
     }
     progress=clamp(progress,0,max);moving=Math.abs(progress-old)>1e-7;
-    if(moving){const a=dungeonPoint(old),b=dungeonPoint(progress);if(Math.abs(b[0]-a[0])>.00001)face=b[0]<a[0]?-1:1;direction=Math.abs(b[1]-a[1])>Math.abs(b[0]-a[0])?(b[1]<a[1]?'up':'down'):(face<0?'left':'right');walkDistance+=Math.abs(progress-old)*total*world().h;dirty=true;remember();}
+    if(moving){const a=dungeonPoint(old),b=dungeonPoint(progress);if(Math.abs(b[0]-a[0])>.00001)face=b[0]<a[0]?-1:1;direction=Math.abs(b[1]-a[1])>Math.abs(b[0]-a[0])?(b[1]<a[1]?'up':'down'):(face<0?'left':'right');walkDistance+=Math.hypot((b[0]-a[0])*world().w,(b[1]-a[1])*world().h);dirty=true;remember();}
     if(wasMoving&&!moving)save();wasMoving=moving;
     // L5: the checkpoint enemy notices Yama, walks the corridor toward them and starts the battle on contact.
     if(!status.ready){

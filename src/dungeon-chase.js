@@ -1,10 +1,15 @@
 /** L5 — enemy chase on the frontier dungeon route. Pure rules, no DOM: dungeon-view.js draws, game.js owns combat.
  *  Everything is measured along the corridor (the same path-length units the hero walks in), so the
  *  enemy can only ever stand on the walkable corridor and never cuts across ground the hero cannot cross. */
+// SP1: fractions of map height per ms. Town at 1792×958 walks
+// 125 * 5 * 958/2560 CSS px/s; the default road is 941 * 2.2 * 1792/1672 px tall.
+export const BORDER_WALK_SPEED = .0001054;
+export const BORDER_SPEED_RATIO = BORDER_WALK_SPEED / .000082;
+
 export const CHASE = Object.freeze({
   sight: .16,          // hero enters this corridor distance from the enemy's post -> it notices (❗)
   contact: .045,       // enemy this close to the hero -> battle starts by itself (same reach as the old button)
-  speed: .00016,       // corridor units per ms; hero walks .00019, so the hero can always outrun it
+  speed: .00016 * BORDER_SPEED_RATIO, // preserve the legacy corridor chase ratio
   alertMs: 450,        // ❗ beat before the enemy starts moving
   leash: 1.2,          // hero farther than sight*leash -> enemy gives up and walks home
   cooldownMs: 4000,    // after a flee/defeat the enemy does not chase for this long
