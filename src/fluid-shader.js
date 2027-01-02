@@ -304,8 +304,11 @@ export function disposeShaderStore(st) {
   Object.assign(st, { status:'idle', gl:null, glCanvas:null, prog:null, loc:null, pieces:[], layout:null, last:new Map(), layers:new Map(), loading:0, error:null, onLost:null, composites:0 });
   return mb;
 }
-registerGpuCache('fluid-shader', (keep, now) => {   // every store that was not drawn in the last 15 s (the current zone is drawn every frame)
-  let mb = 0; for (const st of stores.values()) if ((st.status === 'ready' || (keep == null && st.status === 'failed')) && (keep == null || now - (st.lastDraw || 0) > 15000)) mb += disposeShaderStore(st);   // T1c: after a GPU loss the stores are 'failed' (context lost) - dispose them too so they build again
+/** FPS57: shorter than ZONE_STAY_MS (gpu-budget.js), which asks only once per stay - with 15 s the zone just left was still "recent" at that one
+ *  moment and its water textures stayed on the card until the next zone change. */
+export const SHADER_IDLE_MS = 10000;
+registerGpuCache('fluid-shader', (keep, now) => {   // every store that was not drawn for a while (the current zone is drawn every frame)
+  let mb = 0; for (const st of stores.values()) if ((st.status === 'ready' || (keep == null && st.status === 'failed')) && (keep == null || now - (st.lastDraw || 0) > SHADER_IDLE_MS)) mb += disposeShaderStore(st);   // T1c: after a GPU loss the stores are 'failed' (context lost) - dispose them too so they build again
   return mb;
 });
 /** Free the ground texture of pieces that have not been on screen for a while (GPU memory on phones). */

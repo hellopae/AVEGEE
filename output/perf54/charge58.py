@@ -21,6 +21,7 @@ def ui(route):
         assert at in body, at
         body = body.replace(at, add + at if at.startswith('dash') else add + '\n' + at, 1)
     for at, add in MARKS:
+        if at not in body and at.startswith('onFinish'): at = 'finishing = true;\n        flame?.remove();'   # FPS57 turn recovery
         assert at in body, at
         if add: body = body.replace(at, at + add, 1)
     at = 'finishWave(); paint(); holdFinaleExit(b); refresh();'

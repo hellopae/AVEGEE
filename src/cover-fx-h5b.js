@@ -398,6 +398,17 @@ export function installCoverFx(doc = document, win = window) {
   const scratch = scratchCanvas.getContext('2d');
   if (!scratch) return () => {};
   let raf = 0, assets = null, engine = null, loading = null, start = 0, disposed = false, failed = false, resizeTimer = 0;
+  // FPS57: once the title has left the screen its window-sized canvases are given back (about 130 MB on the graphics card in every fight);
+  // coming back builds the same effect again (every random number in it is seeded).
+  const made = [];
+  const tracked = { createElement:tag => { const el = doc.createElement(tag); made.push(el); return el; } };
+  const release = () => {
+    if (!engine) return;
+    engine = null;
+    for (const el of made.splice(0)) el.width = el.height = 1;
+    canvas.width = canvas.height = 1;
+  };
+  const gone = () => title.classList.contains('gone') || title.hidden || title.style.display === 'none';
   const active = () => !disposed && coverFxActive(title, doc, motion);
   const clear = () => { win.cancelAnimationFrame(raf); raf = 0; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, canvas.width, canvas.height); };
   const build = () => {
@@ -405,11 +416,11 @@ export function installCoverFx(doc = document, win = window) {
     const [cw, ch] = coverFxSize(cssW, cssH, win.devicePixelRatio || 1);
     [canvas.width, canvas.height] = [cw, ch];
     const coarse = win.matchMedia('(pointer: coarse)').matches;
-    return createCoverEngine({doc, cw, ch, cssW, image:assets.image, alphas:assets.alphas, mobile:cssW <= 700 || coarse});
+    return createCoverEngine({doc:tracked, cw, ch, cssW, image:assets.image, alphas:assets.alphas, mobile:cssW <= 700 || coarse});
   };
   const tick = now => {
     raf = 0;
-    if (!active()) { clear(); return; }
+    if (!active()) { clear(); if (gone()) release(); return; }
     try {
       engine ||= build();
       engine.draw(c, (now - start) / 1000, (now - start) / 500 > 1 ? 1 : (now - start) / 500);
@@ -431,7 +442,7 @@ export function installCoverFx(doc = document, win = window) {
       return {image, alphas};
     });
   const sync = () => {
-    if (!active()) { clear(); return; }
+    if (!active()) { clear(); if (gone()) release(); return; }
     if (failed) return;
     if (!assets) {
       if (!loading) loading = load().then(value => { assets = value; sync(); }).catch(() => { failed = true; clear(); });
@@ -441,7 +452,7 @@ export function installCoverFx(doc = document, win = window) {
   };
   const onResize = () => {
     clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(() => { engine = null; }, 200);
+    resizeTimer = setTimeout(() => { for (const el of made.splice(0)) el.width = el.height = 1; engine = null; }, 200);
   };
   const observer = new win.MutationObserver(sync);
   observer.observe(title, {attributes:true, attributeFilter:['class', 'hidden', 'style']});
