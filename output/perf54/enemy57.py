@@ -1,7 +1,7 @@
 """FPS57: an enemy's turn - when do the number and the flinch reach the screen, compared with the moment the blow's sound is booked for?
   python3 enemy57.py <port> <outdir> <case: team|solo|boss> [reps]
 team = border fight Yama + Nira + Musashi against one foe · solo = Yama alone against one small foe · boss = zone 1 boss against Yama's team
-Looks, every animation frame, at the arena that is ON TOP (the held one during a repaint): `late` = ms from the booked blow to the first
+Looks, every animation frame, at the arena that is ON TOP (the held one during a repaint): `late_number` is the hidden DOM number, `drawn_number` the canvas number on screen. `late` = ms from the booked blow to the first
 frame with a number on our side. noYama / unfitted as in fx2-frames.py. Env: CPU=<rate> · SHOTS=1 frame pictures of the first rep · W H DPR · REDUCED=1"""
 import base64, json, os, re, sys, tempfile
 from playwright.sync_api import sync_playwright
@@ -38,6 +38,12 @@ PROBE = """()=>{window.__p=[];window.__blow=0;const D=document.querySelector('#d
     return {drawn:!!drawn,fitted:!!a.dataset.formation,held:a.classList.contains('repaint-hold'),covered:!!D.querySelector('.action-cutscene'),number,hurt,you:you.dataset.poseMode||'',arena:a.__n||(a.__n=Math.random().toString(36).slice(2,6))}}
   const tick=()=>{if(!window.__p)return;const t=performance.now(),x=look();if(x)__p.push({t,w:Date.now(),dt:t-last,...x});last=t;requestAnimationFrame(tick)}
   requestAnimationFrame(tick)}"""
+def fxr(route):
+    """the number the player sees is drawn on a canvas (battle-fx drawNum); the DOM .dmg is hidden in these fights"""
+    r = route.fetch(); body = r.text(); a = "function drawNum(c, o, k) {"
+    assert a in body
+    body = body.replace(a, a + "if(!o._s){o._s=1;(window.__log||=[]).push(['number drawn',Date.now()]);}", 1)
+    route.fulfill(response=r, body=body)
 def main():
     port, outdir, case = sys.argv[1:4]; reps = int(sys.argv[4]) if len(sys.argv) > 4 else 3
     os.makedirs(outdir, exist_ok=True)
@@ -48,7 +54,7 @@ def main():
             args=['--mute-audio', '--no-first-run', '--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] + ([] if os.environ.get('INTEL') else ['--force_high_performance_gpu']), reduced_motion='reduce' if os.environ.get('REDUCED') else 'no-preference')
         pg = c.pages[0]; errs = []
         pg.on('pageerror', lambda e: errs.append(str(e)[:300])); pg.on('console', lambda m: m.type == 'error' and errs.append(m.text[:300]))
-        pg.route(re.compile(r'/src/ui\.js'), ui); pg.add_init_script("localStorage.setItem('avegee.lang','th');localStorage.setItem('avegee.graphics','high');")
+        pg.route(re.compile(r'/src/ui\.js'), ui); pg.route(re.compile(r'/src/battle-fx\.js'), fxr); pg.add_init_script("localStorage.setItem('avegee.lang','th');localStorage.setItem('avegee.graphics','high');")
         cdp = c.new_cdp_session(pg)
         for rep in range(reps):
             cdp.send('Emulation.setCPUThrottlingRate', {'rate': 1})
@@ -73,7 +79,7 @@ def main():
             # the real flow: Yama swings at the foe, the foe's turn follows by itself (opening the fight a second time would leave two copies of the screen's code running)
             pg.evaluate("""()=>{const b=G.battle;for(const f of b.foes){f.hp=f.maxHp}b.turnQueue.remaining=[{id:'you',side:'ally'},...b.foes.map(f=>({id:f.id,side:'foe'}))];G.beginBattleTurns()}""")
             pg.locator('#dlg [data-command="attack"]').click(force=True); pg.wait_for_timeout(700)
-            pg.evaluate(PROBE)
+            pg.evaluate(PROBE); pg.evaluate('window.__log=[]')
             if shots:
                 cdp.on('Page.screencastFrame', onframe)
                 cdp.send('Page.startScreencast', {'format': 'jpeg', 'quality': 75, 'maxWidth': 1344, 'maxHeight': 900, 'everyNthFrame': 1})
@@ -93,6 +99,9 @@ def main():
             row = {'rep': rep, 'late_number': first and first['w'] - d['blow'], 'late_hurt': firstHurt and firstHurt['w'] - d['blow'], 'hit': d['hit'], 'you': d['you'], 'crew': d['crew'],
                    'noYama': sum(1 for x in seen if not x['drawn'] and not x['covered']), 'unfitted': sum(1 for x in seen if not x['fitted'] and not x['covered']),
                    'max_frame': round(max([x['dt'] for x in after] or [0])), 'arenas_after_blow': len({x['arena'] for x in seen if d['blow'] - 60 <= x['w'] <= d['blow'] + 500}), 'errors': errs[:3]}
+            drawn = next((x[1] for x in pg.evaluate('window.__log||[]') if x[1] >= d['blow'] - 120), None)
+            row['drawn_number'] = drawn and drawn - d['blow']
+            row['unfitted_at'] = [(x['w'] - d['blow'], x['arena'], x['held']) for x in seen if not x['fitted'] and not x['covered']]
             out.append(row); print(case, row, flush=True)
         json.dump(out, open(f'{outdir}/{case}.json', 'w'), ensure_ascii=False)
         c.close()
