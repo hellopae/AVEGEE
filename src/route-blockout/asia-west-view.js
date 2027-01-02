@@ -1,14 +1,14 @@
 import {patches,baked,cover} from './asia-west-baked.js';
 import {decodedArt} from '../decoded-art.js';
 import {heroSilhouette,patchMask} from './layout.js';
-import {prepareFrontierNavigation} from '../dungeon-navigation.js';
+import {prepareFrontierNavigation,frontierGate} from '../dungeon-navigation.js';
 import {frontierSpriteBounds} from '../frontier-layers.js';
 import {stripPiece,railRuns,maskSlice} from '../route-scenery.js';
 
 export async function prepareWest(row,original){
   const atlas=await decodedArt(baked.atlas);
   const walkMask=patchMask({...row.walkMask,runs:[]},patches);
-  const nav=await prepareFrontierNavigation(walkMask,row.corridor,6,patches.map(p=>p.bounds));
+  const nav=await prepareFrontierNavigation(walkMask,row.corridor,6,patches.map(p=>p.bounds),frontierGate(row));
   // Snow is painted on the original floor. Road-distance progress also
   // drives weather, so retain just the changed values, not two pathfinders.
   const {cells,cellProgress}=original;

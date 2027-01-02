@@ -97,8 +97,10 @@ for(const route of Object.keys(ROUTE_GEOMETRY))test(`SP1 ${route} banks and ever
   const nav=dungeonNavigation(route);
   for(const checkpoint of dungeonCheckpointProgress(route)){
     const limit=checkpoint-DUNGEON_GATE_GAP;
-    const a=nav.snap(dungeonPoint(limit,route),limit);
-    const goal=dungeonPoint(checkpoint+.01,route);
+    const third=checkpoint===dungeonCheckpointProgress(route)[2];
+    const [x,top,bottom]=ROUTE_GEOMETRY[route].exitCut;
+    const goal=third?[x/nav.cols,(top+bottom)/2/nav.rows]:dungeonPoint(checkpoint+.01,route);
+    const a=nav.snap(third?goal:dungeonPoint(limit,route),limit);
     assert.ok(!nav.walkable(goal,limit));
     for(const heading of [null,[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]]){
       let p=a;

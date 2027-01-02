@@ -202,7 +202,9 @@ test('B34a gate, pavilion, camp, checkpoints, patrols and followers have return 
     const gate=view.dungeonPoint(progress,id),limit=progress-view.DUNGEON_GATE_GAP;
     const near=nav.snap(gate,limit);
     assert.ok(Math.hypot(gate[0]-near[0],gate[1]-near[1])<.045);
-    assert.ok(!nav.walkable(gate,limit));
+    const third=progress===view.dungeonCheckpointProgress(id)[2];
+    assert.equal(nav.walkable(gate,limit),third);
+    assert.ok(!nav.walkable(row.corridor.at(-1),limit));
     walk(start,near,limit);walk(near,start,limit);
   }
 });

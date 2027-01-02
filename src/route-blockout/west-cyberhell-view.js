@@ -1,7 +1,7 @@
 import {baked,cover} from './west-cyberhell-baked.js';
 import {decodedArt} from '../decoded-art.js';
 import {heroSilhouette,patchMask} from './layout.js';
-import {prepareFrontierNavigation} from '../dungeon-navigation.js';
+import {prepareFrontierNavigation,frontierGate} from '../dungeon-navigation.js';
 import {frontierSpriteBounds} from '../frontier-layers.js';
 import {drawSceneryPiece,stripPiece,railRuns,maskSlice} from '../route-scenery.js';
 
@@ -9,7 +9,7 @@ export async function prepareCyberhell(row,original){
   // The atlas and its source rectangles must change versions together.
   const atlas=await decodedArt(baked.atlas+new URL(import.meta.url).search);
   const walkMask=patchMask({...row.walkMask,runs:[]},baked.windows);
-  const nav=await prepareFrontierNavigation(walkMask,row.corridor,6,baked.windows.map(p=>p.bounds));
+  const nav=await prepareFrontierNavigation(walkMask,row.corridor,6,baked.windows.map(p=>p.bounds),frontierGate(row));
   // Preserve the order of the original colour passes, including the patches
   // in front of the moving branches.
   const backdrop=new Set(row.scenery.layers);

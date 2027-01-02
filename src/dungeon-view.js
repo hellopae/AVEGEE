@@ -14,7 +14,7 @@ import {loadRouteScenery,drawRouteTerrain,drawSceneryPiece,compareSceneryDepth,v
 import {POSE_MS} from './tree-wind.js';
 import {routeLightProfile,routeLighting} from './route-blockout/route-light.js';
 import {junctionLayout,heroSilhouette} from './route-blockout/layout.js';
-import {createFrontierNavigation,prepareFrontierNavigation} from './dungeon-navigation.js';
+import {createFrontierNavigation,prepareFrontierNavigation,frontierGate,DUNGEON_GATE_GAP} from './dungeon-navigation.js';
 import {drawFrontierAmbient,drawFrontierTree,drawFrontierWeather} from './frontier-ambient.js';
 import {FRONTIER_WORLD,frontierActorHeight,frontierCameraTarget,FRONTIER_CINEMATIC} from './frontier-view-metrics.js';
 import {bossGuideWaiting,bossGuideFollowing,bossGuideFollowPoint} from './boss-guides.js';
@@ -63,7 +63,7 @@ function prepareNavigation(id){
   if(navigationCache.has(id) || typeof Worker!=='function')return null;
   if(pendingNavigation.has(id))return pendingNavigation.get(id);
   const row=viewLayout(id);
-  const task=prepareFrontierNavigation(row.walkMask,row.corridor,6,row.keyClearanceBounds)
+  const task=prepareFrontierNavigation(row.walkMask,row.corridor,6,row.keyClearanceBounds,frontierGate(row))
     .then(nav=>{
       if(!navigationCache.has(id) && row===viewLayout(id))navigationCache.set(id,nav);
     }).finally(()=>pendingNavigation.delete(id));
@@ -126,7 +126,7 @@ export function dungeonNavigation(routeId='th:asia'){
   if(!isWildernessRoute(routeId))return null;
   if(!navigationCache.has(routeId)){
     const row=viewLayout(routeId);
-    navigationCache.set(routeId,createFrontierNavigation(row.walkMask,row.corridor,6,row.keyClearanceBounds));
+    navigationCache.set(routeId,createFrontierNavigation(row.walkMask,row.corridor,6,row.keyClearanceBounds,null,frontierGate(row)));
   }
   return navigationCache.get(routeId);
 }
@@ -182,8 +182,19 @@ export const DUNGEON_CHECKPOINTS = Object.freeze(DUNGEON_PROGRESS.map(v=>Object.
 export const DUNGEON_EXIT = Object.freeze(dungeonPoint(1));
 const activePosition = g => {const p=g.zoneTravel?.active?.position;return p&&Number.isFinite(p.x)&&Number.isFinite(p.y)?[p.x,p.y]:null;};
 export function dungeonAtCheckpoint(g,checkpoint=null) {
-  const s=dungeonStatus(g),p=activePosition(g),at=s&&!s.ready?dungeonPoint(dungeonCheckpointProgress(s.route.id)[checkpoint??s.checkpoint],s.route.id):null;
-  return !!(s&&!s.ready&&p&&at&&Math.hypot(p[0]-at[0],p[1]-at[1])<=.045+DUNGEON_ROAM_REACH);   // Q4-3: the enemy strolls around its post
+  const s=dungeonStatus(g),p=activePosition(g);
+  if(!s?.location||!p)return false;
+  const index=checkpoint??s.checkpoint,id=s.route.id;
+  if(!s.route.checkpoints[index])return false;
+  const at=dungeonPoint(dungeonCheckpointProgress(id)[index],id);
+  if(Math.hypot(p[0]-at[0],p[1]-at[1])<=.045+DUNGEON_ROAM_REACH)return true;
+  return index===s.checkpoint&&atCurrentGate(s,p)&&
+    dungeonEnemyPositions(g).some(e=>e.checkpoint===s.checkpoint&&!e.locked);
+}
+function atCurrentGate(s,p,target=null){
+  if(!s.location)return false;
+  const id=s.route.id,limit=dungeonCheckpointProgress(id)[s.checkpoint]-DUNGEON_GATE_GAP;
+  return !!dungeonNavigation(id)?.gateEdge(p,limit,target);
 }
 export function dungeonAtExit(g) {
   const s=dungeonStatus(g),p=activePosition(g);
@@ -203,8 +214,8 @@ export function dungeonSegmentClear(a,b,routeId='th:asia',limit=1) {
   for(let i=0;i<=steps;i++)if(!dungeonWalkable([a[0]+(b[0]-a[0])*i/steps,a[1]+(b[1]-a[1])*i/steps],routeId))return false;
   return true;
 }
-export function dungeonMove(from,to,routeId='th:asia',limit=1) {
-  if(isWildernessRoute(routeId))return dungeonNavigation(routeId).move(from,to,limit);
+export function dungeonMove(from,to,routeId='th:asia',limit=1,contact=null) {
+  if(isWildernessRoute(routeId))return dungeonNavigation(routeId).move(from,to,limit,contact);
   if(dungeonSegmentClear(from,to,routeId))return to;
   const x=[to[0],from[1]],y=[from[0],to[1]];
   if(dungeonSegmentClear(from,x,routeId))return x;
@@ -221,6 +232,7 @@ const roadLength=(dx,dy)=>Math.hypot(dx*roadAspect,dy);
 // Keys and stick supply screen directions. Click waypoints are map fractions.
 // Spend unused distance on the next leg, checking each segment against the gate.
 export function dungeonWalkStep(from,heading,path,dt,id,limit=1){
+  const contact={};
   let position=from,distance=0,left=dt*BORDER_WALK_SPEED;
   while(left>0 && (heading||path?.length)){
     const goal=heading?null:path[0];
@@ -229,18 +241,22 @@ export function dungeonWalkStep(from,heading,path,dt,id,limit=1){
     const d=roadLength(dx,dy),arrive=goal&&d<=left;
     if(!d&&!goal)break;
     const to=arrive?goal:[position[0]+dx*left/d,position[1]+dy*left/d];
-    const next=dungeonMove(position,to,id,limit);
+    const next=dungeonMove(position,to,id,limit,contact);
     distance+=roadLength(next[0]-position[0],next[1]-position[1])*FRONTIER_WORLD.h;
     position=next;
     if(!arrive||position[0]!==goal[0]||position[1]!==goal[1])break;
     path.shift();
+    if(!path.length&&path.gateTarget!=null)contact.gateTarget=path.gateTarget;
     left-=d;
   }
-  return {position,distance};
+  return {position,distance,...contact};
 }
 
 export function dungeonPath(from,to,routeId='th:asia',limit=1) {
-  if(isWildernessRoute(routeId))return dungeonNavigation(routeId).path(from,to,limit);
+  if(isWildernessRoute(routeId)){
+    const approach=dungeonCheckpointProgress(routeId).some(cp=>cp-DUNGEON_GATE_GAP===limit);
+    return dungeonNavigation(routeId).path(from,to,limit,approach);
+  }
   if(!dungeonWalkable(from,routeId))return [];
   const end=dungeonProjection(to,1,routeId);
   const goal=dungeonWalkable(to,routeId)?to:end.distance<=.08?end.point:null;
@@ -258,7 +274,7 @@ export function dungeonPath(from,to,routeId='th:asia',limit=1) {
 // owner's walk mask: the stroll is shrunk toward the post until the whole stretch to it, and a small margin around the feet, is road.
 /** Q4-2: how far (in route progress) Yama's road stops before the next story enemy's post. It was .018 (about .031 map units): the wall stood
  *  beyond arm's reach of the enemy (no fight, no way on) and cut off patrol 3 of Zone 1-2, which stands just before the post on the golden bridge. */
-export const DUNGEON_GATE_GAP=.006;
+export {DUNGEON_GATE_GAP};
 export const DUNGEON_ROAM_RADIUS=.03;
 /** Largest distance an enemy can be from its post (x/y offsets are each within ROAM_RADIUS). */
 export const DUNGEON_ROAM_REACH=DUNGEON_ROAM_RADIUS*Math.SQRT2;
@@ -323,6 +339,13 @@ export function dungeonAtPatrol(g,id,position=null){
 export function dungeonAutoEncounter(g,position,time=0,motion=null) {
   const s=dungeonStatus(g);
   if(!s||s.pending||g.battle||g.pendingRecovery||g.dungeonChaseCooldown)return null;
+  if(motion?.bank)return null;
+  if(motion?.gateTarget!=null){
+    if(!atCurrentGate(s,position,motion.gateTarget))return null;
+    return dungeonEnemyPositions(g,time).find(e=>e.checkpoint===s.checkpoint&&!e.locked)||null;
+  }
+  // Do not turn a slide along the line into a proximity attack.
+  if(motion?.from&&atCurrentGate(s,position)&&atCurrentGate(s,motion.from))return null;
   const reach=enemy=>enemy.patrol?dungeonAtPatrol(g,enemy.patrol,position):Math.hypot(position[0]-enemy.anchor[0],position[1]-enemy.anchor[1])<=.045+DUNGEON_ROAM_REACH;
   return dungeonEnemyPositions(g,time).find(enemy=>{
     if(enemy.locked)return false;
@@ -401,7 +424,11 @@ export function dungeonCompanionPoint(progress,routeId='th:asia') {
 export function dungeonChaseReach(g) {
   const s=dungeonStatus(g),p=activePosition(g);if(!s||s.ready||!p)return false;
   const t=geometry(s.route.id).total;
-  return chaseInReach(dungeonCheckpointProgress(s.route.id)[s.checkpoint]*t,dungeonCellProgress(p,s.route.id)*t);
+  const id=s.route.id,post=dungeonCheckpointProgress(id)[s.checkpoint];
+  const progress=dungeonCellProgress(p,id);
+  // The opened courtyard shares a movement limit, not a chase distance.
+  if(progress===post-DUNGEON_GATE_GAP)return dungeonAtCheckpoint(g);
+  return chaseInReach(post*t,progress*t);
 }
 /** O1/P5: the route is one full-bleed map. Only floating controls remain: bag, minimap, status chip and the two talk buttons.
  *  Going back to the frontier post is done by walking back onto the route start (arrow on the ground), not by a button. */
@@ -656,6 +683,7 @@ function mountWildernessView(container,g,{onFirstFrame,onEncounter=()=>{},onArri
     if(!reduced.matches)enemyTime+=dt*BORDER_SPEED_RATIO;
     const old=[...position],oldFollower=[...follower],oldGuide=[...guidePosition];
     // Q4-3: which way Yama is pushing (held key / drag / next waypoint of a tapped route) — an enemy only starts a fight when she walks toward it.
+    let step;
     const heading=(()=>{
       if(g.battle||g.pendingRecovery||status.pending)return null;
       if(keys.size||joystick)return [joystick?.[0]??((keys.has('d')||keys.has('arrowright')?1:0)-(keys.has('a')||keys.has('arrowleft')?1:0)),joystick?.[1]??((keys.has('s')||keys.has('arrowdown')?1:0)-(keys.has('w')||keys.has('arrowup')?1:0))];
@@ -665,7 +693,7 @@ function mountWildernessView(container,g,{onFirstFrame,onEncounter=()=>{},onArri
     else if(heading){
       const steering=keys.size||joystick;
       if(steering)target=null;
-      const step=dungeonWalkStep(position,steering?heading:null,target,dt,routeId,limit());
+      step=dungeonWalkStep(position,steering?heading:null,target,dt,routeId,limit());
       position=step.position;
       walkDistance+=step.distance;
     }
@@ -705,7 +733,7 @@ function mountWildernessView(container,g,{onFirstFrame,onEncounter=()=>{},onArri
     if(wasMoving&&!moving)save();wasMoving=moving;
     saveClock+=dt;if(dirty&&saveClock>2500){save();saveClock=0;}
     encounterCooldown=Math.max(0,encounterCooldown-dt);
-    const nearby=encounterCooldown?null:dungeonAutoEncounter(g,position,enemyTime,{from:old,heading});   // Q4-3: only when Yama walked toward an enemy
+    const nearby=encounterCooldown?null:dungeonAutoEncounter(g,position,enemyTime,{from:old,heading,gateTarget:step?.gateTarget,bank:step?.bank});   // Q4-3: only when Yama walked toward an enemy
     if(!encounterDispatch&&nearby){
       encounterDispatch=true;target=null;keys.clear();save();queueMicrotask(()=>{if(!destroyed)onEncounter(nearby.patrol?{patrol:nearby.patrol}:{...status.route.checkpoints[nearby.checkpoint],checkpoint:nearby.checkpoint});});
     }
