@@ -339,13 +339,10 @@ export function dungeonAtPatrol(g,id,position=null){
 export function dungeonAutoEncounter(g,position,time=0,motion=null) {
   const s=dungeonStatus(g);
   if(!s||s.pending||g.battle||g.pendingRecovery||g.dungeonChaseCooldown)return null;
-  if(motion?.bank)return null;
   if(motion?.gateTarget!=null){
     if(!atCurrentGate(s,position,motion.gateTarget))return null;
     return dungeonEnemyPositions(g,time).find(e=>e.checkpoint===s.checkpoint&&!e.locked)||null;
   }
-  // Do not turn a slide along the line into a proximity attack.
-  if(motion?.from&&atCurrentGate(s,position)&&atCurrentGate(s,motion.from))return null;
   const reach=enemy=>enemy.patrol?dungeonAtPatrol(g,enemy.patrol,position):Math.hypot(position[0]-enemy.anchor[0],position[1]-enemy.anchor[1])<=.045+DUNGEON_ROAM_REACH;
   return dungeonEnemyPositions(g,time).find(enemy=>{
     if(enemy.locked)return false;
@@ -733,7 +730,7 @@ function mountWildernessView(container,g,{onFirstFrame,onEncounter=()=>{},onArri
     if(wasMoving&&!moving)save();wasMoving=moving;
     saveClock+=dt;if(dirty&&saveClock>2500){save();saveClock=0;}
     encounterCooldown=Math.max(0,encounterCooldown-dt);
-    const nearby=encounterCooldown?null:dungeonAutoEncounter(g,position,enemyTime,{from:old,heading,gateTarget:step?.gateTarget,bank:step?.bank});   // Q4-3: only when Yama walked toward an enemy
+    const nearby=encounterCooldown?null:dungeonAutoEncounter(g,position,enemyTime,{from:old,heading,gateTarget:step?.gateTarget});   // Q4-3: only when Yama walked toward an enemy
     if(!encounterDispatch&&nearby){
       encounterDispatch=true;target=null;keys.clear();save();queueMicrotask(()=>{if(!destroyed)onEncounter(nearby.patrol?{patrol:nearby.patrol}:{...status.route.checkpoints[nearby.checkpoint],checkpoint:nearby.checkpoint});});
     }

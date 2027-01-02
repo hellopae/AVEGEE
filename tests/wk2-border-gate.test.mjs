@@ -60,7 +60,13 @@ function survey(view,id,k,cp){
         const dir=[q%cols-x,Math.floor(q/cols)-Math.floor(i/cols)];
         const step=view.dungeonWalkStep(from,dir,null,10,id,limit);
         assert.equal(step.gateTarget,undefined);
-        assert.equal(view.dungeonAutoEncounter(g,step.position,0,{from,heading:dir,...step}),null);
+        // A rail or a walk along the line is no gate contact: only the ordinary "walks toward an enemy within reach" rule may open a fight.
+        const met=view.dungeonAutoEncounter(g,step.position,0,{from,heading:dir,...step});
+        if(k===2)assert.ok(!met||met.patrol);
+        else if(met&&!met.patrol){
+          const vx=met.position[0]-step.position[0],vy=met.position[1]-step.position[1];
+          assert.ok(Math.hypot(vx,vy)<=.06&&dir[0]*vx+dir[1]*vy>0);
+        }
         if(cells[q])tangent=true;else bank=true;
       }
     }
@@ -123,4 +129,28 @@ test('WK2 worker transfers the same gate and mask as the local builder',async()=
   self.onmessage({data:{mask:row.walkMask,corridor:row.corridor,footprint:6,gate}});
   assert.deepEqual(grid.cells,local.cells);
   assert.deepEqual(grid.cellProgress,local.cellProgress);
+});
+
+test('WK2 an enemy beside a rail is still met while Yama brushes the rail',async()=>{
+  globalThis.location={search:'?blockout=0',protocol:'file:',href:'file:///'};
+  const view=await import('../src/dungeon-view.js?wk2-normal');
+  let brushed=0;
+  for(const id of Object.keys(routes))for(let k=0;k<2;k++){
+    const g=setup(id,k),nav=view.dungeonNavigation(id),limit=view.dungeonCheckpointProgress(id)[k]-view.DUNGEON_GATE_GAP;
+    const foe=view.dungeonEnemyPositions(g,0).find(e=>e.checkpoint===k);
+    for(let i=0;i<nav.cells.length;i++){
+      if(!nav.cells[i]||nav.cellProgress[i]>limit)continue;
+      const from=nav.point(i),d=Math.hypot(foe.position[0]-from[0],foe.position[1]-from[1]);
+      if(d>.05)continue;
+      for(const heading of [[1,1],[1,-1],[-1,1],[-1,-1]]){
+        if(heading[0]*(foe.position[0]-from[0])+heading[1]*(foe.position[1]-from[1])<=.01)continue;
+        const step=view.dungeonWalkStep(from,heading,null,16,id,limit);
+        if(!step.bank)continue;
+        const v=[foe.position[0]-step.position[0],foe.position[1]-step.position[1]];
+        if(Math.hypot(...v)>.06||heading[0]*v[0]+heading[1]*v[1]<=0)continue;
+        brushed++;assert.ok(view.dungeonAutoEncounter(g,step.position,0,{from,heading,gateTarget:step.gateTarget}));
+      }
+    }
+  }
+  assert.ok(brushed>0);
 });

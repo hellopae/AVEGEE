@@ -19713,7 +19713,7 @@
     "id": "8376a59beefb9e155d41",
     "th": "เส้นทางดันเจี้ยน เดินด้วย WASD หรือปุ่มลูกศร หรือคลิกจุดหมาย",
     "file": "src/dungeon-view.js",
-    "line": 435,
+    "line": 432,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -19729,7 +19729,7 @@
     "id": "5ea280271833b83f6143",
     "th": "แผนที่ย่อเส้นทาง",
     "file": "src/dungeon-view.js",
-    "line": 435,
+    "line": 432,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -19745,7 +19745,7 @@
     "id": "0204ad2550135f26463e",
     "th": "กำลังโหลดฉากชายแดน…",
     "file": "src/dungeon-view.js",
-    "line": 435,
+    "line": 432,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -19761,7 +19761,7 @@
     "id": "d91d4ffb54f0ebed8c98",
     "th": "เมนู · กระเป๋า",
     "file": "src/dungeon-view.js",
-    "line": 435,
+    "line": 432,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -19777,7 +19777,7 @@
     "id": "dffc22924e974789da67",
     "th": "เข้าถ้ำ · พบบอสชายแดน",
     "file": "src/dungeon-view.js",
-    "line": 435,
+    "line": 432,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -19793,7 +19793,7 @@
     "id": "5a81beeaf172436d7636",
     "th": "พักที่ศาลากับนิรา",
     "file": "src/dungeon-view.js",
-    "line": 435,
+    "line": 432,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -19809,7 +19809,7 @@
     "id": "1c57a09786f783ab57a1",
     "th": "🧳 คุยพ่อค้านรก · ซื้อขาย",
     "file": "src/dungeon-view.js",
-    "line": 435,
+    "line": 432,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -19825,7 +19825,7 @@
     "id": "9be2f39c7ff27e26a35b",
     "th": "เข้าโคลอสเซียมของลูซิเฟอร์",
     "file": "src/dungeon-view.js",
-    "line": 649,
+    "line": 646,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -19841,7 +19841,7 @@
     "id": "ec81cb8a054e104508a0",
     "th": "คุยกับลุงพายเรือ",
     "file": "src/dungeon-view.js",
-    "line": 657,
+    "line": 654,
     "kind": "ui",
     "speaker": null,
     "context": {
