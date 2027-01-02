@@ -8,7 +8,7 @@ import { mirrorBox, spriteKey } from './battle-facing.js';
 import { planBattleFormation } from './battle-formation.js?v=20261015-k2';
 import { planTurnStep } from './battle-turn-step.js?v=20261015-l2';
 import { isPret } from './enemy-art.js';
-import { foeUnits, orochiLayout, planFoeSize } from './battle-foe-size.js';
+import { GIANT_FRAMES, giantLayout, foeBeastLayout, foeUnits, orochiLayout, planFoeSize } from './battle-foe-size.js';
 import { floorLine, stageBackground } from './battle-floor.js';
 import {canScanOffThread, scanSprite} from './battle-scan.js';
 import { imageBytes } from './asset-preload.js';
@@ -175,7 +175,7 @@ export function planSquad(hero, crew, { stageLeft = 0, pad = 4, gap = 18 } = {})
 const lastLayout = { sw:0, sh:0, heroBySrc:new Map(), floorY:null, squad:null, items:new Map(), ref:null, foes:new Map(), foeUnit:0 };
 const putStyle = (el, props) => { for (const [k, v] of Object.entries(props)) el.style.setProperty(k, v, 'important'); };
 function applyMember(image, root, key, e, motion) {
-  const active = key === motion.activeKey;
+  const active = !e.giant && key === motion.activeKey;
   putStyle(image, e.img);
   // FB3-BT6 (owner: "Plerng stands on Yama's sword - Yama should be in front"): Yama is the nearest to the camera in every formation and his sword points
   // out over the others, so he is drawn above every teammate - also while a teammate has stepped out for their turn (that one is 30, Yama 31).
@@ -208,9 +208,36 @@ function reapplyLastLayout(stage, hero, crewImgs, motion) {
   // the enemies are fresh elements too (FB3-BT2): same size as just before, until the measured fit confirms it
   for (const im of stage.querySelectorAll('.fig.foe img:not(.fx)')) {
     const id = im.closest('.fig.foe')?.dataset.foeId, was = id && lastLayout.foes?.get(id);
-    if (was && was.src === (im.getAttribute('src') || '')) putStyle(im, was.props);
+    if (was?.giant && !!was.giant.group !== !!im.closest('.foe-group')) continue;
+    if (was && was.src === (im.getAttribute('src') || '')) applyFoeLayout(im, was);
   }
   return true;
+}
+
+function applyFoeLayout(im, { props, giant }) {
+  putStyle(im, props);
+  if (!giant) return;
+  const root = im.closest('.fig.foe');
+  root._giantLimits = giant.layout;
+  root.classList.add('giant-beast');
+  putStyle(root, giant.root);
+  if (giant.group) putStyle(root.closest('.foe-group'), giant.group);
+}
+
+// Keep the HP columns in the flex row. Only the drawing can extend behind
+// another button. The last column leaves its head clear for selection.
+function beastSlot(stage, sr, root) {
+  const {height, top} = sr;
+  const group = root.closest('.foe-group');
+  const queue = stage.querySelector('.timeline-next')?.getBoundingClientRect();
+  const hud = stage.querySelector('.battle-boss-hud')?.getBoundingClientRect();
+  const row = group && rectOfEl(group, 'layout');
+  const plate = group ? Math.max(0, ...[...group.querySelectorAll('.plate')].map(p => rectOfEl(p,'layout').height)) : 0;
+  // The existing row ends below the plates. Preserve that foot line,
+  // allowing only the extra clearance needed under the timeline.
+  const feet = group ? row.bottom - top - (parseFloat(group.style.marginTop) || 0) - plate - 10
+    : height - (parseFloat(getComputedStyle(root).bottom) || height * .27);
+  return { row, plate, feet, queue:queue ? queue.bottom - top : 0, hud:hud ? hud.top - top : height };
 }
 
 /** FB3-BT2: set the box of every enemy picture so its VISIBLE part has the height of its tier (src/battle-foe-size.js). Returns the sizes it set. */
@@ -222,6 +249,8 @@ function applyFoeSizes(stage, adultVis, sr, measured, loneHero) {
     const root=im.closest('.fig.foe');
     return {im,root,rr:root && rectOfEl(root,'layout')};
   });
+  const beast = stage.dataset.giantBattle && slots.find(({im}) => GIANT_FRAMES[spriteKey(im.getAttribute('src'))]);
+  const lane = beast && beastSlot(stage, sr, beast.root);
   for (const {im,root,rr} of slots) {
     const box = measured.get(im);
     if (!box || !root || !(im.naturalWidth > 0)) continue;
@@ -240,7 +269,21 @@ function applyFoeSizes(stage, adultVis, sr, measured, loneHero) {
     }
     const units = foeUnits(src, { battleKind, boss:root.classList.contains('boss-foe') });
     const eirlin = key === 'boss-tester-west';
-    let unit = adultVis;
+    let unit = adultVis, giant = null;
+    const frame = GIANT_FRAMES[key];
+    if (frame && lane) {
+      const {row, plate, feet, queue, hud} = lane;
+      const anchor = row ? row.right - sr.left - rr.width/2 : sr.width * .785;
+      const floor = Number(stage.dataset.floorY) || 0;
+      const layout = foeBeastLayout(frame, adultVis * units, anchor, Math.max(feet,floor), sr.width, sr.height, queue, hud, plate);
+      unit = layout.height / units;
+      const below = row ? plate + 10 : 0;
+      giant = { layout,
+        group:row && {'margin-top':`${layout.feet-feet}px`},
+        root:{height:`${layout.height+below}px`, '--beast-offset':`${row ? layout.center-anchor : 0}px`,
+          '--beast-foot':`${layout.height}px`,
+          ...(!row && {right:`${sr.width-layout.center-rr.width/2}px`, 'margin-bottom':`${feet-layout.feet}px`})} };
+    }
     if (solo && key === 'boss-orochi-asia') {
       const hud = stage.querySelector('.battle-boss-hud')?.getBoundingClientRect();
       const queue = stage.querySelector('.timeline-next')?.getBoundingClientRect();
@@ -262,13 +305,20 @@ function applyFoeSizes(stage, adultVis, sr, measured, loneHero) {
       adultVis:largeSolo ? Math.min(adultVis, sr.width * (narrow ? .42 : .28) / units, sr.height * .42 / units)
         : largeBout ? Math.min(adultVis, sr.width * .17) : unit,
       units,
-      roomW:!solo && !eirlin && rr.width > 8 ? rr.width : Infinity });
+      roomW:!giant && !solo && !eirlin && rr.width > 8 ? rr.width : Infinity });
     if (!plan) continue;
     const props = { width:`${plan.w}px`, height:`${plan.h}px`, 'max-width':'none', 'max-height':'none', 'object-fit':'fill' };
     // FB11 WK5: the clone's drawing has clear pixels under its feet (Wukong's has none): it is set down by that much, onto his floor line
     if (key === 'boss-wukong-clone-asia') props.translate = `0 ${Math.max(0, 1 - box.t - box.h) * plan.h}px`;
-    putStyle(im, props);
-    const id = root.dataset.foeId; if (id) out.set(id, { src:im.getAttribute('src') || '', props });
+    if (giant) {
+      const visible = im.classList.contains('face-flip') ? mirrorBox(box) : box;
+      props.position = 'absolute';
+      props.left = `calc(50% + var(--beast-offset) - ${(visible.l+visible.w/2)*plan.w}px)`;
+      props.top = `${-box.t*plan.h}px`;
+      giant.root['--beast-width'] = `${box.w*plan.w}px`;
+    }
+    applyFoeLayout(im, {props, giant});
+    const id = root.dataset.foeId; if (id) out.set(id, { src:im.getAttribute('src') || '', props, giant });
   }
   lastLayout.foes = out;
   return out;
@@ -282,10 +332,13 @@ export function fitBattleSprites(stage, heroRefSrc = null, tries = 0, motion = {
   const helperImg = stage.querySelector('.fig.helper img:not(.fx)');
   if (!hero) return Promise.resolve(false);
   const restored = reapplyLastLayout(stage, hero, crewImgs, motion);
+  const foeImgs = [...stage.querySelectorAll('.fig.foe img:not(.fx)')];
+  const hasBeast = foeImgs.some(im => GIANT_FRAMES[spriteKey(im.getAttribute('src'))]);
+  if (hasBeast || crewImgs.some(im => GIANT_FRAMES[im.closest('[data-crew-pick]')?.dataset.crewPick])) stage.dataset.giantBattle = '1';
+  else delete stage.dataset.giantBattle;
   // ท่าของยมบาทน้อยเปลี่ยนตลอดการต่อสู้ (ยืน · ฟาด · โดนตี) แต่ละท่ามีกรอบตัวจริงต่างกัน — ใช้ท่ายืนเป็นหลักเสมอ
   // ไม่งั้นยมทูตจะขยับขนาดตามท่าทุกครั้งที่วาดฉากใหม่
   const refImg = heroRefSrc && heroRefSrc !== (hero.getAttribute('src') || '') ? refImage(heroRefSrc) : hero;
-  const foeImgs = [...stage.querySelectorAll('.fig.foe img:not(.fx)')];
   // T3 / BT5 (owner 17 Dec: "when Yama casts, his body is a different size from the standing pose"): the hero picture is swapped for a pose picture (cast / hurt / rage ...).
   // Each pose has its own transparent padding (the Asia cast picture starts 12 % down), so the box that is right for the standing picture drew that pose smaller. The box of the picture
   // that is on screen NOW is measured too and used for the size, the feet and the left edge: every pose shows the same visible height on the same feet (the standing picture stays the reference).
@@ -302,7 +355,7 @@ export function fitBattleSprites(stage, heroRefSrc = null, tries = 0, motion = {
     // A plain strike changes the pose canvas, not the standing references.
     // Only reuse a fully measured layout in the same fight, same viewport
     // and same ordered formation. Boss-specific bounds still get a fresh fit.
-    const reusable = !helperImg && !heroCurP && !stage.querySelector('.boss-foe') &&
+    const reusable = !stage.dataset.giantBattle && !helperImg && !heroCurP && !stage.querySelector('.boss-foe') &&
       (stage.dataset.battleKind==='mob' || stage.querySelector('.foe-group')) &&
       crewBoxes.every(Boolean) && foeImgs.every(im=>foeMeasured.get(im));
     const signature = reusable && JSON.stringify([stage.dataset.battleKind,stageBackground(stage),
@@ -343,6 +396,21 @@ export function fitBattleSprites(stage, heroRefSrc = null, tries = 0, motion = {
       const reference=hero._sizeReference.height*sr.height/hero._sizeReference.stageHeight;
       const actors=images.map((image,i)=>({key:image===hero?'yama':image.closest('[data-crew-pick]').dataset.crewPick,box:actorBoxes[i],aspect:image===hero?(heroCur?hero:refImg).naturalWidth/(heroCur?hero:refImg).naturalHeight:image.naturalWidth/image.naturalHeight}));
       const fitted=fitAllySizes(reference, actors, plan, sr);
+      // Fit a lamp beast independently in the rear lane after the shared fit.
+      // Its own turn must not step it in front of Nira or Yama.
+      actors.forEach(({key,box}, i) => {
+        const frame = GIANT_FRAMES[key];
+        if (!frame) return;
+        const slot = plan[i], size = fitted[i], wanted = size.h * box.h;
+        const queue = stage.querySelector('.battle-timeline')?.getBoundingClientRect();
+        const layout = giantLayout(frame, wanted, sr.width*.16, slot.y, 0, sr.width*.46,
+          queue ? queue.bottom-sr.top : 0, sr.height);
+        size.w *= layout.height/wanted;
+        size.h *= layout.height/wanted;
+        slot.x = layout.center-box.w*size.w/2;
+        slot.depth = 4;
+        slot.giant = true;
+      });
       // BT5: the pose picture stands on the same feet AND the same body centre as the standing picture (its own padding / reach would slide the body sideways)
       let heroDx = 0;
       if (heroCur) {
@@ -367,7 +435,7 @@ export function fitBattleSprites(stage, heroRefSrc = null, tries = 0, motion = {
         return { w, h, bounds:{ l:slot.x, r:slot.x + box.w*w, b:slot.y, t:slot.y - box.h*h } };
       });
       const stepRight = foeBounds.length ? Math.min(...foeBounds.map(r => r.l)) - 8 : sr.width * .7;
-      const steps = sizes.map((sz,i) => planTurnStep({ active:sz.bounds, others:sizes.filter((_,j) => j!==i).map(o => o.bounds), foes:foeBounds,
+      const steps = sizes.map((sz,i) => plan[i].giant ? {x:0,y:0} : planTurnStep({ active:sz.bounds, others:sizes.filter((_,j) => j!==i).map(o => o.bounds), foes:foeBounds,
         base:{ x:plan[i].stepX, y:plan[i].stepY }, gap:14, bounds:{ l:0, t:sr.height * .3, r:stepRight, b:sr.height }, floorY }));
       const layout = new Map();
       images.forEach((image,i)=>{
@@ -375,7 +443,7 @@ export function fitBattleSprites(stage, heroRefSrc = null, tries = 0, motion = {
         const { w, h } = sizes[i];
         const root=image.closest('[data-crew-pick]');
         const key=root.dataset.crewPick;
-        const entry={ slot:i, depth:slot.depth,
+        const entry={ slot:i, depth:slot.depth, giant:slot.giant,
           img:{width:`${w}px`,height:`${h}px`,'max-width':'none','max-height':'none','object-fit':'fill'},
           root:{position:'absolute',left:`${slot.x-box.l*w+(image===hero?heroDx:0)}px`,top:`${slot.y-(box.t+box.h)*h}px`,bottom:'auto',
             width:`${w}px`,height:`${h}px`,margin:'0',flex:'none',display:'block','clip-path':'none','pointer-events':'auto',

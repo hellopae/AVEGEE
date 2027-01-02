@@ -16,7 +16,7 @@ export const FOE_TIER = Object.freeze({
   brute:1.40,      // the heavy ones of a demon family
   boss:1.65,       // bosses: clearly bigger, never a wall in front of the team
   bigBoss:1.85,    // the zone bosses / throne bosses
-  giant:2.00,      // the dragon and the great serpent
+  giant:2.00,      // shared giant tier
 });
 /** Wide pictures (crouching, floating hair, snakes): never wider than this many times the tier height. */
 export const FOE_MAX_ASPECT = 1.5;
@@ -43,8 +43,8 @@ const SPECIAL = Object.freeze({
   'col-s4':FOE_TIER.bigBoss, 'col-s7':FOE_TIER.human, 'col-s8':2.25,
   'col-s9':FOE_TIER.bigBoss, 'col-s10':FOE_TIER.giant,
   'boss-orochi-asia':FOE_TIER.giant * 1.8,
-  'boss-ryujin-asia':FOE_TIER.giant, 'boss-jormungandr-west':FOE_TIER.giant,
-  'boss-cerberus-west':FOE_TIER.boss, 'boss-cerberus-gate-west':FOE_TIER.boss, 'guard-cerberus-west':FOE_TIER.boss,   // wide (three heads): boss tier, so it is not bigger than it was
+  'boss-ryujin-asia':3.2, 'boss-jormungandr-west':3.2,
+  'boss-cerberus-west':2.6, 'boss-cerberus-gate-west':2.6, 'guard-cerberus-west':2.6,
   'boss-wukong-clone-asia':FOE_TIER.boss,   // FB11 WK5 (owner e12): a clone stands exactly as tall as Wukong himself
   'boss-hanuman-th':FOE_TIER.boss, 'boss-wukong-asia':FOE_TIER.boss, 'boss-guanyu-asia':FOE_TIER.boss, 'boss-guanyu-asia-guard':FOE_TIER.boss,
   'boss-loki-west':FOE_TIER.boss, 'boss-phantom404-cyberhell':FOE_TIER.boss,
@@ -85,13 +85,45 @@ export function planFoeSize({ box, aspect, adultVis, units, roomW = Infinity }) 
   return { h, w:h * aspect, visH };
 }
 
-// Orochi's widest frame reaches 297 px right of the anchor and the tallest
-// reaches 419 px above it, for a standing height of 401 px. Fit once for all poses.
+// GB1. Extremes from the foot anchor across all sheets, in standing body
+// heights. Reserve the longer side in both directions for mirrored helpers.
+const dragon = { side:251/370, above:423/370 };
+const serpent = { side:269/404, above:441/404 };
+const hound = { side:301/405, above:438/405 };
+export const GIANT_FRAMES = Object.freeze({
+  'boss-ryujin-asia':dragon, 'boss-jormungandr-west':serpent,
+  'boss-cerberus-west':hound, 'boss-cerberus-gate-west':hound, 'guard-cerberus-west':hound,
+  'summon-ryujin':dragon, 'summon-jormungandr':serpent,
+});
+
+// Fit once, then keep the same scale through recoil, attacks and the fall.
+// The left and right limits describe a lane, not the individual flex slot.
+export function giantLayout(frame, wanted, center, feet, left, right, queueBottom, hudTop) {
+  feet = Math.min(feet, hudTop - 8);
+  const height = Math.max(0, Math.min(wanted, (right - left - 16) / (2 * frame.side),
+    (feet - queueBottom - 8) / frame.above));
+  const reach = height * frame.side + 8;
+  center = Math.max(left + reach, Math.min(center, right - reach));
+  const bounds = { l:center - height * frame.side, r:center + height * frame.side,
+    t:feet - height * frame.above, b:feet };
+  return { center, feet, height, bounds, minX:reach - center, maxX:right - reach - center,
+    minY:queueBottom + 8 + height * frame.above - feet, maxY:hudTop - 8 - feet };
+}
+
+export function foeBeastLayout(frame, wanted, anchor, feet, width, height, queue, hud, plate) {
+  // In a group, use the spare floor below the row before reducing the
+  // giant. Keep all HP plates together above the lower HUD.
+  if (plate) {
+    const needed = queue + 8 + wanted * frame.above;
+    feet = Math.max(feet, Math.min(needed, height * .78 - plate - 10));
+    hud = feet + 8;
+  }
+  return giantLayout(frame, wanted, anchor, feet, width * .53, width, queue, hud);
+}
+
 export function orochiLayout(width, height, hudTop = height, queueBottom = 0) {
-  const narrow = width < height * 1.4;
-  const center = width * (narrow ? .68 : .785);
-  const feet = Math.min(height * .72, hudTop - 8);
-  const maxHeight = Math.min(height * .42, (width - center - 8) * 401 / 297,
-    (feet - queueBottom - 8) * 401 / 419);
-  return { center, feet, maxHeight };
+  const center = width * (width < height * 1.4 ? .68 : .785);
+  const wanted = Math.min(height * .42, (width - center - 8) * 401 / 297);
+  const layout = giantLayout({ side:297/401, above:419/401 }, wanted, center, height * .72, 0, width, queueBottom, hudTop);
+  return { center, feet:layout.feet, maxHeight:layout.height };
 }

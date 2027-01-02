@@ -114,6 +114,14 @@ export function createChargeFlame(world, { x, y, h, angle = 0, still = false }) 
 export const burstSize = (foeHeight, runnerHeight, worldHeight) =>
   Math.min(Math.max(BURST_FOE_HEIGHTS * foeHeight, 2 * runnerHeight), Math.max(worldHeight, 2 * runnerHeight));
 
+// GB1: the burst canvas extends .75 sizes to either side of the impact
+// and 55% of its 1.3-size height above it. Keep the impact on the beast.
+export function chargeBurstSpot(x, y, floor, runnerHeight, height, width = Infinity) {
+  const size = burstSize(2 * (floor - y), runnerHeight, height);
+  const room = Number.isFinite(width) ? Math.min(x/.75, (width-x)/.75, y/.715, (height-y)/.585) : Infinity;
+  return { x, y, floor, size:Math.max(1, Math.min(size, room)) };
+}
+
 /** One picture of the explosion at `t` ms; (0,0) = the middle of the foe, 1 unit = the size of the burst, floor = how far below the feet are. */
 export function drawBurst(c, t, floor) {
   const grow = out(t / 170), fade = 1 - clamp((t - 260) / (BURST_MS - 260));

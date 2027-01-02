@@ -273,3 +273,15 @@ html.defend-shield-art .defend-shield::before,html.defend-shield-art .defend-shi
    113 ms = a jump, not a run); the way back keeps the old quick ease-out. --foe-lunge-delay (negative) lets a repainted element carry on instead of restarting. */
 .arena.combat-arena .fig.foe.lunge.foe-aim{animation:foeLungeAim .8s cubic-bezier(.3,.7,.35,1);animation-delay:var(--foe-lunge-delay,0ms)}
 @keyframes foeLungeAim{0%{transform:translate(0,0);animation-timing-function:cubic-bezier(.4,0,.2,1)}36%,56%{transform:translate(var(--foe-lunge-x,-62%),var(--foe-lunge-y,0px))}100%{transform:translate(0,0)}}
+
+/* GB1: keep each foreground button above the large rear drawing, even
+   when the draw order differs from the order of the encounter data. */
+.arena.combat-arena .foe-group:has(.giant-beast) .fig.foe:not(.giant-beast){z-index:1}
+.arena.combat-arena .foe-group .fig.foe.giant-beast{order:1;z-index:0}
+.arena.combat-arena .foe-group .fig.foe.giant-beast .plate{position:absolute;bottom:0;left:0}
+.arena.combat-arena .fig.foe.giant-beast::before{content:"";position:absolute;pointer-events:none;
+  left:calc(50% + var(--beast-offset));top:var(--beast-foot);translate:-50% -50%;
+  width:calc(var(--beast-width)*.82);height:12px;background:radial-gradient(ellipse,#08060999 35%,transparent 72%)}
+.arena.combat-arena .fig.foe.giant-beast :is(.target-arrow,.battle-state-tags){left:calc(50% + var(--beast-offset))}
+.arena.combat-arena .fig.foe.giant-beast :is(.fx,.dmg){left:calc(50% + var(--beast-offset));bottom:calc(100% - var(--beast-foot)*.56)}
+.arena.combat-arena .fig.foe.giant-beast img.fx{width:calc(var(--beast-foot)*.64);max-width:none;height:auto!important}

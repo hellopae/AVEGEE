@@ -270,7 +270,9 @@ export function createBattleCamera() {
     }
     const { w, h } = size.w ? size : measure();
     const pt = { x:(box.l + box.r) / 2 + (opts.offset?.x || 0), y:(box.t + box.b) / 2 + (opts.offset?.y || 0) };
-    const wide = target === 'all' || target === 'wide';
+    // GB1 fits the entire pose envelope between fixed screen HUDs. A zoom
+    // around the standing image alone can crop a later strike or the KO.
+    const wide = target === 'all' || target === 'wide' || stage.dataset?.giantBattle === '1';
     const keep = opts.keepVisible ? [targetBox(opts.keepVisible), ...[opts.keepVisible].flat().flatMap(plateBoxes)].filter(Boolean) : [];
     const plan = planCamera({ W:w, H:h, focus:pt, zoom:wide ? 1 : opts.zoom ?? st.z, keepVisible:keep });
     return moveTo({ z:plan.z, fx:plan.cx / w, fy:plan.cy / h }, opts.ms ?? 260, opts.ease || 'out');

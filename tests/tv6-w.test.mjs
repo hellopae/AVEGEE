@@ -56,7 +56,7 @@ test('TV6-W charge and every water beam start at the mirrored jaws until fade-ou
   await new Promise(resolve=>setImmediate(resolve));
   loads.shift()?.();
   assert.equal(await ready,true);
-  assert.equal(battleBoost('summon-ryujin'),2);
+  assert.equal(battleBoost('summon-ryujin'),2.8);
   for (const [age,x,y] of [[-245,381,169],[-150,441,380],[0,441,380],[150,440,415],[280,440,415]]) {
     const pose = drawSummonPose(context({}),'ryujin',src,age,origin);
     assert.deepEqual(pose.mouth,{x,y});

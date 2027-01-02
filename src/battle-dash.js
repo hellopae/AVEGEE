@@ -1,4 +1,5 @@
 // B1: stage-local opaque bounds; no combat arithmetic or random rolls here.
+import { GIANT_FRAMES } from './battle-foe-size.js';
 import { spriteKey } from './battle-facing.js';
 import { LossWeakMap } from './gpu-budget.js';
 
@@ -31,11 +32,15 @@ const TROJAN_REACH = { th:348/355, asia:337/352, west:310/346, cyberhell:337/320
 // Leftward reach from the foot anchor, including idle and recoil cells.
 // A lethal skill also holds its pose while the wider KO cells play.
 const FOE_REACH = {
+  'boss-ryujin-asia':181/370, 'boss-jormungandr-west':201/404,
+  'boss-cerberus-west':228/403, 'boss-cerberus-gate-west':236/405,
   'zone-boss':179/341, 'boss-tester-west':166/344, 'char-lupin':160/400,
   'zone-boss-asia':135/335, 'zone-boss-west':154/340,
   'zone-boss-cyberhell':134/336, 'boss-frontier-cyberhell':172/333
 };
 const KO_REACH = {
+  'boss-ryujin-asia':220/370, 'boss-jormungandr-west':269/404,
+  'boss-cerberus-west':295/403, 'boss-cerberus-gate-west':301/405,
   'zone-boss':188/341, 'boss-tester-west':238/344, 'char-lupin':302/400,
   'zone-boss-asia':260/335, 'zone-boss-west':233/340, 'zone-boss-cyberhell':280/336
 };
@@ -107,6 +112,15 @@ export function comboEdge(sprite, frame, rect, aimY) {
   return {x:image ? rect.l : rect.left + edges.left * sx, y:nearest};
 }
 
+// Apply after painted contact refinement, which can otherwise override
+// both the edge stop and the room reserved for a giant's longer attack.
+export function limitBeastDash(delta, limits, reach = null, giantTarget = false) {
+  if (reach != null) delta.x = giantTarget ? Math.min(delta.x, reach) : reach;
+  if (!limits) return;
+  delta.x = Math.max(limits.minX, Math.min(limits.maxX, delta.x));
+  delta.y = Math.max(limits.minY, Math.min(limits.maxY, delta.y));
+}
+
 /** floorY (T3 / BT2): stage y of the back edge of the floor, in the same frame as source / target. The runner's FEET never end above it - a tall target or a combo lift
  *  used to carry the runner up onto the fence behind the floor. null = no limit. */
 export function planDash(source, target, gap = 8, ally = null, floorY = null) {
@@ -119,7 +133,7 @@ function planDashRaw(source, target, gap = 8, ally = null) {
     // A skill may already be at centre, even to the right of the first foe
     // in a crowded row. Our side always faces right and stops on the left.
     const key = spriteKey(ally.targetSrc);
-    const slash = key === 'boss-tester-west' && ally.swordStyle
+    const slash = (key === 'boss-tester-west' || GIANT_FRAMES[key]) && ally.swordStyle
       && (ally.weapon === 'trojan' ? TROJAN_REACH : SLASH_REACH)[ally.swordStyle];
     const reach = ally.charge ? .46 : ally.combo && ally.kind === 'yama' ? 1 : slash || SUMMON_REACH[ally.summonKey] || ALLY_REACH[ally.zone]?.[ally.kind] || 0;
     // The game resolves all hits up front. During the replay the KO

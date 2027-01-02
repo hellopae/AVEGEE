@@ -68,7 +68,7 @@ for (const key of SUMMONER_KEYS) test('PG-S2 standing, dash and cast share one f
   near(mate,adult);
   near(hero,yama);
   const group=Object.keys(expectedGroups).find(g=>expectedGroups[g].includes(key));
-  near(h,({adult,hanuman:adult*1.78,yama,giant:adult*2})[group]);
+  near(h,({adult,hanuman:adult*1.78,yama,giant:adult*2.8})[group]);
 
   const {sheet,mode,face} = summonAttack(key);
   const rec = poseRecord(manifest.sprites,sheet,mode);

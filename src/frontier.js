@@ -125,7 +125,7 @@ export function removeSessionEnemy(zone, id) {
  *  Zone 1: Kumphan, from the border invasion on, hired or not. Zone 2: Guan Yu, from his defeat at the gate. Zone 3: Cerberus, once he keeps the gate (Van Helsing does not take the spot).
  *  Zone 4: nobody until the Trojan-9 fight is won, then WATSON-03. A hired Guard who is down or resting is at the tea house, not here; one under the spell is the foe to be fought, not a keeper. */
 export function courtKeeper(g) {
-  if (g.zone === 'west') return g.cerberusGuarding?.() ? { art:'guard-cerberus-west', glyph:'🐕', tall:150/82, face:-1, wide:1.8, deep:1.2, controlled:gateControlled(g) } : null;   // size: 150 against the city's adult 82 (scene.js)
+  if (g.zone === 'west') return g.cerberusGuarding?.() ? { art:'guard-cerberus-west', glyph:'🐕', tall:210/82, face:-1, wide:2.52, deep:1.68, controlled:gateControlled(g) } : null;   // size: 210 against the city's adult 82 (scene.js)
   if (gateControlled(g)) return null;
   const keeper = { art:'crew-guard', glyph:'🛡️', tall:characterScale('guard'), face:1, wide:1, deep:1 };
   const won = key => g.zoneEventStatus?.(key) === 'cleared';

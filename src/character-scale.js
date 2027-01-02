@@ -41,7 +41,7 @@ export const BATTLE_BOOST = Object.freeze({
   ...groupBoost(SUMMON_GROUPS.adult, 1),
   ...groupBoost(SUMMON_GROUPS.hanuman, 1.78),
   ...groupBoost(SUMMON_GROUPS.yama, 1),
-  ...groupBoost(SUMMON_GROUPS.giant, 2),
+  ...groupBoost(SUMMON_GROUPS.giant, 2.8),
 });
 export function battleBoost(key='adult') {
   const kind = actorKind(key);

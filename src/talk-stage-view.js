@@ -58,7 +58,7 @@ export function figureSize(fig, rec, unitPx) {
   const { el, box } = rec;
   const vw = (box.x1 - box.x0) * el.naturalWidth, vh = (box.y1 - box.y0) * el.naturalHeight;
   let scale = fig.unit * unitPx / vh;
-  if (vw * scale > unitPx * (fig.wide ? 2.1 : 1.5)) scale = unitPx * (fig.wide ? 2.1 : 1.5) / vw;
+  scale = Math.min(scale, unitPx * (fig.maxWidth ?? (fig.wide ? 2.1 : 1.5)) / vw);
   return { scale, width:vw * scale, height:vh * scale,
     cx:(box.x0 + box.x1) / 2 * el.naturalWidth, feet:box.y1 * el.naturalHeight };
 }

@@ -52,8 +52,8 @@ import {beginMapTravel,advanceMapTravel,finishMapTravel,skipMapTravel,cancelMapT
 import { rewardView, startRewardCount, selectedVisibleFoeId, battleStatuses, specialMoveKey } from './battle-result.js';
 import { warmCellEdges, cellEdges, pictureEdges, canvasEdges, placed, fitted, posed, union, contactShift, contactFrames } from './dash-contact.js';
 import { HOLD_CLASS, paintKeepingArena, releaseWhenReady } from './battle-hold.js';
-import { warmChargeFx, attachChargeFx, createChargeFlame, createChargeBurst, burstSize, FLAME_OUT_MS, BURST_STILL_MS } from './charge-fx.js';
-import { isMeleeAction, isFlameCharge, chargeTiming, planDash, comboEdge, planCastX, dashTiming, createDashSequence, ALLY_BODY_HEIGHT, recoverBrokenMove} from './battle-dash.js';
+import { warmChargeFx, attachChargeFx, createChargeFlame, createChargeBurst, chargeBurstSpot, FLAME_OUT_MS, BURST_STILL_MS } from './charge-fx.js';
+import { isMeleeAction, isFlameCharge, chargeTiming, planDash, limitBeastDash, comboEdge, planCastX, dashTiming, createDashSequence, ALLY_BODY_HEIGHT, recoverBrokenMove} from './battle-dash.js';
 import { arenaPending, STAGE_CEILING_MS, preparePainting, placePainting, parkPainting } from './battle-reveal.js';
 import { releaseHeldPictures, heldPicture, prepareFighter, fighterPicture } from './battle-bitmaps.js';
 import {pendingBossGuideGrant,acknowledgeBossGuideGrant,bossPierRetired,bossGuideCombatant,bossGuidePoseKey} from './boss-guides.js';
@@ -5505,9 +5505,9 @@ function openBattle(after) {
     const src = { l:now.l - moved.m41, r:now.r - moved.m41, t:now.t - moved.m42, b:now.b - moved.m42 };
     const mid = r => (r.l + r.r) / 2, from = mid(src);
     const hit = found.reduce((best, f) => Math.abs(mid(f.rect) - from) < Math.abs(mid(best.rect) - from) ? f : best), target = hit.rect;
-    const delta = planDash(src, target, 6, null, battleFloorY());
-    const pose = foeActionPose(fig.dataset.foeId);
+    const delta = planDash(src, target, 6, null, battleFloorY()), pose = foeActionPose(fig.dataset.foeId);
     delta.x = blowReach({ runner, box:src, atlas:foeBlowAtlas(pose), contactMs:foeFxContact(pose) || 260, targetRoot:hit.img.closest('[data-crew-pick]'), targetBox:target, dy:delta.y }) ?? delta.x;
+    limitBeastDash(delta, fig._giantLimits);
     fig.dataset.lungeAt = hit.key;   // who the rush is aimed at (read by the checks)
     fig.style.setProperty('--foe-lunge-x', `${Math.round(delta.x)}px`);
     fig.style.setProperty('--foe-lunge-y', `${Math.round(delta.y)}px`);
@@ -6098,12 +6098,12 @@ function openBattle(after) {
           // Yama and Nira are drawn by their own players: their swing's length is already in ALLY_REACH (battle-dash.js)
           const reach = typeof blowReach !== 'function' || side === 'you' && !atlas ? null : blowReach({ runner, box:src2, atlas, contactMs:contact ?? 260,
             targetRoot:aim?.closest(side === 'you' ? '.fig.foe' : '[data-crew-pick]'), targetBox:tgt2, dy:delta2.y });
-          if (reach != null) { delta2.x = reach; restLeft = src2.l - (origin?.x || 0); }
+          limitBeastDash(delta2, runner?.closest('.fig.foe')?._giantLimits, reach, !!aim?.closest('.giant-beast'));
+          if (reach != null) restLeft = src2.l - (origin?.x || 0);
         }
       }
     }
-    // Both measurements include the walk to centre. Return an absolute
-    // formation translation even if the repaint measurement was unavailable.
+    // Both measurements include the walk to centre. Return an absolute formation translation.
     if (origin && !reduced) { delta2.x += origin.x; delta2.y += origin.y; }
     // T3: the lowest the translation may go (feet on the floor line) - alignCombo moves delta.y later and must respect it too
     const floorNow = battleFloorY();
@@ -6433,7 +6433,7 @@ function openBattle(after) {
     const spot={h, x:(you.l+you.r)/2-ox-at.x, y:you.b-h*.4-oy-at.y};
     if (foe && foe.b>foe.t) {
       const tall=foe.b-foe.t;
-      spot.burst={x:(foe.l+foe.r)/2-ox+tall*.12, y:foe.b-tall*.5-oy, floor:foe.b-oy, size:burstSize(tall,h,stage.clientHeight)};
+      spot.burst=chargeBurstSpot((foe.l+foe.r)/2-ox+tall*.12, foe.b-tall*.5-oy, foe.b-oy, h, stage.clientHeight, foeImg(foeId)?.closest('.giant-beast') ? stage.clientWidth : Infinity);
     }
     return spot;
   }
@@ -7206,8 +7206,8 @@ function openBattle(after) {
         // K5: measure what must stay readable (enemies, their name/HP plates, boss HUD) and what we would rather not cover.
         const loc=r=>({l:r.l-area.left,t:r.t-area.top,r:r.r-area.left,b:r.b-area.top});
         const box=el=>{const r=camera.rectOf(el,'settled');return r.width&&r.height?loc({l:r.left,t:r.top,r:r.right,b:r.bottom}):null;};   // M1: where it will be once the camera settles
-        // Opaque-pixel bounds when measurable; the <img> box when the measure fails or collapses (zone-boss art did once).
         const sprites=async sel=>(await Promise.all([...stage.querySelectorAll(sel)].map(async img=>{
+          if (img.parentElement?._giantLimits) return img.parentElement._giantLimits.bounds;
           const r=await battleSpriteRect(img,'settled').catch(()=>null);
           return r&&r.r-r.l>=4&&r.b-r.t>=4?loc(r):box(img);
         }))).filter(Boolean);
