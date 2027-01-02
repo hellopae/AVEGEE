@@ -11,24 +11,29 @@ import { assertModuleRelease } from './helpers/release-imports.mjs';
 const ui = readFileSync(new URL('../src/ui.js', import.meta.url),'utf8');
 const block = (start,end) => ui.slice(ui.indexOf(start),ui.indexOf(end,ui.indexOf(start)));
 const zones = ['th','asia','west','cyberhell'];
-test('TJC2 preloads the opening for the battle zone even with reduced motion', () => {
-  for (const zone of zones) {
-    const opening = `img/skills-v1/${zone}/yama-teamJudgment-cut-01.webp`;
-    assert.equal(skillScenes('teamJudgment',zone)[0],opening);
+// 2 Jan 2570 (owner): the team move showed Yama in the Zone 2 robe while he wore the Zone 1 robe - his cards follow the OUTFIT, not the zone of the fight.
+test('TJC2 preloads the opening and finish cards of the robe Yama wears, whatever the zone of the fight', () => {
+  const pairs = [...zones.map(zone => [zone,zone]), ['asia','th'], ['th','asia']];
+  for (const [zone,outfit] of pairs) {
+    const opening = `img/skills-v1/${outfit}/yama-teamJudgment-cut-01.webp`;
+    assert.equal(skillScenes('teamJudgment',outfit)[0],opening);
     const data = readFileSync(new URL('../'+opening,import.meta.url));
     assert.equal(data.toString('ascii',8,16),'WEBPVP8 ');
     assert.deepEqual([data.readUInt16LE(26),data.readUInt16LE(28)],[1375,768]);
-    const B = {zone};
-    const g = {battle:B,zone:'th',abilities:{teamJudgment:true},battleActors:()=>[{id:'you',k:'yama'}]};
+    const B = {zone,heroOutfit:outfit};
+    const g = {battle:B,zone,abilities:{teamJudgment:true},battleActors:()=>[{id:'you',k:'yama'}]};
     const warmed=[],prepare=[];
     vm.runInNewContext(block('  const finishScenes =','  prepare.push(() => {')+'\nwarmBattleCutscenes();', {
       prepare,warmCardBoxes() {},
-      B,g,TEAM_JUDGMENT_FINISH,skillScenes,skillForActor,questSkillsForActor:()=>[],
-      POWERS:[],actionCutsceneSrc:k=>k,matchMedia:()=>({matches:true}),
-      battleCutscenes:{warm:sources=>{warmed.push(...sources);return Promise.resolve();}}
+      B,g,TEAM_JUDGMENT_FINISH,skillScenes,skillForActor,questSkillsForActor:()=>[],battleHeroStyle:()=>outfit,
+      POWERS:[],actionCutsceneSrc:k=>k,matchMedia:()=>({matches:false}),
+      battleCutscenes:{warm:sources=>{warmed.push(...sources);return Promise.resolve();},image:()=>null},
+      scheduledCards:new Set(),boxedCards:new Set()
     });
     prepare.forEach(load=>load());
-    assert.ok(warmed.includes(opening),opening);
+    for (const path of [opening,...TEAM_JUDGMENT_FINISH[outfit]]) assert.ok(warmed.includes(path),`${zone} fight, ${outfit} robe: ${path}`);
+    // (cut-02 exists only in the th folder, is warmed with the pair and never shown: playSkill takes the first picture)
+    if (zone !== outfit) assert.ok(!warmed.some(path => new RegExp(`/${zone}/yama-teamJudgment-(cut-01|rush|front)`).test(String(path))),`no ${zone}-robe card in a ${outfit}-robe fight`);
   }
 });
 
@@ -50,7 +55,7 @@ test('TJC regional finish cards are distinct from the opening and available on f
 
 // Run both production closures on a virtual clock. A paint detaches the card,
 // just like the arena's innerHTML replacement during pose and impact.
-async function replay(zone,{reduced=false,skip='',missing=false}={}) {
+async function replay(zone,{reduced=false,skip='',missing=false,outfit=zone}={}) {
   const visual = zone==='cyberhell' || zone==='th';
   const actors = [{id:'you',k:'yama'},{id:'ally',k:'taan'}];
   const foe = {id:'boss',boss:true,hp:visual?50:170};
@@ -80,17 +85,17 @@ async function replay(zone,{reduced=false,skip='',missing=false}={}) {
     setTimeout(fn,dt){if(dt===16)queueMicrotask(()=>{now+=dt;fn();});},clearTimeout(){},
     battleCutscenes:{wait:async src=>missing&&src.includes('front')?null:src},
     waitMs:async()=>{},vitalsOf:()=>({}),keyOfActor:id=>id,
-    foeImg:()=>sprite,allyImg:()=>sprite,battleHeroStyle:()=>zone,dashRoot:()=>null,
+    foeImg:()=>sprite,allyImg:()=>sprite,battleHeroStyle:()=>outfit,dashRoot:()=>null,
     fxRect:async()=>({l:0,r:60,t:0,b:90}),applyDashPosition(){},
     fitCutsceneImage(c,src){
       assert.equal(env.dash.key,'you');
       assert.equal(env.dash.hit,false);
       const key=src.includes('rush')?'rush':'front';
-      events.push(key);assert.ok(src.includes('/'+zone+'/'));
+      events.push(key);assert.ok(src.includes('/'+outfit+'/'),src);
       if(skip===key)c.onclick();
     },
     paint(){card?.remove();if(env.dash?.hit) damage.push(b.dmg.foe);},
-    playSkillScene:async(_,sources)=>{assert.deepEqual(sources,skillScenes('teamJudgment',zone).slice(0,1));events.push('opening');},
+    playSkillScene:async(_,sources)=>{assert.deepEqual(sources,skillScenes('teamJudgment',outfit).slice(0,1));events.push('opening');},
     setMoveName(){},clearMoveName(){},camera:{},moveName:null,cueImpactAtMs:0,
     stageStrike(){events.push('wave');},powerSound(){events.push(env.dash.key);},yamaVoice(){},yamaHurtVoice(){},
     startMoveFx(){},showHeals(){},finishWave(){},holdFinaleExit(){},refresh(){}
@@ -116,6 +121,10 @@ for(const zone of zones) test('TJC one A/B pair on Yama only · '+zone,async()=>
   assert.deepEqual(events,['opening','ally','rush','front','wave','you','finish']);
   // T3 BT3: the clock is held for the whole cut except its last 120 ms (JUDGMENT_CARD_TAIL_MS in ui.js), so Yama's wind-up is in the open; it used to be held for 1500 - (contact + 1) ms
   assert.equal(held+120,1500);
+});
+test('TJC both cards follow the robe: th robe in an asia fight, asia robe in a th fight',async()=>{
+  for(const [zone,outfit] of [['asia','th'],['th','asia']])
+    assert.deepEqual((await replay(zone,{outfit})).events,['opening','ally','rush','front','wave','you','finish']);
 });
 test('TJC reduced motion retains only the original opening',async()=>{
   assert.deepEqual((await replay('cyberhell',{reduced:true})).events,['opening','finish']);

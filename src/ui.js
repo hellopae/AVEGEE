@@ -5154,14 +5154,14 @@ function openBattle(after) {
       if (g.battle === B) void warmSpriteBox(battleCutscenes.image(next))?.then(() => warmCardBoxes(sources));
     });
   };
-  const finishScenes = TEAM_JUDGMENT_FINISH[B.zone || g.zone] || [];
+  const finishScenes = TEAM_JUDGMENT_FINISH[battleHeroStyle()] || [];   // Yama's own cards follow the robe he wears (2 Jan), not the zone of the fight
   // R2 has dedicated combat art for three regional skills. For the rest use
   // that recruit's own portrait, never another branch's version of the role.
   const actorScenes = (action, actor) => {
-    if (action === 'teamJudgment') return skillScenes(action, g.battle?.zone || g.zone);
+    if (action === 'teamJudgment' || actor.id === 'you') return skillScenes(action, battleHeroStyle());
     const zone = actor.homeZone === 'global' ? g.zone : actor.homeZone || g.zone;
     const scenes = skillScenes(action, zone);
-    if (actor.id === 'you' || zone === 'th' || !scenes.length || COMBAT_SKILLS[action]?.quest || !scenes[0].includes('/th/')) return scenes;
+    if (zone === 'th' || !scenes.length || COMBAT_SKILLS[action]?.quest || !scenes[0].includes('/th/')) return scenes;
     return [actor.k === 'nira' ? niraHealingCutscene(zone) : regionalCrewCutscene(actor.k, zone).src];
   };
   const warmBattleCutscenes = () => {
