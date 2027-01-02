@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {readFileSync,existsSync} from 'node:fs';
 import vm from 'node:vm';
 import {createGame} from '../src/game.js';
-import {planDash,dashTiming,createDashSequence} from '../src/battle-dash.js';
+import {planDash,limitBeastDash,dashTiming,createDashSequence} from '../src/battle-dash.js';
 import {spriteKey} from '../src/battle-facing.js';
 import {GUARD} from '../src/data.js';
 import {regionalCrewCutscene} from '../src/zone-introductions.js';
@@ -20,11 +20,11 @@ function game(){
 }
 async function harness({reduced=false,mounted=true,action='guard'}={}){
  const g=game(),b=g.battle;let now=0,id=0;const timers=new Map(),cuts=[],positions=[],hits=[];
- const image={};const stage={_battleSpriteFit:Promise.resolve(true)};
+ const image={closest:()=>null};const stage={_battleSpriteFit:Promise.resolve(true)};
  const deps={g,dlg:{open:true,querySelector:()=>stage},phase:null,phaseAt:0,phaseTimer:0,commandMenuOpen:true,dash:null,fxNow:null,fxHandled:false,
   setMoveName(){},clearMoveName(){},dashRoot:()=>null,allyImg:()=>image,foeImg:()=>image,
   fxRect:async()=>({l:100,r:150,t:100,b:200}),cameraRectOf:()=>({l:100,r:150,t:100,b:200}),
-  spriteKey,planDash,dashTiming,createDashSequence,ACTION_CUT_MS:1300,battleFloorY:()=>null,   // T3 BT2: no floor line in this stub stage
+  spriteKey,planDash,limitBeastDash,dashTiming,createDashSequence,ACTION_CUT_MS:1300,battleFloorY:()=>null,   // T3 BT2: no floor line in this stub stage
   battleCutscenes:{wait:async()=>null},cutsceneSource:key=>key,
   keyOfActor:id=>id===g.guard.id?'guard':id,paint(){},applyDashPosition(){positions.push({...deps.dash.position});},
   playActionCutscene:key=>{cuts.push({key,at:now,hp:b.foes[0].hp});return mounted;},
