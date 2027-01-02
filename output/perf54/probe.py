@@ -42,6 +42,7 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory(ignore_cleanup_errors=
         import threading
         th=threading.Timer(seconds*.6,lambda:box.update(gpu())); th.start()
         m=pg.evaluate(MEASURE,[opened[0],seconds]); th.join()
+        if spec.get('COUNT'): print('draws',pg.evaluate(spec['COUNT'])[:600],flush=True)
         row={'name':name,'fps':m['fps'],'p95':m['p95'],'max':m['max'],'cpu':[t0,therm()],'gpu':box,'idle':idle(),'top':m['top'][:2],'time':time.strftime('%H:%M:%S')}
         res.append(row); json.dump(res,open(out,'w')); print(f"{name:34} fps {m['fps']:5} p95 {m['p95']:6} max {m['max']:4} cpu {row['cpu']} gpu {box} idle {row['idle']}",flush=True)
         if os.environ.get('SHOT'):
