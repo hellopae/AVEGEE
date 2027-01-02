@@ -183,7 +183,7 @@ for(const [vw,vh] of [[1792,958],[1440,900],[390,844]])test('GB1 every frame and
     assert.equal(team.hero.style.height,base.hero.style.height);
     const im=team.crew[2], root=im.closest(), [l,top,r,b]=im.alpha;
     const height=parseFloat(im.style.height)*(b-top)/512;
-    const fitHeight=giantLayout(GIANT_FRAMES[key],team.adult*2.8,team.width*.16,team.height*.688,0,team.width*.46,team.queue+20,team.height).height;
+    const fitHeight=giantLayout(GIANT_FRAMES[key],team.adult*2.8,team.width*.1,team.height*.688,0,team.width*.46,team.queue+20,team.height).height;
     near(height,fitHeight);
     if(vw===1792)near(height,team.adult*2.8);
     assert.ok(+root.style['z-index']<+team.crew[1].closest().style['z-index']);

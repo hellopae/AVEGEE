@@ -403,7 +403,7 @@ export function fitBattleSprites(stage, heroRefSrc = null, tries = 0, motion = {
         if (!frame) return;
         const slot = plan[i], size = fitted[i], wanted = size.h * box.h;
         const queue = stage.querySelector('.battle-timeline')?.getBoundingClientRect();
-        const layout = giantLayout(frame, wanted, sr.width*.16, slot.y, 0, sr.width*.46,
+        const layout = giantLayout(frame, wanted, sr.width*.1, slot.y, 0, sr.width*.46,
           queue ? queue.bottom-sr.top : 0, sr.height);
         size.w *= layout.height/wanted;
         size.h *= layout.height/wanted;
