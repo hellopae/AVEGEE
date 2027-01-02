@@ -318,7 +318,7 @@ test('FN1: changed modules and the UI entry use the current cache keys', () => {
     'frontier','dungeon-view','route-scenery','ui','game','map-travel','zone-travel']) {
     // Check the FN1 part after validating the release suffixes that follow it.
     const release={ui:'-east27-contact27-words28-menus29-combat30-results31-court32-review33-move34-en41-en43-forge2-indoor1-vo9-rb1-fps44-fps45-fps46-fps47-fps48-fps49-fps50-fps51-fps55',
-      game:'-east27-review33-en41-rb1-wc1','zone-travel':'-rb1','map-travel':'-review33',frontier:'-fps44-fps45-fps49','dungeon-view':'-fps53-fps44-fps45-fps49-fps50-fps51-fps54','route-scenery':'-fps45-fps49'}[name]||'';
+      game:'-east27-review33-en41-rb1-wc1','zone-travel':'-rb1','map-travel':'-review33',frontier:'-fps44-fps45-fps49','dungeon-view':'-sp1-fps53-fps44-fps45-fps49-fps50-fps51-fps54','route-scenery':'-fps45-fps49'}[name]||'';
     const current=imports[`./src/${name}.js`];
     assert.ok(current.endsWith(release),name);
     const url=current.slice(0,current.length-release.length);
