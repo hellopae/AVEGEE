@@ -79,6 +79,7 @@ test('All release aliases resolve to a single current renderer',()=>{
     'dungeon-view','dungeon-navigation','route-blockout/asia-west-view','route-blockout/west-cyberhell-view',
     'battle-light','battle-bitmaps','combat-sprites','battle-fx','room','zone-rooms','scene-fluid-fx','ui']){
     const key='./src/'+file+'.js';
+    if(['dungeon-view','dungeon-navigation','route-blockout/asia-west-view','route-blockout/west-cyberhell-view'].includes(file))assert.match(imports[key],/^[^?]+\?v=(?:(?!-fps).)*-wk2-fps/);
     assert.match(imports[key],/-fps49(?:-fps50)?(?:-fps51)?(?:-fps54)?(?:-fps55)?(?:-fx2)?$/,file);
     for(const [alias,value] of Object.entries(imports))if(alias.split('?')[0]===key)assert.equal(value,imports[key]);
   }

@@ -42,8 +42,11 @@ const row = (id, o) => ({
   ...o,
 });
 /** The table.  `foes` = the foe kinds of the route's three checkpoints (zone-travel.js DUNGEON_ROUTES). */
+// Third checkpoint, vertical cut across the outgoing lane in 1672 × 941 mask pixels.
+// The ends overlap the banks in both the original and blockout layouts.
 export const ROUTE_GEOMETRY = {
   'th:asia': row('th:asia', {
+    exitCut:[1090,725,850],
     corridor:DUNGEON_CORRIDOR,checkpointVertex:BORDER12_REDRAW.checkpointVertex,
     walkMask:withWallBands(BORDER12_REDRAW.walkMask),pads:[],
     enabled:true,geometryVersion:3,background:'img/frontier-route/zone1-2-v7.webp',patrolFoe:[2,3,2,5,3,5],
@@ -52,6 +55,7 @@ export const ROUTE_GEOMETRY = {
     bossCave:{zone:'th',checkpoint:2,eventKey:'thBorderBoss',breachKey:'frontierBreach',guide:BORDER12_REDRAW.guide,interactReach:.065},
   }),
   'asia:west': row('asia:west', {
+    exitCut:[1091,690,815],
     enabled:true, geometryVersion:2, background:'img/frontier-route/zone2-3-v5/overview.webp', foes:[6,7,9],
     ...BORDER23_LAYOUT,
     captainCave:{zone:'asia',breachKey:'asiaRageBreach',position:[.55,.72],interactReach:.055},
@@ -64,6 +68,7 @@ export const ROUTE_GEOMETRY = {
       leafArea:null,snowArea:null,...routeLights('asia:west')},
   }),
   'west:cyberhell': row('west:cyberhell', {
+    exitCut:[1060,701,800],
     enabled:true, geometryVersion:2, background:'img/frontier-route/zone3-4-v3/overview.webp', foes:[10,11,12],
     ...BORDER34_LAYOUT,
     corridor:BORDER34_REDRAW_CORRIDOR, checkpointVertex:BORDER34_CHECKPOINT_VERTEX, pads:[], walkMask:BORDER34_WALK_MASK,

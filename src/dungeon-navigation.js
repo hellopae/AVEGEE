@@ -1,9 +1,10 @@
 // Pixel mask navigation. No DOM or game state; positions remain normalized {x,y} in saves.
+export const DUNGEON_GATE_GAP=.006;
 const gridIndex=(cols,rows)=>p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite)&&p[0]>=0&&p[1]>=0&&p[0]<1&&p[1]<1?Math.floor(p[1]*rows)*cols+Math.floor(p[0]*cols):-1;
 
 // Build typed arrays only. The worker hands their buffers to the same
 // pathfinder used on platforms without module workers.
-export function buildFrontierGrid({cols,rows,runs},corridor,footprint=0) {
+export function buildFrontierGrid({cols,rows,runs},corridor,footprint=0,gate=null) {
   const cells=new Uint8Array(cols*rows);let offset=0,on=0;
   for(const run of runs){if(on)cells.fill(1,offset,offset+run);offset+=run;on^=1;}
   if(offset!==cells.length)throw new Error('Invalid frontier mask dimensions');
@@ -59,30 +60,53 @@ export function buildFrontierGrid({cols,rows,runs},corridor,footprint=0) {
     if(i>=cols)visit(i-cols,value);
     if(i<cells.length-cols)visit(i+cols,value);
   }
+  // Reuse the queue to open the connected courtyard up to the exit cut.
+  // Only lower values past the third limit, leaving earlier gates and voids intact.
+  if(gate){
+    const {vertex,exitCut:[cut,top,bottom]}=gate;
+    const limit=lengths.slice(0,vertex).reduce((a,b)=>a+b,0)/total-DUNGEON_GATE_GAP;
+    head=tail=0;
+    function open(i){
+      if(cellProgress[i]>limit && cellProgress[i]<Infinity){
+        cellProgress[i]=limit;
+        queue[tail++]=i;
+      }
+    }
+    open(index(corridor[vertex]));
+    while(head<tail){
+      const i=queue[head++],x=i%cols,y=Math.floor(i/cols);
+      const across=y>=top&&y<bottom;
+      if(x&&!(across&&x===cut))open(i-1);
+      if(x<cols-1&&!(across&&x+1===cut))open(i+1);
+      open(i-cols);open(i+cols);
+    }
+  }
   return {cells,interior,cellProgress};
 }
 
-export async function prepareFrontierNavigation(mask,corridor,footprint,bounds){
+export const frontierGate=row=>({vertex:row.checkpointVertex[2],exitCut:row.exitCut});
+
+export async function prepareFrontierNavigation(mask,corridor,footprint,bounds,gate=null){
   let grid, worker, timer;
   if(typeof Worker==='function' && globalThis.location?.protocol!=='file:'){
     try {
-      worker=new Worker(new URL('./dungeon-navigation-worker.js?v=fps49',import.meta.url),{type:'module'});
+      worker=new Worker(new URL('./dungeon-navigation-worker.js?v=wk2-fps49',import.meta.url),{type:'module'});
       grid=await new Promise((resolve,reject)=>{
         timer=setTimeout(reject,4000);
         worker.onerror=reject;
         worker.onmessageerror=reject;
         worker.onmessage=e=>resolve(e.data);
-        worker.postMessage({mask,corridor,footprint});
+        worker.postMessage({mask,corridor,footprint,gate});
       });
     } catch { /* Native builds can disallow workers. Use the same grid locally. */ }
     finally { clearTimeout(timer); worker?.terminate(); }
   }
-  return createFrontierNavigation(mask,corridor,footprint,bounds,grid);
+  return createFrontierNavigation(mask,corridor,footprint,bounds,grid,gate);
 }
 
-export function createFrontierNavigation(mask,corridor,footprint=0,keyClearanceBounds=null,grid=null) {
+export function createFrontierNavigation(mask,corridor,footprint=0,keyClearanceBounds=null,grid=null,gate=null) {
   const {cols,rows}=mask;
-  const {cells,interior,cellProgress}=grid || buildFrontierGrid(mask,corridor,footprint);
+  const {cells,interior,cellProgress}=grid || buildFrontierGrid(mask,corridor,footprint,gate);
   let queue;
   const index=gridIndex(cols,rows);
   const point=i=>[(i%cols+.5)/cols,(Math.floor(i/cols)+.5)/rows];
@@ -135,7 +159,18 @@ export function createFrontierNavigation(mask,corridor,footprint=0,keyClearanceB
     return true;
   }
 
-  function move(from,to,limit=1){
+  // A gate separates two adjacent floor pixels. A bank or disconnected
+  // island (Infinity) is never an encounter, even at a corner.
+  function gateEdge(p,limit,target=null){
+    const i=index(p);
+    if(!allowed(i,limit)||limit>=1)return false;
+    let hit=false;
+    neighbors(i,j=>{
+      if((target===null||j===target)&&allowed(j,1)&&!allowed(j,limit))hit=true;
+    });
+    return hit;
+  }
+  function move(from,to,limit=1,contact=null){
     if(!Array.isArray(to)||to.length!==2||!to.every(Number.isFinite)||!walkable(from,limit))return from;
     if(clear(from,to,limit))return to;
     // Consume long input in subpixel steps; slide against either bank when blocked.
@@ -145,6 +180,16 @@ export function createFrontierNavigation(mask,corridor,footprint=0,keyClearanceB
       const next=[p[0]+dx,p[1]+dy];
       if(clear(p,next,limit))p=next;
       else {
+        // Test the attempted substep before rail sliding changes its direction.
+        if(contact&&!contact.bank&&limit<1){
+          if(!clear(p,next,1))contact.bank=true;
+          else {
+            const j=index(next),i=index(p),dxCell=j%cols-i%cols;
+            for(const target of [j,i+dxCell,j-dxCell]){
+              if(gateEdge(p,limit,target)){contact.gateTarget=target;return p;}
+            }
+          }
+        }
         const x=[p[0]+dx,p[1]],y=[p[0],p[1]+dy],before=p;if(clear(p,x,limit))p=x;const slideY=[p[0],y[1]];if(clear(p,slideY,limit))p=slideY;
         // N1 (owner 3 Dec, MP1): on a bridge that runs at a slant, "right" alone has no y part, so the axis slides above find nothing and the key sticks to the rail; a staircase edge (1-px notches)
         // blocks the small slide of a tilted bank too.  So: find which way the bank faces by looking 5 and 9 cells round (where it is blocked), take the part of the push that runs along it,
@@ -188,7 +233,11 @@ export function createFrontierNavigation(mask,corridor,footprint=0,keyClearanceB
     const turn=[a[0]+Math.sign(dx)*length/cols,a[1]+Math.sign(dy)*length/rows];
     return clear(a,turn,limit)&&clear(turn,b,limit);
   }
-  function path(from,to,limit=1){
+  function path(from,to,limit=1,approach=false){
+    if(approach&&walkable(from,limit)&&walkable(to)&&!walkable(to,limit)){
+      if(gateEdge(from,limit,index(to)))return Object.assign([from],{gateTarget:index(to)});
+      return route(from,to,1,null,limit);
+    }
     // Prefer full foot clearance. Some hand-painted bridges have a single
     // narrow span. A blocked inset must never make an exit unreachable.
     if(interior && interior[index(from)] && interior[index(to)]) {
@@ -197,19 +246,29 @@ export function createFrontierNavigation(mask,corridor,footprint=0,keyClearanceB
     }
     return route(from,to,limit,null);
   }
-  function route(from,to,limit,margin){
+  function route(from,to,limit,margin,stopAt=null){
     if(!walkable(from,limit)||!walkable(to,limit))return [];
-    if(shortcut(from,to,limit,margin))return [to];
+    if(stopAt===null&&shortcut(from,to,limit,margin))return [to];
     const start=index(from),end=index(to),parent=new Int32Array(cells.length);parent.fill(-1);
     queue??=new Int32Array(cells.length);
     let h=0,t=0;queue[t++]=start;parent[start]=start;
     while(h<t&&parent[end]<0){const i=queue[h++];neighbors(i,j=>{if(parent[j]<0&&allowed(j,limit)&&(!margin||margin[j])){parent[j]=i;queue[t++]=j;}});}
     if(parent[end]<0)return [];
     const raw=[to];for(let i=end;i!==start;){i=parent[i];raw.push(point(i));}raw.reverse();
-    const result=[];let at=from,k=0;
+    // A click beyond a gate follows real floor to the first closed edge.
+    // Keep the intended crossing separate from the legal waypoints.
+    const result=[];
+    if(stopAt!==null){
+      const first=raw.findIndex(p=>!walkable(p,stopAt));
+      result.gateTarget=index(raw[first]);
+      raw.length=first;
+      limit=stopAt;
+      if(first===1){result.push(from);return result;}
+    }
+    let at=from,k=0;
     while(k<raw.length){let last=k;for(let j=k+1;j<raw.length;j++){if(!shortcut(at,raw[j],limit,margin))break;last=j;}result.push(raw[last]);at=raw[last];k=last+1;}
     return result;
   }
-  return {cols,rows,cells,cellProgress,index,point,walkable,progress,snap,clear,move,path};
+  return {cols,rows,cells,cellProgress,index,point,walkable,progress,snap,clear,move,path,gateEdge};
 }
 

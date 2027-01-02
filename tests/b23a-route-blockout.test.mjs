@@ -200,7 +200,9 @@ test('B23a round trips to the two branches, game anchors, guards and successive 
     assert.ok(Math.hypot(gate[0]-near[0],gate[1]-near[1])<.045);
     travel(start,near,limit);
     travel(near,start,limit);
-    assert.ok(!nav.walkable(gate,limit));
+    const third=progress===view.dungeonCheckpointProgress(id)[2];
+    assert.equal(nav.walkable(gate,limit),third);
+    assert.ok(!nav.walkable(row.corridor.at(-1),limit));
   }
 });
 
