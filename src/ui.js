@@ -6073,6 +6073,7 @@ function openBattle(after) {
     if (showMeleeCard) await battleCutscenes.wait(cutsceneSource(cardAction));
     if (g.battle !== b || !dlg.open) { b.commandBusy = false; dash = null; phase = null; return; }
     const leadIn = showMeleeCard && playActionCutscene(cardAction) ? ACTION_CUT_MS : 0;
+    const cardAt = performance.now();   // FPS57: the clock of the move counts from here (below)
     // B1-BT2b/BT2a (owner 3 Dec: "everyone runs a little past the foe", "Yama vanishes for a while"): the distance above was measured BEFORE the paint() that
     // gives the runner `.turn-forward` (a teammate who is not the actor on turn steps forward by --turn-step-x the moment it runs - Yama does it in his own combo slot), so each
     // runner overshot by exactly that step and came to rest INSIDE the foe's picture, drawn under it (that was the "vanishing"). Measure again now that the layout has settled,
@@ -6119,7 +6120,9 @@ function openBattle(after) {
     if (frames && (!dash || g.battle !== b || !dlg.open)) return;
     const finishCut = frames?.every(Boolean) ? judgmentFinish(dlg, timing, frames) : null;
     if (finishCut) dash.finishCut = finishCut;
-    let clockAt = performance.now(), elapsed = 0;
+    const DASH_FRAME_MAX_MS = 400;
+    // FPS57: the card has been on screen while the fighters were measured under it - that time is part of its lead-in, not added after it
+    let clockAt = performance.now(), elapsed = Math.min(leadIn, clockAt - cardAt);
     // FX2: the fire round Yama, driven by the dash's own clock (pause and slow frames hold it too)
     let flame = null, flameFrom = null;
     const flameAngle = Math.atan2(delta2.y - (origin?.y || 0), delta2.x - (origin?.x || 0));
@@ -6237,8 +6240,10 @@ function openBattle(after) {
     const tick = () => {
       if (!dash || dash !== runner || g.battle !== b || !dlg.open) { finishCut?.remove(); flame?.remove(); return; }
       const now = performance.now();
-      // A suspended tab must not dispatch pose, impact and the result together.
-      if (!veiled() && !userPaused && !pauseDlg.open) elapsed += closingHit || charge ? Math.min(80,now-clockAt) : now-clockAt;
+      // A suspended tab must not dispatch pose, impact and the result together (the fire rocket, the finishing blow).  FPS57: 80 ms a frame made
+      // a slow computer play them in slow motion - with frames of 200-300 ms the charge took several times as long.  A slow frame now counts in
+      // full (the picture skips), and only a stop of over DASH_FRAME_MAX_MS is cut short.
+      if (!veiled() && !userPaused && !pauseDlg.open) elapsed += closingHit || charge ? Math.min(DASH_FRAME_MAX_MS,now-clockAt) : now-clockAt;
       if (dash.chargeKey) dash.chargeMs = Math.max(0, elapsed - leadIn);
       clockAt = now;
       if (!blowBooked && blowLead && !userPaused && !pauseDlg.open && timing.hit - elapsed <= blowLead) { blowBooked = true; bookBlowSound(blowKey, Math.max(0, timing.hit - elapsed), blow); }
