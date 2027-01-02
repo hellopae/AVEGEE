@@ -1,4 +1,5 @@
 import {nextFormation} from './battle-frame.js';
+import {onBeat} from './battle-beat.js';
 import {drawForge,forgePose,forgeSide,warmForge} from './yama-forge.js';
 // Drawn pose atlases share fixed feet and isotropic scale. Existing sprites remain measurable fallbacks.
 import {revisedImageUrl} from './asset-preload.js';
@@ -210,11 +211,12 @@ export async function mountCombatSprites(stage,entries,afterDraw){
    const rr=a.root.getBoundingClientRect();a.foot={x:(bounds.l+bounds.r)/2-rr.left,y:bounds.b-rr.top,h:bounds.b-bounds.t};
   }));
  };
- const tick=()=>{
+ const tick=time=>{
   if(!stage.isConnected)return;
-  const now=Date.now();
+  const now=Date.now(), offBeat=time!==undefined && !onBeat(time);
   for(const a of actors){
    if(a.standingOnly)continue;
+   if(offBeat && a.mode==='idle' && a.lastFrame>=0 && a.lastFoot===a.foot)continue;   // FPS58: idle poses change on the fight's shared beat
    const rec=recordFor(a.key,a.mode),anim=rec?.modes?.[a.mode];if(!rec||!anim)continue;
    if(a.mode==='hurt'&&now<(a.startedAt||0))continue;   // O2: a hurt pose held back until a cutscene card clears — the stand-up stays meanwhile
    const elapsed=a.elapsed ? a.elapsed() : a.mode==='ko'&&reducedMotion()?1e9:now-(a.startedAt||0);   // reduced motion: the fall is not played, the lying pose is shown at once

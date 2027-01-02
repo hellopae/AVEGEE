@@ -2,6 +2,7 @@ import {getGraphicsMode,onGraphicsChange} from './graphics-setting.js';
 import {drawMapWeather,drawBiomeWeather,drawSceneLava,weatherEnabled,weatherBudget,viewMetrics,MAP_FX} from './map-ambient.js';
 import {createArenaBlend} from './blend-compose.js';
 import {heldArena, moveWhenShown} from './battle-hold.js';
+import {onBeat, BEAT_ON} from './battle-beat.js';
 import {SCENE_FX,createSceneFluid,loadSceneFxLayout,sceneFxLayoutNow,sceneFxFor,sceneFxKey,sceneFxFile} from './scene-fluid-fx.js';
 export const ATMOSPHERE = Object.freeze({maxCanvasPixels:900000,maxParticles:160,mobileParticles:70,frameMs:33});
 // FB2-1: the two lamps by the civic stair stood on top of the rock (1720,1200 / 2115,1200); moved to the foot of the stair where the owner arrows point (still on blocked margin)
@@ -262,7 +263,11 @@ export function mountSceneAtmosphere(stage,{zone='th',context='battle',battle=nu
   if(lightBattle() && busy() && Number.isFinite(drawAt) && !hold){
     frame=requestAnimationFrame(tick);return;
   }
-  if(now-drawAt>=(lightTrial() ? 100 : lightBattle() ? 66 : ATMOSPHERE.frameMs)||hold){drawAt=now;const elapsed=shared.elapsed;
+  // FPS58: a fight paints its weather on the shared beat (every beat, every second one in the performance mode), so the screen is redrawn once for
+  // the weather, the breathing and the idle poses together
+  const weatherDue=context==='battle' && BEAT_ON ? onBeat(now) && (!lightBattle() || now-drawAt>=60)
+    : now-drawAt>=(lightTrial() ? 100 : lightBattle() ? 66 : ATMOSPHERE.frameMs);
+  if(weatherDue||hold){drawAt=now;const elapsed=shared.elapsed;
    const on=weatherEnabled()&&!reduced.matches;
    // ---- ground: painted fluids (or the older colour-keyed lava) between the picture and the figures
    const bgReady=background?.complete&&background.naturalWidth;

@@ -1,4 +1,5 @@
 import {nextWeapon} from './battle-frame.js';
+import {onBeat} from './battle-beat.js';
 import {drawForge,forgePose,forgeSide,warmForge} from './yama-forge.js';
 import { revisedImageUrl } from './asset-preload.js?v=yama-live-20261015';
 import { SWORD_SHEETS } from './yama-sword-v2-assets.js?v=20261009-f2-merge-f3-f4-sala-books';
@@ -190,9 +191,11 @@ export function mountBattleSwordIdle(stage, style, rectOf = el => el.getBounding
   if(swordIdleDrawn)standing.style.visibility='hidden';
   let lastFrame=-1,lastWidth=0,lastHeight=0,lastFlip=false,lastDpr=0;
   let lastFit, lastScale;
-  const render=()=>{
+  const render=time=>{
     // FPS57: a repaint replaces the arena - give this canvas's graphics memory back now instead of whenever it is collected
     if(!canvas.isConnected){canvas.width=canvas.height=1;return;}
+    // FPS58: once drawn, the resting pose changes on the fight's shared beat (a new formation is drawn at once)
+    if(time!==undefined && lastFrame!==-1 && stage._fitSize===lastFit && !onBeat(time)){nextWeapon(render);return;}
     if (!stage._fitSize && stage.closest?.('dialog.battle-staging') && !stage.dataset.formation) {
       nextWeapon(render);
       return;

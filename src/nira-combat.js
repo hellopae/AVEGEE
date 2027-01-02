@@ -1,6 +1,7 @@
 import {prepareAtlas} from './battle-scan.js';
 import {decodedArt} from './decoded-art.js';
 import { tx } from './story-en.js';
+import {atBeat} from './battle-beat.js';
 // The traveling party is explicit: ordinary border patrols retain their selected team.
 // Retain the export name for existing Nira animation callers; expeditions also include the guide.
 export const isFrontierDuoBattle = battle => battle?.expeditionParty === true;
@@ -142,10 +143,15 @@ export function mountNiraCombatSprite(stage, zone, battle, phase, refit, holdUnt
       const frame = waiting ? niraCombatFrame('idle',reduced ? 0 : now-start) : niraCombatFrame(pose,reduced ? (pose === 'attack' ? 300 : 0) : now-(hold || start));
       const cell = frame.row * 4 + frame.column;
       if (cell !== previous) {
-        previous = cell; canvas.dataset.frame = String(cell);
-        const {source,width,height} = frames;
-        ctx.clearRect(0,0,width,height);
-        ctx.drawImage(source,frame.column*width,frame.row*height,width,height,0,0,width,height);
+        const first = previous === -1;
+        previous = cell;
+        const show = () => {
+          canvas.dataset.frame = String(cell);
+          const {source,width,height} = frames;
+          ctx.clearRect(0,0,width,height);
+          ctx.drawImage(source,frame.column*width,frame.row*height,width,height,0,0,width,height);
+        };
+        if (first || pose !== 'idle') show(); else atBeat(show);   // FPS58: her idle changes on the fight's shared beat
       }
       if (!reduced || waiting) setTimeout(tick, waiting ? Math.min(150, hold-now) : 150 - (now-(hold || start)) % 150);
     };

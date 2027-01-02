@@ -71,7 +71,7 @@ test('All new and previously versioned scene modules resolve to the same current
     const urls=Object.entries(imports).filter(([key])=>key.split('?')[0]==='./src/'+file+'.js').map(([,url])=>url);
     assert.equal(new Set(urls).size,1,file);
     if(['dungeon-view','dungeon-navigation'].includes(file))assert.match(urls[0],/^[^?]+\?v=(?:(?!-fps).)*-wk2-fps/);
-    assert.match(urls[0],['scene-atmosphere','scene-fluid-fx','ui','room','battle-fx-tex','battle-glow','nira-combat'].includes(file)?/fps47(?:-fps48)?(?:-fps49)?(?:-fps50)?(?:-fps51)?(?:-fps54)?(?:-fps55)?(?:-fx2)?(?:-fps57)?$/:file==='minigames/stone-yard'?/fps46$/:/fps45(?:-fps49)?(?:-fps50)?(?:-fps51)?(?:-fps54)?(?:-fps55)?(?:-fx2)?(?:-fps57)?$/,file);
+    assert.match(urls[0],['scene-atmosphere','scene-fluid-fx','ui','room','battle-fx-tex','battle-glow','nira-combat'].includes(file)?/fps47(?:-fps48)?(?:-fps49)?(?:-fps50)?(?:-fps51)?(?:-fps54)?(?:-fps55)?(?:-fx2)?(?:-fps57)?(?:-fps58)?$/:file==='minigames/stone-yard'?/fps46$/:/fps45(?:-fps49)?(?:-fps50)?(?:-fps51)?(?:-fps54)?(?:-fps55)?(?:-fx2)?(?:-fps57)?(?:-fps58)?$/,file);
   }
 });
 

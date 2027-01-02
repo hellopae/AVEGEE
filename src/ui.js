@@ -22,6 +22,7 @@ import {storyPowerHint} from './story-progression.js';
 import {handoffText} from './quest-journal.js';
 import {questLine,localizedTalkLines,questItemName,questOwnerButtonHtml,questTrackerHtml,questJournalHtml,createQuestAction} from './quest-panels.js';
 import {mountSceneAtmosphere} from './scene-atmosphere.js';
+import {breatheOnBeat} from './battle-beat.js';
 import {migrateLegacySave,listSaveSlots,readSaveSlot,readActiveSlot,selectSaveSlot,validSlot,clearSaveSlot} from './save-slots.js';
 import {saveSlotMenuHtml,slotMenuError,saveSlotConfirmHtml,slotDeletedNote} from './save-slot-menu.js';
 import {punishmentLevel,punishmentTimeLabel,punishmentRemaining} from './punishment.js';
@@ -6809,6 +6810,7 @@ function openBattle(after) {
     }
     else if (!(dash?.chargeKey && dash.key === 'you')) mountBattleSwordIdle(stage, battleHeroStyle(), camera.rectOf, g.weapons?.equipped);   // FB2-v2: was `!phase && !b.over` — while a teammate acted / the enemy struck / the fight was over, Yama fell back to the small standing-with-book picture
     mountBattleLight(stage, b, camera.rectOf, spriteRectSync);
+    breatheOnBeat(stage);   // FPS58
     // ชื่อฉากตัวทองล้วน ตามแบบ — ตัดอีโมจิ/สัญลักษณ์นำหน้าออก (⚠️ ฯลฯ)
     const sceneTitle = stage.querySelector('.ttl');
     if (sceneTitle) sceneTitle.textContent = sceneTitle.textContent.replace(/^[^\p{L}\p{N}]+/u, '');

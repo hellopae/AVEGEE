@@ -42,7 +42,7 @@ test('Updated scripts and legacy imports share one module per file', () => {
     const urls=new Set(aliases.map(([,url])=>url));
     assert.equal(urls.size,1,file);
     if(file==='dungeon-view')assert.match([...urls][0],/^[^?]+\?v=(?:(?!-fps).)*-wk2-fps/);
-    assert.match([...urls][0],/-(fps44|fps45|fps46|fps47|fps48|fps49|fps50|fps51|fps54|fps55|fps57|fx2|t1b-smooth|t1b-smoothness)$/,file);
+    assert.match([...urls][0],/-(fps44|fps45|fps46|fps47|fps48|fps49|fps50|fps51|fps54|fps55|fps57|fps58|fx2|t1b-smooth|t1b-smoothness)$/,file);
   }
   assert.ok(html.includes('src="'+map['./src/ui.js'].slice(2)+'"'));
 });
