@@ -241,7 +241,7 @@ const floors=[
   floor('portal-steps',[[1485,748],[1500,734],[1511,724],[1530,722],[1559,728],
     [1575,756],[1569,768],[1525,760]]),
   floor('rest-house',[[157,289],[184,284],[209,287],[211,304],[211,314],[183,310],[163,303]]),
-  floor('rest-bridge',[[187,295],...bridgeBack,[343,275],[367,294],...reverse(bridgeFront),...reverse(bridgeLip)]),
+  floor('rest-bridge',[[187,295],...bridgeBack,[343,272],[368,272],[367,294],...reverse(bridgeFront),...reverse(bridgeLip)]),
   floor('duel-camp',[...north,[969,189],[938,205],...reverse(ring)]),
   floor('upper-flight',[...outside,...reverse(inside),[931,194],[959,180]]),
   floor('lower-flight',[...westSteps,[1015,249],[1054,250],...reverse(eastSteps),[1020,333],[984,329]])

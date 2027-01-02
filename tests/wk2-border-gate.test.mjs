@@ -154,3 +154,30 @@ test('WK2 an enemy beside a rail is still met while Yama brushes the rail',async
   }
   assert.ok(brushed>0);
 });
+
+// Owner, 2 Jan 2027: check the walkable floor of all three borders. A blocked spot with floor all round it must have something drawn on it.
+test('WK2 the only blocked islands on the three border roads are the pavilion columns and the two trees',async()=>{
+  globalThis.location={search:'?blockout=1',protocol:'file:',href:'file:///'};
+  globalThis.Image=class {async decode(){}};
+  const view=await import('../src/dungeon-view.js?l5');
+  const drawn={
+    'th:asia':[[527,579],[556,562],[570,588]],   // three free-standing columns of the rest pavilion
+    'asia:west':[],
+    'west:cyberhell':[[381,335],[423,338]],      // tree-27 and tree-28
+  };
+  for(const [id,expected] of Object.entries(drawn)){
+    await view.prepareDungeonRoute(id);
+    const {cols,rows,cells}=view.dungeonNavigation(id),seen=new Uint8Array(cells.length),found=[];
+    for(let s=0;s<cells.length;s++){
+      if(cells[s]||seen[s])continue;
+      const queue=[s];seen[s]=1;let sx=0,sy=0,border=false;
+      for(let h=0;h<queue.length;h++){
+        const i=queue[h],x=i%cols,y=Math.floor(i/cols);sx+=x;sy+=y;
+        if(!x||!y||x===cols-1||y===rows-1)border=true;
+        for(const j of [x?i-1:-1,x<cols-1?i+1:-1,i-cols,i+cols])if(j>=0&&j<cells.length&&!cells[j]&&!seen[j]){seen[j]=1;queue.push(j);}
+      }
+      if(!border)found.push([Math.floor(sx/queue.length),Math.floor(sy/queue.length)]);
+    }
+    assert.deepEqual(found.sort((a,b)=>a[0]-b[0]),expected,id);
+  }
+});
