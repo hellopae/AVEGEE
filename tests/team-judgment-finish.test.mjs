@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { TEAM_JUDGMENT_FINISH, skillScenes, SKILL_CAST_MS } from '../src/combat-skill-assets.js';
 import { COMBAT_SKILLS, skillForActor } from '../src/combat-skills.js';
-import { dashTiming, planDash, createDashSequence } from '../src/battle-dash.js';
+import { dashTiming, planDash, createDashSequence,recoverBrokenMove} from '../src/battle-dash.js';
 import { contactMs } from '../src/battle-special.js';
 import { assertModuleRelease } from './helpers/release-imports.mjs';
 
@@ -55,7 +55,7 @@ test('TJC regional finish cards are distinct from the opening and available on f
 
 // Run both production closures on a virtual clock. A paint detaches the card,
 // just like the arena's innerHTML replacement during pose and impact.
-async function replay(zone,{reduced=false,skip='',missing=false,outfit=zone}={}) {
+async function replay(zone,{reduced=false,skip='',missing=false,outfit=zone,boom=null}={}) {
   const visual = zone==='cyberhell' || zone==='th';
   const actors = [{id:'you',k:'yama'},{id:'ally',k:'taan'}];
   const foe = {id:'boss',boss:true,hp:visual?50:170};
@@ -74,9 +74,12 @@ async function replay(zone,{reduced=false,skip='',missing=false,outfit=zone}={})
     },
     finishBattleCommand(){b.commandBusy=false;events.push('finish');}
   };
-  const stage={},sprite={};
+  const stage={},sprite={},errors=[];
+  let blown=false;
+  const blow=()=>{if(blown)return;blown=true;throw new Error('a callback broke');};
   const env = {g,B:b,TEAM_JUDGMENT_FINISH,COMBAT_SKILLS,SKILL_CAST_MS,contactMs,
-    dashTiming,planDash,createDashSequence,skillScenes,battleFloorY:()=>null,   // T3 BT2: no floor line in this stub stage
+    dashTiming,planDash,createDashSequence,recoverBrokenMove,skillScenes,battleFloorY:()=>null,
+    reportError:e=>errors.push(e.message),   // T3 BT2: no floor line in this stub stage
     skillView:null,phase:null,phaseAt:0,phaseTimer:0,fxNow:null,fxHandled:false,
     dash:null,commandMenuOpen:true,crewClockAt:0,userPaused:false,pauseDlg:{open:false},
     dlg:{open:true,querySelector:()=>stage,append(c){card=c;c.isConnected=true;}},
@@ -86,7 +89,7 @@ async function replay(zone,{reduced=false,skip='',missing=false,outfit=zone}={})
     battleCutscenes:{wait:async src=>missing&&src.includes('front')?null:src},
     waitMs:async()=>{},vitalsOf:()=>({}),keyOfActor:id=>id,
     foeImg:()=>sprite,allyImg:()=>sprite,battleHeroStyle:()=>outfit,dashRoot:()=>null,
-    fxRect:async()=>({l:0,r:60,t:0,b:90}),applyDashPosition(){},
+    fxRect:async()=>({l:0,r:60,t:0,b:90}),applyDashPosition(){if(boom==='run'&&env.dash)blow();},
     fitCutsceneImage(c,src){
       assert.equal(env.dash.key,'you');
       assert.equal(env.dash.hit,false);
@@ -94,7 +97,8 @@ async function replay(zone,{reduced=false,skip='',missing=false,outfit=zone}={})
       events.push(key);assert.ok(src.includes('/'+outfit+'/'),src);
       if(skip===key)c.onclick();
     },
-    paint(){card?.remove();if(env.dash?.hit) damage.push(b.dmg.foe);},
+    paint(){card?.remove();if(env.dash?.hit) damage.push(b.dmg.foe);
+      if(boom==='contact pose'&&env.dash?.posed&&!env.dash.hit)blow();if(boom==='blow'&&env.dash?.hit)blow();},
     playSkillScene:async(_,sources)=>{assert.deepEqual(sources,skillScenes('teamJudgment',outfit).slice(0,1));events.push('opening');},
     setMoveName(){},clearMoveName(){},camera:{},moveName:null,cueImpactAtMs:0,
     stageStrike(){events.push('wave');},powerSound(){events.push(env.dash.key);},yamaVoice(){},yamaHurtVoice(){},
@@ -107,14 +111,14 @@ async function replay(zone,{reduced=false,skip='',missing=false,outfit=zone}={})
     block('    const playSkill = async','    const executeCommand = async'),
     'executeSkill'
   ].join('\n'),env);
-  await execute('teamJudgment','you');
+  await Promise.race([execute('teamJudgment','you'),new Promise((_,no)=>globalThis.setTimeout(()=>no(new Error('the turn is stuck')),3000))]);
   assert.equal(!!card?.isConnected,false);
   assert.equal(env.skillView,null);
   assert.equal(b.commandBusy,false);
   assert.equal(b.dmg,result);
   assert.deepEqual(b.comboHits,hits);
   if(!reduced) assert.deepEqual(damage,[50,visual?0:120]);
-  return {events,held:env.crewClockAt};
+  return {events,held:env.crewClockAt,errors};
 }
 for(const zone of zones) test('TJC one A/B pair on Yama only · '+zone,async()=>{
   const {events,held}=await replay(zone);
@@ -135,5 +139,12 @@ test('TJC clicking either card or a missing decode never strands the wave',async
     const cards=options.missing?[]:options.skip==='rush'?['rush']:['rush','front'];
     assert.deepEqual(events,['opening','ally',...cards,'wave','you','finish']);
     assert.ok(held<750);
+  }
+});
+test('FPS57: a callback that throws in the middle of a move ends that move and the turn still comes back',async()=>{
+  for(const boom of ['run','contact pose','blow']){
+    const {events,errors}=await replay('asia',{boom});   // replay() checks: not busy, both blows dealt, nothing left on screen
+    assert.deepEqual(errors,['a callback broke'],boom);
+    assert.equal(events.at(-1),'finish',boom);
   }
 });

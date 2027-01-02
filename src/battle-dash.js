@@ -163,6 +163,15 @@ export function dashPosition(elapsed, delta, timing, origin) {
 }
 // A single monotonic clock dispatches each event once, even when a background tab skips frames.
 // finish is deliberately after the position has returned to zero.
+/** FPS57: a move must never leave the turn stuck.  The dash loop books its next frame itself, so one callback that threw ended the loop with the
+ *  turn still locked.  Called from that catch: deal the blow if it was not dealt yet (`hit` false = the command was refused and has reset itself),
+ *  finish the move if finishing had not begun, and always give the turn back (`release`).  Each step may throw again without stopping the next. */
+export function recoverBrokenMove({ struck, finishing, hit, finish, release, report }) {
+  const safely = fn => { try { return fn(); } catch (error) { report(error); } };
+  const refused = !struck && safely(hit) === false;
+  if (!refused && !finishing) safely(finish);
+  safely(release);
+}
 export function createDashSequence({ timing, delta, origin, onPosition, onPose, onHit, onReturn, onFinish }) {
   const fired = new Set();
   return elapsed => {

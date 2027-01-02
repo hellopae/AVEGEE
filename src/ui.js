@@ -52,7 +52,7 @@ import { rewardView, startRewardCount, selectedVisibleFoeId, battleStatuses, spe
 import { warmCellEdges, cellEdges, pictureEdges, canvasEdges, placed, fitted, posed, union, contactShift, contactFrames } from './dash-contact.js';
 import { HOLD_CLASS, paintKeepingArena, releaseWhenReady } from './battle-hold.js';
 import { warmChargeFx, attachChargeFx, createChargeFlame, createChargeBurst, burstSize, FLAME_OUT_MS, BURST_STILL_MS } from './charge-fx.js';
-import { isMeleeAction, isFlameCharge, chargeTiming, planDash, comboEdge, planCastX, dashTiming, createDashSequence, ALLY_BODY_HEIGHT } from './battle-dash.js';
+import { isMeleeAction, isFlameCharge, chargeTiming, planDash, comboEdge, planCastX, dashTiming, createDashSequence, ALLY_BODY_HEIGHT, recoverBrokenMove} from './battle-dash.js';
 import { arenaPending, STAGE_CEILING_MS, preparePainting, placePainting, parkPainting } from './battle-reveal.js';
 import { releaseHeldPictures, heldPicture, prepareFighter, fighterPicture } from './battle-bitmaps.js';
 import {pendingBossGuideGrant,acknowledgeBossGuideGrant,bossPierRetired,bossGuideCombatant,bossGuidePoseKey} from './boss-guides.js';
@@ -6148,7 +6148,8 @@ function openBattle(after) {
     // the contact pose has been painted, even after a pause or a slow frame.
     const swordHit=side==='you' && action==='atk' && !crew && !reduced;
     const blowLead = swordHit || finishCut || typeof bookBlowSound !== 'function' ? 0 : Math.max(blowLeadMs(blowKey), blow?.fx ? battleSoundLead(blow.fx) * 1000 + 40 : 0);   // SFX2: room for the whoosh before the hit
-    const advance = createDashSequence({ timing, delta:delta2, origin,
+    let finishing = false;
+    const calls = {
       onPosition:position => { dash.position = position; applyDashPosition(); },
       onPose:() => {
         dash.posed = true; phaseAt = Date.now(); dash.poseAt = phaseAt;
@@ -6222,6 +6223,7 @@ function openBattle(after) {
       },
       onReturn:() => { if (dash) { dash.returning = true; applyDashPosition(); } },
       onFinish:() => {
+        finishing = true;
         flame?.remove();
         holdNextPaint = true;   // FX2: the repaint below swaps over only when the new arena is ready
         dash = null; phase = displayOnly ? 'you' : null; fxNow = null;
@@ -6230,8 +6232,23 @@ function openBattle(after) {
         if (b.storyFinale) { sfx('win'); finishAfterKo(b); return; }
         if (g.battle) { finishWaveAfterDash(); paint(); if (b.over) sfx(b.over === 'win' ? 'win' : 'lose'); }
       }
-    });
+    };
+    const advance = createDashSequence({ timing, delta:delta2, origin, ...calls });
     const runner = dash;
+    // FPS57: something in a frame of the move threw - end the move and give the turn back instead of leaving it locked
+    const broken = error => {
+      const report = e => globalThis.reportError ? globalThis.reportError(e) : console.error(e);
+      report(error);
+      finishCut?.remove(); flame?.remove();
+      recoverBrokenMove({ struck:runner.hit, finishing, report, hit:calls.onHit, finish:calls.onFinish, release:() => {
+        if (g.battle !== b) return;
+        b.commandBusy = false;
+        if (dash === runner) { dash = null; phase = displayOnly ? 'you' : null; fxNow = null; clearMoveName(); }
+        if (displayOnly) return;
+        if (b.turnAction) g.finishBattleCommand();
+        commandMenuOpen = true; paint();
+      } });
+    };
     // FX2: a move with no action card in front of it (the story finale, an enemy's turn) must not play underneath the held arena
     // (battle-hold.js): its clock starts when the new arena is the one on screen.
     const veilUntil = performance.now() + 700;
@@ -6247,11 +6264,13 @@ function openBattle(after) {
       if (dash.chargeKey) dash.chargeMs = Math.max(0, elapsed - leadIn);
       clockAt = now;
       if (!blowBooked && blowLead && !userPaused && !pauseDlg.open && timing.hit - elapsed <= blowLead) { blowBooked = true; bookBlowSound(blowKey, Math.max(0, timing.hit - elapsed), blow); }
-      // Exclude only the extra hold from the real-time cooldown clock.
-      if (finishCut) crewClockAt += finishCut.tick(elapsed, advance);
-      else advance(elapsed);
+      try {
+        // Exclude only the extra hold from the real-time cooldown clock.
+        if (finishCut) crewClockAt += finishCut.tick(elapsed, advance);
+        else advance(elapsed);
+        if (dash === runner) burnFlame();
+      } catch (error) { broken(error); return; }
       if (dash === runner) {
-        burnFlame();
         if (typeof requestAnimationFrame === 'function' && typeof cancelAnimationFrame === 'function')
           dashFrame = nextMotion(tick);
         else phaseTimer = setTimeout(tick, 16);
