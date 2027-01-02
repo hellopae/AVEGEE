@@ -1,0 +1,10 @@
+port 8965 run 1: gaps>100ms 15 max 318 sum>100 2566 last at 6955
+prepped 100
+port 8964 run 1: gaps>100ms 8 max 384 sum>100 1316 last at 2390
+prepped 100
+port 8965 run 2: gaps>100ms 18 max 334 sum>100 3235 last at 6787
+prepped 100
+port 8964 run 2: gaps>100ms 9 max 368 sum>100 1386 last at 2755
+prepped 100
+
+[exited with code 0]

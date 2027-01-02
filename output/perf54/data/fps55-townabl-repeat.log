@@ -1,0 +1,7 @@
+town-zoom:th as-is [25.5, 66.9, 100, 100]
+town-zoom:th drawTownFluidFx [38.7, 50.3, 100, 100]
+town-zoom:th drawTownTerrain [31.7, 51.6, 100, 91]
+town-zoom:th as-is [28.1, 51.7, 100, 100]
+town-zoom:th drawTownFluidFx [40.6, 49.5, 100, 93]
+town-zoom:th drawTownTerrain [31.1, 51.1, 100, 93]
+town-zoom:th as-is [26.9, 66.1, 100, 93]
