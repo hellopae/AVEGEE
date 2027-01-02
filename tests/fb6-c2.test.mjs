@@ -101,10 +101,14 @@ test('ZA5 both terrain tiles, preview and local atlas keep the same rail-free ar
   }
 });
 
-test('BA6 the burst stands behind the foe, as tall as the foe, and only the flash (<= 150 ms) touches it',()=>{
+// FX2 (owner 2 Jan 2570): the burst is much bigger - its body is drawn behind the foe (charge-fx.js), only a short flash and thin things on top.
+test('BA6/FX2 the burst is 2-2.5 foe heights, behind the figures, and its flash is short',()=>{
   const src=read('src/battle-fx.js'),body=src.slice(src.indexOf('R.fire_charge = X'),src.indexOf('function elementalCast'));
   const [,flash,burst]=src.match(/CHARGE_FLASH_MS = (\d+), CHARGE_BURST_MS = (\d+)/).map(Number);
   assert.ok(flash<=150 && burst>=450 && burst<=700);
-  for(const line of body.split('\n').filter(l=>/fx-fire-flame|ray-burst|puff-warm/.test(l)&&/x:/.test(l)&&!/CHARGE_FLASH_MS/.test(l)))assert.match(line,/x:edge \+ dir \* H/);
-  assert.doesNotMatch(body,/Math\.min\(t\.h, X\.src\.h\)/);
+  assert.match(body,/t\.h \* 2\.25/);
+  // nothing solid over the foe: no flame tongues or explosion picture on the canvas that lies above the figures
+  assert.doesNotMatch(body,/fx-fire-explosion|fx-fire-flame-[ac]|spr\([`']fx-fire-flame|ray-burst-red/);
+  const fx=read('src/charge-fx.js');
+  assert.match(fx,/canvasIn\(world, 'charge-burst', [^\n]*, 1\);/);
 });

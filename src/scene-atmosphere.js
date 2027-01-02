@@ -1,6 +1,7 @@
 import {getGraphicsMode,onGraphicsChange} from './graphics-setting.js';
 import {drawMapWeather,drawBiomeWeather,drawSceneLava,weatherEnabled,weatherBudget,viewMetrics,MAP_FX} from './map-ambient.js';
 import {createArenaBlend} from './blend-compose.js';
+import {heldArena, moveWhenShown} from './battle-hold.js';
 import {SCENE_FX,createSceneFluid,loadSceneFxLayout,sceneFxLayoutNow,sceneFxFor,sceneFxKey,sceneFxFile} from './scene-fluid-fx.js';
 export const ATMOSPHERE = Object.freeze({maxCanvasPixels:900000,maxParticles:160,mobileParticles:70,frameMs:33});
 // FB2-1: the two lamps by the civic stair stood on top of the rock (1720,1200 / 2115,1200); moved to the foot of the stair where the owner arrows point (still on blocked margin)
@@ -219,7 +220,12 @@ export function mountSceneAtmosphere(stage,{zone='th',context='battle',battle=nu
  const state={canvas,ground,destroy,groups,stats:()=>({elapsed:shared.elapsed,width,height,pixels:+canvas.dataset.pixelBudget,disposed,fluid:player?.stats?.()||null,holes:holes.length}),holes:()=>holes};active.set(world,state);
  let weatherVisible=true;
  if(battle)battleWeather.set(battle,{state,adopt(nextStage,nextWorld,nextZone,nextBackground,nextPaused,nextBusy){
-  if(disposed || world.isConnected || zone!==nextZone || background!==nextBackground)return false;
+  // FX2: the arena held on screen during a repaint counts as replaced, but keeps its weather (still running) until it comes off
+  if(disposed || world.isConnected && !heldArena(world) || zone!==nextZone || background!==nextBackground)return false;
+  moveWhenShown(canvas,()=>{if(!disposed)moveTo(nextStage,nextWorld,nextPaused,nextBusy);});
+  return true;
+ }});
+ function moveTo(nextStage,nextWorld,nextPaused,nextBusy){
   observer?.disconnect();
   active.delete(world);
   stage=nextStage;world=nextWorld;paused=nextPaused;busy=nextBusy;
@@ -232,8 +238,8 @@ export function mountSceneAtmosphere(stage,{zone='th',context='battle',battle=nu
   resize();
   heldDrawn=false;clearAt=-Infinity;
   if(!lightBattle())drawAt=-Infinity;
-  return true;
- }});
+  blend.update(world,background);   // the composed lights follow in the same task, not a frame later
+ }
  let resumeAt=0;
  function tick(now){if(disposed)return;const dialog=stage.closest('dialog');if(!world.isConnected||(dialog&&!dialog.open)){destroy();return;}
   blend.update(world,background);   // what changed outside the weather's own frame (a flash, a resize); the lamps' breath waits for the weather

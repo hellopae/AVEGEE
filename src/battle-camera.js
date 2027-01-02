@@ -3,6 +3,8 @@
 // siblings of the world and never zoom. No CSS filters; the dim is an opacity overlay.
 // Pure planners (clampCenter / planCamera / mapRect / shakeAmount) are exported so tests can pin the numbers.
 
+import { moveWhenShown } from './battle-hold.js';
+
 export const CAMERA_FX_KEY = 'avegee.cameraFx';
 export const MIN_ZOOM = 1, MAX_ZOOM = 1.6;
 
@@ -345,13 +347,13 @@ export function createBattleCamera() {
   function layer(name = 'fx') {
     let el = layers.get(name);
     if (!el) { el = document.createElement('div'); el.className = `cam-layer cam-${name}`; layers.set(name, el); }
-    if (world && el.parentNode !== world) world.appendChild(el);
+    if (world && el.parentNode !== world) moveWhenShown(el, () => world?.appendChild(el));
     return el;
   }
   function screenLayer(name = 'screen') {
     let el = screens.get(name);
     if (!el) { el = document.createElement('div'); el.className = `cam-screen cam-screen-${name}`; el.style.opacity = '0'; screens.set(name, el); }
-    if (stage && el.parentNode !== stage) world?.after(el);
+    if (stage && el.parentNode !== stage) moveWhenShown(el, () => world?.after(el));
     return el;
   }
 
@@ -364,8 +366,9 @@ export function createBattleCamera() {
     dimEl = world.querySelector(':scope > .cam-dim');
     if (!dimEl) { dimEl = document.createElement('div'); dimEl.className = 'cam-dim'; world.appendChild(dimEl); }
     dimEl.style.transitionDuration = '0ms'; dimEl.style.opacity = String(dimAlpha);
-    layers.forEach(l => world.appendChild(l));
-    screens.forEach(l => world.after(l));
+    // FX2: a layer still part of the arena held on screen (battle-hold.js) stays there until that arena comes off
+    layers.forEach(l => moveWhenShown(l, () => world?.appendChild(l)));
+    screens.forEach(l => moveWhenShown(l, () => world?.after(l)));
     measure();
     applyLit(dimAlpha > 0);
     world.classList.toggle('cam-busy', !!tween); stage.classList.toggle('cam-moving', !!tween);

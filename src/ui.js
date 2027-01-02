@@ -50,6 +50,8 @@ import {WORKER_RULES} from './workers.js';
 import {beginMapTravel,advanceMapTravel,finishMapTravel,skipMapTravel,cancelMapTravel} from './map-travel.js';
 import { rewardView, startRewardCount, selectedVisibleFoeId, battleStatuses, specialMoveKey } from './battle-result.js';
 import { warmCellEdges, cellEdges, pictureEdges, canvasEdges, placed, fitted, posed, union, contactShift, contactFrames } from './dash-contact.js';
+import { HOLD_CLASS, paintKeepingArena, releaseWhenReady } from './battle-hold.js';
+import { warmChargeFx, attachChargeFx, createChargeFlame, createChargeBurst, burstSize, FLAME_OUT_MS, BURST_STILL_MS } from './charge-fx.js';
 import { isMeleeAction, isFlameCharge, chargeTiming, planDash, comboEdge, planCastX, dashTiming, createDashSequence, ALLY_BODY_HEIGHT } from './battle-dash.js';
 import { arenaPending, STAGE_CEILING_MS, preparePainting, placePainting, parkPainting } from './battle-reveal.js';
 import { releaseHeldPictures, heldPicture, prepareFighter, fighterPicture } from './battle-bitmaps.js';
@@ -5220,6 +5222,7 @@ function openBattle(after) {
   // phase = null (นิ่ง) · 'you' (ตาเรา) · 'foe' (ตาเขา) — ระหว่างเล่นจังหวะ ปุ่มถูกล็อก
   // phaseAt = เวลาที่เริ่มจังหวะ ใช้กู้เมื่อจังหวะค้าง (ดู phaseGuard ท้ายฟังก์ชัน)
   let phase = null, fxNow = null, phaseTimer = 0, phaseAt = 0, storyActive = false;
+  let holdNextPaint = false;   // FX2: set where a move ends (see onFinish), read by the next paint
   let dashFrame = 0;
   let koWaitTimer = 0, koFinishTimer = 0;   // FA2c / FA2d
   // FB6 BA2: the box stays unseen until its picture is decoded and its people are placed (src/battle-reveal.js). No enemy turn starts while it is unseen.
@@ -5981,7 +5984,8 @@ function openBattle(after) {
     for (const { el, z } of view.standing) {
       if (el.style.zIndex !== z) el.style.setProperty('z-index', z, 'important');
     }
-    const z = view.depth(dash.source.b + y);
+    // FX2: a burning runner goes above the weather layer (z 30) and the camera dim (31), or drifting cloud shadows stain his fire
+    const z = dash.aflame ? '33' : view.depth(dash.source.b + y);
     if (root.style.zIndex !== z) root.style.setProperty('z-index', z, 'important');
   };
   // Combat atlases, Nira and the sword all hide their standing image.
@@ -6050,6 +6054,12 @@ function openBattle(after) {
       ...b.foes.map(f => ({ side:'foe', key:f.id, image:foeImg(f.id) }))
     ].map(async item => { const rect = await measureDash(item.image); return rect ? { ...item, image:undefined, foot:rect.b } : null; }))).filter(Boolean);
     dash = { side, key, depths, actor, chargeKey:ready ? chargeKey : null, chargeMs:0, source:source || { b:0 }, position:origin || { x:0, y:0 }, posed:false, hit:false };
+    // FX2: the struck enemy's hurt and fallen sheets are fetched now, so patchContact can show them at the blow itself
+    const tgtRoot = side === 'you' && tgtFoeId != null ? foeImg(tgtFoeId)?.closest('.fig.foe') : null;
+    if (tgtRoot) for (const mode of ['hurt', 'ko']) {
+      const pick = resolveFoePose(loadPoseCatalog(), foeCombatKeys(foeStandingOf(tgtRoot), b.zone || g.zone, foeIsControlled(b.foes.find(f => f.id === tgtFoeId))), [mode]);
+      if (pick) void warmAnimatedSprite(pick.key, mode).catch(() => {});
+    }
     fxNow = null; fxHandled = true; if (!displayOnly) { b.dmg = {}; b.mid = null; b.helper = null; }
     // The active actor is already fitted and on turn. Keep this formation
     // for a plain attack until contact. Combos and charges need fresh poses.
@@ -6110,6 +6120,24 @@ function openBattle(after) {
     const finishCut = frames?.every(Boolean) ? judgmentFinish(dlg, timing, frames) : null;
     if (finishCut) dash.finishCut = finishCut;
     let clockAt = performance.now(), elapsed = 0;
+    // FX2: the fire round Yama, driven by the dash's own clock (pause and slow frames hold it too)
+    let flame = null, flameFrom = null;
+    const flameAngle = Math.atan2(delta2.y - (origin?.y || 0), delta2.x - (origin?.x || 0));
+    const burnFlame = () => {
+      if (!charge || reduced || !dash || elapsed < leadIn) return;
+      const fade = dash.hit ? (elapsed - timing.hit) / FLAME_OUT_MS : 0;
+      if (fade >= 1) { flame?.remove(); if (dash.aflame) { dash.aflame = false; applyDashPosition(); } return; }
+      if (!flame) {
+        const spot = !dash.hit && chargeSpot(), world = chargeWorld();
+        if (!spot || !world) return;
+        flameFrom = origin || { x:0, y:0 };
+        flame = createChargeFlame(world, { x:spot.x + flameFrom.x, y:spot.y + flameFrom.y, h:spot.h, angle:flameAngle });
+        dash.aflame = true; applyDashPosition();
+      }
+      if (!flame.connected()) attachChargeFx(chargeWorld());
+      flame.draw(elapsed - leadIn, { dx:dash.position.x - flameFrom.x, dy:dash.position.y - flameFrom.y, fade,
+        run:(elapsed - timing.launch) / Math.max(1, timing.arrive - timing.launch), depth:+dashRoot()?.style.zIndex || 10 });
+    };
     // FB6 BA2: the blow's sound is booked a little before contact (a fight with the story's finale card keeps the old way: that card holds the clock)
     let blowBooked = false;
     const blowKey = side === 'you' ? action : 'foe';
@@ -6127,11 +6155,13 @@ function openBattle(after) {
         // A normal slash begins on the very same runner. Only contact changes
         // HP, knockouts and the other poses. Leave the camera and actors in place.
         const idle = swordHit && !displayOnly && !charge && dashRoot()?.querySelector('.yama-sword-idle');
-        if (idle && swordImage(battleHeroStyle(), g.weapons?.equipped)?.naturalWidth) {
+        // FX2: the fire charge hits in this same tick (contact 0): onHit below shows the blow, a repaint here was a second whole arena for nothing
+        if (timing.hit === timing.arrive) { /* nothing to repaint */ }
+        else if (idle && swordImage(battleHeroStyle(), g.weapons?.equipped)?.naturalWidth) {
           const arena = idle.closest('.combat-arena');
           idle.remove();
           mountBattleSword(arena, battleHeroStyle(), dash.poseAt, g.weapons?.equipped, 1, camera.rectOf);
-        } else if (reuse && actor?.k==='guide' && allyPoseKey(actor,'attack')==='foe:char-musashi-asia') {
+        } else if (reuse && actor && actor.id!=='you' && allyPoseKey(actor,'attack')) {
           const atlas=allyPoseKey(actor,'attack');
           if (!stage._playPose?.(allyImg(key),{key:atlas,mode:'attack',startedAt:dash.poseAt,
               face:teamAtlasFace(atlas,'attack'),bodyHeights:ALLY_BODY_HEIGHT[atlas],memo:(dash.poseMemo ||= {})})) paint();
@@ -6140,6 +6170,7 @@ function openBattle(after) {
       },
       onHit:() => {
         dash.hit = true; phaseAt = Date.now(); if (!displayOnly) b.commandBusy = false;
+        const spot = charge ? chargeSpot(tgtFoeId) : null;   // FX2: measured on the finished picture, before anything changes
         if (!onHit()) { clearMoveName(); dash = null; phase = null; fxNow = null; commandMenuOpen = true; paint(); return false; }
         // Asia's deva interlude removes the battle at contact; close this UI before returning to the story.
         if (g.battle !== b) { b.commandBusy = false; dash = null; phase = null; fxNow = null; finish(); return false; }
@@ -6164,8 +6195,18 @@ function openBattle(after) {
         if (!blowBooked) powerSound(side === 'you' ? action : 'foe');
         if (side === 'foe') yamaHurtVoice();   // VO1
         else if (!displayOnly && b.dmg?.foe > 0) foeSfx('hurt', b.dmg.foeId ?? b.dmg.foeHits?.[0]?.id ?? tgtFoeId);   // SF2: the blow lands on the monster (same instant as the number)
-        if (!(reuse && stage.isConnected && updateMeleeHit(stage,b,tgtFoeId))) paint();
+        const arenaNow = dlg.querySelector('.combat-arena');
+        if (!(side === 'you' && (!displayOnly || charge) && arenaNow?.isConnected && patchContact(arenaNow,b))) paint();
         if (side === 'foe' && !displayOnly && typeof guardSparks === 'function') guardSparks(0);   // PX3: the single-fighter strike lands here (after the paint: the figures measured are the ones on screen)
+        if (spot?.burst && chargeWorld()) {   // FX2: the explosion behind the foe, the shake and a short flash
+          createChargeBurst(chargeWorld(), { ...spot.burst, still:reduced });
+          if (reduced) {   // no dash: one still picture of the fire round him too
+            const fire = createChargeFlame(chargeWorld(), { x:spot.x, y:spot.y, h:spot.h, still:true });
+            fire.draw(0, { run:.2, depth:+dashRoot()?.style.zIndex || 10 });
+            setTimeout(fire.remove, BURST_STILL_MS);
+          }
+          if (camera.motion) { camera.shake(3, 3); camera.flash({ color:'#ffe9b0', alpha:.28, ms:140 }); }
+        }
         // Use the actual contact instant; the recipe's own delay must not add a second hit delay.
         cueImpactAtMs = performance.now();
         if (!closingHit && !skillHit) {
@@ -6177,6 +6218,8 @@ function openBattle(after) {
       },
       onReturn:() => { if (dash) { dash.returning = true; applyDashPosition(); } },
       onFinish:() => {
+        flame?.remove();
+        holdNextPaint = true;   // FX2: the repaint below swaps over only when the new arena is ready
         dash = null; phase = displayOnly ? 'you' : null; fxNow = null;
         clearMoveName(); onFinish(); if (displayOnly) return; g.finishBattleCommand(); commandMenuOpen = true;
         // Preserve the original boss-finale flow after the attacker has returned home.
@@ -6185,11 +6228,16 @@ function openBattle(after) {
       }
     });
     const runner = dash;
+    // FX2: a move with no action card in front of it (the story finale, an enemy's turn) must not play underneath the held arena
+    // (battle-hold.js): its clock starts when the new arena is the one on screen.
+    const veilUntil = performance.now() + 700;
+    const veiled = () => !leadIn && !elapsed && performance.now() < veilUntil &&
+      !!dlg.querySelector(':scope > .repaint-hold')?.classList?.contains('repaint-hold');
     const tick = () => {
-      if (!dash || dash !== runner || g.battle !== b || !dlg.open) { finishCut?.remove(); return; }
+      if (!dash || dash !== runner || g.battle !== b || !dlg.open) { finishCut?.remove(); flame?.remove(); return; }
       const now = performance.now();
       // A suspended tab must not dispatch pose, impact and the result together.
-      if (!userPaused && !pauseDlg.open) elapsed += closingHit || charge ? Math.min(80,now-clockAt) : now-clockAt;
+      if (!veiled() && !userPaused && !pauseDlg.open) elapsed += closingHit || charge ? Math.min(80,now-clockAt) : now-clockAt;
       if (dash.chargeKey) dash.chargeMs = Math.max(0, elapsed - leadIn);
       clockAt = now;
       if (!blowBooked && blowLead && !userPaused && !pauseDlg.open && timing.hit - elapsed <= blowLead) { blowBooked = true; bookBlowSound(blowKey, Math.max(0, timing.hit - elapsed), blow); }
@@ -6197,6 +6245,7 @@ function openBattle(after) {
       if (finishCut) crewClockAt += finishCut.tick(elapsed, advance);
       else advance(elapsed);
       if (dash === runner) {
+        burnFlame();
         if (typeof requestAnimationFrame === 'function' && typeof cancelAnimationFrame === 'function')
           dashFrame = nextMotion(tick);
         else phaseTimer = setTimeout(tick, 16);
@@ -6220,35 +6269,77 @@ function openBattle(after) {
   };
   // The attack tab only changes input state. Keep the fitted arena, poses and FX alive.
   let syncAttackTargets = null;
-  // Keep the live swing, effect layers and camera at contact. Only a plain
-  // hit on one surviving monster is local. Party changes, status moves,
-  // deaths and scripted encounters use the full renderer.
-  function updateMeleeHit(stage,b,id) {
-    if (!['prisonBreak','mob'].includes(b.kind) || b.over || b.storyInterlude ||
-        !dash?.hit || b.weaponNote || b.dmg?.foeHits?.length>1 || b.dmg?.foe<=0 ||
-        b.dmg?.foeId!==id || b.dmg?.you || b.dmg?.crew || b.dmg?.counterFoeId) return false;
-    const list=b.mid?.foes || b.foes, foe=list.find(f=>f.id===id);
-    const image=foeImg(id), root=image?.closest('.fig.foe');
-    if (!root || !foe || foe.hp<=0 || foe.boss || foe.hypno || foe.summoned ||
-        !Number.isFinite(b.dmg.foe) || !stage.contains(root)) return false;
-    const pick=resolveFoePose(loadPoseCatalog(),foeCombatKeys(foeStandingOf(root),b.zone||g.zone,false),['hurt']);
-    if (pick && !stage._playPose?.(image,{key:pick.key,mode:'hurt',startedAt:phaseAt,
-        face:foePoseFace(pick,foeAtlasFace),bodyHeights:FOE_SIDE_CREW_BODY_HEIGHT[pick.key]})) return false;
-    root.classList.add('struck');
-    root.insertAdjacentHTML('afterbegin',damageNumber('foe',b.dmg.foe));
-    const hp=Math.round(foe.hp),max=foe.maxHp;
-    const name=root.querySelector('.plate b')?.textContent || txName(foe.who);
-    root.setAttribute('aria-label',name+' '+hp+'/'+max);
-    const meter=stage.querySelector('.battle-boss-status .battle-meter');
-    meter?.setAttribute('aria-valuenow',hp);
-    const text=stage.querySelector('.battle-boss-status small');
-    if (text) text.textContent=t('battle.morale')+' '+hp+'/'+max;
-    const plate=root.querySelector('.plate .hpn');
-    if (plate) plate.textContent=tx('กำลังใจ')+' '+hp+' / '+max;
-    for (const bar of [meter?.querySelector('i'),root.querySelector('.hpbar i')])
-      if (bar) bar.style.width=Math.min(100,100*foe.hp/max)+'%';
+  // FX2: at contact the arena on screen is changed where it stands - the struck enemy, its number, its hurt or fallen pose, the bars.
+  // A whole new arena here cost the blow its own moment (owner 2 Jan: the picture froze and Yama was gone). The full repaint comes when the
+  // attacker is home again. Anything this cannot show (a counter blow, a healed or hurt team, a story beat) still repaints.
+  function patchContact(stage,b) {
+    const d=b.dmg;
+    if (!stage?._playPose || !dash?.hit || !stage.isConnected || b.over==='lose' || b.weaponNote || b.devaStrike || b.skillNotice ||
+        b.storyInterlude && !storyCharge || !d || d.you>0 || d.crew>0 || d.counterFoeId || d.confuseSelf>0 || d.burnSelf>0 || d.healAmount>0) return false;
+    const hits=(d.foeHits?.length ? d.foeHits : [{id:d.foeId,damage:d.foe}]).filter(h=>h.damage>0);
+    if (!hits.length) return false;
+    const list=b.mid?.foes || b.foes, catalog=loadPoseCatalog(), struck=[];
+    for (const hit of hits) {
+      const foe=list.find(f=>f.id===hit.id), image=foeImg(hit.id), root=image?.closest('.fig.foe');
+      if (!root || !foe || foe.hypno || foe.summoned || !Number.isFinite(hit.damage) || !stage.contains(root)) return false;
+      const dead=foe.hp<=0, mode=dead?'ko':'hurt', since='foe:'+foe.id;
+      if (dead) koPhase(koTrackOf(b),since,true,Date.now());   // the fall starts now
+      const pick=resolveFoePose(catalog,foeCombatKeys(foeStandingOf(root),b.zone||g.zone,foeIsControlled(foe)),[mode]);
+      if (pick && !stage._playPose(image,{key:pick.key,mode,startedAt:dead?koSince(b,since):phaseAt,settle:null,memo:undefined,
+          face:foePoseFace(pick,foeAtlasFace),bodyHeights:FOE_SIDE_CREW_BODY_HEIGHT[pick.key]})) return false;
+      struck.push({foe,root,hit,dead,drawn:!!pick});
+    }
+    const bars=(meters,value,max)=>{ for (const bar of meters) if (bar) bar.style.width=Math.max(0,Math.min(100,100*value/max))+'%'; };
+    for (const {foe,root,hit,dead,drawn} of struck) {
+      root.classList.add('struck');
+      root.insertAdjacentHTML('afterbegin',damageNumber('foe',hit.damage));
+      const hp=Math.max(0,Math.round(foe.hp)),max=foe.maxHp;
+      const name=root.querySelector('.plate b')?.textContent || txName(foe.who);
+      root.setAttribute('aria-label',name+' '+hp+'/'+max);
+      const plate=root.querySelector('.plate .hpn');
+      if (plate) plate.textContent=tx('กำลังใจ')+' '+hp+' / '+max;
+      bars([root.querySelector('.hpbar i')],hp,max);
+      if (b.foes.length===1) {
+        const meter=stage.querySelector('.battle-boss-status .battle-meter'), text=stage.querySelector('.battle-boss-status small');
+        meter?.setAttribute('aria-valuenow',hp);
+        if (text) text.textContent=t('battle.morale')+' '+hp+'/'+max;
+        bars([meter?.querySelector('i')],hp,max);
+      }
+      if (!dead) continue;
+      root.classList.remove('selected','is-target','choose-target');
+      root.classList.add('down',drawn?'foe-ko-atlas':'foe-ko-fallback');
+      root.setAttribute('aria-current','false');
+      if ('disabled' in root) root.disabled=true;
+      root.querySelector('.target-arrow')?.remove();
+      root.classList.add('foe-falling');
+      root.style.setProperty('--fall-delay',(koSince(b,'foe:'+foe.id)-Date.now())+'ms');
+      const sub=root.querySelector('.plate .sub');
+      if (sub) sub.textContent=t('event.prisonBreak.down');
+    }
+    const [health,mana]=stage.querySelectorAll('.battle-yama-card .battle-numbered-meter');
+    for (const [box,value,max] of [[health,b.youHp,b.youMax],[mana,g.mp,g.mpMax]]) {
+      const text=box?.querySelector('small');
+      if (text) text.textContent=Math.round(value)+'/'+max;
+      bars([box?.querySelector('i')],value,max);
+    }
     return true;
   }
+  /** FX2: where Yama and the foe stand now, in the camera world's own px - the frame of the fire rocket's canvases (charge-fx.js) */
+  function chargeSpot(foeId) {
+    const stage=dlg.querySelector('.combat-arena');
+    if (!stage || !dash) return null;
+    const frame=stage.getBoundingClientRect(), ox=frame.left+(stage.clientLeft||0), oy=frame.top+(stage.clientTop||0);
+    const you=fxRectSync(allyImg(dash.key)), foe=foeId==null?null:fxRectSync(foeImg(foeId));
+    if (!you || !(you.b>you.t)) return null;
+    const h=you.b-you.t, at=dash.position||{x:0,y:0};
+    const spot={h, x:(you.l+you.r)/2-ox-at.x, y:you.b-h*.4-oy-at.y};
+    if (foe && foe.b>foe.t) {
+      const tall=foe.b-foe.t;
+      spot.burst={x:(foe.l+foe.r)/2-ox+tall*.12, y:foe.b-tall*.5-oy, floor:foe.b-oy, size:burstSize(tall,h,stage.clientHeight)};
+    }
+    return spot;
+  }
+  const chargeWorld=()=>dlg.querySelector('.combat-arena .cam-world');
   const refreshCommand = () => { if (!syncAttackTargets?.()) paint(); };
   // Let the browser lay out the new world before camera/pose measurements.
   // Only the covered entry may yield. Turn changes still commit in one frame.
@@ -6528,9 +6619,13 @@ function openBattle(after) {
     // Keep decoded portraits through the turn change. A fresh image can
     // briefly show an empty card even if the same URL was just displayed.
     const portraits = '.battle-turn-queue li > img, .battle-portrait > img';
-    const previousFaces = Array.from(dlg.querySelectorAll(portraits))
+    // FX2: a repaint while a move is being played keeps the finished arena on screen until the new one is fitted and posed (battle-hold.js).
+    // The held arena keeps its own portraits then, and the new ones are decoded before it is taken off.
+    const keepOld = !opening && !!(phase || dash || holdNextPaint || dlg.querySelector?.(':scope > .' + HOLD_CLASS));
+    holdNextPaint = false;
+    const previousFaces = keepOld ? [] : Array.from(dlg.querySelectorAll(portraits))
       .filter(img => img.complete && img.naturalWidth);
-    dlg.innerHTML =
+    const markup =
       arena(b.kind === 'practice' ? t('practice.title') : b.kind === 'yama' ? (getLang()==='en'?'Lord Yama intervenes':'พญายมลงมาเอง')
           // ข้อ G คุณเป้เจอ 25 ก.ย. 2569 — โซน 2-4 เป็นหัวหน้าที่บัลลังก์ของโซนนั้นลงมาเอง ไม่ใช่ "พ่อ" ของโซน 1
           : b.kind === 'dad'   ? getLang()==='en'?`${HEAD_NAME_EN[g.zone]} intervenes — Three wrong verdicts in a row`:`${g.zone === 'th' ? 'พ่อ' : authorityOf(g.zone).title}ลงมาเอง — ตัดสินพลาดสามสำนวนติด`
@@ -6555,7 +6650,11 @@ function openBattle(after) {
         ${phase === 'you' && fxNow?.key === 'defend' ? `<div class="turnhint">🛡️ ${t('battle.defend.on')}</div>` : ''}
         ${done}
       </div>${prep}${prepLayer}${summonLayerHtml}`;
+    const held = paintKeepingArena(dlg, markup, keepOld);
 
+    // while the last arena is held over this one, its elements must not be bound or read by this paint
+    const findAll = selector => held ? [...dlg.querySelectorAll(selector)].filter(el => !held.contains(el)) : dlg.querySelectorAll(selector);
+    const find = selector => held ? findAll(selector)[0] || null : dlg.querySelector(selector);
     const stage = dlg.querySelector('.combat-arena');
     // Keep the covered arena on the same compositor layer when the dialog
     // reveals it. The next turn replaces this temporary opening stage.
@@ -6565,6 +6664,8 @@ function openBattle(after) {
     if (storyCharge) stage.querySelector('.fig.you')?.insertAdjacentHTML('beforeend', '<i class="story-flame" aria-hidden="true"></i>');
     if (opening) yield stage;
     camera.attach(stage);
+    attachChargeFx(stage.querySelector?.('.cam-world'));
+    if (g.abilities?.flameCharge) warmChargeFx();
     // E7-4 (a): in the case-10 fight WATSON-03 scans when the AI Scammer Robot speaks its opening line and again at the half-way line; the scan is the same 20 frames as on the map
     if (b.eventKey === Z4S.eventKey && b.guardGuest && !b.over && g.guardActive()) {
       const seen = (watsonBattleScans.get(b) || watsonBattleScans.set(b, {}).get(b));
@@ -6678,7 +6779,7 @@ function openBattle(after) {
     // ใหญ่ระดับปุ่มหลัก ไม่ใช่ปุ่มเล็กมุมล่างที่ทับ/ชิดกล่องผลกับแถบ HUD (ภาพจากคุณเป้ 2 ต.ค. 2569)
     // ชุด 30B ข้อ 6 — ศึกอีเวนต์โซน 2–4 ที่ชนะ (ปุ่ม "รับรางวัล" ระลอกสุดท้าย) ก็อยู่กลางจอเหมือนกัน ไม่ทับป้ายมุมล่าง
     const returnsToZone = ['devaTest', 'frontierBreach', 'prisonBreak', 'questFight'].includes(b.kind) || (['mob', 'zoneEvent'].includes(b.kind) && b.over === 'win');
-    const finRow = b.over === 'win' || (b.over && returnsToZone) ? dlg.querySelector('[data-fin]')?.closest('.row') : null;
+    const finRow = b.over === 'win' || (b.over && returnsToZone) ? find('[data-fin]')?.closest('.row') : null;
     if (finRow) {
       const multi = view.foes?.length > 1;
       const foeFig = !multi && b.kind === 'soul' ? stage.querySelector('.fig.foe') : null;
@@ -6763,7 +6864,7 @@ function openBattle(after) {
       devaThrowFoes(stage);
       if (devaScene || (!phase && !dash && !skillView)) startDevaStrike(stage, b);
     }
-    Promise.all([stage._battleSpriteFit, whenPoseCatalogReady()]).then(([, animSprites]) => {
+    const posed = Promise.all([stage._battleSpriteFit, whenPoseCatalogReady()]).then(([, animSprites]) => {
       if(!stage.isConnected)return;
       // O2 A/E: when a full-screen cutscene card covers the arena (boss ultimate, Yama's/crew's special), the hurt poses used to play
       // underneath it and were over by the time the card faded. Hold them until the card is nearly gone (it fades from ~88%).
@@ -6839,7 +6940,7 @@ function openBattle(after) {
         if(!pick){
           // Several small monsters have hurt cells but no idle sheet.
           // Measure their standing foot now, before the first contact.
-          const hurt=resolveFoePose(animSprites,keys,['hurt']);
+          const hurt=resolveFoePose(animSprites,keys,['hurt','ko']);   // FX2: ko too - patchContact lays it down without a repaint
           if(hurt)entries.push({root,key:hurt.key,standingOnly:true});
           continue;
         }
@@ -6851,9 +6952,11 @@ function openBattle(after) {
       const camRoot=el=>el&&new Proxy(el,{get:(t,k)=>k==='getBoundingClientRect'?()=>camera.rectOf(t):typeof t[k]==='function'?t[k].bind(t):t[k],set:(t,k,v)=>{t[k]=v;return true;}});
       const align = dash?.posed && dash.stop?.ally.combo
         ? alignCombo(dashRoot(), foeImg(dash.stop.tgtFoeId)?.closest('.fig.foe')) : null;
-      mountCombatSprites(stage,entries.map(e=>({...e,root:camRoot(e.root)})),align);
+      const mounted = mountCombatSprites(stage,entries.map(e=>({...e,root:camRoot(e.root)})),align);
       if (stage._placeTags) { const place = () => stage._placeTags?.(); requestAnimationFrame(() => requestAnimationFrame(place)); setTimeout(place, 320); }   // FB6 EV10: again once the pose canvases are drawn
+      return mounted;
     });
+    releaseWhenReady(held, stage, posed);
     if (typeof ResizeObserver === 'function') {
       const ro = new ResizeObserver(() => {
         if (!stage.isConnected) return ro.disconnect();
@@ -6878,10 +6981,10 @@ function openBattle(after) {
     dlg.querySelector('[data-prep-pause]')?.addEventListener('click', () => openPause(true));
     dlg.querySelector('[data-prep-hide]')?.addEventListener('click', () => { prepHidden = true; paint(); });
     dlg.querySelector('[data-prep-show]')?.addEventListener('click', () => { prepHidden = false; paint(); });
-    dlg.querySelectorAll('[data-prep-go]').forEach(prepGo => prepGo.onclick = () => { if (rest ? g.advanceZoneEventWave(true) : g.startBossFight()) { prepHidden = false; sfx('gong'); paint(); refresh(); } });
+    findAll('[data-prep-go]').forEach(prepGo => prepGo.onclick = () => { if (rest ? g.advanceZoneEventWave(true) : g.startBossFight()) { prepHidden = false; sfx('gong'); paint(); refresh(); } });
     bindCommandPress(stage);
-    if (!dlg.querySelector('.battle9-menu')) bindCommandWheel(dlg);
-    dlg.querySelectorAll('[data-crew-pick]').forEach(el => {
+    if (!find('.battle9-menu')) bindCommandWheel(dlg);
+    findAll('[data-crew-pick]').forEach(el => {
       el.setAttribute('aria-pressed', String(el.dataset.crewPick === (isYama ? 'you' : crewBattleKey(actor))));
       el.setAttribute('aria-disabled', String(!!phase));
       if (el.tagName === 'BUTTON') el.disabled = !!phase;
@@ -6909,7 +7012,7 @@ function openBattle(after) {
     function bindFoeTargets(pending, choosingTarget) {
       const selectedId = selectedVisibleFoeId({...view, choosingTarget});
       stage._placeTags = null;
-      dlg.querySelectorAll('[data-foe-id]').forEach(el => {
+      findAll('[data-foe-id]').forEach(el => {
         const foe = b.foes.find(f => f.id === el.dataset.foeId);
         const selected = !!foe && foe.id === selectedId;
         el.classList.toggle('selected', selected);
@@ -6957,7 +7060,7 @@ function openBattle(after) {
     }
     bindFoeTargets(pending, choosingTarget);
 
-    const wheel = dlg.querySelector('.actor-wheel');
+    const wheel = find('.actor-wheel');
     const anchor = stage.querySelector(`.fig[data-crew-pick="${isYama ? 'you' : crewBattleKey(actor)}"], .battle-squad [data-crew-pick="${isYama ? 'you' : crewBattleKey(actor)}"]`);
     if (wheel?.classList.contains('battle9-menu')) {
       const attack = wheel.querySelector('[data-command="attack"]');
@@ -7114,13 +7217,13 @@ function openBattle(after) {
       if (typeof ResizeObserver === 'function') new ResizeObserver(place).observe(stage);   // หมุนจอ/ย่อขยายกลางศึก วงตามตัวละคร
     }
     dlg.querySelector('[data-command-cancel]')?.addEventListener('click', () => { if (!phase && g.cancelBattleCommand()) paint(); });
-    const summonLayerEl = dlg.querySelector('[data-summon-layer]');
+    const summonLayerEl = find('[data-summon-layer]');
     if (summonLayerEl) {
       summonLayerEl.querySelectorAll('[data-summon-pick]').forEach(bn => bn.onclick = () => { summonPick = bn.dataset.summonPick; paint(); });
       summonLayerEl.querySelector('[data-summon-cancel]').onclick = () => { summonLayer = false; summonPick = null; paint(); };
       summonLayerEl.querySelector('[data-summon-call]').onclick = () => { const k = summonPick; summonLayer = false; summonPick = null; if (k) executeCommand('summon:' + k, 'you'); else paint(); };
     }
-    dlg.querySelectorAll('[data-act]').forEach(el => el.onclick = () => {
+    findAll('[data-act]').forEach(el => el.onclick = () => {
       if (phase || el.disabled) return;
       // QUEST-REWARDS: team-wide / area ultimates need no target or receiver (พระคุณปลดปล่อย · ทวารบาลยืนรับแค้น); เนตรซาโตริ still asks for the foe it reads
       const wide = COMBAT_SKILLS[el.dataset.act]; if (wide?.quest && (wide.area || (wide.team && !wide.target))) { executeCommand(el.dataset.act, 'you'); return; }

@@ -4,6 +4,7 @@ import { BATTLE_FLOORS } from './battle-floor.js';
 import { elements, ultimateStyles } from './battle-ultimate.js';
 import { swordIdleFrame } from './yama-animation.js?v=20261015-live-v1';
 import { scenes } from './battle-light-scenes.js';
+import { heldArena, moveWhenShown } from './battle-hold.js';
 
 // Color-dodge gains for the source, wide reflection and narrow reflection,
 // followed by the actual colour of the character edge. Fire retains BL1.
@@ -303,10 +304,13 @@ export const lightKit = Object.freeze({ LIGHT_CSS, node, place, ambient, impact,
 // The painting stays the same across strike phases. Move the ambient
 // layers to the replacement world, never the actor masks or impact flash.
 function ambientLayers(previous, world, key, scene) {
-  if (previous?.key === key && !previous.world.isConnected) {
+  // FX2: "replaced" is also the arena held on screen during a repaint - building a second set of lights made the fight's light jump
+  if (previous?.key === key && (!previous.world.isConnected || heldArena(previous.world))) {
     previous.world = world;
-    if (previous.steady) world.append(previous.steady);
-    if (previous.fire) world.append(previous.fire);
+    for (const canvas of [previous.steady, previous.fire]) if (canvas) moveWhenShown(canvas, () => {
+      const flash = previous.world.querySelector?.(':scope > .bl-impact');   // moved late: keep them under the flash, as when new
+      if (flash) previous.world.insertBefore(canvas, flash); else previous.world.append(canvas);
+    });
     return previous;
   }
   return {

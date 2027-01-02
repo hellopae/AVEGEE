@@ -623,21 +623,29 @@ R.fire = (X, tier) => {
   return end;
 };
 
-// BA6. The dash has already made contact. A short gold spark marks the blow, then the fire stands
-// BEHIND the foe (its far edge), as tall as the foe: neither the runner nor the foe is ever covered.
-export const CHARGE_FLASH_MS = 140, CHARGE_BURST_MS = 620;
+// BA6 + FX2 (owner 2 Jan, "a much bigger explosion"). The dash has already made contact. The fireball itself is drawn BEHIND the foe by
+// charge-fx.js (every figure stands in front of it); here, on top, go only the things that do not hide anyone: a short flash at the point of
+// contact, two thin shock rings, sparks, embers and flames thrown outward. The number is drawn above all of it.
+export const CHARGE_FLASH_MS = 130, CHARGE_BURST_MS = 620;
 R.fire_charge = X => {
   const dir = X.dir || 1;
   for (const t of X.tg) {
-    const H = clamp(t.h, X.src.h, X.src.h * 3.2), edge = dir > 0 ? t.r : t.l;
-    spr('fx-common-ray-burst-gold', { x:edge - dir * t.w * .9, y:t.feet - H * .3, w:H * .7, h:H * .7, dur:CHARGE_FLASH_MS, a:k => 1 - k * k, sx:[.3, 1, 'out'], sy:[.3, 1, 'out'] });
-    spr('fx-common-ray-burst-gold', { x:edge + dir * H * .18, y:t.feet - H * .45, w:H * 1.25, h:H * 1.25, dur:260, a:k => .9 * (1 - k * k), sx:[.2, 1, 'out'], sy:[.2, 1, 'out'] });
-    [[.16, 1], [.42, .78], [.64, .52]].forEach(([ox, tall], i) => spr(`fx-fire-flame-${'abc'[i]}`, { x:edge + dir * H * ox, y:t.feet + H * .03, ax:.5, ay:1,
-      w:H * tall * .62, h:H * tall, dur:CHARGE_BURST_MS - 60 - i * 40, delay:i * 30, sy:[.3, 1, 'out'], a:kf([[0, 0], [.12, 1], [.6, .85], [1, 0]]) }));
-    if (!E.reduce) for (let i = 0; i < 10; i++) emit({ tex:'fx-fire2-puff-warm', cell:i % 2, x:edge + dir * H * rnd(.05, .4), y:t.feet - H * rnd(.1, .6), vx:dir * rnd(60, 220), vy:-rnd(40, 170), s0:H * .16, s1:H * .04, life:rnd(260, 480), a:.7, rot:rnd(0, TAU), vr:rnd(-2, 2) });
+    const S = clamp(t.h * 2.25, X.src.h * 2, Math.max(E.h, X.src.h * 2)), near = dir > 0 ? t.l : t.r;
+    if (E.reduce) { spr('fx-common-ring-gold', { x:t.x, y:t.feet, w:S * 1.1, h:S * .34, dur:CHARGE_BURST_MS, a:kf([[0, 0], [.15, .6], [.8, .6], [1, 0]]) }); continue; }
+    spr('fx-common-flash-star-white', { x:near, y:t.y, w:S * .55, h:S * .55, dur:CHARGE_FLASH_MS, a:k => 1 - k * k, sx:[.35, 1, 'out'], sy:[.35, 1, 'out'] });
+    spr('fx-common-ring-gold', { x:t.x, y:t.feet, w:S * 1.45, h:S * .45, dur:440, a:kf([[0, 0], [.08, 1], [.5, .7], [1, 0]]), sx:[.15, 1, 'out'], sy:[.15, 1, 'out'] });
+    spr('fx-common-ring-gold', { x:t.x, y:t.y, w:S, h:S, dur:330, delay:30, a:k => .8 * (1 - k) ** 1.4, sx:[.2, 1.18, 'out'], sy:[.2, 1.18, 'out'] });
+    sparks('fx-common-sparks-gold', t.x, t.y, 24, { v:[S * 1.1, S * 3.2], s:[S * .05, S * .1], g:S * 1.2, drag:3, life:[280, 600] });
+    sparks('fx-common-sparks-orange', t.x, t.y, 14, { v:[S * .6, S * 2], s:[S * .05, S * .09], g:S * .8, drag:2.4, life:[340, 620] });
+    sparks('fx-fire-embers', t.x, t.y, 12, { v:[S * .25, S * .9], s:[S * .05, S * .1], g:-S * .15, life:[400, 620] });
+    for (let i = 0; i < 12; i++) {   // tongues of flame flung outward, each pointing the way it goes
+      const a = i / 12 * TAU + .15, v = S * rnd(.8, 1.5);
+      emit({ tex:'fx-fire-flame-b', x:t.x + Math.cos(a) * S * .24, y:t.y + Math.sin(a) * S * .2, vx:Math.cos(a) * v, vy:Math.sin(a) * v * .7,
+        drag:3, ay:-S * .2, s0:S * .3, s1:S * .08, life:rnd(240, 440), a:.8, rot:Math.atan2(Math.sin(a) * .7, Math.cos(a)) + Math.PI / 2, vr:0 });
+    }
   }
   X.hit = 0;
-  cam.shake(6, 220);
+  cam.shake(9, 320);
   return CHARGE_BURST_MS;
 };
 

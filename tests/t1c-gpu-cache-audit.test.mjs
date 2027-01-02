@@ -22,6 +22,7 @@ const REVIEWED={
  'battle-fx.js':'live effect layer, repainted every animation frame (its textures: battle-fx-tex.js, wired)',
  'deva-strike.js':'live canvas of the arrival scene, cleared and repainted on every tick, removed when the scene ends',
  'battle-scale.js':'CPU canvas (willReadFrequently) used once to measure a picture, keeps numbers only',
+ 'charge-fx.js':'FX2: live canvases of the fire charge, drawn for under a second and removed (their textures: battle-fx-tex.js, wired)',
  'combat-sprites.js':'live pose canvas, redrawn on every requestAnimationFrame tick',
  'cover-fx-h5b.js':'title-screen engine: built by installCoverFx() every time the title is shown, never lives through play',
  'nira-combat.js':'frames are kept as data URLs (CPU), the canvases are scratch',

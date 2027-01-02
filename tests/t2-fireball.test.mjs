@@ -68,12 +68,12 @@ test('T2: only copperInferno retains the shared flight and blast', () => {
   assert.match(source, /const fireFlight = /);
   const {items} = run('charge');
   const sprites = items.filter(i => i.tex);
-  assert.ok(sprites.some(i => i.tex === 'fx-fire-flame-a'));
-  for (const sprite of sprites) {
-    if (sprite.dur <= 150) continue;   // the contact flash may touch the target
-    assert.ok(sprite.x > 750, 'past the far edge of the target');
-    assert.ok((sprite.delay ?? 0) <= 60 && (sprite.delay ?? 0) + sprite.dur <= 620);
-  }
+  // FX2 (owner 2 Jan, a much bigger explosion): the standing fire moved BEHIND the foe into charge-fx.js (its own canvas, under the figures);
+  // what is left on top here is the short flash, the rings and what flies outward
+  assert.ok(sprites.length);
+  assert.ok(!sprites.some(i => i.tex === 'fx-fire-explosion' || i.tex === 'fx-fire-flame-a' || i.tex === 'fx-fire-flame-c'), 'no standing fire over the target');
+  assert.match(readFileSync(new URL('../src/charge-fx.js', import.meta.url), 'utf8'), /fx-fire-explosion[\s\S]*createChargeBurst/);
+  for (const sprite of sprites) if (sprite.dur) assert.ok((sprite.delay ?? 0) <= 60 && (sprite.delay ?? 0) + sprite.dur <= 620);
   assert.match(source, /key==='copperInferno'[\s\S]*?fireFlight\(\{src:hand\},t/);
 });
 
