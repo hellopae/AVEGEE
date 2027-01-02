@@ -38,7 +38,7 @@ test('Every combat and road import uses the current renderer, including aliases'
  for(const name of ['battle-facing','combat-sprites','dungeon-view','scene-atmosphere','ui','yama-sword']){
   const key='./src/'+name+'.js';
   if(name==='dungeon-view')assert.match(imports[key],/^[^?]+\?v=(?:(?!-fps).)*-wk2-fps/);
-  assert.match(imports[key],/-fps51(?:-fps54)?(?:-fps55)?(?:-fx2)?$/,name);
+  assert.match(imports[key],/-fps51(?:-fps54)?(?:-fps55)?(?:-fx2)?(?:-fps57)?$/,name);
   for(const [path,url] of Object.entries(imports))if(path.split('?')[0]===key)assert.equal(url,imports[key]);
  }
 });

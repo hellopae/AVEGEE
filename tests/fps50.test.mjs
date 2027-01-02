@@ -80,7 +80,7 @@ test('Release URLs agree for every modified renderer and animation clock',()=>{
     'dungeon-view','nira-rig-walk','nira-combat','scene-atmosphere','tree-sway','ui','yama-sword','yama-cast-fire']){
     const key='./src/'+file+'.js';
     if(file==='dungeon-view')assert.match(imports[key],/^[^?]+\?v=(?:(?!-fps).)*-wk2-fps/);
-    assert.match(imports[key],/fps50(?:-fps51)?(?:-fps54)?(?:-fps55)?(?:-fx2)?$/,file);
+    assert.match(imports[key],/fps50(?:-fps51)?(?:-fps54)?(?:-fps55)?(?:-fx2)?(?:-fps57)?$/,file);
     for(const [alias,value] of Object.entries(imports))if(alias.split('?')[0]===key)assert.equal(value,imports[key]);
   }
 });

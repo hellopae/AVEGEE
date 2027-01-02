@@ -41,6 +41,6 @@ test('Scene entry module aliases all load the same build',()=>{
   for(const name of ['ui','room','zone-rooms','entry-rigs','battle-turns','yama-animation','battle-light','scene-fluid-fx','sfx']){
     const urls=Object.entries(imports).filter(([key])=>key.split('?')[0]==='./src/'+name+'.js').map(([,url])=>url);
     assert.equal(new Set(urls).size,1,name);
-    assert.match(urls[0],/-?fps48(?:-fps49)?(?:-fps50)?(?:-fps51)?(?:-fps54)?(?:-fps55)?(?:-fx2)?$/,name);
+    assert.match(urls[0],/-?fps48(?:-fps49)?(?:-fps50)?(?:-fps51)?(?:-fps54)?(?:-fps55)?(?:-fx2)?(?:-fps57)?$/,name);
   }
 });

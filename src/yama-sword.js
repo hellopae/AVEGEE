@@ -130,7 +130,7 @@ export function mountBattleSword(stage, style, startedAt, weapon = null, rate = 
   actor.append(canvas);
   const ctx = canvas.getContext('2d');
   if (swordImage(style, weapon)?.naturalWidth) standing.style.visibility = 'hidden';   // FB2-v2: no 1-3 frame flash of the book picture before the first slash frame is drawn
-  const finish = () => { const live = canvas.isConnected; standing.style.visibility = ''; canvas.remove(); if (live && swordIdleDrawn && actor.isConnected) mountBattleSwordIdle(stage, style, rectOf, weapon); };   // FB2-v2: hand over to the sword idle at once (the next repaint used to leave 1-3 frames of the book picture)
+  const finish = () => { const live = canvas.isConnected; standing.style.visibility = ''; canvas.remove(); canvas.width = canvas.height = 1; if (live && swordIdleDrawn && actor.isConnected) mountBattleSwordIdle(stage, style, rectOf, weapon); };   // FB2-v2: hand over to the sword idle at once (the next repaint used to leave 1-3 frames of the book picture)
   let drawnFrame=-1;
   const render = () => {
     const elapsed = (Date.now() - startedAt) * rate;
@@ -191,7 +191,8 @@ export function mountBattleSwordIdle(stage, style, rectOf = el => el.getBounding
   let lastFrame=-1,lastWidth=0,lastHeight=0,lastFlip=false,lastDpr=0;
   let lastFit, lastScale;
   const render=()=>{
-    if(!canvas.isConnected)return;
+    // FPS57: a repaint replaces the arena - give this canvas's graphics memory back now instead of whenever it is collected
+    if(!canvas.isConnected){canvas.width=canvas.height=1;return;}
     if (!stage._fitSize && stage.closest?.('dialog.battle-staging') && !stage.dataset.formation) {
       nextWeapon(render);
       return;
