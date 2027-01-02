@@ -53,13 +53,14 @@ def once(pw, port, rate, move):
     W, H, DPR = int(os.environ.get('W', 1792)), int(os.environ.get('H', 958)), float(os.environ.get('DPR', 2))
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as prof:
         c = pw.chromium.launch_persistent_context(prof, executable_path=BRAVE, headless=True, viewport={'width': W, 'height': H}, device_scale_factor=DPR,
-            args=['--mute-audio', '--no-first-run', '--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'])
+            args=['--mute-audio', '--no-first-run', '--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] + ([] if os.environ.get('INTEL') else ['--force_high_performance_gpu']))
         try:
             pg = c.pages[0]; errs = []
             pg.on('pageerror', lambda e: errs.append(str(e)[:300]))
             pg.route(re.compile(r'/src/ui\.js'), ui); pg.route(re.compile(r'/src/battle-fx\.js\?'), fx)
             pg.add_init_script("localStorage.setItem('avegee.lang','th');localStorage.setItem('avegee.graphics','high');")
             pg.goto(f'http://127.0.0.1:{port}/?blockout=1', wait_until='domcontentloaded')
+            renderer = pg.evaluate("()=>{const g=document.createElement('canvas').getContext('webgl');const x=g&&g.getExtension('WEBGL_debug_renderer_info');return x?g.getParameter(x.UNMASKED_RENDERER_WEBGL):'none'}")
             pg.wait_for_function("window.G&&document.documentElement.dataset.bootReady==='true'&&(!document.querySelector('#enter-gate').hidden||document.querySelector('#splash').hidden)", timeout=240000)
             if pg.locator('#enter-button').is_visible(): pg.locator('#enter-button').click()
             pg.locator('#t-start').wait_for(timeout=120000)
@@ -75,7 +76,11 @@ def once(pw, port, rate, move):
             act = pg.locator(f'#dlg [data-act="{move}"], #dlg [data-execute="{move}"]').first
             if move == 'teamJudgment':
                 pg.evaluate("()=>{window.__t=performance.now()}")
-            act.click(force=True); pg.wait_for_timeout(900)
+            if move == 'teamJudgment':   # the orb can be mid-animation: click the button itself
+                if not act.is_visible(): pg.locator('#dlg [data-command="power"]').click(force=True); pg.wait_for_timeout(900)
+                act.evaluate('e=>e.click()'); pg.wait_for_timeout(900)
+            else:
+                act.click(force=True); pg.wait_for_timeout(900)
             if pg.locator('#dlg .fig.foe.choose-target').count():
                 pg.locator('#dlg .fig.foe.choose-target').first.click(force=True)
             end = 'teamEnd' if move == 'teamJudgment' else 'finish'
@@ -89,7 +94,7 @@ def once(pw, port, rate, move):
             last = lambda n: next((t for k, t in reversed(L) if k == n), None)
             total = last(end)
             g = [d for at, d in gaps if total is not None and at <= total]
-            return {'move': move, 'fit': first('fit'), 'measured': first('measured'), 'painted': first('painted'), 'card': first('card'), 'first_move': first('move'), 'hit': first('hit'), 'number': first('number'), 'end': total,
+            return {'renderer': renderer, 'move': move, 'fit': first('fit'), 'measured': first('measured'), 'painted': first('painted'), 'card': first('card'), 'first_move': first('move'), 'hit': first('hit'), 'number': first('number'), 'end': total,
                     'gaps': len(g), 'gap_ms': sum(g), 'worst': max(g or [0]), 'hits': [t for k, t in L if k == 'hit'], 'errors': errs[:2]}
         finally:
             c.close()

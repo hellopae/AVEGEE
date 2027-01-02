@@ -26,13 +26,16 @@ export function fluidShaderRequested(search) {
 /** Runtime mode: 'shader' (default) | 'frames' (the drawn frames) | 'none' (neither: the painted ground alone - a diagnostic for A/B captures, ?fluid=none). */
 let mode = null;
 const configuredFluid = new URLSearchParams(globalThis.location?.search ?? '').get('fluid');
+/** FPS57, a choice for the owner, OFF unless asked for: `?fluid=half` composes the water, lava and cloud-sea layers at half the width and height and stretches them
+ *  back (a quarter of the pixels).  Ground, characters and buildings are drawn as always. */
+export const FLUID_RESOLUTION = configuredFluid === 'half' ? .5 : 1;
 export function fluidMode() {
   if (mode) return mode;
   if (configuredFluid === 'none') return 'none';
   if (configuredFluid === 'frames' || configuredFluid === 'off') return 'frames';
   // The Thai town has animated painted water. Use it on Mac in Performance mode
   // to avoid GPU synchronisation between WebGL and the map's 2D canvas.
-  if (!configuredFluid && macGraphics && getGraphicsMode() === 'performance' && activeTownZone() === 'th') return 'frames';
+  if ((!configuredFluid || configuredFluid === 'half') && macGraphics && getGraphicsMode() === 'performance' && activeTownZone() === 'th') return 'frames';
   return 'shader';
 }
 export function setFluidMode(m) { if (['shader', 'frames', 'none'].includes(m)) mode = m; return fluidMode(); }
@@ -386,7 +389,8 @@ export function drawFluidShader(ctx, st, h) {
       gl.uniform2f(L.uSize, geo.lw, geo.lh); gl.uniform2f(L.uView, slot.x, slot.y); gl.uniform2f(L.uCapSize, gr.size[0], gr.size[1]);
       gl.uniform2f(L.uOrigin, geo.wx0, geo.wy0); gl.uniform2f(L.uCapOrigin, gr.origin[0], gr.origin[1]); gl.uniform2f(L.uGScale, gr.ppu[0], gr.ppu[1]); gl.uniform2f(L.uScale, geo.sx, geo.sy);
       gl.uniform4f(L.uRect, sp.rect[0], sp.rect[1], sp.rect[2], sp.rect[3]);
-      gl.uniform4f(L.uCore, sp.core[0] - 1.2, sp.core[1] - 1.2, sp.core[2] + 2.4, sp.core[3] + 2.4);   // a hair of overlap with the neighbouring cell: no seam
+      const hair = 1.2 / FLUID_RESOLUTION;   // FPS57: at half size the hair has to be twice as wide to cover a pixel of the layer
+      gl.uniform4f(L.uCore, sp.core[0] - hair, sp.core[1] - hair, sp.core[2] + 2 * hair, sp.core[3] + 2 * hair);   // a hair of overlap with the neighbouring cell: no seam
       // FLUID-Z234: the look uniforms are the same for every piece of one liquid (and the clock is the same all frame): set them only when they change - 13 GL calls fewer for most pieces
       if (st.timeSet !== sec) { gl.uniform1f(L.uTime, sec); st.timeSet = sec; }
       const key = p.lookKey || (p.lookKey = [p.speed, p.cycle, p.warp, p.pulse, p.hot, p.sparkLum, p.shimmer, p.spark, p.sparkCell, p.sparkDensity, p.sparkSize, p.drift].join());

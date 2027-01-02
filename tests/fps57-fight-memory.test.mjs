@@ -18,3 +18,8 @@ test('the title effect gives its canvases back once the title has left the scree
   assert.match(source,/if \(gone\(\)\) release\(\)/);
   assert.equal(typeof installCoverFx,'function');
 });
+test('the half-size water is a choice: full size unless the address asks for ?fluid=half',async()=>{
+  assert.equal((await import('../src/fluid-shader.js')).FLUID_RESOLUTION,1);
+  const source=readFileSync('src/fluid-shader.js','utf8');
+  assert.match(source,/FLUID_RESOLUTION = configuredFluid === 'half' \? \.5 : 1;/);
+});

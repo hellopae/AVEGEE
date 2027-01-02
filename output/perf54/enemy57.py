@@ -45,7 +45,7 @@ def main():
     out = []
     with sync_playwright() as pw, tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as prof:
         c = pw.chromium.launch_persistent_context(prof, executable_path=BRAVE, headless=True, viewport={'width': W, 'height': H}, device_scale_factor=DPR,
-            args=['--mute-audio', '--no-first-run', '--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'], reduced_motion='reduce' if os.environ.get('REDUCED') else 'no-preference')
+            args=['--mute-audio', '--no-first-run', '--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] + ([] if os.environ.get('INTEL') else ['--force_high_performance_gpu']), reduced_motion='reduce' if os.environ.get('REDUCED') else 'no-preference')
         pg = c.pages[0]; errs = []
         pg.on('pageerror', lambda e: errs.append(str(e)[:300])); pg.on('console', lambda m: m.type == 'error' and errs.append(m.text[:300]))
         pg.route(re.compile(r'/src/ui\.js'), ui); pg.add_init_script("localStorage.setItem('avegee.lang','th');localStorage.setItem('avegee.graphics','high');")
@@ -53,6 +53,7 @@ def main():
         for rep in range(reps):
             cdp.send('Emulation.setCPUThrottlingRate', {'rate': 1})
             pg.goto(f'http://127.0.0.1:{port}/?blockout=1', wait_until='domcontentloaded')
+            print('renderer', pg.evaluate("()=>{const g=document.createElement('canvas').getContext('webgl');const x=g&&g.getExtension('WEBGL_debug_renderer_info');return x?g.getParameter(x.UNMASKED_RENDERER_WEBGL):'none'}"), flush=True)
             pg.wait_for_function("window.G&&document.documentElement.dataset.bootReady==='true'&&(!document.querySelector('#enter-gate').hidden||document.querySelector('#splash').hidden)", timeout=240000)
             if pg.locator('#enter-button').is_visible(): pg.locator('#enter-button').click()
             pg.locator('#t-start').wait_for(timeout=120000)

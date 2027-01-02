@@ -17,7 +17,7 @@ import { zone234Old } from './zone-clouds.js';
 import {registerGpuLossReset} from './gpu-budget.js';
 import { graphicsProfile } from './graphics-setting.js';   // GFX-1110
 import { inkMap, inked, cellRuns, worthCutting, drawRuns } from './fluid-ink.js';   // FPS56
-import { fluidMode, ensureFluidShader, fluidShaderActive, fluidShaderPending, drawFluidShader, shaderStoreOf } from './fluid-shader.js';   // FLUID-SHADER (default; ?fluid=frames = the drawn frames)
+import { fluidMode, ensureFluidShader, fluidShaderActive, fluidShaderPending, drawFluidShader, shaderStoreOf, FLUID_RESOLUTION } from './fluid-shader.js';   // FLUID-SHADER (default; ?fluid=frames = the drawn frames)
 
 export const FLUID_TILE_LEVELS = Object.freeze([2.56, 1.28, .64]);   // pre-scaled tile density, px per world unit
 export const SHADER_BASE_MS = 33;                                    // FLUID-Z234: zones 2-4: the shader pass runs 30 times a second at most, in High graphics too
@@ -325,7 +325,7 @@ function layerGeometry(m, vis, cw, ch, maxScale = FLUID_MAX_SCALE, snap = false)
   const dx0 = Math.max(0, start(m.e + vis[0] * m.a)), dy0 = Math.max(0, start(m.f + vis[1] * m.d));
   const dx1 = Math.min(cw, end(m.e + (vis[0] + vis[2]) * m.a)), dy1 = Math.min(ch, end(m.f + (vis[1] + vis[3]) * m.d));
   if (dx1 <= dx0 || dy1 <= dy0) return null;
-  const ratio = Math.min(1, maxScale / Math.max(m.a, m.d));
+  const ratio = Math.min(1, maxScale / Math.max(m.a, m.d)) * FLUID_RESOLUTION;
   const sx = m.a * ratio, sy = m.d * ratio, wx0 = (dx0 - m.e) / m.a, wy0 = (dy0 - m.f) / m.d;
   return { dx0, dy0, dw: dx1 - dx0, dh: dy1 - dy0, lw: Math.max(1, Math.ceil((dx1 - dx0) * ratio)), lh: Math.max(1, Math.ceil((dy1 - dy0) * ratio)), sx, sy, wx0, wy0 };
 }
