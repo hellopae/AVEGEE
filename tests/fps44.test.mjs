@@ -41,7 +41,7 @@ test('Updated scripts and legacy imports share one module per file', () => {
     const aliases=Object.entries(map).filter(([key])=>key.split('?')[0]==='./src/'+file+'.js');
     const urls=new Set(aliases.map(([,url])=>url));
     assert.equal(urls.size,1,file);
-    assert.match([...urls][0],/-(fps44|fps45|fps46|fps47|fps48|fps49|fps50|fps51|fps54|fps55|fps56|t1b-smooth|t1b-smoothness)$/,file);
+    assert.match([...urls][0],/-(fps44|fps45|fps46|fps47|fps48|fps49|fps50|fps51|fps54|fps55|t1b-smooth|t1b-smoothness)$/,file);
   }
   assert.ok(html.includes('src="'+map['./src/ui.js'].slice(2)+'"'));
 });

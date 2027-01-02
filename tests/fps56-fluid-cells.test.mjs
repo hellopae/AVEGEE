@@ -1,4 +1,4 @@
-// FPS56: the fluid layers only fill, shade, mask and copy the cells that can show liquid.
+// FPS56: the drawn fluid layers only fill, mask and copy the cells that can show something.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { inkTable, inked, cellRuns, worthCutting, cutEdge, drawRuns } from '../src/fluid-ink.js';

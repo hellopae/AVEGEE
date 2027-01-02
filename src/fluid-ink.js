@@ -1,7 +1,7 @@
-// FPS56: the water and lava pieces are rectangles, but only part of each rectangle is liquid (about 40 % of the shader's
-// rectangles). Filling, masking and copying the empty part every frame is most of what this layer cost on an Intel chip. Here: where
-// the ink of a mask is, and the cells of a composing layer that can show any of it. Outside those cells the result is fully
-// transparent, so leaving them out does not change a pixel.
+// FPS56: a drawn fluid piece is a rectangle, but only a few percent of it ever shows (a bubble, an ember, a shore line).
+// Filling, masking and blending the empty part every frame is work for nothing. Here: where the ink of a mask is, and the cells of
+// a composing layer that can show any of it. Outside those cells the result is fully transparent, so leaving them out does not
+// change the picture. (The same cut on the water shader's pieces kept 90-100 % of their area in real views: not worth its draws.)
 
 const BLOCK = 8;   // mask texels per side of one block of the ink map
 
@@ -27,7 +27,7 @@ export function inkTable(data, w, h, channel) {
   const W = cols + 1, sum = new Int32Array(W * (rows + 1));
   for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++)
     sum[(y + 1) * W + x + 1] = ink[y * cols + x] + sum[y * W + x + 1] + sum[(y + 1) * W + x] - sum[y * W + x];
-  if (!sum[sum.length - 1]) return null;   // every mask and flow file has ink: an all-empty read is a failed one
+  if (!sum[sum.length - 1]) return null;   // every mask has ink: an all-empty read is a failed one
   return { w, h, cols, rows, sum };
 }
 /** Is there ink anywhere in the texel rectangle (x0,y0)-(x1,y1)? Never says no for a texel that has some. */
