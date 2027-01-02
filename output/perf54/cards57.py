@@ -7,7 +7,7 @@ exec(open(os.path.join(here, 'charge58.py')).read().split('def main():')[0].repl
 port, out = sys.argv[1], sys.argv[2]; outfit = sys.argv[3] if len(sys.argv) > 3 else 'th'; zone = sys.argv[4] if len(sys.argv) > 4 else 'asia'
 os.makedirs(out, exist_ok=True)
 with sync_playwright() as pw, tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as prof:
-    c = pw.chromium.launch_persistent_context(prof, executable_path=BRAVE, headless=True, viewport={'width': 1792, 'height': 958}, device_scale_factor=1,
+    c = pw.chromium.launch_persistent_context(prof, executable_path=BRAVE, headless=True, viewport={'width': int(os.environ.get('W', 1792)), 'height': int(os.environ.get('H', 958))}, device_scale_factor=1,
         args=['--mute-audio', '--no-first-run', '--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist', '--force_high_performance_gpu'])
     pg = c.pages[0]; errs = []
     pg.on('pageerror', lambda e: errs.append(str(e)[:300])); pg.route(re.compile(r'/src/ui\.js'), ui)
