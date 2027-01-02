@@ -78,6 +78,7 @@ export function mountCardBackdrop(hud) {
   const world = hud?.querySelector(':scope > .cam-world');
   const src = world?.style.backgroundImage?.match(/url\(["']?(.*?)["']?\)/)?.[1];
   if (!src || typeof ResizeObserver !== 'function' || typeof MutationObserver !== 'function') return;
+  if (!('filter' in CanvasRenderingContext2D.prototype)) return;   // WebKit (Steam on a Mac) cannot blur on a canvas: its cards keep the CSS blur
   mountStyle();
   const scrim = hud.querySelector(':scope > .hud-scrim');
   const key = () => `${src}|${world.offsetWidth}x${world.offsetHeight}`;
@@ -123,7 +124,7 @@ export function mountCardBackdrop(hud) {
       if (!blob) return;
       const url = URL.createObjectURL(blob), ready = new Image();
       ready.src = url;
-      await ready.decode();   // decoded before it goes on the page: no blank card on the swap
+      try { await ready.decode(); } catch (e) { URL.revokeObjectURL(url); throw e; }   // decoded before it goes on the page: no blank card on the swap
       remember(id, { url, layers });
       if (hud.isConnected) place();
     } catch { /* the cards keep the CSS blur */ } finally { building = false; }

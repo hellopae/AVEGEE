@@ -2033,7 +2033,7 @@
     "id": "5ef60a2a4d4c09408308",
     "th": "ผู้ตรวจการนำทาง",
     "file": "src/boss-guides.js",
-    "line": 87,
+    "line": 94,
     "kind": "name",
     "speaker": null,
     "context": {
@@ -2049,7 +2049,7 @@
     "id": "1cba4a7fe953eb8a4084",
     "th": "มีฝีมือเก่งมาก เจ้าน่าจะดูแลโซนนี้ได้",
     "file": "src/boss-guides.js",
-    "line": 130,
+    "line": 137,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -2065,7 +2065,7 @@
     "id": "6491a5569cb37b5f16cc",
     "th": "ข้ายอมรับฝีมือเจ้าแล้ว ดินแดนข้างหน้ายังรอเจ้าอยู่ มาเถอะ ข้าจะเดินไปส่งเจ้ากับนิราถึงประตูดินแดนใหม่",
     "file": "src/boss-guides.js",
-    "line": 130,
+    "line": 137,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -2081,7 +2081,7 @@
     "id": "ce9f2597c64fc040b4df",
     "th": "พามาส่งถึงที่แล้ว ที่เหลือฝากดินแดนนี้ด้วย",
     "file": "src/boss-guides.js",
-    "line": 130,
+    "line": 137,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -2097,7 +2097,7 @@
     "id": "e52005a6de5ff04421c6",
     "th": "ของฝากสำหรับดินแดนใหม่",
     "file": "src/boss-guides.js",
-    "line": 133,
+    "line": 140,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -2112,7 +2112,7 @@
     "id": "2bc13285e82b7a454c72",
     "th": "${name}มอบเงิน ${BOSS_GUIDE_GRANTS[zone]} เบี้ยกรรม และชุดประจำดินแดนใหม่ให้ยามา",
     "file": "src/boss-guides.js",
-    "line": 133,
+    "line": 140,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -2130,7 +2130,7 @@
     "id": "d781bc55768efc34629f",
     "th": "ผู้ตรวจการยอมรับฝีมือ",
     "file": "src/boss-guides.js",
-    "line": 134,
+    "line": 141,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -2145,7 +2145,7 @@
     "id": "fb01703273afabe46a6d",
     "th": "ออกเดินทางสู่ดินแดนใหม่",
     "file": "src/boss-guides.js",
-    "line": 134,
+    "line": 141,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -2160,7 +2160,7 @@
     "id": "0460978923942a6b2dd5",
     "th": "คำฝากฝังหน้าประตู",
     "file": "src/boss-guides.js",
-    "line": 134,
+    "line": 141,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -2175,7 +2175,7 @@
     "id": "26ce65459acc813b62c1",
     "th": "ของฝากจากแม่ทัพ",
     "file": "src/boss-guides.js",
-    "line": 149,
+    "line": 156,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -2191,7 +2191,7 @@
     "id": "908ef7eaf1834e1f6477",
     "th": "เหลียนกังมอบชุดประจำปัจฉิมและเงิน ${state.grantAmount} เบี้ยกรรมให้ยามา",
     "file": "src/boss-guides.js",
-    "line": 149,
+    "line": 156,
     "kind": "name",
     "speaker": null,
     "context": {
@@ -2208,7 +2208,7 @@
     "id": "1fbca9ea2230a7baaf01",
     "th": "ได้รับ ${state.grantAmount} เบี้ยกรรมและชุดประจำปัจฉิมแล้ว",
     "file": "src/boss-guides.js",
-    "line": 149,
+    "line": 156,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -2225,7 +2225,7 @@
     "id": "587a7ae303b3f72ce25e",
     "th": "ของฝากจากพี่ชาย",
     "file": "src/boss-guides.js",
-    "line": 150,
+    "line": 157,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -2241,7 +2241,7 @@
     "id": "6c61a071e43274320298",
     "th": "ยมทัตมอบชุดประจำบูรพาและเงิน ${state.grantAmount} เบี้ยกรรมให้ยามา",
     "file": "src/boss-guides.js",
-    "line": 150,
+    "line": 157,
     "kind": "name",
     "speaker": null,
     "context": {
@@ -2258,7 +2258,7 @@
     "id": "bba2165b14e16ed044a1",
     "th": "ได้รับ ${state.grantAmount} เบี้ยกรรมและชุดประจำบูรพาแล้ว",
     "file": "src/boss-guides.js",
-    "line": 150,
+    "line": 157,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -2275,7 +2275,7 @@
     "id": "dc79f342654e1755ed18",
     "th": "ทุนและชุดสำหรับดินแดนใหม่",
     "file": "src/boss-guides.js",
-    "line": 151,
+    "line": 158,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -2291,7 +2291,7 @@
     "id": "e99de2b98d0524471af3",
     "th": "${name} มอบเงินและชุดประจำดินแดนใหม่",
     "file": "src/boss-guides.js",
-    "line": 151,
+    "line": 158,
     "kind": "name",
     "speaker": null,
     "context": {
@@ -2308,7 +2308,7 @@
     "id": "dbfe254bc80717b20f23",
     "th": "ได้รับ ${state.grantAmount} เบี้ยกรรมและชุดประจำดินแดนใหม่แล้ว",
     "file": "src/boss-guides.js",
-    "line": 151,
+    "line": 158,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -25987,7 +25987,7 @@
     "id": "0f912a83dcf4143e7e34",
     "th": "ยมบาทน้อยพิชิตนรกทั้งสี่สาขา",
     "file": "src/game.js",
-    "line": 7164,
+    "line": 7171,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -26003,7 +26003,7 @@
     "id": "42e6227e888d20db129c",
     "th": "หัวหน้าทั้งสี่เป็นอิสระแล้ว",
     "file": "src/game.js",
-    "line": 7164,
+    "line": 7171,
     "kind": "ui",
     "speaker": null,
     "context": {

@@ -7,7 +7,7 @@ export const BOSS_GUIDE_ZONES=Object.freeze(['th','asia','west']);
 export const BOSS_GUIDE_GRANTS=Object.freeze({th:800,asia:800,west:1200});   // T5'/5 (Rae R2 A 8): Yomathat's gift at the gate of Zone 2 is 800 coins
 const nextZone={th:'asia',asia:'west',west:'cyberhell'};
 const blank=()=>({won:false,praised:false,welcomed:false,following:false,farewell:false,grantPaid:false,grantNotice:false,grantAmount:0,outfitGranted:false});
-export function initializeBossGuides(g,saved){
+export function initializeBossGuides(g,saved,justWon=null){
   if(arguments.length<2)saved=g.bossGuides;
   const valid=saved?.version===1||saved?.version===2,state={version:2,zones:{}};
   for(const zone of BOSS_GUIDE_ZONES){
@@ -17,6 +17,13 @@ export function initializeBossGuides(g,saved){
       entry.won=true;entry.praised=true;
       // Old saves must not replay praise or re-escort already discovered lands.
       if(g.zoneTravel?.visited?.[nextZone[zone]]||g.zoneSave?.[nextZone[zone]]||g.zone===nextZone[zone])Object.assign(entry,{welcomed:true,farewell:true});
+    }
+    // A save closed on the boss's result screen before 2 Jan 2027: beaten, but never told to wait for Yama. (`justWon` = the same
+    // close with the fight still on record: recordBossGuideWin runs next and its scene is played.)
+    if(old&&!entry.won&&g.bossCleared?.[zone]&&!(justWon?.zone===zone&&storyEncounterRole(justWon)==='ruler')){
+      entry.won=true;entry.praised=true;
+      if(zone==='west')Object.assign(entry,{welcomed:true,grantPaid:true,outfitGranted:true,farewell:!entry.following});   // as recordBossGuideWin: HOME-67 walks on his record
+      else if(g.zoneTravel?.visited?.[nextZone[zone]]||g.zoneSave?.[nextZone[zone]]||g.zone===nextZone[zone])Object.assign(entry,{welcomed:true,farewell:true});
     }
     // Scene acknowledgments are independent persisted evidence. Recover a
     // partially saved guide record without replaying a scene that queueStory skips.

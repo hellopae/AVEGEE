@@ -6624,6 +6624,12 @@ const API = {
 // เจ้าของกำลังเล่นค้างอยู่ ไม่ควรล้างความคืบหน้าเพราะเราเปลี่ยนโครงข้างใน
 const SAVE_KEY = LEGACY_SAVE_KEY;
 
+// A fight is saved as won the moment it is won, but a boss goes to the court / waits for Yama only when the result screen is left
+// (endBattle). If the game is closed on that screen, this is all the next start needs to finish those two steps.
+const closedWin = b => b?.over === 'win' && ['zoneBoss','zoneEvent','frontierBreach'].includes(b.kind) ? {
+  kind:b.kind, zone:b.zone, eventKey:b.eventKey, challenge:b.challenge, who:b.who, sp:b.sp, over:'win',
+  foes:(b.foes || []).map(({ who, name, sp, boss }) => ({ who, name, sp, boss })) } : null;
+
 API.snapshot = function (withEntry = true) {
   this.syncDiscoveries();
   syncRoster(this);
@@ -6692,6 +6698,7 @@ API.snapshot = function (withEntry = true) {
     e1Version:1, sideQuests:structuredClone(this.sideQuests),
     merchantJourney:structuredClone(this.merchantJourney),questPortsOpened:!!this.questPortsOpened,signalChoices:{...this.signalChoices},
     teaBeds:this.teaBeds, pendingRecovery,
+    wonBattle:this.isFinalBattle() ? null : closedWin(this.battle),
     roadReward:zoneTravel.active?.onRoad && receipt && !receipt.guideZone ? structuredClone(receipt) : null,
     bossCleared: this.bossCleared, bossRetryAt: this.bossRetryAt,
     miniGoals: this.miniGoals, frontier, party:{ ...this.party, members:teamIds(this.party?.members, this.roster, this.zone) }, upgrades:this.upgrades,
@@ -7298,7 +7305,9 @@ API.restore = function (d) {
   if (savedAtReturnGate && !this.pendingRecovery && !this.nearFrontierGate()) this.walkBackArrived(this.zone);
   initializeQuests(this,d);
   for(const zone of Object.keys(ZONE_EVENTS))this.refreshZoneEvents(zone);
-  initializeBossGuides(this,d.bossGuides);
+  const won = d.wonBattle?.over === 'win' ? { ...structuredClone(d.wonBattle), zone:d.wonBattle.zone || this.zone } : null;   // closed on the result screen
+  initializeBossGuides(this,d.bossGuides,won);
+  if (won) { recordBossGuideWin(this,won); queueBossJustice(this,won); }   // the same two steps, in the same order, as endBattle
   // Q2: คู่มือประวัติ — เซฟที่ยังไม่มี historyV ถูก migrate ครั้งเดียวให้เปิดการ์ดตามความคืบหน้าที่มี
   this.historySeen = { ...(d.historySeen || {}) };
   syncHistory(this, { legacy: d.historyV !== HISTORY_VERSION });
