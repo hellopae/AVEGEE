@@ -151,6 +151,7 @@ void main(){
 }`;
 
 import { registerGpuCache } from './gpu-budget.js';
+import { inkMap, inked, cellRuns, worthCutting, drawRuns } from './fluid-ink.js';   // FPS56
 // ------------------------------------------------------------------------------------------------ state
 const stores = new Map();
 const mk = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; };
@@ -234,7 +235,7 @@ function ensurePieceTexture(st, sp) {
     const tex = gl.createTexture();
     gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, tex); texParams(gl);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, flow);
-    sp.tex = tex; sp.state = 'ready';
+    sp.tex = tex; sp.ink = inkMap(flow, 2); sp.state = 'ready';   // FPS56: blue = the liquid mask
   }).catch(() => { sp.state = 'error'; sp.failedAt = performance.now(); }).finally(() => { st.loading--; });
 }
 
@@ -314,6 +315,20 @@ function sweep(st, time) {
   for (const sp of st.pieces) if (sp.ground && time - sp.seen > 15000) { st.gl.deleteTexture(sp.ground.tex); if (sp.ground.texB) st.gl.deleteTexture(sp.ground.texB); sp.ground = null; }
 }
 
+/** FPS56: the cells of a piece's layer that can show liquid. The shader writes nothing where the flow file's mask (blue) is 0 or
+ *  outside the piece's core; two layer px and one mask texel are kept around that for the bilinear reads. */
+const CELL = 64;
+export function liquidRuns(sp, geo) {
+  const ink = sp.ink;
+  if (!ink) return [[0, 0, geo.lw, geo.lh]];
+  const [rx, ry, rw, rh] = sp.rect, [cx, cy, cw, ch] = sp.core, tx = ink.w / rw, ty = ink.h / rh;
+  return worthCutting(cellRuns(geo.lw, geo.lh, CELL, (u0, v0, u1, v1) => {
+    const x0 = geo.wx0 + (u0 - 2) / geo.sx, y0 = geo.wy0 + (v0 - 2) / geo.sy, x1 = geo.wx0 + (u1 + 2) / geo.sx, y1 = geo.wy0 + (v1 + 2) / geo.sy;
+    if (x1 < cx - 1.2 || y1 < cy - 1.2 || x0 > cx + cw + 1.2 || y0 > cy + ch + 1.2) return false;
+    return inked(ink, (x0 - rx) * tx - 1, (y0 - ry) * ty - 1, (x1 - rx) * tx + 1, (y1 - ry) * ty + 1);
+  }), geo.lw, geo.lh);
+}
+
 /** Draw all pieces that are on screen.  Call once per frame BEFORE the drawn frame layers.
  *  `h` = { m, view, cv, sec, time, geometry(m, vis, cw, ch), intersect(a, b) } from town-fluid-fx.js. Returns how many pieces were drawn. */
 export function drawFluidShader(ctx, st, h) {
@@ -356,7 +371,7 @@ export function drawFluidShader(ctx, st, h) {
     if (fluidMs) {   // Performance graphics: re-run the shader at most every fluidMs; in between the last result is blitted again at the camera's new place
       const prev = st.last.get(id);
       if (prev && st.shared && prev.shot === st.shot && time >= prev.at && time - prev.at < fluidMs && Math.abs(m.a - prev.a) < 1e-6 && Math.abs(m.d - prev.d) < 1e-6) {
-        blit(ctx, st.shared.canvas, prev.sx, prev.sy, prev.geo, prev.geo.dx0 + (m.e - prev.e), prev.geo.dy0 + (m.f - prev.f)); drawn++; continue;
+        blit(ctx, st.shared.canvas, prev.sx, prev.sy, prev.geo, prev.geo.dx0 + (m.e - prev.e), prev.geo.dy0 + (m.f - prev.f), prev.runs); drawn++; continue;
       }
     }
     const geo = h.geometry(m, vis, cv.width, cv.height, far ? SHADER_MAX_SCALE_FAR : profMs ? SHADER_MAX_SCALE_PERFORMANCE : SHADER_MAX_SCALE);
@@ -364,7 +379,9 @@ export function drawFluidShader(ctx, st, h) {
     // Leave a transparent texel between masked pieces. The 2D blit
     // otherwise samples an unrelated neighbour at the edge when enlarged.
     const gap = clipWater && (geo.lw < geo.dw || geo.lh < geo.dh) ? 1 : 0;
-    jobs.push({ sp, id, geo }); sizes.push([geo.lw + gap, geo.lh + gap]);
+    const runs = liquidRuns(sp, geo);   // FPS56
+    if (!runs.length) continue;
+    jobs.push({ sp, id, geo, runs }); sizes.push([geo.lw + gap, geo.lh + gap]);
   }
   if (jobs.length) {
     // pass 2: ONE GL submission for every piece (packed in rows of one canvas), then the blits.  One GL -> 2D hand-over per frame instead of one per piece.
@@ -393,8 +410,14 @@ export function drawFluidShader(ctx, st, h) {
         gl.uniform3f(L.uSpark, p.spark[0], p.spark[1], p.spark[2]); gl.uniform1f(L.uCell, p.sparkCell); gl.uniform1f(L.uDensity, p.sparkDensity); gl.uniform1f(L.uSparkR, p.sparkSize);
         gl.uniform2f(L.uDrift, p.drift[0], p.drift[1]); st.lookSet = key;
       }
-      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      const runs = job.runs;
+      if (runs.length === 1 && runs[0][2] >= geo.lw && runs[0][3] >= geo.lh) { gl.disable(gl.SCISSOR_TEST); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
+      else {   // FPS56: shade only the cells that hold liquid; the rest of the slot stays cleared (GL rows count from the bottom)
+        gl.enable(gl.SCISSOR_TEST);
+        for (const [x, y, w, h] of runs) { gl.scissor(slot.x + x, slot.y + geo.lh - y - h, w, h); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
+      }
     });
+    gl.disable(gl.SCISSOR_TEST);
     // Performance graphics: ONE copy of the packed GL canvas serves every piece until the next shader run (N copies were measured slower than the drawn frames in the overview / pan scenes)
     let shared = null;
     if (fluidMs) {
@@ -403,17 +426,18 @@ export function drawFluidShader(ctx, st, h) {
       if (shared.canvas.width < gc.width) shared.canvas.width = gc.width;
       if (shared.canvas.height < gc.height) shared.canvas.height = gc.height;
       const sg = shared.ctx || (shared.ctx = shared.canvas.getContext('2d'));
-      sg.globalCompositeOperation = 'copy'; sg.drawImage(gc, 0, 0); sg.globalCompositeOperation = 'source-over';
+      const top = gc.height - pack.h;   // FPS56: only the packed corner is ever read (the GL canvas is rounded up and never shrinks)
+      sg.globalCompositeOperation = 'copy'; sg.drawImage(gc, 0, top, pack.w, pack.h, 0, top, pack.w, pack.h); sg.globalCompositeOperation = 'source-over';
       shared.gh = gc.height;
     }
-    for (const { sp, id, geo, slot } of jobs) {
+    for (const { sp, id, geo, slot, runs } of jobs) {
       if (!slot) continue;
       const srcY = gc.height - slot.y - geo.lh;
       if (fluidMs) {
         if (clipWater) clipWater(shared.ctx, slot.x, srcY, geo, m);
-        st.last.set(id, { geo, at: time, e: m.e, f: m.f, a: m.a, d: m.d, sx: slot.x, sy: srcY, shot: st.shot });
-        blit(ctx, shared.canvas, slot.x, srcY, geo, geo.dx0, geo.dy0);
-      } else blit(ctx, gc, slot.x, srcY, geo, geo.dx0, geo.dy0);
+        st.last.set(id, { geo, at: time, e: m.e, f: m.f, a: m.a, d: m.d, sx: slot.x, sy: srcY, shot: st.shot, runs });
+        blit(ctx, shared.canvas, slot.x, srcY, geo, geo.dx0, geo.dy0, runs);
+      } else blit(ctx, gc, slot.x, srcY, geo, geo.dx0, geo.dy0, runs);
       drawn++;
     }
   }
@@ -422,8 +446,10 @@ export function drawFluidShader(ctx, st, h) {
   st.composites += drawn;
   return drawn;
 }
-function blit(ctx, source, sx, sy, geo, dx, dy) {
+function blit(ctx, source, sx, sy, geo, dx, dy, runs) {
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.imageSmoothingQuality = 'low';
-  if (rawDraw) rawDraw.call(ctx, source, sx, sy, geo.lw, geo.lh, dx, dy, geo.dw, geo.dh); else ctx.drawImage(source, sx, sy, geo.lw, geo.lh, dx, dy, geo.dw, geo.dh);
+  drawRuns(ctx, runs, geo.lw, geo.lh, dx, dy, geo.dw, geo.dh, () => {   // FPS56
+    if (rawDraw) rawDraw.call(ctx, source, sx, sy, geo.lw, geo.lh, dx, dy, geo.dw, geo.dh); else ctx.drawImage(source, sx, sy, geo.lw, geo.lh, dx, dy, geo.dw, geo.dh);
+  });
   ctx.restore();
 }

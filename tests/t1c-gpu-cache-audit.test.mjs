@@ -38,6 +38,7 @@ const REVIEWED={
  'gpu-hold.js':'T3/13: the last-picture copy is a CPU canvas (willReadFrequently) published as a JPEG blob behind a <div> - it must NOT be lost with the GPU, that is its whole purpose',
  'gpu-hold-worker.js':'P2: worker-side canvas of one small copy (draws the ImageBitmap, encodes a JPEG); the picture is a blob in gpu-hold.js (CPU memory), nothing lives on the GPU',
  'ui.js':'one 24x24 CPU scratch canvas (willReadFrequently) for the post-recovery check',
+ 'fluid-ink.js':'one CPU scratch canvas (willReadFrequently) per mask to read where its ink is, emptied at once; it keeps numbers only, and an all-empty read means draw everything',
 };
 const files=readdirSync(SRC).filter(f=>f.endsWith('.js'));
 test('T1c audit: every file that makes canvases / bitmaps is wired to the GPU-loss reset or reviewed with a reason',()=>{
